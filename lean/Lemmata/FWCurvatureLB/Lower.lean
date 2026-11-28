@@ -1,11 +1,12 @@
 module
 
 public import Lemmata.FWCurvatureLB.Rate
+public import Lemmata.FWCurvatureLB.ThreeTrack
 
 @[expose] public section
 
 /-!
-# Theorems 4 and 5 for `p > 3`
+# Theorems 4 and 5 for `p ≥ 3`
 
 Theorem 4 combines the tracking of the slow regime, the feasibility of the slow start and the rate.
 Theorem 5 transfers it through the power transform: the runs for `g = μ^{-1/θ} f^{1/(2θ)}` are the
@@ -46,7 +47,7 @@ namespace Proof
 theorem lower_bound : LowerBound := by
   intro n p hp
   have hp1 : 1 < p := by linarith
-  obtain ⟨uT, huT, htrack⟩ := tracking hp n
+  obtain ⟨uT, huT, htrack⟩ := tracking_ge hp n
   obtain ⟨uF, huF, hfeas⟩ := slow_start_feasible n p hp1
   refine ⟨min uT uF, lt_min huT huF, fun u₀ hu₀ => ⟨?_, fun x v γ hrun hx0 => ?_⟩⟩
   · exact (hfeas u₀ ⟨hu₀.1, hu₀.2.trans (min_le_right _ _)⟩).le

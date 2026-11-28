@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 @[expose] public section
 
 /-!
-# The rate (Proposition 14, Theorems 4 and 5 for `p > 3`)
+# The rate (Proposition 14, Theorems 4 and 5)
 
 One step multiplies `h = u² + w²` by `1 - δ` with `δ = u^κ N²/((1 + y²u^κ) D)`, so
 `ψ = h^{-α}` grows by `ψ((1 - δ)^{-α} - 1)`, which factors as
