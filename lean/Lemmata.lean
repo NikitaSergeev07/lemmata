@@ -1051,6 +1051,10 @@ public import Lemmata.SpanningTreeSymmetricEF.SignedLift
 public import Lemmata.SpanningTreeSymmetricEF.SlackPermutation
 public import Lemmata.SpanningTreeSymmetricEF.TreeModels
 public import Lemmata.SpanningTreeSymmetricEF.UpperLP
+public import Lemmata.SplitCG.Basic
+public import Lemmata.SplitCG.Main
+public import Lemmata.SplitCG.Statement
+public import Lemmata.SplitCG.Values
 public import Lemmata.SteinerSixSpectrum.Assembly
 public import Lemmata.SteinerSixSpectrum.BaseProof
 public import Lemmata.SteinerSixSpectrum.BitIncidence
