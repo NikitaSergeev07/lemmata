@@ -7,13 +7,13 @@ public import Lemmata.GreedySharp.Recursion
 /-!
 # The greedy algorithm under sharpness (Theorems 1 and 3, Corollary 1, Lemmas 1 and 2)
 
-Submodularity bounds the gain of adding a set `D` disjoint from `S` by the sum of the marginal values
-of its elements, so `∑_{e ∈ S⋆ \ S} f_S(e) ≥ f(S ∪ S⋆) - f(S) ≥ f(S⋆) - f(S)`. The greedy step gains
-at least the largest marginal value over `S⋆ \ S_i`, which submodular sharpness bounds below by
-`(f(S⋆) - f(S_i))^{1-θ} f(S⋆)^θ/(kc)`; the sharpness recursion then gives Theorem 3. Monotonic
-sharpness bounds the number `|S⋆ \ S|` of terms of the sum, so the average marginal value is large
-(Lemma 2), and Theorem 1 follows from Theorem 3. With `θ = 0` and `c = 1` the recursion is the
-classical `f(S⋆) - f(S_{i+1}) ≤ (1 - 1/k)(f(S⋆) - f(S_i))`, which gives `1 - 1/e`.
+Submodularity bounds the gain of adding a set `D` disjoint from `S` by the sum of the marginal
+values of its elements, so `∑_{e ∈ S⋆ \ S} f_S(e) ≥ f(S ∪ S⋆) - f(S) ≥ f(S⋆) - f(S)`. The greedy
+step gains at least the largest marginal value over `S⋆ \ S_i`, which submodular sharpness bounds
+below by `(f(S⋆) - f(S_i))^{1-θ} f(S⋆)^θ/(kc)`; the sharpness recursion then gives Theorem 3.
+Monotonic sharpness bounds the number `|S⋆ \ S|` of terms of the sum, so the average marginal value
+is large (Lemma 2), and Theorem 1 follows from Theorem 3. With `θ = 0` and `c = 1` the recursion is
+the classical `f(S⋆) - f(S_{i+1}) ≤ (1 - 1/k)(f(S⋆) - f(S_i))`, which gives `1 - 1/e`.
 -/
 
 namespace Lemmata.GreedySharp
@@ -121,12 +121,14 @@ theorem classic_sharp (hmono : Monotone f) (hsub : IsSubmodular f) (hk : 1 ≤ k
     nlinarith
   linarith
 
-/-- Lemma 2 (3): monotonic sharpness implies submodular sharpness. -/
-theorem monotonic_to_submodular (hmono : Monotone f) (hsub : IsSubmodular f) (h0 : 0 ≤ f ∅)
-    (hk : 1 ≤ k) {c θ : ℝ} (hc : 0 < c) (hθ0 : 0 < θ)
-    (hθ1 : θ ≤ 1) (hsharp : IsMonotonicSharp V f k c θ Sstar) :
-    IsSubmodularSharp V f k c θ Sstar := by
-  intro S hSV hSk hlt
+/-- The core of Lemma 2 (3) at one set `S`: the inequality of monotonic sharpness at `S` gives
+an element of `S⋆ \ S` with the bound of submodular sharpness at `S`. -/
+theorem mono_to_sub_at (hmono : Monotone f) (hsub : IsSubmodular f) (h0 : 0 ≤ f ∅)
+    (hk : 1 ≤ k) {c θ : ℝ} (hc : 0 < c) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) {S : Finset α}
+    (hlt : f S < f Sstar)
+    (hs0 : ((Sstar \ S).card / (k * c) : ℝ) ^ (1 / θ) * f Sstar ≤
+      ∑ e ∈ Sstar \ S, marginal f S e) :
+    ∃ e ∈ Sstar \ S, (f Sstar - f S) ^ (1 - θ) * f Sstar ^ θ / (k * c) ≤ marginal f S e := by
   have hne := sdiff_nonempty hmono hlt
   have hf := fstar_pos hmono h0 hlt
   set D := Sstar \ S with hD
@@ -139,8 +141,7 @@ theorem monotonic_to_submodular (hmono : Monotone f) (hsub : IsSubmodular f) (h0
   have hk' : (0 : ℝ) < k := by exact_mod_cast hk
   have hkc : 0 < (k : ℝ) * c := mul_pos hk' hc
   -- `m ≤ kc (Σ/f⋆)^θ`
-  have hs := hsharp S hSV hSk
-  rw [← hD, ← hsg, ← hm] at hs
+  have hs := hs0
   have hm_le : m / (k * c) ≤ (sg / f Sstar) ^ θ := by
     have h1 : (m / (k * c)) ^ (1 / θ) ≤ sg / f Sstar := by
       rw [le_div_iff₀ hf]; exact hs
@@ -178,6 +179,13 @@ theorem monotonic_to_submodular (hmono : Monotone f) (hsub : IsSubmodular f) (h0
       field_simp
       rfl)
   exact ⟨e, he, hbound.trans hle⟩
+
+/-- Lemma 2 (3): monotonic sharpness implies submodular sharpness. -/
+theorem monotonic_to_submodular (hmono : Monotone f) (hsub : IsSubmodular f) (h0 : 0 ≤ f ∅)
+    (hk : 1 ≤ k) {c θ : ℝ} (hc : 0 < c) (hθ0 : 0 < θ)
+    (hθ1 : θ ≤ 1) (hsharp : IsMonotonicSharp V f k c θ Sstar) :
+    IsSubmodularSharp V f k c θ Sstar := fun S hSV hSk hlt =>
+  mono_to_sub_at hmono hsub h0 hk hc hθ0 hθ1 hlt (hsharp S hSV hSk)
 
 /-- Lemmas 1 and 2 (2): monotonicity of sharpness in the parameters. -/
 theorem sharp_monotone (hmono : Monotone f) (h0 : 0 ≤ f ∅) (hopt : IsOptimal V f k Sstar)

@@ -6,8 +6,8 @@ cross_lists: [math.OC, cs.LG]
 topics: [submodular-optimization]
 arxiv: "2002.04063"
 note: >-
-  Formalizes Theorems 1 and 3, Corollary 1 and Lemma 2 of @torrico2020greedy, with the monotonicity
-  of sharpness in its parameters.
+  Formalizes Theorems 1 to 4, Corollary 1, Observation 1, Lemmas 1 and 2 and Proposition 2 of
+  @torrico2020greedy, with counterexamples correcting Lemma 1 (3) and Proposition 4.
 abstract: >-
   The greedy algorithm for maximizing a monotone submodular function subject to a cardinality
   constraint $k$ guarantees the factor $1 - 1/e$, which is best possible in the worst case, yet it
@@ -17,9 +17,13 @@ abstract: >-
   $(f(S^\star) - f(S))^{1-\theta} f(S^\star)^\theta/(kc)$, and monotonic sharpness, which bounds the
   total marginal value of the missing elements in terms of their number, implies it. Under either
   condition every run of the greedy algorithm, with any tie-breaking, returns a set with $f(S^g) \ge
-  (1 - (1 - \theta/c)^{1/\theta}) f(S^\star)$, without knowing $c$ and $\theta$. The proof compares
-  the values of the greedy sets with the sequence $a(1 - (1 - \theta i/(ck))^{1/\theta})$ through
-  Bernoulli's inequality, and the case $\theta = 0$ gives the classical $1 - 1/e$.
+  (1 - (1 - \theta/c)^{1/\theta}) f(S^\star)$, without knowing $c$ and $\theta$, and with parameters
+  that change from step to step it attains a nested guarantee, for every $k$. The proof compares the
+  values of the greedy sets with explicit comparison values through Bernoulli's inequality, and the
+  case $\theta = 0$ gives the classical $1 - 1/e$. For linear functions sharpness is a condition on
+  the subsets of $S^\star$. Checking only sets of size $k$, as the paper suggests, needs $k$
+  elements outside $S^\star$; without them it fails, and so does the sharpness region given for the
+  coverage function on which greedy attains exactly $1 - 1/e$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -76,3 +80,47 @@ exports:
     kind: theorem
     page: index.md
     label: cor-greedy-submodular-sharpness-classic
+  - name: Lemmata.GreedySharp.guarantee_properties
+    kind: theorem
+    page: index.md
+    label: prop-greedy-submodular-sharpness-guarantee
+  - name: Lemmata.GreedySharp.IsDynMonotonicSharp
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-dynamic-monotonic
+  - name: Lemmata.GreedySharp.IsDynSubmodularSharp
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-dynamic-submodular
+  - name: Lemmata.GreedySharp.dynG
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-nested
+  - name: Lemmata.GreedySharp.dyn_submodular_sharp_greedy
+    kind: theorem
+    page: index.md
+    label: thm-greedy-submodular-sharpness-dynamic-submodular
+  - name: Lemmata.GreedySharp.dyn_monotonic_sharp_greedy
+    kind: theorem
+    page: index.md
+    label: thm-greedy-submodular-sharpness-dynamic-monotonic
+  - name: Lemmata.GreedySharp.dyn_constant
+    kind: theorem
+    page: index.md
+    label: obs-greedy-submodular-sharpness-constant
+  - name: Lemmata.GreedySharp.linear_sharp
+    kind: theorem
+    page: index.md
+    label: prop-greedy-submodular-sharpness-linear
+  - name: Lemmata.GreedySharp.size_k_suffices
+    kind: theorem
+    page: index.md
+    label: lem-greedy-submodular-sharpness-size-k
+  - name: Lemmata.GreedySharp.size_k_counterexample
+    kind: theorem
+    page: index.md
+    label: prop-greedy-submodular-sharpness-size-k-counterexample
+  - name: Lemmata.GreedySharp.coverage_counterexample
+    kind: theorem
+    page: index.md
+    label: prop-greedy-submodular-sharpness-coverage

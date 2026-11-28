@@ -764,6 +764,8 @@ public import Lemmata.FrankWolfePS.Upper.Outer
 public import Lemmata.FrankWolfePS.Upper.Product
 public import Lemmata.FrankWolfePS.Upper.Quadratic
 public import Lemmata.FrankWolfePS.Upper.Sliding
+public import Lemmata.GreedySharp.Dynamic
+public import Lemmata.GreedySharp.Extras
 public import Lemmata.GreedySharp.Greedy
 public import Lemmata.GreedySharp.Main
 public import Lemmata.GreedySharp.Recursion
