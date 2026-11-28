@@ -1,0 +1,99 @@
+schema_version: 1
+id: frank-wolfe-curvature-lower-bounds
+lean_namespace: Lemmata.FWCurvatureLB
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2605.10595"
+note: >-
+  Formalizes Lemmas 6 and 11, Propositions 3, 7 and 15 and Corollary 8 of @halbey2026curvature,
+  the setting of its lower bounds for Frank–Wolfe over uniformly convex sets.
+abstract: >-
+  Frank–Wolfe with exact line search or short steps converges at the rate $O(T^{-p/(p-1)})$ for
+  smooth strongly convex objectives over $p$-uniformly convex sets, and a lower bound shows that the
+  rate is tight for every $p \ge 3$ on a single instance: projecting $e_1$ onto the unit
+  $\ell^p$-ball from an explicit slow starting point in the plane. This entry formalizes the setting
+  of that lower bound. The linear minimization oracle of the $\ell^p$-ball is the vertex
+  $-\operatorname{sign}(g_i)|g_i|^{q-1}/\|g\|_q^{q-1}$, its unique minimizer, so runs started in the
+  plane of $e_1$ and $e_2$ stay there, and one step is given in closed form, together with the ratio
+  identity for the next point. The slow initialization is feasible, short steps coincide with exact
+  line search steps, and for $p \ge 2$ the $\ell^p$-ball is $p$-uniformly convex for the Euclidean
+  norm. The power transform $g = \mu^{-1/\theta} f^{1/(2\theta)}$ has the same exact line search
+  runs and satisfies the $(\mu, \theta)$-Hölderian error bound, which transfers the lower bound to
+  such objectives.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.FWCurvatureLB.projObj
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-curvature-lower-bounds-model
+  - name: Lemmata.FWCurvatureLB.model_problem
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-model
+  - name: Lemmata.FWCurvatureLB.lp_ball_uniformly_convex
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-uniformly-convex
+  - name: Lemmata.FWCurvatureLB.IsELSRun
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-curvature-lower-bounds-els
+  - name: Lemmata.FWCurvatureLB.lmoVertex
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-curvature-lower-bounds-lmo-vertex
+  - name: Lemmata.FWCurvatureLB.lmo_closed_form
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-curvature-lower-bounds-lmo
+  - name: Lemmata.FWCurvatureLB.confinement
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-confinement
+  - name: Lemmata.FWCurvatureLB.short_step_exact
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-short-step
+  - name: Lemmata.FWCurvatureLB.one_step
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-one-step
+  - name: Lemmata.FWCurvatureLB.ratio_identity
+    kind: theorem
+    page: index.md
+    label: cor-frank-wolfe-curvature-lower-bounds-ratio
+  - name: Lemmata.FWCurvatureLB.slowStart
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-curvature-lower-bounds-slow-start
+  - name: Lemmata.FWCurvatureLB.slow_start_feasible
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-curvature-lower-bounds-slow-start
+  - name: Lemmata.FWCurvatureLB.hebObj
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-curvature-lower-bounds-heb-objective
+  - name: Lemmata.FWCurvatureLB.power_extension
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-power
+  - name: Lemmata.FWCurvatureLB.heb_objective
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-heb
