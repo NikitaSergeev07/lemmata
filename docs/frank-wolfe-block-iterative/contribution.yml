@@ -1,0 +1,73 @@
+schema_version: 1
+id: frank-wolfe-block-iterative
+lean_namespace: Lemmata.BlockFW
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2409.06931"
+note: >-
+  Formalizes Lemmas 1.1 to 1.3, Fact 1.2 without joint convexity, and Examples 1.1 and 1.2 of
+  @braun2024flexible.
+abstract: >-
+  Block-coordinate Frank–Wolfe minimizes a smooth function over a product of compact convex sets and
+  updates in each iteration only some of the blocks, by a Frank–Wolfe step in each block. Its
+  analysis under the block-iterative assumption, that every block is activated once in every $K$
+  iterations, rests on partial Frank–Wolfe gaps, which bound the primal gap in their blocks for
+  convex objectives, and on the perspective $\rho(x, b)$ of the Huber loss, which measures the
+  progress of short steps. The perspective is subadditive and lies below the quadratics $(x -
+  c)^2/(2b) + c$, and the recursion $h_t - h_{t+1} \ge \rho(h_t + a_t, b)$ gives $h_t = O(b/t)$,
+  faster by the extra gaps $a_t$. Componentwise exact line search, and componentwise short steps
+  with blockwise smoothness constants, need not converge: for $(x^1 + x^2)^2$ on $[-1, 1]^2$ they
+  can alternate between $(1, 1)$ and $(-1, -1)$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.BlockFW.IsBCFWRun
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-block-iterative-bcfw
+  - name: Lemmata.BlockFW.partialGap
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-block-iterative-gaps
+  - name: Lemmata.BlockFW.partial_gap_bound
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-block-iterative-partial-gap
+  - name: Lemmata.BlockFW.componentwise_fails
+    kind: theorem
+    page: index.md
+    label: ex-frank-wolfe-block-iterative-componentwise
+  - name: Lemmata.BlockFW.huber
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-block-iterative-huber
+  - name: Lemmata.BlockFW.huber_facts
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-block-iterative-huber
+  - name: Lemmata.BlockFW.huber_subadditive
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-block-iterative-subadditive
+  - name: Lemmata.BlockFW.max_quad
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-block-iterative-max-quad
+  - name: Lemmata.BlockFW.huber_recursion
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-block-iterative-recursion

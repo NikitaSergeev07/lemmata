@@ -28,6 +28,11 @@ public import Lemmata.BPCG.LazyLinear
 public import Lemmata.BPCG.Main
 public import Lemmata.BPCG.Proof
 public import Lemmata.BPCG.Statement
+public import Lemmata.BlockFW.Examples
+public import Lemmata.BlockFW.Gap
+public import Lemmata.BlockFW.Huber
+public import Lemmata.BlockFW.Main
+public import Lemmata.BlockFW.Statement
 public import Lemmata.C19IsotropicSymbol.Main
 public import Lemmata.C19IsotropicSymbol.Statement
 public import Lemmata.CGBasics.Approx

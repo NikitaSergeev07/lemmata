@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **New entry:** [Flexible block-iterative analysis for Frank–Wolfe](frank-wolfe-block-iterative/index.md), formalizing the tools of the analysis of block-coordinate Frank–Wolfe by Braun, Halbey, Pokutta and Woodstock: partial Frank–Wolfe gaps, the Huber perspective and its recursion, and examples where componentwise step sizes fail to converge.
 - **Updated entry:** [Greedy adapts to sharpness](greedy-submodular-sharpness/index.md), adding dynamic sharpness (Theorems 2 and 4, for every k), the guarantee as a function of its parameters, linear functions (Proposition 2), and counterexamples correcting Lemma 1 (3) and Proposition 4.
 - **New entry:** [Greedy adapts to sharpness](greedy-submodular-sharpness/index.md), formalizing the guarantees of Torrico, Singh and Pokutta for the greedy algorithm on sharp monotone submodular functions, which improve the classical factor 1 - 1/e, together with the classical factor itself, and adding the topic Submodular optimization.
 - **New entry:** [Dual prices for Frank–Wolfe algorithms](frank-wolfe-dual-prices/index.md), formalizing the note of Braun and Pokutta: dual prices of the linear subproblem certify optimality, the Frank–Wolfe gap is the complementarity gap, and at approximately optimal points dual prices measure the change of the optimal value under a change of the right-hand side.
