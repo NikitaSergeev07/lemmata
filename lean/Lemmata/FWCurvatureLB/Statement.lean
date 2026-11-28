@@ -190,4 +190,61 @@ def HEBObjective : Prop :=
     minimizers (lpBall p (n + 2)) (hebObj μ θ n) = {e1 n} ∧
     IsHolderErrorBound (lpBall p (n + 2)) (hebObj μ θ n) μ θ
 
+/-- The constant `((p+1)/p)² (p/(4(p-1)))^{p/(p-1)}` of Theorem 4. -/
+noncomputable def lbConst (p : ℝ) : ℝ := ((p + 1) / p) ^ 2 * (p / (4 * (p - 1))) ^ (p / (p - 1))
+
+/-- The constant `μ^{-1/θ} ((p+1)/p)^{1/θ} (p/(4(p-1)))^{p/(2θ(p-1))}` of Theorem 5. -/
+noncomputable def hebConst (p μ θ : ℝ) : ℝ :=
+  μ ^ (-1 / θ) * ((p + 1) / p) ^ (1 / θ) * (p / (4 * (p - 1))) ^ (p / (2 * θ * (p - 1)))
+
+/-- **Proposition 13** (tracking the slow curve), for `p > 3`. For every small `u₀ > 0`, every run
+of Frank–Wolfe with exact line search for the model problem from the slow start stays in the plane
+of `e₁` and `e₂` with `x_{t,1} < 1` and `x_{t,2} ≠ 0`, `u_t = 1 - x_{t,1} → 0`, and the scaled
+variable `|x_{t,2}|/u_t^{1+α}` tends to `C_p`. -/
+def SlowTracking : Prop :=
+  ∀ (n : ℕ) (p : ℝ), 3 < p → ∃ u₁ > 0, ∀ u₀ ∈ Set.Ioc (0 : ℝ) u₁,
+    ∀ (x v : ℕ → EuclideanSpace ℝ (Fin (n + 2))) (γ : ℕ → ℝ),
+      IsELSRun (lpBall p (n + 2)) (projObj n) x v γ → x 0 = slowStart p n u₀ →
+      (∀ t, x t ∈ span12 n ∧ x t 0 < 1 ∧ x t 1 ≠ 0) ∧
+      Filter.Tendsto (fun t => 1 - x t 0) Filter.atTop (nhds 0) ∧
+      Filter.Tendsto (fun t => |x t 1| / (1 - x t 0) ^ (1 + (p - 1) / p)) Filter.atTop
+        (nhds (cP p))
+
+/-- **Proposition 14** (the contraction law), for `p > 3`. Along such a run, the residual
+`r_t = ‖x_t - e₁‖` satisfies `1 - r_{t+1}/r_t = 2 C_p² r_t^κ (1 + o(1))` with `κ = 2(p-1)/p`. -/
+def ContractionLaw : Prop :=
+  ∀ (n : ℕ) (p : ℝ), 3 < p → ∃ u₁ > 0, ∀ u₀ ∈ Set.Ioc (0 : ℝ) u₁,
+    ∀ (x v : ℕ → EuclideanSpace ℝ (Fin (n + 2))) (γ : ℕ → ℝ),
+      IsELSRun (lpBall p (n + 2)) (projObj n) x v γ → x 0 = slowStart p n u₀ →
+      Filter.Tendsto (fun t => (1 - ‖x (t + 1) - e1 n‖ / ‖x t - e1 n‖) /
+        ‖x t - e1 n‖ ^ (2 * ((p - 1) / p))) Filter.atTop (nhds (2 * cP p ^ 2))
+
+/-- **Theorem 4** (the lower bound), for `p > 3`. For every small `u₀ > 0`, the slow start lies in
+`B_p`, and every run of Frank–Wolfe with exact line search for the model problem started there
+satisfies `(f(x_T) - f(e₁)) T^{p/(p-1)} → ((p+1)/p)² (p/(4(p-1)))^{p/(p-1)}`; in particular
+`f(x_T) - f(e₁) ≥ c T^{-p/(p-1)}` for some `c > 0` and all `T ≥ 1`. -/
+def LowerBound : Prop :=
+  ∀ (n : ℕ) (p : ℝ), 3 < p → ∃ u₁ > 0, ∀ u₀ ∈ Set.Ioc (0 : ℝ) u₁,
+    slowStart p n u₀ ∈ lpBall p (n + 2) ∧
+    ∀ (x v : ℕ → EuclideanSpace ℝ (Fin (n + 2))) (γ : ℕ → ℝ),
+      IsELSRun (lpBall p (n + 2)) (projObj n) x v γ → x 0 = slowStart p n u₀ →
+      Filter.Tendsto (fun T : ℕ => (projObj n (x T) - projObj n (e1 n)) * (T : ℝ) ^ (p / (p - 1)))
+        Filter.atTop (nhds (lbConst p)) ∧
+      ∃ c > 0, ∀ T : ℕ, 1 ≤ T →
+        c * (T : ℝ) ^ (-(p / (p - 1))) ≤ projObj n (x T) - projObj n (e1 n)
+
+/-- **Theorem 5** (the lower bound under a Hölderian error bound), for `p > 3`. For `μ > 0` and
+`θ ∈ (0, 1/2]`, every run of Frank–Wolfe with exact line search for `g` from the slow start
+satisfies `(g(x_T) - g(e₁)) T^{p/(2θ(p-1))} → μ^{-1/θ} ((p+1)/p)^{1/θ} (p/(4(p-1)))^{p/(2θ(p-1))}`;
+in particular `g(x_T) - g(e₁) ≥ c T^{-p/(2θ(p-1))}` for some `c > 0` and all `T ≥ 1`. -/
+def HEBLowerBound : Prop :=
+  ∀ (n : ℕ) (p μ θ : ℝ), 3 < p → 0 < μ → 0 < θ → θ ≤ 1 / 2 →
+    ∃ u₁ > 0, ∀ u₀ ∈ Set.Ioc (0 : ℝ) u₁, slowStart p n u₀ ∈ lpBall p (n + 2) ∧
+      ∀ (x v : ℕ → EuclideanSpace ℝ (Fin (n + 2))) (γ : ℕ → ℝ),
+        IsELSRun (lpBall p (n + 2)) (hebObj μ θ n) x v γ → x 0 = slowStart p n u₀ →
+        Filter.Tendsto (fun T : ℕ => (hebObj μ θ n (x T) - hebObj μ θ n (e1 n)) *
+          (T : ℝ) ^ (p / (2 * θ * (p - 1)))) Filter.atTop (nhds (hebConst p μ θ)) ∧
+        ∃ c > 0, ∀ T : ℕ, 1 ≤ T →
+          c * (T : ℝ) ^ (-(p / (2 * θ * (p - 1)))) ≤ hebObj μ θ n (x T) - hebObj μ θ n (e1 n)
+
 end Lemmata.FWCurvatureLB

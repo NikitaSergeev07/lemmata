@@ -6,21 +6,22 @@ cross_lists: [cs.LG]
 topics: [frank-wolfe]
 arxiv: "2605.10595"
 note: >-
-  Formalizes Lemmas 6 and 11, Propositions 3, 7 and 15 and Corollary 8 of @halbey2026curvature,
-  the setting of its lower bounds for Frank–Wolfe over uniformly convex sets.
+  Formalizes Theorems 4 and 5 and Propositions 13 and 14 for p > 3, Lemmas 6 and 11, Propositions 3,
+  7 and 15 and Corollary 8 of @halbey2026curvature.
 abstract: >-
   Frank–Wolfe with exact line search or short steps converges at the rate $O(T^{-p/(p-1)})$ for
-  smooth strongly convex objectives over $p$-uniformly convex sets, and a lower bound shows that the
-  rate is tight for every $p \ge 3$ on a single instance: projecting $e_1$ onto the unit
-  $\ell^p$-ball from an explicit slow starting point in the plane. This entry formalizes the setting
-  of that lower bound. The linear minimization oracle of the $\ell^p$-ball is the vertex
-  $-\operatorname{sign}(g_i)|g_i|^{q-1}/\|g\|_q^{q-1}$, its unique minimizer, so runs started in the
-  plane of $e_1$ and $e_2$ stay there, and one step is given in closed form, together with the ratio
-  identity for the next point. The slow initialization is feasible, short steps coincide with exact
-  line search steps, and for $p \ge 2$ the $\ell^p$-ball is $p$-uniformly convex for the Euclidean
-  norm. The power transform $g = \mu^{-1/\theta} f^{1/(2\theta)}$ has the same exact line search
-  runs and satisfies the $(\mu, \theta)$-Hölderian error bound, which transfers the lower bound to
-  such objectives.
+  smooth strongly convex objectives over $p$-uniformly convex sets. For $p > 3$ this rate is tight
+  on a single instance in the plane: projecting $e_1$ onto the unit $\ell^p$-ball from an explicit
+  slow start, every run satisfies $(f(x_T) - f(e_1)) T^{p/(p-1)} \to ((p+1)/p)^2
+  (p/(4(p-1)))^{p/(p-1)}$. The linear minimization oracle of the $\ell^p$-ball is the vertex
+  $-\operatorname{sign}(g_i)|g_i|^{q-1}/\|g\|_q^{q-1}$, its unique minimizer, so runs stay in the
+  plane, and one step is explicit. In the scaled variable $y = |w|/u^{1+\alpha}$ the step tends to
+  the map $F(y) = y^{1-q} - y/p$, a contraction near its fixed point $C_p$ for $p > 3$, so the
+  iterates track $C_p$, the residual contracts by $1 - 2C_p^2 r^\kappa(1 + o(1))$ per step, and
+  $h^{-\alpha}$ grows linearly. The power transform $g = \mu^{-1/\theta} f^{1/(2\theta)}$ has the
+  same runs and satisfies the $(\mu, \theta)$-Hölderian error bound, which gives the lower bound
+  $\Omega(T^{-p/(2\theta(p-1))})$ with the exact constant. The $\ell^p$-ball is $p$-uniformly convex
+  for $p \ge 2$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -97,3 +98,19 @@ exports:
     kind: theorem
     page: index.md
     label: prop-frank-wolfe-curvature-lower-bounds-heb
+  - name: Lemmata.FWCurvatureLB.slow_tracking
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-tracking
+  - name: Lemmata.FWCurvatureLB.contraction_law
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-curvature-lower-bounds-contraction
+  - name: Lemmata.FWCurvatureLB.lower_bound
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-curvature-lower-bounds-lower-bound
+  - name: Lemmata.FWCurvatureLB.heb_lower_bound
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-curvature-lower-bounds-heb-lower-bound

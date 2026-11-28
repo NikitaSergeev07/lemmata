@@ -9,11 +9,11 @@ numbering:
 
 :::{note}
 This entry formalizes results of the paper *Curvature-Dependent Lower Bounds for Frank-Wolfe* by
-Jannis Halbey, Christophe Roux and Sebastian Pokutta [@halbey2026curvature], currently the setting
-of its lower bounds: the linear minimization oracle of $\ell^p$-balls (Lemma 6), confinement to a
-plane (Proposition 3), one step in closed form (Proposition 7 and Corollary 8), the slow
-initialization (Lemma 11), the power transform (Proposition 15) and the objective of Theorem 5;
-numbers refer to the arXiv version.
+Jannis Halbey, Christophe Roux and Sebastian Pokutta [@halbey2026curvature], currently its lower
+bounds for $p > 3$ (Theorems 4 and 5, with Propositions 13 and 14) and their setting: the linear
+minimization oracle of $\ell^p$-balls (Lemma 6), confinement to a plane (Proposition 3), one step in
+closed form (Proposition 7 and Corollary 8), the slow initialization (Lemma 11) and the power
+transform (Proposition 15); numbers refer to the arXiv version.
 :::
 
 Frank–Wolfe converges at the rate $O(1/T)$ for smooth convex objectives over compact convex sets.
@@ -220,13 +220,89 @@ $\|x - e_1\| = \mu(g(x) - g(e_1))^\theta$.
 
 ## The lower bounds
 
-Theorem 4 states that for every $p \ge 3$, Frank–Wolfe with exact line search from the slow start
-satisfies $f(x_T) - f(e_1) \sim ((p+1)/p)^2 (p/(4(p-1)))^{p/(p-1)} T^{-p/(p-1)}$, and Theorem 5
-transfers this through the power transform to $g(x_T) - g(e_1) \sim c\, T^{-p/(2\theta(p-1))}$. The
-proof tracks the slow curve: $\Phi(u, \cdot)$ contracts near $y^*(u)$ (Lemma 12; for $p = 3$ only at
-the rate $1 - cu$), so $|y_t - y^*(u_t)| = O(u_t^\kappa)$ along the run (Proposition 13). The exact
-decrease of the line search then gives $1 - r_{t+1}/r_t = 2C_p^2 r_t^\kappa(1 + o(1))$ for
-$r_t = \|x_t - e_1\|$ (Proposition 14), and $h_t^{-\alpha}$ grows linearly in $t$.
+In the scaled variables, all quantities of one step are explicit in $(u, y)$ with
+$|w| = yu^{1+\alpha}$: $v_1 = (1 + y^qu)^{-1/p}$, $d_1 = uD_1$, $\gamma_\star = u^\kappa N/D$ and
+$y' = \Phi(u, y) = D_1/(y^{q-1}v_1(1 + E)(1 - \eta)^\alpha)$, where $D_1$, $E$, $N$, $D$ and
+$\eta = \gamma_\star D_1$ are explicit. Along sequences $u_k \to 0$ and $y_k \to y_0 > 0$,
+$D_1 \to 1 - y_0^q/p$, $E \to 0$, $\gamma_\star \to 0$ and $\Phi(u_k, y_k) \to F(y_0)$, the
+continuous part of Lemma 9, and compactness makes these limits uniform on compact intervals.
+
+```{prf:proposition} Tracking the slow regime
+:label: prop-frank-wolfe-curvature-lower-bounds-tracking
+:enumerator: 13
+
+Let $p > 3$. For every small $u_0 > 0$, every run of Frank–Wolfe with exact line search for the
+model problem from the slow start stays in the plane of $e_1$ and $e_2$ with $u_t = 1 - x_{t,1} > 0$
+and $x_{t,2} \neq 0$, $u_t \to 0$, and the scaled variable $y_t = |x_{t,2}|/u_t^{1+\alpha}$ tends to
+$C_p$.
+```
+
+The fixed point $C_p$ of $F$ has $|F'(C_p)| = 2/(p-1)$, which is less than one for $p > 3$. So $F$
+is a contraction with factor $\lambda = (p+1)/(2(p-1))$ on a small interval $J$ around $C_p$. For
+small $u$ the map $\Phi(u, \cdot)$ is within $(1 - \lambda)$ times the radius of $J$ of $F$, so it
+maps $J$ into itself. The decrement $u_t - u_{t+1} = u_t\eta_t$ is at least a constant times
+$u_t^{1+\kappa}$, so $u_t \to 0$. Then the perturbation of $F$ vanishes, and
+$|y_{t+1} - C_p| \le \lambda|y_t - C_p| + o(1)$ gives $y_t \to C_p$.
+
+```{prf:proposition} The contraction law
+:label: prop-frank-wolfe-curvature-lower-bounds-contraction
+:enumerator: 14
+
+Let $p > 3$. Along such a run, the residual $r_t = \|x_t - e_1\|$ satisfies
+$1 - r_{t+1}/r_t = 2C_p^2\,r_t^\kappa(1 + o(1))$, where $\kappa = 2(p-1)/p$.
+```
+
+Exact line search on the quadratic decreases $h = r^2 = u^2 + w^2$ by
+$(M - u + u^2 + w^2)^2/(d_1^2 + d_2^2)$, that is $h' = h(1 - u^\kappa R)$ with
+$R = N^2/((1 + y^2u^\kappa)D)$. As $u_t \to 0$ and $y_t \to C_p$, $R$ tends to
+$(\alpha C_p^q + 1)^2/C_p^{2q-2} = 4C_p^2$.
+
+```{prf:theorem} The lower bound
+:label: thm-frank-wolfe-curvature-lower-bounds-lower-bound
+:enumerator: 4
+
+Let $p > 3$. For every small $u_0 > 0$, the slow start lies in $B_p$, and every run of Frank–Wolfe
+with exact line search for the model problem started there satisfies
+
+$$
+(f(x_T) - f(e_1))\,T^{p/(p-1)} \to \Big(\frac{p+1}{p}\Big)^2
+  \Big(\frac{p}{4(p-1)}\Big)^{p/(p-1)}
+$$
+
+as $T \to \infty$; in particular $f(x_T) - f(e_1) \ge c\,T^{-p/(p-1)}$ for some $c > 0$ and all
+$T \ge 1$. Since short steps are exact line search steps here, the same holds for Frank–Wolfe with
+short steps.
+```
+
+The quantity $\psi_t = h_t^{-\alpha}$ grows by $\psi_t((1 - u_t^\kappa R_t)^{-\alpha} - 1)$, which
+tends to $4\alpha C_p^2$. By Cesàro's theorem, $\psi_T/T$ has the same limit, so $h_TT^{1/\alpha}$
+tends to $(4\alpha C_p^2)^{-1/\alpha}$, and $1/\alpha = p/(p-1)$. This order matches the upper bound
+of Theorem 2.10 of [Frank–Wolfe over uniformly convex
+sets](../frank-wolfe-uniformly-convex-sets/index.md) for $\theta = 1/2$, since $B_p$ is
+$p$-uniformly convex.
+
+```{prf:theorem} The lower bound under a Hölderian error bound
+:label: thm-frank-wolfe-curvature-lower-bounds-heb-lower-bound
+:enumerator: 5
+
+Let $p > 3$, $\mu > 0$ and $\theta \in (0, 1/2]$. For every small $u_0 > 0$, every run of
+Frank–Wolfe with exact line search for $g$ from the slow start satisfies
+
+$$
+(g(x_T) - g(e_1))\,T^{p/(2\theta(p-1))} \to \mu^{-1/\theta}
+  \Big(\frac{p+1}{p}\Big)^{1/\theta} \Big(\frac{p}{4(p-1)}\Big)^{p/(2\theta(p-1))};
+$$
+
+in particular $g(x_T) - g(e_1) \ge c\,T^{-p/(2\theta(p-1))}$ for some $c > 0$ and all $T \ge 1$.
+```
+
+By Proposition 15 the runs for $g$ are the runs for $f$, and
+$g(x_T)\,T^{p/(2\theta(p-1))} = \mu^{-1/\theta}(f(x_T)\,T^{p/(p-1)})^{1/(2\theta)}$.
+
+For $p = 3$, $F'(C_3) = -1$, and numerically $C_3$ is even weakly repelling for $F \circ F$. The
+attraction to the slow curve then comes only from the term $uG(y)$ of Lemma 9, at the rate $1 - cu$
+(Lemma 12). Following it requires the fixed-point curve $y^*(u)$ of Proposition 10 and the
+expansions of the derivatives of $\Phi$ in Lemma 9.
 
 :::{note}
 **Differences from the paper.**
@@ -237,13 +313,19 @@ $r_t = \|x_t - e_1\|$ (Proposition 14), and $h_t^{-\alpha}$ grows linearly in $t
 - Proposition 7 is stated for steps with $\gamma_\star \le 1$, the case the paper uses (Proposition
   13); the paper leaves the clipping of the step size to $[0, 1]$ implicit.
 - Lemma 11 is stated for every $p > 1$, and Proposition 15 for every feasible set.
+- Theorems 4 and 5 and Propositions 13 and 14 are proved for $p > 3$, for every small $u_0$ and
+  every run. In this case the proof uses only the limits of the one-step map, the continuous part of
+  Lemma 9: the limit map $F$ is a contraction near $C_p$, which gives an invariant interval
+  directly, without the fixed-point curve of Proposition 10.
 :::
 
 ## Coverage
 
-This entry covers Lemma 6, Propositions 3, 7 and 15, Corollary 8, Lemma 11, the model problem, short
-steps, the uniform convexity of $\ell^p$-balls and the objective of Theorem 5. Not covered yet are
-the asymptotic analysis (Lemmas 9 and 12, Propositions 10, 13 and 14) and Theorems 4 and 5.
+This entry covers Theorems 4 and 5 and Propositions 13 and 14 for $p > 3$, Lemma 6, Propositions 3,
+7 and 15, Corollary 8, Lemma 11, the model problem, short steps, the uniform convexity of
+$\ell^p$-balls and the objective of Theorem 5. Not covered yet is the case $p = 3$, which needs the
+fixed-point curve (Proposition 10), the expansions of the derivatives of the one-step map (Lemma 9)
+and Lemma 12.
 
 ## The formal statements at a glance
 
