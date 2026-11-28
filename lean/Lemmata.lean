@@ -764,6 +764,10 @@ public import Lemmata.FrankWolfePS.Upper.Outer
 public import Lemmata.FrankWolfePS.Upper.Product
 public import Lemmata.FrankWolfePS.Upper.Quadratic
 public import Lemmata.FrankWolfePS.Upper.Sliding
+public import Lemmata.GreedySharp.Greedy
+public import Lemmata.GreedySharp.Main
+public import Lemmata.GreedySharp.Recursion
+public import Lemmata.GreedySharp.Statement
 public import Lemmata.GrothendieckLowerBounds.Data3
 public import Lemmata.GrothendieckLowerBounds.Data3Orbit
 public import Lemmata.GrothendieckLowerBounds.Data3Split

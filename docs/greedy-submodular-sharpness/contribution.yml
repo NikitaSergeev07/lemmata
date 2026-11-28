@@ -1,0 +1,78 @@
+schema_version: 1
+id: greedy-submodular-sharpness
+lean_namespace: Lemmata.GreedySharp
+subject: cs.DS
+cross_lists: [math.OC, cs.LG]
+topics: [submodular-optimization]
+arxiv: "2002.04063"
+note: >-
+  Formalizes Theorems 1 and 3, Corollary 1 and Lemma 2 of @torrico2020greedy, with the monotonicity
+  of sharpness in its parameters.
+abstract: >-
+  The greedy algorithm for maximizing a monotone submodular function subject to a cardinality
+  constraint $k$ guarantees the factor $1 - 1/e$, which is best possible in the worst case, yet it
+  performs much better in practice. Sharpness, the discrete analogue of a Hölderian error bound,
+  explains this. A function is $(c, \theta)$-submodular sharp if every set $S$ with $f(S) \lt
+  f(S^\star)$ misses an element of an optimal solution $S^\star$ with marginal value at least
+  $(f(S^\star) - f(S))^{1-\theta} f(S^\star)^\theta/(kc)$, and monotonic sharpness, which bounds the
+  total marginal value of the missing elements in terms of their number, implies it. Under either
+  condition every run of the greedy algorithm, with any tie-breaking, returns a set with $f(S^g) \ge
+  (1 - (1 - \theta/c)^{1/\theta}) f(S^\star)$, without knowing $c$ and $\theta$. The proof compares
+  the values of the greedy sets with the sequence $a(1 - (1 - \theta i/(ck))^{1/\theta})$ through
+  Bernoulli's inequality, and the case $\theta = 0$ gives the classical $1 - 1/e$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of Mathlib.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.GreedySharp.IsSubmodular
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-submodular
+  - name: Lemmata.GreedySharp.IsOptimal
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-optimal
+  - name: Lemmata.GreedySharp.IsGreedyRun
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-greedy
+  - name: Lemmata.GreedySharp.IsMonotonicSharp
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-monotonic
+  - name: Lemmata.GreedySharp.IsSubmodularSharp
+    kind: definition
+    page: index.md
+    label: def-greedy-submodular-sharpness-submodular-sharp
+  - name: Lemmata.GreedySharp.submodular_sharp_facts
+    kind: theorem
+    page: index.md
+    label: lem-greedy-submodular-sharpness-facts
+  - name: Lemmata.GreedySharp.sharpness_monotone
+    kind: theorem
+    page: index.md
+    label: lem-greedy-submodular-sharpness-parameters
+  - name: Lemmata.GreedySharp.submodular_sharp_greedy
+    kind: theorem
+    page: index.md
+    label: thm-greedy-submodular-sharpness-submodular
+  - name: Lemmata.GreedySharp.monotonic_sharp_greedy
+    kind: theorem
+    page: index.md
+    label: thm-greedy-submodular-sharpness-monotonic
+  - name: Lemmata.GreedySharp.greedy_classic
+    kind: theorem
+    page: index.md
+    label: cor-greedy-submodular-sharpness-classic
