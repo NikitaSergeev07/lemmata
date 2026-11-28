@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.BlockFW.Rates
+public import Lemmata.BlockFW.Adaptive
 
 @[expose] public section
 
@@ -41,6 +41,13 @@ theorem convex_progress : ConvexProgress := Proof.convex_progress
 /-- Corollary 2.2: short-step BCFW converges at the rate `O(K L D²/n)` after `nK` iterations for
 convex objectives. -/
 theorem short_step_convex_rate : ShortStepConvexRate := Proof.short_step_convex_rate
+
+/-- Remark 2.1: the adaptive estimates stay below `max(η^t M_0, τL)`. -/
+theorem adaptive_estimate_bound : AdaptiveEstimateBound := Proof.adaptive_estimate_bound
+
+/-- Theorem 2.2: adaptive BCFW converges at the rate `O(KτLD²/n)` for convex objectives, without
+knowing `L`. -/
+theorem adaptive_rate : AdaptiveRate := Proof.adaptive_rate
 
 /-- Lemma 3.1: short steps decrease the objective by at least half the linear progress. -/
 theorem short_step_descent : ShortStepDescent := Proof.short_step_descent

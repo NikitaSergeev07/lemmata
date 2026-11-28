@@ -229,4 +229,46 @@ def ShortStepConvexRate : Prop :=
           ∑ p ∈ Finset.Ico 1 n, (2 * extraGap C grad I K x (p * K) / (f (x K) - f xstar) +
             (extraGap C grad I K x (p * K) / (f (x K) - f xstar)) ^ 2))
 
+/-- The smoothness estimates of the adaptive Algorithm 2 with parameters `η` and `τ`: in every
+iteration the estimate is multiplied by `η` and then by `τ` some number `j` of times, and it is only
+increased after the condition of Fact 2.1 failed. For a convex `L`-smooth objective the condition
+holds for every estimate at least `L` (Fact 2.1), so after an increase `M_{t+1}/τ < L`. -/
+def IsAdaptiveEstimates (M : ℕ → ℝ) (η τ L : ℝ) : Prop :=
+  0 < M 0 ∧ ∀ t, ∃ j : ℕ, M (t + 1) = τ ^ j * (η * M t) ∧ (1 ≤ j → M (t + 1) < τ * L)
+
+/-- **Remark 2.1.** For `0 < η ≤ 1 < τ` and `L > 0`, the adaptive estimates satisfy
+`M_t ≤ max(η^t M_0, τL)`. -/
+def AdaptiveEstimateBound : Prop :=
+  ∀ (M : ℕ → ℝ) (η τ L : ℝ), 0 < η → η ≤ 1 → 1 < τ → 0 < L → IsAdaptiveEstimates M η τ L →
+    (∀ t, 0 < M t) ∧ ∀ t, M t ≤ max (η ^ t * M 0) (τ * L)
+
+/-- **Theorem 2.2** (adaptive BCFW for convex objectives). In the setting of Lemma 2.1 with the
+adaptive estimates of Algorithm 2, `h_n = f(x_{nK}) - f(x⋆)` satisfies
+`h_n ≤ K max(η^{(n-1)K+1} M_0, τL) D²/2 - A_{(n-1)K}` for every `n ≥ 1`. If `η^{n_0 K} M_0 ≤ τL`,
+then `h_{n_0+1} ≤ KτLD²/2 - A_{n_0 K}` and, for `q ≥ 2`,
+`h_{n_0+q} ≤ 2KτLD²/(q - 1 + 2KτLD²/h_{n_0+1} + ∑_{p=1}^{q-1} (2A_{(n_0+p)K}/h_{n_0+1} +
+(A_{(n_0+p)K}/h_{n_0+1})²))`. -/
+def AdaptiveRate : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (L D η τ : ℝ) (K : ℕ) (I : ℕ → Finset ι)
+    (M : ℕ → ℝ) (x v : ℕ → PiLp 2 E) (xstar : PiLp 2 E), (∀ i, Convex ℝ (C i)) →
+    (∀ i, IsCompact (C i)) → (∀ i, (C i).Nonempty) → 0 < L → 0 < D → 1 ≤ K → 0 < η → η ≤ 1 →
+    1 < τ → (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖y - z‖ ≤ D) → ConvexOn ℝ (prodSet C) f →
+    (∀ y ∈ prodSet C, HasGradientAt f (grad y) y) → xstar ∈ prodSet C →
+    (∀ y ∈ prodSet C, f xstar ≤ f y) → IsKActivated I K → IsAdaptiveEstimates M η τ L →
+    IsShortRun C grad I M x v →
+    (∀ t, ‖grad (x t) - grad (x (t + 1))‖ ^ 2 / (2 * M (t + 1)) ≤
+      f (x t) - f (x (t + 1)) - ⟪grad (x (t + 1)), x t - x (t + 1)⟫_ℝ) →
+      (∀ n : ℕ, 1 ≤ n → f (x (n * K)) - f xstar ≤
+        K * max (η ^ ((n - 1) * K + 1) * M 0) (τ * L) * D ^ 2 / 2 -
+          extraGap C grad I K x ((n - 1) * K)) ∧
+      ∀ n₀ : ℕ, η ^ (n₀ * K) * M 0 ≤ τ * L →
+        f (x ((n₀ + 1) * K)) - f xstar ≤ K * τ * L * D ^ 2 / 2 - extraGap C grad I K x (n₀ * K) ∧
+        ∀ q : ℕ, 2 ≤ q → f (x ((n₀ + q) * K)) - f xstar ≤ 2 * (K * τ * L * D ^ 2) /
+          ((q : ℝ) - 1 + 2 * (K * τ * L * D ^ 2) / (f (x ((n₀ + 1) * K)) - f xstar) +
+            ∑ p ∈ Finset.Ico 1 q, (2 * extraGap C grad I K x ((n₀ + p) * K) /
+              (f (x ((n₀ + 1) * K)) - f xstar) +
+              (extraGap C grad I K x ((n₀ + p) * K) / (f (x ((n₀ + 1) * K)) - f xstar)) ^ 2))
+
 end Lemmata.BlockFW

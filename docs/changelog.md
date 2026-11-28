@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **Updated entry:** [Flexible block-iterative analysis for Frank–Wolfe](frank-wolfe-block-iterative/index.md), adding the adaptive variant that estimates the smoothness constant (Remark 2.1 and Theorem 2.2).
 - **Updated entry:** [Flexible block-iterative analysis for Frank–Wolfe](frank-wolfe-block-iterative/index.md), adding the progress estimate over a window of iterations and the convergence of short-step block-coordinate Frank–Wolfe, at the rate O(K/n) for convex and O(1/√n) for the Frank–Wolfe gap of nonconvex objectives.
 - **New entry:** [Flexible block-iterative analysis for Frank–Wolfe](frank-wolfe-block-iterative/index.md), formalizing the tools of the analysis of block-coordinate Frank–Wolfe by Braun, Halbey, Pokutta and Woodstock: partial Frank–Wolfe gaps, the Huber perspective and its recursion, and examples where componentwise step sizes fail to converge.
 - **Updated entry:** [Greedy adapts to sharpness](greedy-submodular-sharpness/index.md), adding dynamic sharpness (Theorems 2 and 4, for every k), the guarantee as a function of its parameters, linear functions (Proposition 2), and counterexamples correcting Lemma 1 (3) and Proposition 4.
