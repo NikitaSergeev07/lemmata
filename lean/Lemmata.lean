@@ -376,6 +376,11 @@ public import Lemmata.FWCurvatureLB.Rate
 public import Lemmata.FWCurvatureLB.Scaled
 public import Lemmata.FWCurvatureLB.Start
 public import Lemmata.FWCurvatureLB.Statement
+public import Lemmata.FWCurvatureLB.Three
+public import Lemmata.FWCurvatureLB.ThreeCurve
+public import Lemmata.FWCurvatureLB.ThreeSmooth
+public import Lemmata.FWCurvatureLB.ThreeStar
+public import Lemmata.FWCurvatureLB.ThreeTrack
 public import Lemmata.FWCurvatureLB.Track
 public import Lemmata.FWCurvatureLB.Tracking
 public import Lemmata.FWCurvatureLB.UC

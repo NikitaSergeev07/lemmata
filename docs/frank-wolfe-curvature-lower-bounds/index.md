@@ -9,11 +9,12 @@ numbering:
 
 :::{note}
 This entry formalizes results of the paper *Curvature-Dependent Lower Bounds for Frank-Wolfe* by
-Jannis Halbey, Christophe Roux and Sebastian Pokutta [@halbey2026curvature], currently its lower
-bounds for $p > 3$ (Theorems 4 and 5, with Propositions 13 and 14) and their setting: the linear
-minimization oracle of $\ell^p$-balls (Lemma 6), confinement to a plane (Proposition 3), one step in
-closed form (Proposition 7 and Corollary 8), the slow initialization (Lemma 11) and the power
-transform (Proposition 15); numbers refer to the arXiv version.
+Jannis Halbey, Christophe Roux and Sebastian Pokutta [@halbey2026curvature]: its lower bounds for
+every $p \ge 3$ (Theorems 4 and 5, with Propositions 13 and 14), including the boundary case
+$p = 3$ through the fixed-point curve (Proposition 10) and the contraction of Lemma 12, and their
+setting: the linear minimization oracle of $\ell^p$-balls (Lemma 6), confinement to a plane
+(Proposition 3), one step in closed form (Proposition 7 and Corollary 8), the slow initialization
+(Lemma 11) and the power transform (Proposition 15); numbers refer to the arXiv version.
 :::
 
 Frank–Wolfe converges at the rate $O(1/T)$ for smooth convex objectives over compact convex sets.
@@ -231,13 +232,13 @@ continuous part of Lemma 9, and compactness makes these limits uniform on compac
 :label: prop-frank-wolfe-curvature-lower-bounds-tracking
 :enumerator: 13
 
-Let $p > 3$. For every small $u_0 > 0$, every run of Frank–Wolfe with exact line search for the
+Let $p \ge 3$. For every small $u_0 > 0$, every run of Frank–Wolfe with exact line search for the
 model problem from the slow start stays in the plane of $e_1$ and $e_2$ with $u_t = 1 - x_{t,1} > 0$
 and $x_{t,2} \neq 0$, $u_t \to 0$, and the scaled variable $y_t = |x_{t,2}|/u_t^{1+\alpha}$ tends to
 $C_p$.
 ```
 
-The fixed point $C_p$ of $F$ has $|F'(C_p)| = 2/(p-1)$, which is less than one for $p > 3$. So $F$
+For $p > 3$, the fixed point $C_p$ of $F$ has $|F'(C_p)| = 2/(p-1)$, which is less than one. So $F$
 is a contraction with factor $\lambda = (p+1)/(2(p-1))$ on a small interval $J$ around $C_p$. For
 small $u$ the map $\Phi(u, \cdot)$ is within $(1 - \lambda)$ times the radius of $J$ of $F$, so it
 maps $J$ into itself. The decrement $u_t - u_{t+1} = u_t\eta_t$ is at least a constant times
@@ -248,7 +249,7 @@ $|y_{t+1} - C_p| \le \lambda|y_t - C_p| + o(1)$ gives $y_t \to C_p$.
 :label: prop-frank-wolfe-curvature-lower-bounds-contraction
 :enumerator: 14
 
-Let $p > 3$. Along such a run, the residual $r_t = \|x_t - e_1\|$ satisfies
+Let $p \ge 3$. Along such a run, the residual $r_t = \|x_t - e_1\|$ satisfies
 $1 - r_{t+1}/r_t = 2C_p^2\,r_t^\kappa(1 + o(1))$, where $\kappa = 2(p-1)/p$.
 ```
 
@@ -261,7 +262,7 @@ $(\alpha C_p^q + 1)^2/C_p^{2q-2} = 4C_p^2$.
 :label: thm-frank-wolfe-curvature-lower-bounds-lower-bound
 :enumerator: 4
 
-Let $p > 3$. For every small $u_0 > 0$, the slow start lies in $B_p$, and every run of Frank–Wolfe
+Let $p \ge 3$. For every small $u_0 > 0$, the slow start lies in $B_p$, and every run of Frank–Wolfe
 with exact line search for the model problem started there satisfies
 
 $$
@@ -285,7 +286,7 @@ $p$-uniformly convex.
 :label: thm-frank-wolfe-curvature-lower-bounds-heb-lower-bound
 :enumerator: 5
 
-Let $p > 3$, $\mu > 0$ and $\theta \in (0, 1/2]$. For every small $u_0 > 0$, every run of
+Let $p \ge 3$, $\mu > 0$ and $\theta \in (0, 1/2]$. For every small $u_0 > 0$, every run of
 Frank–Wolfe with exact line search for $g$ from the slow start satisfies
 
 $$
@@ -299,10 +300,39 @@ in particular $g(x_T) - g(e_1) \ge c\,T^{-p/(2\theta(p-1))}$ for some $c > 0$ an
 By Proposition 15 the runs for $g$ are the runs for $f$, and
 $g(x_T)\,T^{p/(2\theta(p-1))} = \mu^{-1/\theta}(f(x_T)\,T^{p/(p-1)})^{1/(2\theta)}$.
 
-For $p = 3$, $F'(C_3) = -1$, and numerically $C_3$ is even weakly repelling for $F \circ F$. The
-attraction to the slow curve then comes only from the term $uG(y)$ of Lemma 9, at the rate $1 - cu$
-(Lemma 12). Following it requires the fixed-point curve $y^*(u)$ of Proposition 10 and the
-expansions of the derivatives of $\Phi$ in Lemma 9.
+### The boundary case $p = 3$
+
+For $p = 3$, $F'(C_3) = -1$: the limit map alone does not attract, and numerically $C_3$ is even
+weakly repelling for $F \circ F$. The attraction comes from the first-order term in $u$, and the
+proof follows the fixed point of $\Phi(u, \cdot)$ instead of $C_3$. Here $q = 3/2$, $\alpha = 2/3$
+and $\kappa = 4/3$, and with $c = (1 + y^{3/2}u)^{1/3}$ the removable singularities of the step
+disappear: the one-step map factors as $\Phi = \Phi_0 R$ with
+
+$$
+\Phi_0(u, y) = y^{-1/2}c - \frac{y}{c^2 + c + 1}, \qquad R = \frac{1}{(1 + E)(1 - \eta)^{2/3}},
+$$
+
+where $R$ is a smooth function of $(u^{4/3}, u, y)$ with $R = 1 + O(u^{4/3})$. Moreover
+$\Phi_0 - F = u\Gamma_v$ and $\partial_y\Phi_0 = F' + u\Gamma_d$ exactly, with explicit
+$\Gamma_v \in [0, 1]$ and $\Gamma_d \ge 1/4$ on $J_3 = [(3/5)^{2/3}, (9/10)^{2/3}]$, the interval
+where $y^{3/2} \in [3/5, 9/10]$, which contains $C_3$.
+
+- **Lemma 12.** Since $F'$ increases and $F'(C_3) = -1$, $\partial_y\Phi_0 \in [-1 + u/4, -3/4]$
+  to the right of $C_3$. With the bounds on $R$, $\Phi(u, \cdot)$ contracts by the factor
+  $1 - u/8$ on $[C_3, (9/10)^{2/3}]$, and it decreases with slope at most $-1/2$ on all of $J_3$.
+- **Proposition 10.** For small $u$, $\Phi(u, \cdot) - \mathrm{id}$ changes sign on $J_3$ and
+  decreases strictly, so it has a unique zero $y^*(u)$ there. The curve $y^*$ is Lipschitz, and
+  with the slope $s \to F'(C_3) = -1$ of $F$ at $C_3$ the fixed-point equation
+  $(y^* - C_3)(1 - s) = u\Gamma_v R + F(y^*)(R - 1)$ gives
+  $(y^*(u) - C_3)/u \to \Gamma_v(1, C_3^{1/2})/2 = D_3 = 5C_3/24$.
+- **Proposition 13.** The tube $|y - y^*(u)| \le D_3u/2$ lies in $[C_3, (9/10)^{2/3}]$ for small
+  $u$ and contains the slow start $y_0 = C_3 + D_3u_0$. One step gains $D_3u^2/16$ from the
+  contraction and loses at most $O(u^{7/3})$ to the drift of $y^*$ and the shrinking of the tube,
+  so every iterate stays in the tube. Then $u_t \to 0$ as for $p > 3$, and
+  $|y_t - C_3| \le 2D_3u_t \to 0$.
+
+The rate argument of Proposition 14 and Theorems 4 and 5 uses only $u_t \to 0$ and $y_t \to C_p$,
+so it applies unchanged.
 
 :::{note}
 **Differences from the paper.**
@@ -313,19 +343,27 @@ expansions of the derivatives of $\Phi$ in Lemma 9.
 - Proposition 7 is stated for steps with $\gamma_\star \le 1$, the case the paper uses (Proposition
   13); the paper leaves the clipping of the step size to $[0, 1]$ implicit.
 - Lemma 11 is stated for every $p > 1$, and Proposition 15 for every feasible set.
-- Theorems 4 and 5 and Propositions 13 and 14 are proved for $p > 3$, for every small $u_0$ and
-  every run. In this case the proof uses only the limits of the one-step map, the continuous part of
-  Lemma 9: the limit map $F$ is a contraction near $C_p$, which gives an invariant interval
-  directly, without the fixed-point curve of Proposition 10.
+- Theorems 4 and 5 and Propositions 13 and 14 are proved for every $p \ge 3$, for every small
+  $u_0$ and every run. For $p > 3$ the proof uses only the limits of the one-step map, the
+  continuous part of Lemma 9: the limit map $F$ is a contraction near $C_p$, which gives an
+  invariant interval directly, without the fixed-point curve of Proposition 10.
+- For $p = 3$ the proof avoids the derivative expansions of Lemma 9. The factorization
+  $\Phi = \Phi_0R$ gives the derivative of $\Phi_0$ in closed form, and $R$ is handled by Lipschitz
+  bounds from its smoothness on compact boxes. The contraction of Lemma 12 holds on all of
+  $[C_3, (9/10)^{2/3}]$, not only on a tube of width $K_0u^{4/3}$ around $y^*(u)$, with the
+  explicit factor $1 - u/8$. So a tube of width $D_3u/2$ and the first-order behavior
+  $(y^*(u) - C_3)/u \to D_3$ suffice, and the expansion $y^*(u) = C_3 + D_3u + O(u^{4/3})$ of
+  Proposition 10 is not needed.
 :::
 
 ## Coverage
 
-This entry covers Theorems 4 and 5 and Propositions 13 and 14 for $p > 3$, Lemma 6, Propositions 3,
-7 and 15, Corollary 8, Lemma 11, the model problem, short steps, the uniform convexity of
-$\ell^p$-balls and the objective of Theorem 5. Not covered yet is the case $p = 3$, which needs the
-fixed-point curve (Proposition 10), the expansions of the derivatives of the one-step map (Lemma 9)
-and Lemma 12.
+This entry covers Theorems 4 and 5 and Propositions 13 and 14 for every $p \ge 3$, Lemma 6,
+Propositions 3, 7 and 15, Corollary 8, Lemma 11, the model problem, short steps, the uniform
+convexity of $\ell^p$-balls and the objective of Theorem 5. For $p = 3$, Proposition 10 to first
+order and Lemma 12 are proved as steps of the proof of Proposition 13, without statements of their
+own. Not covered are the derivative expansions of Lemma 9, which the proofs avoid, the expansion of
+Proposition 10 to order $u^\kappa$, and the numerical experiments.
 
 ## The formal statements at a glance
 

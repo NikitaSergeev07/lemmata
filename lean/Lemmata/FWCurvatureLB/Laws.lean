@@ -5,7 +5,7 @@ public import Lemmata.FWCurvatureLB.Lower
 @[expose] public section
 
 /-!
-# Propositions 13 and 14 for `p > 3`
+# Propositions 13 and 14 for `p ≥ 3`
 
 Proposition 13 restates the invariance of the slow regime. For Proposition 14, with
 `h = r² = u²(1 + y² u^κ)` and `h' = h(1 - δ)`, `δ = u^κ R`,
@@ -38,6 +38,28 @@ namespace Proof
 
 theorem slow_tracking : SlowTracking := by
   intro n p hp
+  rcases hp.lt_or_eq with hp | hp
+  swap
+  · subst hp
+    obtain ⟨u₁, hu₁, hS⟩ := start3_exists
+    refine ⟨u₁, hu₁, fun u₀ hu₀ x v γ hrun hx0 => ?_⟩
+    obtain ⟨u₃, K, u₅, S⟩ := hS u₀ hu₀
+    have hinv := S.inv hrun hx0
+    refine ⟨fun t => ⟨?_, ?_, (hinv t).2.2.2.1⟩, S.u_lim hrun hx0, S.y_lim hrun hx0⟩
+    · rw [(hinv t).1]
+      intro i hi
+      have h0 : i ≠ 0 := by
+        intro h
+        rw [h] at hi
+        simp at hi
+      have h1 : i ≠ 1 := by
+        intro h
+        rw [h] at hi
+        simp at hi
+      simp [e1_apply, e2_apply, h0, h1]
+    · have := (hinv t).2.1
+      unfold uOf at this
+      linarith
   obtain ⟨δ, u₂, R⟩ := regime_exists hp
   refine ⟨min u₂ (δ / (|dP p| + 1)), lt_min R.u₂pos (by have := R.δpos; positivity),
     fun u₀ hu₀ x v γ hrun hx0 => ?_⟩
@@ -64,7 +86,7 @@ theorem slow_tracking : SlowTracking := by
 theorem contraction_law : ContractionLaw := by
   intro n p hp
   have hp1 : 1 < p := by linarith
-  obtain ⟨uT, huT, htrack⟩ := tracking hp n
+  obtain ⟨uT, huT, htrack⟩ := tracking_ge hp n
   refine ⟨uT, huT, fun u₀ hu₀ x v γ hrun hx0 => ?_⟩
   obtain ⟨uu, yy, hpos, hypos, hh, hdec, hu, hy⟩ := htrack u₀ hu₀ x v γ hrun hx0
   set a := (p - 1) / p with ha
