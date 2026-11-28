@@ -12,9 +12,10 @@ This entry formalizes results of the paper *Flexible block-iterative analysis fo
 algorithm* by Gábor Braun, Jannis Halbey, Sebastian Pokutta and Zev Woodstock [@braun2024flexible]:
 the tools of the analysis (Lemmas 1.1 to 1.3, Fact 1.2), the examples showing that componentwise
 step sizes need not converge (Examples 1.1 and 1.2), the progress estimate over a window of
-iterations (Lemma 1.4), and the convergence of short-step block-coordinate Frank–Wolfe for convex
-(Lemma 2.1, Corollary 2.2) and nonconvex objectives (Lemmas 3.1 and 3.2, Theorem 3.1); numbers refer
-to the arXiv version.
+iterations (Lemma 1.4), and the convergence of block-coordinate Frank–Wolfe for convex objectives
+with short steps and with adaptive estimates of the smoothness constant (Lemma 2.1, Remark 2.1,
+Theorem 2.2, Corollary 2.2) and for nonconvex objectives (Lemmas 3.1 and 3.2, Theorem 3.1); numbers
+refer to the arXiv version.
 :::
 
 Many problems minimize a smooth function over a product $C_1 \times \cdots \times C_m$ of compact
@@ -250,6 +251,57 @@ introduction](../frank-wolfe-introduction/index.md). Lemma 2.1 then gives
 $h_n - h_{n+1} \ge \rho(h_n + A_{nK}, KLD^2)$, and Lemma 1.3 solves this recursion. The rate
 $O(KLD^2/n)$ after $nK$ iterations matches the rate of short-step Frank–Wolfe for $K = 1$.
 
+### The adaptive algorithm
+
+Algorithm 2 does not need $L$. It starts from an estimate $M_0$ and, in every iteration, multiplies
+the current estimate by $\eta \le 1$, computes the short steps with it, and multiplies it by
+$\tau \gt 1$ as long as the condition of Fact 2.1 fails at the candidate point. For a convex
+$L$-smooth objective the condition holds for every estimate at least $L$, so the loop ends, and an
+estimate is only increased from below $L$.
+
+```{prf:definition} Adaptive estimates
+:label: def-frank-wolfe-block-iterative-adaptive
+:nonumber:
+
+Estimates $M_t$ with $M_0 \gt 0$ are *adaptive estimates* for $\eta$, $\tau$ and $L$ if
+$M_{t+1} = \tau^{j} \eta M_t$ for some $j \ge 0$ in every iteration, and $M_{t+1} \lt \tau L$
+whenever $j \ge 1$.
+```
+
+```{prf:proposition} The estimates stay bounded
+:label: prop-frank-wolfe-block-iterative-estimates
+:enumerator: 2.1
+
+For $0 \lt \eta \le 1 \lt \tau$ and $L \gt 0$, adaptive estimates are positive and
+$M_t \le \max(\eta^t M_0, \tau L)$.
+```
+
+```{prf:theorem} Adaptive BCFW for convex objectives
+:label: thm-frank-wolfe-block-iterative-adaptive
+:enumerator: 2.2
+
+In the setting of Lemma 2.1, let the estimates be adaptive with $0 \lt \eta \le 1 \lt \tau$, and let
+$h_n = f(x_{nK}) - f(x^\star)$. Then for every $n \ge 1$
+
+$$
+h_n \le \frac{K \max(\eta^{(n-1)K+1} M_0, \tau L)\,D^2}{2} - A_{(n-1)K} .
+$$
+
+If $\eta^{n_0 K} M_0 \le \tau L$, then $h_{n_0+1} \le K\tau LD^2/2 - A_{n_0 K}$ and, for $q \ge 2$,
+
+$$
+h_{n_0+q} \le \frac{2K\tau LD^2}{q - 1 + \frac{2K\tau LD^2}{h_{n_0+1}} + \sum_{p=1}^{q-1}
+  \Big(\frac{2A_{(n_0+p)K}}{h_{n_0+1}} + \big(\frac{A_{(n_0+p)K}}{h_{n_0+1}}\big)^2\Big)} .
+$$
+```
+
+The window weights $\sum_{k=1}^{K} M_{t+k} D^2$ are at most $K\max(\eta^{t+1} M_0, \tau L) D^2$, so
+the tangent line of $\rho$ in Lemma 2.1 gives the first bound. From the first $n_0$ with
+$\eta^{n_0 K} M_0 \le \tau L$ on the weights are at most $K\tau LD^2$, and Lemma 1.3 applies to the
+shifted sequence. So the adaptive algorithm converges at the rate $O(K\tau L D^2/n)$, with the same
+constant as the short steps up to the factor $\tau$, and $n_0$ is about
+$\log(\tau L/M_0)/(K\log\eta)$ when $M_0$ overestimates $L$.
+
 ## Nonconvex objectives
 
 ```{prf:lemma} Descent with short steps
@@ -320,15 +372,19 @@ gap among the iterates $x_{pK}$ is $O(1/\sqrt{n})$.
   needs $y \le b/2$; the paper's case distinction is at $2H_0$ against $nKLD^2$. For Lemmas 3.1 and
   3.2 and Theorem 3.1 the gradient is Lipschitz on $C$, as in the paper, and the descent inequality
   on $C$ is derived from it.
+- Algorithm 2 is modeled by the properties of its estimates: each estimate is $\eta$ times the
+  previous one, increased by factors $\tau$ only from below $\tau L$, which is what its loop and
+  Fact 2.1 give. Theorem 2.2 is stated with an arbitrary $n_0$ with $\eta^{n_0K}M_0 \le \tau L$, a
+  transient bound for every $n$, and the indices that Lemma 1.3 gives for the shifted sequence; the
+  counts of function and gradient evaluations are not formalized.
 :::
 
 ## Coverage
 
 This entry covers Lemmas 1.1 to 1.4, Fact 1.2 without joint convexity, Examples 1.1 and 1.2, Lemma
-2.1, Corollary 2.2, Lemmas 3.1 and 3.2 and Theorem 3.1. Not covered yet are the adaptive Algorithm 2
-itself with Theorem 2.2, Remark 2.1 and Corollary 2.1 (the counts of function, gradient and oracle
-evaluations), the convergence of a subsequence to a stationary point in Theorem 3.1, and the
-experiments.
+2.1, Remark 2.1, Theorem 2.2, Corollary 2.2, Lemmas 3.1 and 3.2 and Theorem 3.1. Not covered are the
+counts of function, gradient and oracle evaluations (in Theorem 2.2 and Corollary 2.1), the
+convergence of a subsequence to a stationary point in Theorem 3.1, and the experiments.
 
 ## The formal statements at a glance
 
