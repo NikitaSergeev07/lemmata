@@ -1,0 +1,66 @@
+schema_version: 1
+id: frank-wolfe-dual-prices
+lean_namespace: Lemmata.FWDualPrices
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2101.02087"
+note: >-
+  Formalizes the certificate property of dual prices (2.1), the identity (2.2) of the Frank–Wolfe
+  gap and the complementarity gap, and Observation 2.1 with (2.3) to (2.5) of @braun2021dual.
+abstract: >-
+  Over a polyhedron $P = \{z : Az \le b\}$ the linear minimization oracle of a Frank–Wolfe algorithm
+  is a linear program, and solvers certify a minimizer $v$ of $\nabla f(x) z$ with dual prices
+  $\lambda \ge 0$, $\nabla f(x) = -\lambda A$ and $\nabla f(x) v = -\lambda b$. Dual prices certify
+  optimality, the condition on the value is complementary slackness, and the Frank–Wolfe gap at $x$
+  is the complementarity gap $\lambda(b - Ax)$. For a smooth convex objective and an approximately
+  optimal point $x$, dual prices keep their meaning from linear programming as the rate of change of
+  the optimal value under a change of $b$ to $b'$: if $\lambda$ are dual prices for Frank–Wolfe
+  vertices $v$ and $v'$ of both problems and $x' = x - v + v'$ is feasible, the optimal value over
+  the new polyhedron lies between $f(x) - \nabla f(x)(x - v) + \lambda(b - b')$ and $f(x) +
+  \lambda(b - b') + L\|v' - v\|^2/2$. The errors are the Frank–Wolfe gap at $x$, which vanishes at
+  optimal solutions, and the nonlinearity of $f$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.FWDualPrices.poly
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-dual-prices-poly
+  - name: Lemmata.FWDualPrices.IsFWVertex
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-dual-prices-fw-vertex
+  - name: Lemmata.FWDualPrices.IsDualPrice
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-dual-prices-dual-price
+  - name: Lemmata.FWDualPrices.dual_certificate
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-dual-prices-certificate
+  - name: Lemmata.FWDualPrices.gap_complementarity
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-dual-prices-gap
+  - name: Lemmata.FWDualPrices.dual_price_sensitivity
+    kind: theorem
+    page: index.md
+    label: obs-frank-wolfe-dual-prices-sensitivity
+  - name: Lemmata.FWDualPrices.translate_feasible
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-dual-prices-translate

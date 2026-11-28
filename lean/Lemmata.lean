@@ -389,6 +389,9 @@ public import Lemmata.FWCurvatureLB.ThreeTrack
 public import Lemmata.FWCurvatureLB.Track
 public import Lemmata.FWCurvatureLB.Tracking
 public import Lemmata.FWCurvatureLB.UC
+public import Lemmata.FWDualPrices.Main
+public import Lemmata.FWDualPrices.Proof
+public import Lemmata.FWDualPrices.Statement
 public import Lemmata.FWLogAdaptive.Main
 public import Lemmata.FWLogAdaptive.Product
 public import Lemmata.FWLogAdaptive.Rates
