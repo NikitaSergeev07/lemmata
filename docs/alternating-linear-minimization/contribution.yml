@@ -1,0 +1,101 @@
+schema_version: 1
+id: alternating-linear-minimization
+lean_namespace: Lemmata.AltLinMin
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2212.02933"
+note: >-
+  Formalizes Proposition 2.1 with the inequalities (2.1) and (2.2), Proposition 4.1 and Corollaries
+  4.3 and 4.4 for the agnostic step-size rule, Observation 4.6 and Remark 4.7 of
+  @braun2022alternating.
+abstract: >-
+  Von Neumann's alternating projections find a point in the intersection of two convex sets $P$ and
+  $Q$, or two points of minimal distance, by projecting alternately onto $P$ and $Q$. Projections
+  onto convex sets are firmly nonexpansive, so the deviations of the half-steps from the distance
+  vector are bounded by a telescoping sum, which gives the rate $\operatorname{dist}(y_0,
+  Q_{\min})^2/T$ and, for compact sets, convergence of the iterates to a pair of minimal distance.
+  Alternating linear minimizations replace each projection by one Frank–Wolfe step for $\|x - y\|^2$
+  in one block and need only linear minimization oracles. One round satisfies the recursion of
+  Frank–Wolfe with curvature $(D_P + D_Q)^2$, so with step sizes $2/(t+2)$ the iterates satisfy
+  $\|x_t - y_t\|^2 \le \operatorname{dist}(P, Q)^2 + 4(D_P + D_Q)^2/(t + 2)$, and some iterate up to
+  $T$ has dual gap at most $6.75(D_P + D_Q)^2/(T + 2)$. The iterates certify disjointness, by the
+  primal bound or by a separating hyperplane, and for polytopes a pair of iterates at distance below
+  an explicit threshold yields an exact point of $P \cap Q$ by linear programming over the vertices
+  returned by the oracles.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.AltLinMin.IsPOCSRun
+    kind: definition
+    page: index.md
+    label: def-alternating-linear-minimization-pocs
+  - name: Lemmata.AltLinMin.IsMinPair
+    kind: definition
+    page: index.md
+    label: def-alternating-linear-minimization-min-pair
+  - name: Lemmata.AltLinMin.projection_inequality
+    kind: theorem
+    page: index.md
+    label: lem-alternating-linear-minimization-projection
+  - name: Lemmata.AltLinMin.distance_vector
+    kind: theorem
+    page: index.md
+    label: lem-alternating-linear-minimization-distance-vector
+  - name: Lemmata.AltLinMin.pocs_rate
+    kind: theorem
+    page: index.md
+    label: prop-alternating-linear-minimization-pocs-rate
+  - name: Lemmata.AltLinMin.pocs_convergence
+    kind: theorem
+    page: index.md
+    label: prop-alternating-linear-minimization-pocs-convergence
+  - name: Lemmata.AltLinMin.pocs_intersect
+    kind: theorem
+    page: index.md
+    label: prop-alternating-linear-minimization-pocs-intersect
+  - name: Lemmata.AltLinMin.IsALMRun
+    kind: definition
+    page: index.md
+    label: def-alternating-linear-minimization-alm
+  - name: Lemmata.AltLinMin.one_round
+    kind: theorem
+    page: index.md
+    label: lem-alternating-linear-minimization-one-round
+  - name: Lemmata.AltLinMin.alm_rate
+    kind: theorem
+    page: index.md
+    label: prop-alternating-linear-minimization-rate
+  - name: Lemmata.AltLinMin.alm_gap_rate
+    kind: theorem
+    page: index.md
+    label: prop-alternating-linear-minimization-gap
+  - name: Lemmata.AltLinMin.certify_disjoint
+    kind: theorem
+    page: index.md
+    label: cor-alternating-linear-minimization-disjoint
+  - name: Lemmata.AltLinMin.certify_separation
+    kind: theorem
+    page: index.md
+    label: cor-alternating-linear-minimization-separation
+  - name: Lemmata.AltLinMin.vertex_separation
+    kind: theorem
+    page: index.md
+    label: obs-alternating-linear-minimization-vertex
+  - name: Lemmata.AltLinMin.exact_recovery
+    kind: theorem
+    page: index.md
+    label: rem-alternating-linear-minimization-recovery
