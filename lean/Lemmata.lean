@@ -32,7 +32,10 @@ public import Lemmata.BlockFW.Examples
 public import Lemmata.BlockFW.Gap
 public import Lemmata.BlockFW.Huber
 public import Lemmata.BlockFW.Main
+public import Lemmata.BlockFW.Rates
 public import Lemmata.BlockFW.Statement
+public import Lemmata.BlockFW.Step
+public import Lemmata.BlockFW.Window
 public import Lemmata.C19IsotropicSymbol.Main
 public import Lemmata.C19IsotropicSymbol.Statement
 public import Lemmata.CGBasics.Approx

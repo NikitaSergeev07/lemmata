@@ -49,6 +49,24 @@ def IsBCFWRun (C : ∀ i, Set (E i)) (grad : PiLp 2 E → PiLp 2 E) (I : ℕ →
       γ t i ∈ Set.Icc (0 : ℝ) 1 ∧ x (t + 1) i = x t i + γ t i • (v t i - x t i)) ∧
     (i ∉ I t → x (t + 1) i = x t i)
 
+/-- **Assumption 1.1** (block-iterative activation): every block is active at least once in every
+`K` consecutive iterations. -/
+def IsKActivated (I : ℕ → Finset ι) (K : ℕ) : Prop := ∀ t i, ∃ k < K, i ∈ I (t + k)
+
+/-- A run of BCFW with the short steps `γ_t^i = min{1, G_i(x_t)/(M_{t+1}‖x_t^i - v_t^i‖²)}` for the
+smoothness estimates `M_{t+1}` (Algorithms 2 and 3). -/
+def IsShortRun (C : ∀ i, Set (E i)) (grad : PiLp 2 E → PiLp 2 E) (I : ℕ → Finset ι)
+    (M : ℕ → ℝ) (x v : ℕ → PiLp 2 E) : Prop :=
+  IsBCFWRun C grad I x v
+    (fun t i => min 1 (⟪grad (x t) i, x t i - v t i⟫_ℝ / (M (t + 1) * ‖x t i - v t i‖ ^ 2)))
+
+/-- The extra gaps `A_t = ∑_{k=1}^{K-1} G_{I_{t+k-1} ∩ (I_{t+k} ∪ ⋯ ∪ I_{t+K-1})}(x_{t+k})` of the
+blocks that are active more than once in the window `t, …, t + K - 1`. -/
+noncomputable def extraGap [DecidableEq ι] (C : ∀ i, Set (E i)) (grad : PiLp 2 E → PiLp 2 E)
+    (I : ℕ → Finset ι) (K : ℕ) (x : ℕ → PiLp 2 E) (t : ℕ) : ℝ :=
+  ∑ k ∈ Finset.Ico 1 K, partialGap C (grad (x (t + k))) (x (t + k))
+    (I (t + k - 1) ∩ (Finset.range (K - k)).biUnion fun j => I (t + k + j))
+
 end Defs
 
 /-- The perspective of the Huber loss: `ρ(x, b) = |x| - b/2` if `|x| ≥ b`, and `x²/(2b)`
@@ -117,5 +135,98 @@ def ComponentwiseFails : Prop :=
         exF (x t + s • WithLp.toLp 2 (Pi.single i (v t i - x t i)))) ∧
     (∀ t i, γ t i = min 1 (exGrad (x t) i * (x t i - v t i) / (2 * (x t i - v t i) ^ 2))) ∧
     (∀ t, exF (x t) = 4) ∧ exF 0 = 0 ∧ (0 : EuclideanSpace ℝ (Fin 2)) ∈ prodSet exC
+
+/-- **Lemma 3.1** (descent with short steps). Let the blocks be convex, `f` have the gradient
+`grad` on `C`, `L`-Lipschitz there with `L > 0`. Every run of BCFW with the short steps for
+`M_{t+1} = L` satisfies `f(x_t) - f(x_{t+1}) ≥ ⟪∇f(x_t), x_t - x_{t+1}⟫/2 ≥ L‖x_t - x_{t+1}‖²/2`. -/
+def ShortStepDescent : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (L : ℝ) (I : ℕ → Finset ι)
+    (x v : ℕ → PiLp 2 E), (∀ i, Convex ℝ (C i)) → 0 < L →
+    (∀ y ∈ prodSet C, HasGradientAt f (grad y) y) →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖grad y - grad z‖ ≤ L * ‖y - z‖) →
+    IsShortRun C grad I (fun _ => L) x v → ∀ t,
+      L / 2 * ‖x t - x (t + 1)‖ ^ 2 ≤ ⟪grad (x t), x t - x (t + 1)⟫_ℝ / 2 ∧
+      ⟪grad (x t), x t - x (t + 1)⟫_ℝ / 2 ≤ f (x t) - f (x (t + 1))
+
+/-- **Lemma 3.2** (progress over a window). In addition, let the blocks be compact and nonempty
+with `‖y - z‖ ≤ D` on `C`, and let Assumption 1.1 hold. Then
+`f(x_t) - f(x_{t+K}) ≥ ρ(G_I(x_t) + A_t, K L D²)/2`. -/
+def BatchProgress : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (L D : ℝ) (K : ℕ) (I : ℕ → Finset ι)
+    (x v : ℕ → PiLp 2 E), (∀ i, Convex ℝ (C i)) → (∀ i, IsCompact (C i)) →
+    (∀ i, (C i).Nonempty) → 0 < L → (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖y - z‖ ≤ D) →
+    (∀ y ∈ prodSet C, HasGradientAt f (grad y) y) →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖grad y - grad z‖ ≤ L * ‖y - z‖) →
+    IsKActivated I K → IsShortRun C grad I (fun _ => L) x v → ∀ t,
+      huber (partialGap C (grad (x t)) (x t) Finset.univ + extraGap C grad I K x t)
+        (K * L * D ^ 2) / 2 ≤ f (x t) - f (x (t + K))
+
+/-- **Theorem 3.1** (nonconvex convergence). In the setting of Lemma 3.2, with `K ≥ 1`, `D > 0` and
+`f ≥ f_low` on `C`, set `H_0 = f(x_0) - f_low`. Then for every `n ≥ 1`
+`(1/n) ∑_{p<n} (G_I(x_{pK}) + A_{pK})` is at most `2H_0/n + KLD²/2`, and at most
+`2D √(H_0 K L/n)` when `n KLD² ≥ 4H_0`. -/
+def NonconvexRate : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (L D flow : ℝ) (K : ℕ)
+    (I : ℕ → Finset ι) (x v : ℕ → PiLp 2 E), (∀ i, Convex ℝ (C i)) → (∀ i, IsCompact (C i)) →
+    (∀ i, (C i).Nonempty) → 0 < L → 0 < D → 1 ≤ K →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖y - z‖ ≤ D) →
+    (∀ y ∈ prodSet C, HasGradientAt f (grad y) y) →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖grad y - grad z‖ ≤ L * ‖y - z‖) →
+    (∀ y ∈ prodSet C, flow ≤ f y) →
+    IsKActivated I K → IsShortRun C grad I (fun _ => L) x v → ∀ n : ℕ, 1 ≤ n →
+      (∑ p ∈ Finset.range n, (partialGap C (grad (x (p * K))) (x (p * K)) Finset.univ +
+          extraGap C grad I K x (p * K))) / n ≤
+        2 * (f (x 0) - flow) / n + K * L * D ^ 2 / 2 ∧
+      (4 * (f (x 0) - flow) ≤ n * K * L * D ^ 2 →
+        (∑ p ∈ Finset.range n, (partialGap C (grad (x (p * K))) (x (p * K)) Finset.univ +
+          extraGap C grad I K x (p * K))) / n ≤ 2 * D * Real.sqrt ((f (x 0) - flow) * K * L / n))
+
+/-- **Lemma 2.1** (progress for convex objectives). Let the blocks be convex and compact with
+`‖y - z‖ ≤ D` on `C`, `f` convex on `C` with gradient `grad` there and minimizer `x⋆ ∈ C`, let
+Assumption 1.1 hold, and let a run of BCFW with short steps for estimates `M_t > 0` satisfy the
+condition of Fact 2.1, `f(x_t) - f(x_{t+1}) - ⟪∇f(x_{t+1}), x_t - x_{t+1}⟫ ≥
+‖∇f(x_t) - ∇f(x_{t+1})‖²/(2M_{t+1})`, as the adaptive Algorithm 2 ensures. Then `f(x_t)` decreases
+and `f(x_t) - f(x_{t+K}) ≥ ρ(f(x_t) - f(x⋆) + A_t, ∑_{k=1}^K M_{t+k} D²)`. -/
+def ConvexProgress : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (D : ℝ) (K : ℕ) (I : ℕ → Finset ι)
+    (M : ℕ → ℝ) (x v : ℕ → PiLp 2 E) (xstar : PiLp 2 E), (∀ i, Convex ℝ (C i)) →
+    (∀ i, IsCompact (C i)) → (∀ i, (C i).Nonempty) →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖y - z‖ ≤ D) → ConvexOn ℝ (prodSet C) f →
+    (∀ y ∈ prodSet C, HasGradientAt f (grad y) y) →
+    xstar ∈ prodSet C → (∀ y ∈ prodSet C, f xstar ≤ f y) → (∀ t, 0 < M t) → IsKActivated I K →
+    IsShortRun C grad I M x v →
+    (∀ t, ‖grad (x t) - grad (x (t + 1))‖ ^ 2 / (2 * M (t + 1)) ≤
+      f (x t) - f (x (t + 1)) - ⟪grad (x (t + 1)), x t - x (t + 1)⟫_ℝ) →
+      (∀ t, f (x (t + 1)) ≤ f (x t)) ∧ ∀ t,
+        huber (f (x t) - f xstar + extraGap C grad I K x t)
+          (∑ k ∈ Finset.range K, M (t + k + 1) * D ^ 2) ≤ f (x t) - f (x (t + K))
+
+/-- **Corollary 2.2** (short steps for convex objectives). Let `f` be convex on the whole space with
+an `L`-Lipschitz gradient `grad`, `L > 0`, and `x⋆ ∈ C` a minimizer of `f` on `C`. In the setting of
+Lemma 3.2, `h_n = f(x_{nK}) - f(x⋆)` satisfies `h_1 ≤ KLD²/2 - A_0` and, for `n ≥ 2`,
+`h_n ≤ 2KLD²/(n - 1 + 2KLD²/h_1 + ∑_{p=1}^{n-1} (2A_{pK}/h_1 + (A_{pK}/h_1)²))`. -/
+def ShortStepConvexRate : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {E : ι → Type v} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, InnerProductSpace ℝ (E i)] [∀ i, CompleteSpace (E i)] (C : ∀ i, Set (E i))
+    (f : PiLp 2 E → ℝ) (grad : PiLp 2 E → PiLp 2 E) (L D : ℝ) (K : ℕ) (I : ℕ → Finset ι)
+    (x v : ℕ → PiLp 2 E) (xstar : PiLp 2 E), (∀ i, Convex ℝ (C i)) →
+    (∀ i, IsCompact (C i)) → (∀ i, (C i).Nonempty) → 0 < L → 0 < D → 1 ≤ K →
+    (∀ y ∈ prodSet C, ∀ z ∈ prodSet C, ‖y - z‖ ≤ D) → ConvexOn ℝ Set.univ f →
+    (∀ y, HasGradientAt f (grad y) y) → (∀ y z, ‖grad y - grad z‖ ≤ L * ‖y - z‖) →
+    xstar ∈ prodSet C → (∀ y ∈ prodSet C, f xstar ≤ f y) → IsKActivated I K →
+    IsShortRun C grad I (fun _ => L) x v →
+      f (x K) - f xstar ≤ K * L * D ^ 2 / 2 - extraGap C grad I K x 0 ∧
+      ∀ n : ℕ, 2 ≤ n → f (x (n * K)) - f xstar ≤ 2 * (K * L * D ^ 2) /
+        ((n : ℝ) - 1 + 2 * (K * L * D ^ 2) / (f (x K) - f xstar) +
+          ∑ p ∈ Finset.Ico 1 n, (2 * extraGap C grad I K x (p * K) / (f (x K) - f xstar) +
+            (extraGap C grad I K x (p * K) / (f (x K) - f xstar)) ^ 2))
 
 end Lemmata.BlockFW
