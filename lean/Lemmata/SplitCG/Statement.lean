@@ -3,6 +3,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Lemmata.FrankWolfe.Defs
 
 @[expose] public section
 
@@ -210,5 +214,128 @@ def DiameterBounds : Prop :=
     (⋂ i, C i).Nonempty → (∀ i, ∀ a ∈ C i, ∀ b ∈ C i, ‖a - b‖ ≤ R i) →
     x ∈ Set.pi Set.univ C → y ∈ Set.pi Set.univ C →
       diagDistSq ω x ≤ ∑ i, ω i * R i ^ 2 ∧ wnormSq ω (fun i => x i - y i) ≤ ∑ i, ω i * R i ^ 2
+
+section Algorithm
+
+variable {ι : Type*} [Fintype ι] {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+
+/-- The `i`-th block `∇f(Ax) + λ(x^i - Ax)` of the gradient of `F_λ` in the weighted product. -/
+def penGrad (ω : ι → ℝ) (grad : H → H) (lam : ℝ) (x : ι → H) (i : ι) : H :=
+  grad (avg ω x) + lam • (x i - avg ω x)
+
+/-- Runs of the split conditional gradient algorithm (Algorithm 2.1) with penalty parameters
+`λ_t` and step sizes `γ_t`: in every iteration, `v_t^i` minimizes `⟪∇F_{λ_t}(x_t)^i, ·⟫` over
+`C_i` (one oracle call per set) and `x_{t+1}^i = x_t^i + γ_t (v_t^i - x_t^i)`. -/
+def IsSCGRun (ω : ι → ℝ) (C : ι → Set H) (grad : H → H) (lam gam : ℕ → ℝ)
+    (x v : ℕ → ι → H) : Prop :=
+  x 0 ∈ Set.pi Set.univ C ∧ ∀ t i, v t i ∈ C i ∧
+    (∀ z ∈ C i, ⟪penGrad ω grad (lam t) (x t) i, v t i⟫_ℝ ≤
+      ⟪penGrad ω grad (lam t) (x t) i, z⟫_ℝ) ∧
+    x (t + 1) i = x t i + gam t • (v t i - x t i)
+
+/-- The Frank–Wolfe gap `⟪∇F_λ(x), x - v⟫` of the penalized problem at `x`, evaluated at `v`; at an
+oracle answer it is the gap over the product. -/
+noncomputable def scgGap (ω : ι → ℝ) (grad : H → H) (lam : ℝ) (x v : ι → H) : ℝ :=
+  ∑ i, ω i * ⟪penGrad ω grad lam x i, x i - v i⟫_ℝ
+
+/-- The standing assumptions of Section 3: weights; nonempty intersection of compact convex sets
+`C_i` of diameter at most `R_i`; and `f` with gradient `grad` and `L`-smooth (the quadratic upper
+bound) on the Minkowski combination `∑_i ω_i C_i`. -/
+def IsSplitSetting [CompleteSpace H] (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ)
+    (grad : H → H) (L : ℝ) : Prop :=
+  IsWeights ω ∧ (∀ i, Convex ℝ (C i) ∧ IsCompact (C i)) ∧ (⋂ i, C i).Nonempty ∧
+    (∀ i, ∀ a ∈ C i, ∀ b ∈ C i, ‖a - b‖ ≤ R i) ∧ 0 ≤ L ∧
+    (∀ y ∈ minkowski ω C, HasGradientAt f (grad y) y) ∧
+    Lemmata.FrankWolfe.IsSmoothOn (minkowski ω C) f L
+
+end Algorithm
+
+/-- **Smoothness of the penalized function** (after (2.6)). On the product, `F_λ` satisfies the
+quadratic upper bound with constant `L + λ` in the weighted norm, with gradient blocks
+`∇f(Ax) + λ(x^i - Ax)`; if `f` is convex on `∑_i ω_i C_i`, then so is `F_λ` on the product. -/
+def PenalizedSmooth : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ) (grad : H → H) (L lam : ℝ)
+    (x y : ι → H), IsSplitSetting ω C R f grad L → 0 ≤ lam → x ∈ Set.pi Set.univ C →
+    y ∈ Set.pi Set.univ C →
+      penalized ω f lam y ≤ penalized ω f lam x +
+        ∑ i, ω i * ⟪penGrad ω grad lam x i, y i - x i⟫_ℝ +
+          (L + lam) / 2 * wnormSq ω (fun i => y i - x i) ∧
+      (ConvexOn ℝ (minkowski ω C) f → penalized ω f lam x +
+        ∑ i, ω i * ⟪penGrad ω grad lam x i, y i - x i⟫_ℝ ≤ penalized ω f lam y)
+
+/-- **Lemma 3.2.** For convex `f`, nondecreasing penalty parameters, step sizes in `[0, 1]` and
+minimizers `x⋆_t` of `F_{λ_t}` over the product, the gaps `H_t = F_{λ_t}(x_t) - F_{λ_t}(x⋆_t)`
+satisfy `H_{t+1} ≤ (1 - γ_t) H_t + (λ_{t+1} - λ_t) R/2 + γ_t² (λ_t + L) R/2` with
+`R = ∑_i ω_i R_i²`. -/
+def ConvexRecursion : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ) (grad : H → H) (L : ℝ)
+    (lam gam : ℕ → ℝ) (x v xs : ℕ → ι → H), IsSplitSetting ω C R f grad L →
+    ConvexOn ℝ (minkowski ω C) f → (∀ t, 0 ≤ lam t) → Monotone lam →
+    (∀ t, gam t ∈ Set.Icc (0 : ℝ) 1) → IsSCGRun ω C grad lam gam x v →
+    (∀ t, xs t ∈ Set.pi Set.univ C ∧
+      ∀ y ∈ Set.pi Set.univ C, penalized ω f (lam t) (xs t) ≤ penalized ω f (lam t) y) →
+    ∀ t, penalized ω f (lam (t + 1)) (x (t + 1)) - penalized ω f (lam (t + 1)) (xs (t + 1)) ≤
+      (1 - gam t) * (penalized ω f (lam t) (x t) - penalized ω f (lam t) (xs t)) +
+        (lam (t + 1) - lam t) / 2 * ∑ i, ω i * R i ^ 2 +
+        gam t ^ 2 * (lam t + L) / 2 * ∑ i, ω i * R i ^ 2
+
+/-- **Theorem 3.3** (corrected). For convex `f`, step sizes `γ_t = 2/(√t + 2)` and penalty
+parameters `λ_{t+1} = λ_t + λ_0 (√t + 2)^{-2}` with `λ_0 > 0`, for every `t ≥ 1`
+`0 ≤ H_t ≤ 2R((λ_0(2 ln(√t + 2) + 1/4) + L)/(√t + 2) + 4λ_0/(√t + 2)²)`. Moreover
+`F_{λ_t}(x_t)` converges to the optimal value of the splitting problem, `dist²_D(x_t) → 0`, and the
+average of every limit of a subsequence of the iterates solves the splitting problem. -/
+def ConvexRate : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ) (grad : H → H) (L lam0 : ℝ)
+    (lam : ℕ → ℝ) (x v xs : ℕ → ι → H) (xhat : H), IsSplitSetting ω C R f grad L →
+    ConvexOn ℝ (minkowski ω C) f → 0 < lam0 → lam 0 = lam0 →
+    (∀ t : ℕ, lam (t + 1) = lam t + lam0 / (Real.sqrt t + 2) ^ 2) →
+    IsSCGRun ω C grad lam (fun t => 2 / (Real.sqrt t + 2)) x v →
+    (∀ t, xs t ∈ Set.pi Set.univ C ∧
+      ∀ y ∈ Set.pi Set.univ C, penalized ω f (lam t) (xs t) ≤ penalized ω f (lam t) y) →
+    xhat ∈ ⋂ i, C i → (∀ y ∈ ⋂ i, C i, f xhat ≤ f y) →
+      (∀ t : ℕ, 1 ≤ t →
+        0 ≤ penalized ω f (lam t) (x t) - penalized ω f (lam t) (xs t) ∧
+        penalized ω f (lam t) (x t) - penalized ω f (lam t) (xs t) ≤
+          2 * (∑ i, ω i * R i ^ 2) * ((lam0 * (2 * Real.log (Real.sqrt t + 2) + 1 / 4) + L) /
+            (Real.sqrt t + 2) + 4 * lam0 / (Real.sqrt t + 2) ^ 2)) ∧
+      Tendsto (fun t => penalized ω f (lam t) (x t)) atTop (𝓝 (f xhat)) ∧
+      Tendsto (fun t => diagDistSq ω (x t)) atTop (𝓝 0) ∧
+      ∀ (xbar : ι → H) (φ : ℕ → ℕ), StrictMono φ → Tendsto (x ∘ φ) atTop (𝓝 xbar) →
+        avg ω xbar ∈ ⋂ i, C i ∧ f (avg ω xbar) = f xhat
+
+/-- **Theorem 3.3 fails at `t = 0`.** With one set `C = [0, 1] ⊂ ℝ`, `f(s) = 10s`, `L = λ_0 = 1`
+and the starting point `x_0 = 1`, the gap `H_0 = 10` exceeds the bound
+`2((2 ln 2 + 1/4 + 1)/2 + 1) ≈ 4.64` claimed for `t = 0`. -/
+def ConvexRateFailsAtZero : Prop :=
+  ∃ (C : Fin 1 → Set ℝ) (R : Fin 1 → ℝ) (f : ℝ → ℝ) (grad : ℝ → ℝ) (L lam0 : ℝ)
+    (x0 xs0 : Fin 1 → ℝ),
+    IsSplitSetting (fun _ => 1) C R f grad L ∧ ConvexOn ℝ (minkowski (fun _ => 1) C) f ∧
+    0 < lam0 ∧ x0 ∈ Set.pi Set.univ C ∧ xs0 ∈ Set.pi Set.univ C ∧
+    (∀ y ∈ Set.pi Set.univ C,
+      penalized (fun _ => 1) f lam0 xs0 ≤ penalized (fun _ => 1) f lam0 y) ∧
+    2 * (∑ i, R i ^ 2) * ((lam0 * (2 * Real.log (Real.sqrt 0 + 2) + 1 / 4) + L) /
+        (Real.sqrt 0 + 2) + 4 * lam0 / (Real.sqrt 0 + 2) ^ 2) <
+      penalized (fun _ => 1) f lam0 x0 - penalized (fun _ => 1) f lam0 xs0
+
+/-- **Lemma 3.5.** Let `x` lie in the product, `λ ≥ 0`, and let `w` be an oracle answer for
+`∇F_λ(x)` (componentwise linear minimizers). For every `v ∈ ⋂_i C_i`, the gap at the diagonal point
+`(v, …, v)` is `⟪∇f(Ax), Ax - v⟫ + λ dist²_D(x)`; it is at most the Frank–Wolfe gap at `w` and at
+least `-‖∇f(Ax)‖ ∑_i ω_i R_i`. -/
+def GapBound : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (grad : H → H) (lam : ℝ) (x w : ι → H),
+    IsWeights ω → (∀ i, ∀ a ∈ C i, ∀ b ∈ C i, ‖a - b‖ ≤ R i) → 0 ≤ lam →
+    x ∈ Set.pi Set.univ C →
+    (∀ i, w i ∈ C i ∧ ∀ z ∈ C i, ⟪penGrad ω grad lam x i, w i⟫_ℝ ≤ ⟪penGrad ω grad lam x i, z⟫_ℝ) →
+    ∀ v ∈ ⋂ i, C i,
+      scgGap ω grad lam x (fun _ => v) = ⟪grad (avg ω x), avg ω x - v⟫_ℝ + lam * diagDistSq ω x ∧
+      scgGap ω grad lam x (fun _ => v) ≤ scgGap ω grad lam x w ∧
+      -(‖grad (avg ω x)‖ * ∑ i, ω i * R i) ≤ scgGap ω grad lam x (fun _ => v)
 
 end Lemmata.SplitCG

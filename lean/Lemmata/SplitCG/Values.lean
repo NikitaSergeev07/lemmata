@@ -168,14 +168,20 @@ theorem penalty_limit : PenaltyLimit.{u, v} := by
     refine (hlam.atTop_mul_pos (by positivity) hc).congr fun t => ?_
     ring
 
-theorem value_convergence : ValueConvergence.{u, v} := by
-  intro ι _ H _ _ ω C f lam xs xhat hω hC hf hlam0 hlam hxs hxhat hopt
+/-- Proposition 2.15 for `f` continuous on the Minkowski combination. -/
+theorem value_convergence_on {ω : ι → ℝ} {C : ι → Set H} {f : H → ℝ} {lam : ℕ → ℝ}
+    {xs : ℕ → ι → H} {xhat : H} (hω : IsWeights ω) (hC : ∀ i, IsCompact (C i))
+    (hf : ContinuousOn f (minkowski ω C)) (hlam0 : ∀ t, 0 ≤ lam t) (hlam : Tendsto lam atTop atTop)
+    (hxs : ∀ t, xs t ∈ Set.pi Set.univ C ∧
+      ∀ y ∈ Set.pi Set.univ C, penalized ω f (lam t) (xs t) ≤ penalized ω f (lam t) y)
+    (hxhat : xhat ∈ ⋂ i, C i) (hopt : ∀ y ∈ ⋂ i, C i, f xhat ≤ f y) :
+    Tendsto (fun t => penalized ω f (lam t) (xs t)) atTop (𝓝 (f xhat)) := by
   have hcpt : IsCompact (Set.pi Set.univ C) := isCompact_univ_pi hC
   have hupper : ∀ t, penalized ω f (lam t) (xs t) ≤ f xhat := fun t => by
     have := (hxs t).2 (fun _ => xhat) fun i _ => Set.mem_iInter.1 hxhat i
     rwa [penalized_const hω] at this
   -- a lower bound for `f ∘ A` on the product
-  obtain ⟨m, hm⟩ := (hcpt.image (continuous_avg ω)).bddBelow_image hf.continuousOn
+  obtain ⟨m, hm⟩ := (hcpt.image (continuous_avg ω)).bddBelow_image hf
   have hfm : ∀ y ∈ Set.pi Set.univ C, m ≤ f (avg ω y) := fun y hy => hm ⟨_, ⟨y, hy, rfl⟩, rfl⟩
   rw [tendsto_order]
   refine ⟨fun a ha => ?_, fun a ha => Eventually.of_forall fun t => (hupper t).trans_lt ha⟩
@@ -205,13 +211,19 @@ theorem value_convergence : ValueConvergence.{u, v} := by
     rw [avg_of_diag hω hdiag i]; exact hxbar i (Set.mem_univ i)
   -- continuity of `f` contradicts the level `a`
   have hf' : Tendsto (fun k => f (avg ω (xs (χ k)))) atTop (𝓝 (f (avg ω xbar))) :=
-    ((hf.comp (continuous_avg ω)).tendsto xbar).comp hconv
+    (hf (avg ω xbar) ⟨xbar, hxbar, rfl⟩).tendsto.comp (tendsto_nhdsWithin_iff.2
+      ⟨((continuous_avg ω).tendsto xbar).comp hconv,
+        Eventually.of_forall fun k => ⟨_, (hxs (χ k)).1, rfl⟩⟩)
   have hlev : f (avg ω xbar) ≤ a := by
     refine le_of_tendsto' hf' fun k => ?_
     calc f (avg ω (xs (χ k))) ≤ penalized ω f (lam (χ k)) (xs (χ k)) :=
           le_penalized hω f (hlam0 _) _
       _ ≤ a := hφa (ψ k)
   linarith [hopt _ hmem]
+
+theorem value_convergence : ValueConvergence.{u, v} := by
+  intro ι _ H _ _ ω C f lam xs xhat hω hC hf hlam0 hlam hxs hxhat hopt
+  exact value_convergence_on hω hC hf.continuousOn hlam0 hlam hxs hxhat hopt
 
 end Proof
 

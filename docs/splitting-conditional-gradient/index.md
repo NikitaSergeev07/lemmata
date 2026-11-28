@@ -13,8 +13,8 @@ Woodstock and Sebastian Pokutta [@woodstock2023splitting]: the product-space ref
 the split conditional gradient algorithm (Proposition 2.1, Fact 2.2, equation (1.6)), the penalties
 measuring feasibility (Proposition 2.6, Corollary 2.7, Remark 2.8), the behaviour of the penalized
 problems as the penalty parameter grows (Lemma 1.3, Lemma 2.10, Propositions 2.11, 2.14 and 2.15,
-Corollary 2.12, Example 2.13), and the diameter bounds of Lemma 3.1; numbers refer to the arXiv
-version.
+Corollary 2.12, Example 2.13), and the convergence of the algorithm for convex objectives (Lemmas
+3.1, 3.2 and 3.5, Theorem 3.3, corrected); numbers refer to the arXiv version.
 :::
 
 The problem is to minimize a smooth function $f$ over an intersection $\bigcap_{i \in I} C_i$ of
@@ -279,6 +279,156 @@ $$
 
 For the first bound, apply the parallel-axis identity with a point $z$ of the intersection.
 
+## Convergence of the algorithm
+
+From now on $H$ is a Hilbert space, the sets $C_i$ are compact and convex with diameters at most
+$R_i$ and a nonempty intersection, and $f$ is $L$-smooth on the Minkowski combination, which is
+where the algorithm evaluates it. Write $R = \sum_{i \in I} \omega_i R_i^2$.
+
+```{prf:definition} Standing assumptions
+:label: def-splitting-conditional-gradient-setting
+:nonumber:
+
+Weights $\omega$; compact convex sets $C_i$ of diameter at most $R_i$ with a nonempty intersection;
+$L \ge 0$; and $f$ with gradient $\nabla f$ on $\sum_{i \in I} \omega_i C_i$ satisfying
+$f(y) \le f(x) + \langle \nabla f(x), y - x \rangle + \frac{L}{2}\|y - x\|^2$ there.
+```
+
+```{prf:definition} Gradient of the penalized function
+:label: def-splitting-conditional-gradient-gradient
+:nonumber:
+
+The blocks of the gradient of $F_\lambda$ in the weighted product are
+$\nabla F_\lambda(x)^i = \nabla f(Ax) + \lambda (x^i - Ax)$.
+```
+
+```{prf:definition} Split conditional gradient algorithm
+:label: def-splitting-conditional-gradient-algorithm
+:nonumber:
+
+A run of Algorithm 2.1 with penalty parameters $\lambda_t$ and step sizes $\gamma_t$ starts in the
+product and, in every iteration, lets $v_t^i$ minimize
+$\langle \nabla F_{\lambda_t}(x_t)^i, \cdot \rangle$ over $C_i$ (one oracle call per set) and sets
+$x_{t+1}^i = x_t^i + \gamma_t (v_t^i - x_t^i)$.
+```
+
+```{prf:definition} Frank–Wolfe gap of the penalized problem
+:label: def-splitting-conditional-gradient-gap
+:nonumber:
+
+The gap at $x$ evaluated at $v$ is
+$\sum_{i \in I} \omega_i \langle \nabla F_\lambda(x)^i, x^i - v^i \rangle$; at an oracle answer it
+is the Frank–Wolfe gap of $F_\lambda$ over the product.
+```
+
+```{prf:lemma} The penalized function is smooth
+:label: lem-splitting-conditional-gradient-smooth
+:nonumber:
+
+For $\lambda \ge 0$ and $x, y$ in the product, in the weighted norm,
+
+$$
+F_\lambda(y) \le F_\lambda(x) + \langle \nabla F_\lambda(x), y - x \rangle
+  + \frac{L+\lambda}{2} \|y - x\|^2 ;
+$$
+
+if $f$ is convex on $\sum_{i \in I} \omega_i C_i$, then
+$F_\lambda(x) + \langle \nabla F_\lambda(x), y - x \rangle \le F_\lambda(y)$.
+```
+
+The penalty is an exact quadratic,
+
+$$
+\operatorname{dist}_D^2(y) = \operatorname{dist}_D^2(x)
+  + 2\sum_{i \in I} \omega_i \langle x^i - Ax, y^i - x^i \rangle + \operatorname{dist}_D^2(y - x) ,
+$$
+
+with $0 \le \operatorname{dist}_D^2(y - x) \le \|y - x\|^2$, and $\|A(y - x)\|^2 \le \|y - x\|^2$.
+
+```{prf:lemma} The recursion
+:label: lem-splitting-conditional-gradient-recursion
+:enumerator: 3.2
+
+Let $f$ be convex, $0 \le \lambda_0 \le \lambda_1 \le \cdots$, $\gamma_t \in [0, 1]$, and let
+$x_t^\star$ minimize $F_{\lambda_t}$ over the product. Then
+$H_t = F_{\lambda_t}(x_t) - F_{\lambda_t}(x_t^\star)$ satisfies
+
+$$
+H_{t+1} \le (1 - \gamma_t) H_t + \frac{\lambda_{t+1} - \lambda_t}{2} R
+  + \gamma_t^2 \frac{\lambda_t + L}{2} R .
+$$
+```
+
+One Frank–Wolfe step on $F_{\lambda_t}$ gives, by smoothness, the oracle and convexity,
+
+$$
+F_{\lambda_t}(x_{t+1}) - F_{\lambda_t}(x_t^\star) \le (1 - \gamma_t) H_t
+  + \gamma_t^2 (\lambda_t + L) R/2 .
+$$
+
+Raising the parameter costs at most $(\lambda_{t+1} - \lambda_t) R/2$, since
+$\operatorname{dist}_D^2(x_{t+1}) \le R$ by Lemma 3.1, and the optimal values only increase.
+
+```{prf:theorem} Convex objectives
+:label: thm-splitting-conditional-gradient-convex
+:enumerator: 3.3
+
+Let $f$ be convex, $\gamma_t = 2/(\sqrt t + 2)$, $\lambda_0 \gt 0$ and
+$\lambda_{t+1} = \lambda_t + \lambda_0 (\sqrt t + 2)^{-2}$. Then for every $t \ge 1$
+
+$$
+0 \le H_t \le 2R \left( \frac{\lambda_0 (2 \ln(\sqrt t + 2) + \frac14) + L}{\sqrt t + 2}
+  + \frac{4 \lambda_0}{(\sqrt t + 2)^2} \right) .
+$$
+
+Moreover $F_{\lambda_t}(x_t)$ converges to the optimal value of the splitting problem,
+$\operatorname{dist}_D^2(x_t) \to 0$, and for every limit $\bar x$ of a subsequence of the iterates,
+$A\bar x$ solves the splitting problem.
+```
+
+With $\xi(s) = 2 \ln(\sqrt s + 2) + 4/(\sqrt s + 2)$, whose derivative is $(\sqrt s + 2)^{-2}$, the
+mean value theorem gives $(\sqrt{n+1} + 2)^{-2} \le \xi(n+1) - \xi(n)$ and hence
+$\lambda_t \le \lambda_0 \xi(t)$. The bound $2R(\lambda_0 \xi(t) + L + \lambda_0/4)/(\sqrt t + 2)$
+then propagates through Lemma 3.2 from $t = 1$ on, using
+$(\sqrt t + 1)(\sqrt{t+1} + 2) \le (\sqrt t + 2)^2$. The parameters tend to infinity because the
+increments dominate $\lambda_0/(9(k+1))$. So by Proposition 2.15 the optimal values converge, and
+the penalty forces
+$\operatorname{dist}_D^2(x_t) \le 2(F_{\lambda_t}(x_t) - \min f)/\lambda_t \to 0$.
+
+:::{admonition} Errata
+:class: warning
+
+Theorem 3.3 claims its bound for every $t \in \mathbb{N}$, and the proof starts the induction at
+$t = 0$ with the optimality of $x_0^\star$. But optimality gives
+$\langle \nabla F_{\lambda_0}(x_0^\star), x_0 - x_0^\star \rangle \ge 0$, which does not bound $H_0$
+from above, and the bound fails at $t = 0$ (see the example below). Since $\gamma_0 = 1$ erases
+$H_0$, the bound holds from $t = 1$ on, which is what is formalized. The schedule is stated for
+$t \ge 0$; the paper writes $t \ge 1$ and leaves $\lambda_1$ open.
+:::
+
+```{prf:example} The bound fails at t = 0
+:label: ex-splitting-conditional-gradient-rate-zero
+:nonumber:
+
+With one set $C = [0, 1] \subset \mathbb{R}$, $f(s) = 10 s$, $L = \lambda_0 = 1$ and the starting
+point $x_0 = 1$, the gap $H_0 = 10$ exceeds the bound $2 \ln 2 + 13/4 \approx 4.64$ that Theorem 3.3
+claims for $t = 0$.
+```
+
+```{prf:lemma} Gaps of the penalized problems
+:label: lem-splitting-conditional-gradient-gaps
+:enumerator: 3.5
+
+Let $x$ lie in the product, $\lambda \ge 0$, and let $w$ be an oracle answer for
+$\nabla F_\lambda(x)$. For every $v \in \bigcap_{i \in I} C_i$, the gap at the diagonal point
+$(v, \ldots, v)$ equals $\langle \nabla f(Ax), Ax - v \rangle + \lambda \operatorname{dist}_D^2(x)$;
+it is at most the Frank–Wolfe gap at $w$ and at least
+$-\|\nabla f(Ax)\| \sum_{i \in I} \omega_i R_i$.
+```
+
+So the gaps that the algorithm can compute bound both the Frank–Wolfe gap of the splitting problem
+at the average and the penalty $\lambda \operatorname{dist}_D^2(x)$.
+
 :::{note}
 **Differences from the paper.**
 
@@ -297,14 +447,20 @@ For the first bound, apply the parallel-axis identity with a point $z$ of the in
   formalized. The lower half of (ii) is stated in every inner product space.
 - Proposition 2.15 assumes $f$ continuous, as the standing assumptions do; the paper's proof uses
   this. It does not need the penalty parameters to be monotone, only $\lambda_t \to \infty$.
+- In Section 3, smoothness is the quadratic upper bound on the Minkowski combination, where $f$ is
+  given a gradient, as the paper's remark after (1.7) allows. Lemma 3.2 only needs nondecreasing
+  parameters. The convergence statements of Theorem 3.3 use Proposition 2.15 for $f$ continuous on
+  the Minkowski combination.
+- Lemma 3.5 is stated at an oracle answer, which attains the supremum by Fact 2.2, and for every
+  point of the intersection instead of with suprema.
 :::
 
 ## Coverage
 
 This entry covers Propositions 2.1, 2.6, 2.11, 2.14 (i) and the lower half of (ii), and 2.15, Fact
-2.2, equation (1.6), Corollaries 2.7 and 2.12, Remark 2.8, Lemmas 1.3, 2.10 and 3.1, and Example
-2.13. Not covered yet are the convergence analysis of the algorithm in Section 3 (Lemma 3.2, Theorem
-3.3, Lemma 3.5, Theorem 3.6), Proposition 2.14 (iii), Remark 3.4 and the experiments.
+2.2, equation (1.6), Corollaries 2.7 and 2.12, Remark 2.8, Lemmas 1.3, 2.10, 3.1, 3.2 and 3.5,
+Example 2.13, and Theorem 3.3 (corrected). Not covered yet are the nonconvex convergence result
+(Theorem 3.6), Proposition 2.14 (iii), Remark 3.4 and the experiments.
 
 ## The formal statements at a glance
 
