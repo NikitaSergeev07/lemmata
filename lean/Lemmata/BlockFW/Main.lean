@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.BlockFW.Examples
+public import Lemmata.BlockFW.Rates
 
 @[expose] public section
 
@@ -33,6 +33,25 @@ theorem max_quad : MaxQuad := Proof.max_quad'
 
 /-- Lemma 1.3: the Huber recursion and its `O(1/t)` solution. -/
 theorem huber_recursion : HuberRecursion := Proof.huber_recursion'
+
+/-- Lemma 2.1: for convex objectives, the decrease over a window of `K` iterations is at least
+`ρ(f(x_t) - f(x⋆) + A_t, ∑_{k=1}^K M_{t+k} D²)`. -/
+theorem convex_progress : ConvexProgress := Proof.convex_progress
+
+/-- Corollary 2.2: short-step BCFW converges at the rate `O(K L D²/n)` after `nK` iterations for
+convex objectives. -/
+theorem short_step_convex_rate : ShortStepConvexRate := Proof.short_step_convex_rate
+
+/-- Lemma 3.1: short steps decrease the objective by at least half the linear progress. -/
+theorem short_step_descent : ShortStepDescent := Proof.short_step_descent
+
+/-- Lemma 3.2: the decrease over a window of `K` iterations is at least
+`ρ(G_I(x_t) + A_t, KLD²)/2`. -/
+theorem batch_progress : BatchProgress := Proof.batch_progress
+
+/-- Theorem 3.1: for nonconvex objectives the average Frank–Wolfe gap at the iterates `x_{pK}`,
+`p < n`, is `O(1/√n)`. -/
+theorem nonconvex_rate : NonconvexRate := Proof.nonconvex_rate
 -- DOCS_END_MAIN
 
 end Lemmata.BlockFW
