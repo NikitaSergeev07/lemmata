@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding the lower bounds of Theorems 4 and 5 with exact constants for p above 3, together with the tracking of the slow regime and the contraction law (Propositions 13 and 14).
 - **New entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), formalizing the setting of the lower bounds of Halbey, Roux and Pokutta: the linear minimization oracle of ℓp-balls, confinement, one step in closed form, the slow start and the power transform to Hölderian error bounds.
 - **Updated entry:** [Oracle complexity of nonsmooth convex optimization via information theory](nonsmooth-oracle-complexity/index.md), adding the lower bounds over ℓp-balls in the large-scale and low-scale cases (Section V, with an erratum for p below 2), the maximal oracle (Lemma VI.2) and the bounds in probability of Lemma III.1 (corrected) and Proposition III.3.
 - **Updated entry:** [Oracle complexity of nonsmooth convex optimization via information theory](nonsmooth-oracle-complexity/index.md), adding the lower bound over the box (Section IV.B) and the locality of the oracles; the one-dimensional oracle now answers a one-sided derivative.

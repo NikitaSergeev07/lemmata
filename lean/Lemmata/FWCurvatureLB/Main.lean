@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.FWCurvatureLB.Heb
+public import Lemmata.FWCurvatureLB.Laws
 
 @[expose] public section
 
@@ -41,6 +41,20 @@ theorem power_extension : PowerExtension := Proof.power_extension
 /-- Theorem 5, the objective: `g` has the unique minimizer `e₁` over `B_p` and satisfies the
 `(μ, θ)`-Hölderian error bound. -/
 theorem heb_objective : HEBObjective := Proof.heb_objective
+/-- Proposition 13 for `p > 3`: from the slow start, the run tracks the slow regime, with `u_t → 0`
+and scaled variable tending to `C_p`. -/
+theorem slow_tracking : SlowTracking := Proof.slow_tracking
+
+/-- Proposition 14 for `p > 3`: `1 - r_{t+1}/r_t = 2 C_p² r_t^κ (1 + o(1))`. -/
+theorem contraction_law : ContractionLaw := Proof.contraction_law
+
+/-- Theorem 4 for `p > 3`: `(f(x_T) - f(e₁)) T^{p/(p-1)} → ((p+1)/p)² (p/(4(p-1)))^{p/(p-1)}`,
+and `f(x_T) - f(e₁) = Ω(T^{-p/(p-1)})`. -/
+theorem lower_bound : LowerBound := Proof.lower_bound
+
+/-- Theorem 5 for `p > 3`: the lower bound `Ω(T^{-p/(2θ(p-1))})` with the exact constant for
+`(μ, θ)`-Hölderian error bounds. -/
+theorem heb_lower_bound : HEBLowerBound := Proof.heb_lower_bound
 -- DOCS_END_MAIN
 
 end Lemmata.FWCurvatureLB
