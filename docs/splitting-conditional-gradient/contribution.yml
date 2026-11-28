@@ -6,10 +6,11 @@ cross_lists: [cs.LG]
 topics: [frank-wolfe]
 arxiv: "2311.05381"
 note: >-
-  Formalizes the product-space reformulation and the penalized problems behind the split conditional
-  gradient algorithm of @woodstock2023splitting: Propositions 2.1, 2.6, 2.11, 2.14 (i) and the lower
-  half of (ii), and 2.15, Fact 2.2, equation (1.6), Corollaries 2.7 and 2.12, Remark 2.8, Lemmas
-  1.3, 2.10 and 3.1, and Example 2.13.
+  Formalizes the product-space reformulation, the penalized problems and the convex convergence
+  analysis of the split conditional gradient algorithm of @woodstock2023splitting: Propositions 2.1,
+  2.6, 2.11, 2.14 (i) and the lower half of (ii), and 2.15, Fact 2.2, equation (1.6), Corollaries
+  2.7 and 2.12, Remark 2.8, Lemmas 1.3, 2.10, 3.1, 3.2 and 3.5, Example 2.13, and Theorem 3.3
+  (corrected).
 abstract: >-
   The split conditional gradient algorithm minimizes a smooth function over an intersection of
   compact convex sets using only a linear minimization oracle for each set. It works in a weighted
@@ -21,13 +22,15 @@ abstract: >-
   diagonal, and the behaviour of the penalized problems as the weight grows. They interpolate
   between the Minkowski combination of the sets and their intersection, their minimizers move
   monotonically, the weights have to tend to infinity, and the optimal values converge to the
-  optimal value over the intersection.
+  optimal value over the intersection. For convex objectives the algorithm converges at the rate
+  O(ln t/√t) in the gaps of the penalized problems, from the first iteration on (the claimed bound
+  at the starting point fails), and its averages approach the solutions of the splitting problem.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
 ai_use: >-
   The formalization and this page were developed with Claude (Anthropic) under the author's
-  direction and review, on top of Mathlib.
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
 acknowledgements: >-
   This research was conducted in the context of the Agentic AI for Mathematics
   (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
@@ -126,3 +129,39 @@ exports:
     kind: theorem
     page: index.md
     label: lem-splitting-conditional-gradient-diameter
+  - name: Lemmata.SplitCG.IsSplitSetting
+    kind: definition
+    page: index.md
+    label: def-splitting-conditional-gradient-setting
+  - name: Lemmata.SplitCG.penGrad
+    kind: definition
+    page: index.md
+    label: def-splitting-conditional-gradient-gradient
+  - name: Lemmata.SplitCG.IsSCGRun
+    kind: definition
+    page: index.md
+    label: def-splitting-conditional-gradient-algorithm
+  - name: Lemmata.SplitCG.scgGap
+    kind: definition
+    page: index.md
+    label: def-splitting-conditional-gradient-gap
+  - name: Lemmata.SplitCG.penalized_smooth
+    kind: theorem
+    page: index.md
+    label: lem-splitting-conditional-gradient-smooth
+  - name: Lemmata.SplitCG.convex_recursion
+    kind: theorem
+    page: index.md
+    label: lem-splitting-conditional-gradient-recursion
+  - name: Lemmata.SplitCG.convex_rate
+    kind: theorem
+    page: index.md
+    label: thm-splitting-conditional-gradient-convex
+  - name: Lemmata.SplitCG.convex_rate_fails_at_zero
+    kind: theorem
+    page: index.md
+    label: ex-splitting-conditional-gradient-rate-zero
+  - name: Lemmata.SplitCG.gap_bound
+    kind: theorem
+    page: index.md
+    label: lem-splitting-conditional-gradient-gaps

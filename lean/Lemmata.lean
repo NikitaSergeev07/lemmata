@@ -1052,7 +1052,10 @@ public import Lemmata.SpanningTreeSymmetricEF.SlackPermutation
 public import Lemmata.SpanningTreeSymmetricEF.TreeModels
 public import Lemmata.SpanningTreeSymmetricEF.UpperLP
 public import Lemmata.SplitCG.Basic
+public import Lemmata.SplitCG.Convex
 public import Lemmata.SplitCG.Main
+public import Lemmata.SplitCG.Schedule
+public import Lemmata.SplitCG.Smooth
 public import Lemmata.SplitCG.Statement
 public import Lemmata.SplitCG.Values
 public import Lemmata.SteinerSixSpectrum.Assembly
