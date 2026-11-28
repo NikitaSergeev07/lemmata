@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **New entry:** [Greedy adapts to sharpness](greedy-submodular-sharpness/index.md), formalizing the guarantees of Torrico, Singh and Pokutta for the greedy algorithm on sharp monotone submodular functions, which improve the classical factor 1 - 1/e, together with the classical factor itself, and adding the topic Submodular optimization.
 - **New entry:** [Dual prices for Frank–Wolfe algorithms](frank-wolfe-dual-prices/index.md), formalizing the note of Braun and Pokutta: dual prices of the linear subproblem certify optimality, the Frank–Wolfe gap is the complementarity gap, and at approximately optimal points dual prices measure the change of the optimal value under a change of the right-hand side.
 - **New entry:** [Alternating linear minimization](alternating-linear-minimization/index.md), formalizing von Neumann's alternating projections with an explicit rate and the alternating linear minimizations of Braun, Pokutta and Weismantel, which need only linear minimization oracles: the primal and dual gap bounds for the agnostic step sizes, two certificates of disjointness, and exact recovery for polytopes.
 - **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding the boundary case p = 3 of Theorems 4 and 5 and Propositions 13 and 14, through the fixed-point curve of Proposition 10 and the contraction of Lemma 12, so that the lower bounds hold for every p ≥ 3 as in the paper.

@@ -43,3 +43,6 @@
 - id: information-theoretic-lower-bounds
   title: Information-theoretic lower bounds
   description: Fano-type inequalities, divergences and entropy as tools for lower bounds.
+- id: submodular-optimization
+  title: Submodular optimization
+  description: Greedy algorithms and their guarantees for maximizing submodular set functions.
