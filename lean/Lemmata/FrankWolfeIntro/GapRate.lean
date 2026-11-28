@@ -50,18 +50,18 @@ theorem key_ineq (t : ℕ) (ht : 1 ≤ t) :
     nlinarith [hn0, sq_nonneg (n : ℝ), mul_nonneg hn0 hn0, mul_nonneg (mul_nonneg hn0 hn0) hn0]
 
 /-- The gap bound for real sequences: if `γ_k g_k ≤ h_k - h_{k+1} + γ_k² K/2` with `γ_k = 2/(k+2)`,
-`0 ≤ h_k`, and `h_k ≤ 2K/(k+2)` for `k ≥ 1`, then for `t ≥ 1` some `g_τ` with `τ ≤ t` is at most
-`27/4 · K/(t+2)`. -/
-theorem gap_rate_abstract {g h : ℕ → ℝ} {K : ℝ} (hK : 0 ≤ K)
+`0 ≤ h_k`, and `h_k ≤ 2K/(k+2)` for `k ≥ 1`, then for `t ≥ 1` some `g_τ` with `1 ≤ τ ≤ t` is at
+most `27/4 · K/(t+2)`. -/
+theorem gap_rate_abstract_pos {g h : ℕ → ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hA : ∀ k : ℕ, 2 / ((k : ℝ) + 2) * g k ≤ h k - h (k + 1) + (2 / ((k : ℝ) + 2)) ^ 2 * K / 2)
     (hB : ∀ k : ℕ, 1 ≤ k → h k ≤ 2 * K / ((k : ℝ) + 2)) (hC : ∀ k, 0 ≤ h k)
-    (t : ℕ) (ht : 1 ≤ t) : ∃ τ ≤ t, g τ ≤ 27 / 4 * K / ((t : ℝ) + 2) := by
+    (t : ℕ) (ht : 1 ≤ t) : ∃ τ, 1 ≤ τ ∧ τ ≤ t ∧ g τ ≤ 27 / 4 * K / ((t : ℝ) + 2) := by
   set k0 := (t + 2) / 2 with hk0
   have hk01 : 1 ≤ k0 := by omega
   have hk0t : k0 ≤ t := by omega
   obtain ⟨τ, hτ, hmin⟩ := Finset.exists_min_image (Finset.Icc k0 t) g
     ⟨k0, Finset.mem_Icc.mpr ⟨le_rfl, hk0t⟩⟩
-  refine ⟨τ, (Finset.mem_Icc.mp hτ).2, ?_⟩
+  refine ⟨τ, hk01.trans (Finset.mem_Icc.mp hτ).1, (Finset.mem_Icc.mp hτ).2, ?_⟩
   have hN : (0 : ℝ) < (t : ℝ) + 2 := by positivity
   rcases le_or_gt (g τ) 0 with hneg | hpos
   · exact hneg.trans (by positivity)
@@ -139,6 +139,14 @@ theorem gap_rate_abstract {g h : ℕ → ℝ} {K : ℝ} (hK : 0 ≤ K)
   rw [show 27 / 4 * K / N = 27 * K * m / (4 * N * m) by field_simp]
   rw [le_div_iff₀ (by positivity)]
   nlinarith [h2]
+
+/-- The gap bound for real sequences, as `gap_rate_abstract_pos` without the lower bound on `τ`. -/
+theorem gap_rate_abstract {g h : ℕ → ℝ} {K : ℝ} (hK : 0 ≤ K)
+    (hA : ∀ k : ℕ, 2 / ((k : ℝ) + 2) * g k ≤ h k - h (k + 1) + (2 / ((k : ℝ) + 2)) ^ 2 * K / 2)
+    (hB : ∀ k : ℕ, 1 ≤ k → h k ≤ 2 * K / ((k : ℝ) + 2)) (hC : ∀ k, 0 ≤ h k)
+    (t : ℕ) (ht : 1 ≤ t) : ∃ τ ≤ t, g τ ≤ 27 / 4 * K / ((t : ℝ) + 2) := by
+  obtain ⟨τ, -, hτ, hg⟩ := gap_rate_abstract_pos hK hA hB hC t ht
+  exact ⟨τ, hτ, hg⟩
 
 theorem gap_rate : GapRate.{u} := by
   intro E _ _ C lmo f L h xStar hxs x₀ hx₀ t ht

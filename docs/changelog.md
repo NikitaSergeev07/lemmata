@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **New entry:** [Alternating linear minimization](alternating-linear-minimization/index.md), formalizing von Neumann's alternating projections with an explicit rate and the alternating linear minimizations of Braun, Pokutta and Weismantel, which need only linear minimization oracles: the primal and dual gap bounds for the agnostic step sizes, two certificates of disjointness, and exact recovery for polytopes.
 - **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding the boundary case p = 3 of Theorems 4 and 5 and Propositions 13 and 14, through the fixed-point curve of Proposition 10 and the contraction of Lemma 12, so that the lower bounds hold for every p ≥ 3 as in the paper.
 - **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding the lower bounds of Theorems 4 and 5 with exact constants for p above 3, together with the tracking of the slow regime and the contraction law (Propositions 13 and 14).
 - **New entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), formalizing the setting of the lower bounds of Halbey, Roux and Pokutta: the linear minimization oracle of ℓp-balls, confinement, one step in closed form, the slow start and the power transform to Hölderian error bounds.
