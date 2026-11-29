@@ -19,6 +19,15 @@ theorem lower_bound_unique_lmo : LowerBoundUniqueLMO := lower_bound_unique_lmo_p
 theorem lower_bound_unique_feasible : LowerBoundUniqueFeasible :=
   lower_bound_unique_feasible_proof
 
+/-- The hard body of the lower bound can be chosen strongly convex, with moduli of uniform
+convexity at most `β / (10⁸ (T + 1))`. -/
+theorem lower_bound_strongly_convex : LowerBoundStronglyConvex :=
+  lower_bound_strongly_convex_proof
+
+/-- The same for methods with feasible outputs. -/
+theorem lower_bound_strongly_convex_feasible : LowerBoundStronglyConvexFeasible :=
+  lower_bound_strongly_convex_feasible_proof
+
 /-- The hard bodies with the vertex LMO: diameter exactly `D`, probability `1/4`. -/
 theorem lower_bound_vertex_lmo : LowerBoundVertexLMO := lower_bound_vertex_lmo_proof
 

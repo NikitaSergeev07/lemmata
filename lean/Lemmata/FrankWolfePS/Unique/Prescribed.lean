@@ -216,14 +216,14 @@ theorem prescribed_threshold {L β D : ℝ} (hβ : 0 < β) (k : ℝ) :
   have hβ0 : β ≠ 0 := hβ.ne'
   field_simp
 
-/-- **The lower bound with unique linear minimizers, at prescribed parameters.** -/
-theorem prescribed_unique_lower_bound {Ω : Type*} [MeasurableSpace Ω] (T : ℕ) (a : ι)
+/-- **The lower bound with unique linear minimizers, on a rescaled instance.** The body on which
+the method fails is a rescaled instance `(1/β) C` of the jittered family. -/
+theorem prescribed_unique_lower_bound_instance {Ω : Type*} [MeasurableSpace Ω] (T : ℕ) (a : ι)
     (hN : Fintype.card ι = 256 * (T + 1)) {L β D : ℝ} (hL : 0 < L) (hβ : 0 < β)
     (hD : 2 < β * D) (μ : Measure Ω) [IsProbabilityMeasure μ] (s : Ω → Method (Ambient ι) T)
     (hs : Method.IsMeasurable s) :
-    ∃ C : Set (Ambient ι), IsCompact C ∧ Convex ℝ C ∧ (interior C).Nonempty ∧
-      Metric.diam C ≤ D ∧ Upper.LipschitzNormals C β ∧ (∀ q, q ≠ 0 → ∃! x, MinAt C q x) ∧
-      hardStart β D a ∈ C ∧ (∀ q, MinAt C q (reply C (hardStart β D a) q)) ∧
+    ∃ Dt : Draw ι T, ∃ J ∈ instanceSets T a,
+      let C := (1 / β) • instanceBody (unitScale β D) a T Dt (insert a J)
       1 / 5 ≤ μ.real {ω | (s ω).run (reply C (hardStart β D a)) ∉ C ∨
         L * (D - 2 / β) ^ 2 / (64 * ((T + 1 : ℕ) : ℝ)) ≤
           hardObjective L (1 / β) ((s ω).run (reply C (hardStart β D a))) -
@@ -243,13 +243,28 @@ theorem prescribed_unique_lower_bound {Ω : Type*} [MeasurableSpace Ω] (T : ℕ
     unique_lmo_lower_bound hA a T hN (unit_threshold hD T) μ s' hs'
   obtain ⟨hcC, hv, inter, diam, reg, uniq, st, hreply, -⟩ := scaled_instance hβ hD T a Dt hJ
   set C := instanceBody A a T Dt (insert a J)
-  refine ⟨c • C, hcC, hv, inter, diam, reg, uniq, st,
-    fun q => reply_min hcC st q, prob.trans (le_of_eq (congrArg μ.real (Set.ext fun ω => ?_)))⟩
+  refine ⟨Dt, J, hJ, prob.trans (le_of_eq (congrArg μ.real (Set.ext fun ω => ?_)))⟩
   have run : (s' ω).run (reply C (start A a)) =
       c⁻¹ • (s ω).run (reply (c • C) (hardStart β D a)) := by
     have e : reply (c • C) (hardStart β D a) = fun q => c • reply C (start A a) q := hreply
     simp only [s', Method.simulate_run_eq, e]
   simp only [Set.mem_ofPred_eq, run, prescribed_threshold hβ]
   exact bad_smul hL hc C _
+
+/-- **The lower bound with unique linear minimizers, at prescribed parameters.** -/
+theorem prescribed_unique_lower_bound {Ω : Type*} [MeasurableSpace Ω] (T : ℕ) (a : ι)
+    (hN : Fintype.card ι = 256 * (T + 1)) {L β D : ℝ} (hL : 0 < L) (hβ : 0 < β)
+    (hD : 2 < β * D) (μ : Measure Ω) [IsProbabilityMeasure μ] (s : Ω → Method (Ambient ι) T)
+    (hs : Method.IsMeasurable s) :
+    ∃ C : Set (Ambient ι), IsCompact C ∧ Convex ℝ C ∧ (interior C).Nonempty ∧
+      Metric.diam C ≤ D ∧ Upper.LipschitzNormals C β ∧ (∀ q, q ≠ 0 → ∃! x, MinAt C q x) ∧
+      hardStart β D a ∈ C ∧ (∀ q, MinAt C q (reply C (hardStart β D a) q)) ∧
+      1 / 5 ≤ μ.real {ω | (s ω).run (reply C (hardStart β D a)) ∉ C ∨
+        L * (D - 2 / β) ^ 2 / (64 * ((T + 1 : ℕ) : ℝ)) ≤
+          hardObjective L (1 / β) ((s ω).run (reply C (hardStart β D a))) -
+            sInf (hardObjective L (1 / β) '' C)} := by
+  obtain ⟨Dt, J, hJ, prob⟩ := prescribed_unique_lower_bound_instance T a hN hL hβ hD μ s hs
+  obtain ⟨hcC, hv, inter, diam, reg, uniq, st, -, -⟩ := scaled_instance hβ hD T a Dt hJ
+  exact ⟨_, hcC, hv, inter, diam, reg, uniq, st, fun q => reply_min hcC st q, prob⟩
 
 end Lemmata.FrankWolfePS.Unique

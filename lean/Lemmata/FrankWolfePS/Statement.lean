@@ -36,6 +36,12 @@ def IsLMO (C : Set E) (O : E → E) : Prop := ∀ q, Unique.MinAt C q (O q)
 `q ≠ 0` with this minimizer and `q = 0` with the given point `x₀`. -/
 noncomputable def uniqueLMO (C : Set E) (x₀ : E) : E → E := Unique.reply C x₀
 
+/-- `C` is strongly convex with moduli at most `m`: it is `(α, 2)`-uniformly convex for some
+`α > 0`, and every `α` for which it is `(α, 2)`-uniformly convex is at most `m`. -/
+def StronglyConvexWithModuliAtMost (m : ℝ) (C : Set E) : Prop :=
+  (∃ α > 0, Lemmata.FrankWolfe.IsUniformlyConvexSet C α 2) ∧
+    ∀ α, Lemmata.FrankWolfe.IsUniformlyConvexSet C α 2 → α ≤ m
+
 end Defs
 
 variable {ι : Type*} [Fintype ι] [LinearOrder ι]
@@ -86,6 +92,44 @@ def LowerBoundUniqueFeasible : Prop :=
       (∀ C, PrescribedBody β D (Unique.hardStart β D i₀) C → ∀ ω,
         (s ω).run (uniqueLMO C (Unique.hardStart β D i₀)) ∈ C) →
     ∃ C : Set (Ambient ι), PrescribedBody β D (Unique.hardStart β D i₀) C ∧
+      IsLMO C (uniqueLMO C (Unique.hardStart β D i₀)) ∧
+      3 / 4 ≤ μ.real {ω | L * (D - 2 / β) ^ 2 / (64 * ((T : ℝ) + 1)) ≤
+          hardObjective L (1 / β) ((s ω).run (uniqueLMO C (Unique.hardStart β D i₀))) -
+            sInf (hardObjective L (1 / β) '' C)} ∧
+      3 * L * (D - 2 / β) ^ 2 / (256 * ((T : ℝ) + 1)) ≤
+        ∫ ω, hardObjective L (1 / β) ((s ω).run (uniqueLMO C (Unique.hardStart β D i₀))) -
+          sInf (hardObjective L (1 / β) '' C) ∂μ
+
+/-- **The bodies of the lower bound are strongly convex, with a vanishing modulus.** In the lower
+bound without tie-breaking the body `C` can be chosen strongly convex, that is,
+`(α, 2)`-uniformly convex for some `α > 0`, and such that every `α` for which it is
+`(α, 2)`-uniformly convex is at most `β / (10⁸ (T + 1))`. The remaining conclusions are those of
+`LowerBoundUniqueLMO`. -/
+def LowerBoundStronglyConvex : Prop :=
+  ∀ {ι Ω : Type} [Fintype ι] [LinearOrder ι] [MeasurableSpace Ω] (T : ℕ) (i₀ : ι),
+    Fintype.card ι = 256 * (T + 1) → ∀ {L β D : ℝ}, 0 < L → 0 < β → 2 < β * D →
+    ∀ (μ : Measure Ω) [IsProbabilityMeasure μ] (s : Ω → Method (Ambient ι) T),
+      Method.IsMeasurable s →
+    ∃ C : Set (Ambient ι), PrescribedBody β D (Unique.hardStart β D i₀) C ∧
+      StronglyConvexWithModuliAtMost (β / (100000000 * ((T : ℝ) + 1))) C ∧
+      IsLMO C (uniqueLMO C (Unique.hardStart β D i₀)) ∧
+      1 / 5 ≤ μ.real {ω | (s ω).run (uniqueLMO C (Unique.hardStart β D i₀)) ∉ C ∨
+        L * (D - 2 / β) ^ 2 / (64 * ((T : ℝ) + 1)) ≤
+          hardObjective L (1 / β) ((s ω).run (uniqueLMO C (Unique.hardStart β D i₀))) -
+            sInf (hardObjective L (1 / β) '' C)}
+
+/-- **Methods with feasible outputs, on a strongly convex body.** In the lower bound for methods
+with feasible outputs the body `C` can likewise be chosen strongly convex with moduli at most
+`β / (10⁸ (T + 1))`. The remaining conclusions are those of `LowerBoundUniqueFeasible`. -/
+def LowerBoundStronglyConvexFeasible : Prop :=
+  ∀ {ι Ω : Type} [Fintype ι] [LinearOrder ι] [MeasurableSpace Ω] (T : ℕ) (i₀ : ι),
+    Fintype.card ι = 256 * (T + 1) → ∀ {L β D : ℝ}, 0 < L → 0 < β → 2 < β * D →
+    ∀ (μ : Measure Ω) [IsProbabilityMeasure μ] (s : Ω → Method (Ambient ι) T),
+      Method.IsMeasurable s →
+      (∀ C, PrescribedBody β D (Unique.hardStart β D i₀) C → ∀ ω,
+        (s ω).run (uniqueLMO C (Unique.hardStart β D i₀)) ∈ C) →
+    ∃ C : Set (Ambient ι), PrescribedBody β D (Unique.hardStart β D i₀) C ∧
+      StronglyConvexWithModuliAtMost (β / (100000000 * ((T : ℝ) + 1))) C ∧
       IsLMO C (uniqueLMO C (Unique.hardStart β D i₀)) ∧
       3 / 4 ≤ μ.real {ω | L * (D - 2 / β) ^ 2 / (64 * ((T : ℝ) + 1)) ≤
           hardObjective L (1 / β) ((s ω).run (uniqueLMO C (Unique.hardStart β D i₀))) -

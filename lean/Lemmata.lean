@@ -755,6 +755,7 @@ public import Lemmata.FrankWolfePS.RandomHilbert.Value
 public import Lemmata.FrankWolfePS.RandomHilbert.Weights
 public import Lemmata.FrankWolfePS.Statement
 public import Lemmata.FrankWolfePS.Unique.Borel
+public import Lemmata.FrankWolfePS.Unique.Convexity
 public import Lemmata.FrankWolfePS.Unique.Feasible
 public import Lemmata.FrankWolfePS.Unique.Geometry
 public import Lemmata.FrankWolfePS.Unique.Grid

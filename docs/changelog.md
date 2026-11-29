@@ -10,6 +10,10 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-11-29
+
+- **Updated entry:** [Frank–Wolfe oracle complexity with prescribed set smoothness](frank-wolfe-prescribed-smoothness/index.md), adding that the bodies of the main lower bound can be chosen strongly convex, with moduli of uniform convexity that are positive but at most $\beta/(10^8(T+1))$, for arbitrary and for feasible outputs.
+
 ## 2026-11-28
 
 - **Updated entry:** [The pivoting framework: Frank–Wolfe with active set size control](frank-wolfe-pivoting/index.md), adding the active set identification of the blended pairwise algorithm over the simplex (Lemmas 9.1 and 9.2, Theorem 9.3).
