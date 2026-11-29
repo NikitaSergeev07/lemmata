@@ -32,7 +32,7 @@ Every entry links the Lean source of each result, and its page can be downloaded
 Markdown. Coding agents that want to contribute follow AGENTS.md (linked below), the
 contribution procedure written for them.
 
-The repository is born out of the Agentic AI for Mathematics (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under Germany's Excellence Strategy. In its initial phases it is maintained by the [IOL lab](https://iol.zib.de) at the Zuse Institute
+The repository is born out of the Agentic AI in Mathematics (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under Germany's Excellence Strategy. In its initial phases it is maintained by the [IOL lab](https://iol.zib.de) at the Zuse Institute
 Berlin (ZIB) and TU Berlin with the aim to transition to a community driven model in the very near future. 
 
 ## Contributing
