@@ -68,31 +68,19 @@ theorem strong_rate_bound {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε 
   set term : ℕ → ℝ := fun R => if R = S then pdGap f x v S else X (R - 1) with hterm
   have hinv : ∀ t, S ≤ t → ∃ R, S ≤ R ∧ R ≤ t ∧
       pdGap f x v t ≤ term R * ∏ i ∈ Finset.Ico R t, c i := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨S, le_rfl, le_rfl, by simp [hterm]⟩
-    | succ t ht ih =>
-      obtain ⟨R, hSR, hRt, hR⟩ := ih
-      have hst := strong_step hconv.1 hM hg2 ⟨hr0, hr1⟩ hε0 hgr hrun t (hεi t ht)
-      by_cases hsmall : fderiv ℝ f (x t) (x t - v t) ≤ X t
-      · refine ⟨t + 1, by omega, le_rfl, ?_⟩
-        rw [Finset.Ico_self, Finset.prod_empty, mul_one]
-        simp only [hterm, show t + 1 ≠ S by omega, ↓reduceIte, Nat.add_sub_cancel]
-        exact hst.1 hsmall
-      · refine ⟨R, hSR, by omega, ?_⟩
-        rw [Finset.prod_Ico_succ_top hRt]
-        have h2 := hst.2 (lt_of_not_ge hsmall)
-        have hpg := pd_le_gap f x v t
-        have hgi := hg2 t
-        have hcoef : 0 ≤ (1 - ε / g t) * etaG g t := by
-          apply mul_nonneg _ (etaG_pos hg2 t).le
-          rw [sub_nonneg, div_le_one (by linarith)]; exact hεi t ht
-        have h3 : pdGap f x v (t + 1) ≤ c t * pdGap f x v t := by
-          have := mul_le_mul_of_nonneg_left hpg hcoef
-          simp only [hc]; nlinarith
-        calc pdGap f x v (t + 1) ≤ c t * pdGap f x v t := h3
-          _ ≤ c t * (term R * ∏ i ∈ Finset.Ico R t, c i) := mul_le_mul_of_nonneg_left hR (hc0 t)
-          _ = term R * ((∏ i ∈ Finset.Ico R t, c i) * c t) := by ring
+    refine restart_product (a := fun t => pdGap f x v t) (B := X) hc0 (fun t ht => ?_)
+    have hst := strong_step hconv.1 hM hg2 ⟨hr0, hr1⟩ hε0 hgr hrun t (hεi t ht)
+    by_cases hsmall : fderiv ℝ f (x t) (x t - v t) ≤ X t
+    · exact Or.inl (hst.1 hsmall)
+    · right
+      have h2 := hst.2 (lt_of_not_ge hsmall)
+      have hpg := pd_le_gap f x v t
+      have hgi := hg2 t
+      have hcoef : 0 ≤ (1 - ε / g t) * etaG g t := by
+        apply mul_nonneg _ (etaG_pos hg2 t).le
+        rw [sub_nonneg, div_le_one (by linarith)]; exact hεi t ht
+      have := mul_le_mul_of_nonneg_left hpg hcoef
+      simp only [hc]; nlinarith
   intro t ht
   obtain ⟨R, hSR, hRt, hR⟩ := hinv t ht
   have hprod := stretch_bound hg' hS hSR hRt hε0 hε
@@ -167,7 +155,7 @@ theorem weak_rate_bound {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε : 
   have hsmall : ∀ i, f (x i) - f xStar ≤ (M * g i * etaG g i / (2 * ε)) ^ a →
       f (x (i + 1)) - f xStar ≤ K i * etaG g i ^ b := by
     intro i hle
-    have h1 := weak_small_step (xStar := xStar) hconv hgr0 hrun i
+    have h1 := growth_small_step (xStar := xStar) hconv hgr0 hrun i
     have hη0 := etaG_pos hg2 i
     have hη1 := etaG_le_one hg2 i
     have hgi := hg2 i
@@ -184,23 +172,12 @@ theorem weak_rate_bound {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε : 
     nlinarith
   have hinv : ∀ t, S ≤ t → ∃ R, S ≤ R ∧ R ≤ t ∧
       f (x t) - f xStar ≤ term R * ∏ i ∈ Finset.Ico R t, c i := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨S, le_rfl, le_rfl, by simp [hterm]⟩
-    | succ t ht ih =>
-      obtain ⟨R, hSR, hRt, hR⟩ := ih
-      by_cases hle : f (x t) - f xStar ≤ (M * g t * etaG g t / (2 * ε)) ^ a
-      · refine ⟨t + 1, by omega, le_rfl, ?_⟩
-        rw [Finset.Ico_self, Finset.prod_empty, mul_one]
-        simp only [hterm, show t + 1 ≠ S by omega, ↓reduceIte, Nat.add_sub_cancel]
-        exact hsmall t hle
-      · refine ⟨R, hSR, by omega, ?_⟩
-        rw [Finset.prod_Ico_succ_top hRt]
-        have h2 := weak_big_step hconv hdiff hxs hM hg2 ⟨hr0, hr1⟩ hε0 hw hrun t (hεi t ht)
-          (lt_of_not_ge hle)
-        calc f (x (t + 1)) - f xStar ≤ c t * (f (x t) - f xStar) := h2
-          _ ≤ c t * (term R * ∏ i ∈ Finset.Ico R t, c i) := mul_le_mul_of_nonneg_left hR (hc0 t)
-          _ = term R * ((∏ i ∈ Finset.Ico R t, c i) * c t) := by ring
+    refine restart_product (a := fun t => f (x t) - f xStar)
+      (B := fun i => K i * etaG g i ^ b) hc0 (fun t ht => ?_)
+    by_cases hle : f (x t) - f xStar ≤ (M * g t * etaG g t / (2 * ε)) ^ a
+    · exact Or.inl (hsmall t hle)
+    · exact Or.inr (weak_big_step hconv hdiff hxs hM hg2 ⟨hr0, hr1⟩ hε0 hw hrun t (hεi t ht)
+        (lt_of_not_ge hle))
   intro t ht
   obtain ⟨R, hSR, hRt, hR⟩ := hinv t ht
   have hprod := stretch_bound hg' hS hSR hRt hε0 hε

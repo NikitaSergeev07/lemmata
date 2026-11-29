@@ -12,6 +12,9 @@ public import Lemmata.FrankWolfe.Proof.Sequences
 A Frank–Wolfe step changes the objective by `-η_t g_t + D_f(x_{t+1}, x_t)`, so the best duality
 gap `pd_t` satisfies `pd_{t+1} ≤ pd_t - η_t g_t + D_f(x_{t+1}, x_t)`, and `pd_t ≤ g_t`. The strong
 growth property bounds the Bregman term, and the rates follow by induction.
+
+The steps under a growth property (`growth_small_step`, `growth_big_step`, `growth_pd_step`) are
+stated for arbitrary step sizes; the log-adaptive entry uses them as well.
 -/
 
 namespace Lemmata.FWAffineOpenLoop
@@ -92,6 +95,126 @@ theorem pd_nonneg {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → �
   have := pd_ge_subopt hconv hdiff hxs hrun t
   have hmem := hrun.mem hconv.1 t
   linarith [hxs.2 _ hmem]
+
+/-! ### Steps under a growth property, for arbitrary step sizes
+
+The three lemmas below hold for every Frank–Wolfe run, whatever its step sizes. The threshold has a
+free parameter `θ ∈ (0, 1]`: a step with a gap above `(M γ_i/(2θ))^{1/(1-r)}` contracts by
+`1 - (1 - θ) γ_i`. The step sizes `ℓ/(t + ℓ)` use `θ = ε/ℓ`. -/
+
+/-- A step under strong `(M, 0)`-growth: `h_{i+1} ≤ h_i + γ_i² M/2`. -/
+theorem growth_small_step {C : Set E} {f : E → ℝ} {M : ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} {xStar : E}
+    (hconv : ConvexOn ℝ C f) (hg0 : IsStrongGrowth C f M 0)
+    (hrun : IsFWRun C (fderiv ℝ f) x v γ) (i : ℕ) :
+    f (x (i + 1)) - f xStar ≤ (f (x i) - f xStar) + γ i ^ 2 * M / 2 := by
+  have hmem := hrun.mem hconv.1
+  have h1 := f_step hrun i
+  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
+  have h3 := hg0 (x i) (hmem i) (v i) hvC hvmin (γ i) hγ
+  rw [Real.rpow_zero, mul_one, ← hx] at h3
+  have hg := hrun.gap_nonneg hconv.1 i
+  have : 0 ≤ γ i * fderiv ℝ f (x i) (x i - v i) := mul_nonneg hγ.1 hg
+  linarith
+
+/-- A step above the threshold contracts the primal gap, under weak `(M, r)`-growth: if
+`h_i > (M γ_i/(2θ))^{1/(1-r)}` with `θ ∈ (0, 1]`, then `h_{i+1} ≤ (1 - (1 - θ) γ_i) h_i`. -/
+theorem growth_big_step {C : Set E} {f : E → ℝ} {M r θ : ℝ} {x v : ℕ → E} {γ : ℕ → ℝ}
+    {xStar : E} (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
+    (hxs : xStar ∈ minimizers C f) (hM : 0 < M) (hr : r ∈ Set.Ico (0 : ℝ) 1) (hθ : 0 < θ)
+    (hθ1 : θ ≤ 1) (hw : IsWeakGrowth C f M r) (hrun : IsFWRun C (fderiv ℝ f) x v γ) (i : ℕ)
+    (hγpos : 0 < γ i) (hbig : (M * γ i / (2 * θ)) ^ (1 / (1 - r)) < f (x i) - f xStar) :
+    f (x (i + 1)) - f xStar ≤ (1 - (1 - θ) * γ i) * (f (x i) - f xStar) := by
+  obtain ⟨hr0, hr1⟩ := hr
+  have hmem := hrun.mem hconv.1
+  have h1 := f_step hrun i
+  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
+  have h3 := hw (x i) (hmem i) (v i) hvC hvmin xStar hxs (γ i) hγ
+  rw [← hx] at h3
+  have hsg := hrun.primal_le_gap hconv hdiff hxs.1 i
+  have hg0 := hrun.gap_nonneg hconv.1 i
+  set G := fderiv ℝ f (x i) (x i - v i) with hGdef
+  set h := f (x i) - f xStar with hh
+  set D := bregman f (x (i + 1)) (x i) with hD
+  set η := γ i with hη
+  have h1r : 0 < 1 - r := by linarith
+  set A := M * η / (2 * θ) with hA
+  have hApos : 0 < A := by positivity
+  have hT : (A ^ (1 / (1 - r))) ^ (1 - r) = A := by
+    rw [← Real.rpow_mul hApos.le, one_div_mul_cancel h1r.ne', Real.rpow_one]
+  have hhA : A ≤ h ^ (1 - r) := by
+    rw [← hT]; exact Real.rpow_le_rpow (Real.rpow_nonneg hApos.le _) hbig.le h1r.le
+  have hMA : M * η ^ 2 / 2 = A * (θ * η) := by rw [hA]; field_simp
+  have hDle : D ≤ θ * η * G := by
+    rcases le_or_gt D 0 with hDn | hDp
+    · have : 0 ≤ θ * η * G := by positivity
+      linarith
+    · have h4 : D * A ≤ D * h ^ (1 - r) := mul_le_mul_of_nonneg_left hhA hDp.le
+      have h5 : D * A ≤ A * (θ * η * G) := by
+        calc D * A ≤ D * h ^ (1 - r) := h4
+          _ ≤ M * η ^ 2 / 2 * G := h3
+          _ = A * (θ * η * G) := by rw [hMA]; ring
+      have := le_of_mul_le_mul_left (by linarith [h5] : A * D ≤ A * (θ * η * G)) hApos
+      linarith
+  have hcoef : 0 ≤ (1 - θ) * η := mul_nonneg (by linarith) hγpos.le
+  have := mul_le_mul_of_nonneg_left hsg hcoef
+  nlinarith
+
+/-- The two kinds of steps under strong `(M, r)`-growth, for the best duality gap: with the
+threshold `T = (M γ_i/(2θ))^{1/(1-r)}` and `θ ∈ (0, 1]`, a step with Frank–Wolfe gap `g_i ≤ T`
+gives `pd_{i+1} ≤ T`, and a step with `g_i > T` gives `pd_{i+1} ≤ pd_i - (1 - θ) γ_i g_i`. -/
+theorem growth_pd_step {C : Set E} {f : E → ℝ} {M r θ : ℝ} {x v : ℕ → E} {γ : ℕ → ℝ}
+    (hC : Convex ℝ C) (hM : 0 < M) (hr : r ∈ Set.Ico (0 : ℝ) 1) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
+    (hg : IsStrongGrowth C f M r) (hrun : IsFWRun C (fderiv ℝ f) x v γ) (i : ℕ)
+    (hγpos : 0 < γ i) :
+    (fderiv ℝ f (x i) (x i - v i) ≤ (M * γ i / (2 * θ)) ^ (1 / (1 - r)) →
+      pdGap f x v (i + 1) ≤ (M * γ i / (2 * θ)) ^ (1 / (1 - r))) ∧
+    ((M * γ i / (2 * θ)) ^ (1 / (1 - r)) < fderiv ℝ f (x i) (x i - v i) →
+      pdGap f x v (i + 1) ≤
+        pdGap f x v i - (1 - θ) * (γ i * fderiv ℝ f (x i) (x i - v i))) := by
+  obtain ⟨hr0, hr1⟩ := hr
+  have hmem := hrun.mem hC
+  have h1 := pd_step hrun i
+  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
+  have h3 := hg (x i) (hmem i) (v i) hvC hvmin (γ i) hγ
+  rw [← hx] at h3
+  have hpg := pd_le_gap f x v i
+  have hg0 := hrun.gap_nonneg hC i
+  set g := fderiv ℝ f (x i) (x i - v i) with hgdef
+  set η := γ i with hη
+  have hη1 : η ≤ 1 := hγ.2
+  set a := M * η / (2 * θ) with ha
+  have hapos : 0 < a := by positivity
+  set T := a ^ (1 / (1 - r)) with hT
+  have hTpos : 0 < T := Real.rpow_pos_of_pos hapos _
+  have h1r : 0 < 1 - r := by linarith
+  have hT1r : T ^ (1 - r) = a := by
+    rw [hT, ← Real.rpow_mul hapos.le, one_div_mul_cancel h1r.ne', Real.rpow_one]
+  have hMη : M * η ^ 2 / 2 = η * θ * a := by rw [ha]; field_simp
+  refine ⟨fun hsmall => ?_, fun hbig => ?_⟩
+  · have hgr : g ^ r ≤ T ^ r := Real.rpow_le_rpow hg0 hsmall hr0
+    have hsplit : T ^ (1 - r) * T ^ r = T := by
+      rw [← Real.rpow_add hTpos, sub_add_cancel, Real.rpow_one]
+    have h5 : M * η ^ 2 / 2 * g ^ r ≤ η * T := by
+      rw [hMη]
+      calc η * θ * a * g ^ r ≤ η * 1 * a * T ^ r := by
+            apply mul_le_mul _ hgr (Real.rpow_nonneg hg0 _) (by positivity)
+            apply mul_le_mul_of_nonneg_right _ hapos.le
+            exact mul_le_mul_of_nonneg_left hθ1 hγpos.le
+        _ = η * T := by rw [mul_one, mul_assoc, ← hT1r, hsplit]
+    have h6 : (1 - η) * g ≤ (1 - η) * T := mul_le_mul_of_nonneg_left hsmall (by linarith)
+    nlinarith
+  · have hgpos : 0 < g := lt_trans hTpos hbig
+    have hga : a ≤ g ^ (1 - r) := by
+      rw [← hT1r]; exact Real.rpow_le_rpow hTpos.le hbig.le h1r.le
+    have hsplit : g ^ (1 - r) * g ^ r = g := by
+      rw [← Real.rpow_add hgpos, sub_add_cancel, Real.rpow_one]
+    have h5 : M * η ^ 2 / 2 * g ^ r ≤ η * θ * g := by
+      rw [hMη]
+      calc η * θ * a * g ^ r ≤ η * θ * g ^ (1 - r) * g ^ r := by
+            apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hg0 _)
+            exact mul_le_mul_of_nonneg_left hga (by positivity)
+        _ = η * θ * g := by rw [mul_assoc, hsplit]
+    nlinarith
 
 theorem minGap_le (f : E → ℝ) (x v : ℕ → E) {t i : ℕ} (hi : i ≤ t) :
     minGap f x v t ≤ fderiv ℝ f (x i) (x i - v i) :=

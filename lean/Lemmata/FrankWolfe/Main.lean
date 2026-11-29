@@ -119,6 +119,14 @@ theorem interior_errorBound_scaling : InteriorErrorBoundScaling :=
   fun _ _ _ _ _ hC hconv hdiff heb hμ hθ hβ hball _ hxs _ hx _ hp =>
     interior_gap hC hconv hdiff heb hμ hθ hβ hball hxs hx hp
 
+/-- Restarts and contractions: the value after the last restart, contracted since. -/
+theorem restart_product_bound : RestartProduct := fun _ _ _ S hc hstep t ht => by
+  obtain ⟨R, hSR, hRt, hR⟩ := restart_product hc hstep t ht
+  by_cases h : R = S
+  · subst h
+    exact Or.inl (by simpa using hR)
+  · exact Or.inr ⟨R, lt_of_le_of_ne hSR (Ne.symm h), hRt, by simpa [h] using hR⟩
+
 /-- Dual-bound accounting for lazy methods: the sublinear rate. -/
 theorem dualBound_sublinear : DualBoundSublinear :=
   fun _ _ _ _ _ hQ hh0 h0 hQ0 hc hstep _ hε _ ht =>

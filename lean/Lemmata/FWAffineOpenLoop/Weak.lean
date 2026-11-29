@@ -21,20 +21,6 @@ universe u
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- A step below the threshold, under strong `(M, 0)`-growth. -/
-theorem weak_small_step {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v : ℕ → E} {xStar : E}
-    (hconv : ConvexOn ℝ C f) (hg0 : IsStrongGrowth C f M 0)
-    (hrun : IsFWRun C (fderiv ℝ f) x v (fun t => eta ℓ t)) (i : ℕ) :
-    f (x (i + 1)) - f xStar ≤ (f (x i) - f xStar) + eta ℓ i ^ 2 * M / 2 := by
-  have hmem := hrun.mem hconv.1
-  have h1 := f_step hrun i
-  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
-  have h3 := hg0 (x i) (hmem i) (v i) hvC hvmin (eta ℓ i) hγ
-  rw [Real.rpow_zero, mul_one, ← hx] at h3
-  have hg := hrun.gap_nonneg hconv.1 i
-  have : 0 ≤ eta ℓ i * fderiv ℝ f (x i) (x i - v i) := mul_nonneg hγ.1 hg
-  linarith
-
 /-- A step above the threshold contracts the primal gap, under weak `(M, r)`-growth. -/
 theorem weak_big_step {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x v : ℕ → E} {xStar : E}
     (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
@@ -43,45 +29,15 @@ theorem weak_big_step {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x 
     (hrun : IsFWRun C (fderiv ℝ f) x v (fun t => eta ℓ t)) (i : ℕ)
     (hbig : (eta ℓ i * ℓ * M / (2 * ε)) ^ (1 / (1 - r)) < f (x i) - f xStar) :
     f (x (i + 1)) - f xStar ≤ (1 - (1 - ε / ℓ) * eta ℓ i) * (f (x i) - f xStar) := by
-  obtain ⟨hr0, hr1⟩ := hr
-  obtain ⟨hε0, hεℓ⟩ := hε
-  have hmem := hrun.mem hconv.1
-  have h1 := f_step hrun i
-  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
-  have h3 := hw (x i) (hmem i) (v i) hvC hvmin xStar hxs (eta ℓ i) hγ
-  rw [← hx] at h3
-  have hsg := hrun.primal_le_gap hconv hdiff hxs.1 i
-  have hg0 := hrun.gap_nonneg hconv.1 i
-  set g := fderiv ℝ f (x i) (x i - v i) with hgdef
-  set h := f (x i) - f xStar with hh
-  set D := bregman f (x (i + 1)) (x i) with hD
-  set η := eta ℓ i with hη
-  have hηpos : 0 < η := by rw [hη, eta_nat]; positivity
   have hℓr : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
-  have h1r : 0 < 1 - r := by linarith
-  set A := η * ℓ * M / (2 * ε) with hA
-  have hApos : 0 < A := by positivity
-  have hT : (A ^ (1 / (1 - r))) ^ (1 - r) = A := by
-    rw [← Real.rpow_mul hApos.le, one_div_mul_cancel h1r.ne', Real.rpow_one]
-  have hhA : A ≤ h ^ (1 - r) := by
-    rw [← hT]; exact Real.rpow_le_rpow (Real.rpow_nonneg hApos.le _) hbig.le h1r.le
-  have hMA : M * η ^ 2 / 2 = A * (ε / ℓ * η) := by rw [hA]; field_simp
-  have hDle : D ≤ ε / ℓ * η * g := by
-    rcases le_or_gt D 0 with hDn | hDp
-    · have : 0 ≤ ε / ℓ * η * g := by positivity
-      linarith
-    · have h4 : D * A ≤ D * h ^ (1 - r) := mul_le_mul_of_nonneg_left hhA hDp.le
-      have h5 : D * A ≤ A * (ε / ℓ * η * g) := by
-        calc D * A ≤ D * h ^ (1 - r) := h4
-          _ ≤ M * η ^ 2 / 2 * g := h3
-          _ = A * (ε / ℓ * η * g) := by rw [hMA]; ring
-      have := le_of_mul_le_mul_left (by linarith [h5] : A * D ≤ A * (ε / ℓ * η * g)) hApos
-      linarith
-  have hcoef : 0 ≤ (1 - ε / ℓ) * η := by
-    apply mul_nonneg _ hηpos.le
-    rw [sub_nonneg, div_le_one hℓr]; exact hεℓ.le
-  have := mul_le_mul_of_nonneg_left hsg hcoef
-  nlinarith
+  have hηpos : 0 < eta ℓ i := by rw [eta_nat]; positivity
+  have e : M * eta ℓ i / (2 * (ε / ℓ)) = eta ℓ i * ℓ * M / (2 * ε) := by
+    have := hε.1
+    field_simp
+  refine growth_big_step hconv hdiff hxs hM hr (div_pos hε.1 hℓr) ((div_le_one hℓr).mpr hε.2.le)
+    hw hrun i hηpos ?_
+  rw [e]
+  exact hbig
 
 /-- `h_1 ≤ M/2` under strong `(M, 0)`-growth. -/
 theorem subopt_one_le {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v : ℕ → E} {xStar : E}
@@ -176,24 +132,16 @@ theorem weak_rate_bound {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {
     (eta ℓ ((R - 1 : ℕ) : ℤ) * ℓ * M / (2 * ε)) ^ a + eta ℓ ((R - 1 : ℕ) : ℤ) ^ 2 * M / 2 with hterm
   have hinv : ∀ t, 1 ≤ t → ∃ R, 1 ≤ R ∧ R ≤ t ∧
       f (x t) - f xStar ≤ term R * ∏ i ∈ Finset.Ico R t, c i := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨1, le_rfl, le_rfl, by simp [hterm]⟩
-    | succ t ht ih =>
-      obtain ⟨R, hR1, hRt, hR⟩ := ih
-      by_cases hsmall : f (x t) - f xStar ≤ (eta ℓ t * ℓ * M / (2 * ε)) ^ a
-      · refine ⟨t + 1, by omega, le_rfl, ?_⟩
-        rw [Finset.Ico_self, Finset.prod_empty, mul_one]
-        simp only [hterm, show t + 1 ≠ 1 by omega, ↓reduceIte, Nat.add_sub_cancel]
-        have := weak_small_step (xStar := xStar) hconv hg0 hrun t
-        linarith
-      · refine ⟨R, hR1, by omega, ?_⟩
-        rw [Finset.prod_Ico_succ_top hRt]
-        have h := weak_big_step hconv hdiff hxs hM hℓ ⟨hr0, hr1⟩ ⟨hε0, hεℓ⟩ hw hrun t
-          (lt_of_not_ge hsmall)
-        calc f (x (t + 1)) - f xStar ≤ c t * (f (x t) - f xStar) := h
-          _ ≤ c t * (term R * ∏ i ∈ Finset.Ico R t, c i) := mul_le_mul_of_nonneg_left hR (hc0 t)
-          _ = term R * ((∏ i ∈ Finset.Ico R t, c i) * c t) := by ring
+    refine restart_product (a := fun t => f (x t) - f xStar)
+      (B := fun i => (eta ℓ (i : ℤ) * ℓ * M / (2 * ε)) ^ a + eta ℓ (i : ℤ) ^ 2 * M / 2) hc0
+      (fun t _ => ?_)
+    by_cases hsmall : f (x t) - f xStar ≤ (eta ℓ t * ℓ * M / (2 * ε)) ^ a
+    · left
+      have := growth_small_step (xStar := xStar) hconv hg0 hrun t
+      linarith
+    · right
+      exact weak_big_step hconv hdiff hxs hM hℓ ⟨hr0, hr1⟩ ⟨hε0, hεℓ⟩ hw hrun t
+        (lt_of_not_ge hsmall)
   intro t ht
   obtain ⟨R, hR1, hRt, hR⟩ := hinv t ht
   set q := eta ℓ ((t : ℤ) - 1) with hq
