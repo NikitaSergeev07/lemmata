@@ -11,7 +11,7 @@
     "check": "tools/check.sh"
   },
   "dependencies": {
-    "mystmd": "1.11.0",
+    "mystmd": "1.14.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {
