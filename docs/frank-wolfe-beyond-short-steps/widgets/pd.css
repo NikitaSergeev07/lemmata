@@ -1,9 +1,11 @@
 .lemmata-pd { border: 1px solid #8884; border-radius: 6px; padding: 0.75rem 1rem; }
 .lemmata-pd .pd-controls { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.6rem; }
 .lemmata-pd .pd-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.lemmata-pd .pd-label { font-size: 0.85rem; opacity: 0.75; min-width: 4.5rem; }
-.lemmata-pd .pd-btn { font: inherit; font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 4px;
-  border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
+.lemmata-pd [data-tex] { white-space: nowrap; }
+.lemmata-pd sup { font-size: 0.75em; line-height: 0; }
+.lemmata-pd .pd-label { font-size: 0.85rem; line-height: 1.5; opacity: 0.75; min-width: 4.5rem; }
+.lemmata-pd .pd-btn { font: inherit; font-size: 0.85rem; line-height: 1.5; padding: 0.15rem 0.6rem;
+  border-radius: 4px; border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
 .lemmata-pd .pd-btn[aria-pressed="true"] { background: #8883; border-color: #888c; font-weight: 600; }
 .lemmata-pd .pd-rule[aria-pressed="false"] { opacity: 0.55; }
 .lemmata-pd .pd-swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px;

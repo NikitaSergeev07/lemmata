@@ -1,9 +1,11 @@
 .lemmata-lb { border: 1px solid #8884; border-radius: 6px; padding: 0.75rem 1rem; }
 .lemmata-lb .lb-controls { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.6rem; }
 .lemmata-lb .lb-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.lemmata-lb .lb-label { font-size: 0.85rem; opacity: 0.75; min-width: 5.5rem; }
-.lemmata-lb .lb-btn { font: inherit; font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 4px;
-  border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
+.lemmata-lb [data-tex] { white-space: nowrap; }
+.lemmata-lb sup { font-size: 0.75em; line-height: 0; }
+.lemmata-lb .lb-label { font-size: 0.85rem; line-height: 1.5; opacity: 0.75; min-width: 5.5rem; }
+.lemmata-lb .lb-btn { font: inherit; font-size: 0.85rem; line-height: 1.5; padding: 0.15rem 0.6rem;
+  border-radius: 4px; border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer; }
 .lemmata-lb .lb-btn[aria-pressed="true"] { background: #8883; border-color: #888c; font-weight: 600; }
 .lemmata-lb .lb-panes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .lemmata-lb canvas { max-width: 100%; height: auto; border-radius: 4px; }

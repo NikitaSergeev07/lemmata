@@ -330,6 +330,130 @@ export function byCalls(vals, calls, T) {
   return out;
 }
 
+// --- math in the widget ---
+// Text may contain TeX between dollar signs. In HTML it is typeset by KaTeX, in the version of
+// the page's stylesheet and loaded once per page, as the catalog does; a widget lives in a shadow
+// root and needs the stylesheet again. On a canvas, mathText draws the subset of TeX used here
+// (letters, digits, sub- and superscripts, a few symbols) in KaTeX's fonts. A widget is one
+// self-contained module, so this block is repeated in every widget of the Frank–Wolfe entries;
+// tests/widget-math.mjs checks that the copies agree.
+
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min";
+const KATEX_SRI = {
+  css: "sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ",
+  js: "sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY",
+};
+const SYMBOLS = { le: "≤", ge: "≥", in: "∈", approx: "≈", to: "→", cdot: "·", times: "×", star: "⋆", ell: "ℓ",
+  infty: "∞", nabla: "∇", sum: "∑", dots: "…", "|": "‖", ",": "\u2009", gamma: "γ", delta: "δ", varepsilon: "ε",
+  eta: "η", theta: "θ", kappa: "κ", mu: "μ" };
+
+// TeX as plain text, for the moment before KaTeX has loaded (or if it cannot be loaded).
+const plainMath = (tex) => tex.replace(/\\([a-zA-Z]+|.)/g, (_, c) => SYMBOLS[c] ?? "")
+  .replace(/([_^])\{([^{}]*)\}/g, (_, s, g) => (g.length > 1 ? `${s}(${g})` : s + g)).replace(/[{}]/g, "").replace(/-/g, "−");
+
+// A number in scientific notation: [mantissa, exponent], or [text, null] when it needs no power of ten.
+const sciParts = (x, digits) => {
+  if (!Number.isFinite(x)) return ["–", null];
+  const [m, e] = x.toExponential(digits - 1).split("e").map((part, i) => (i ? Number(part) : part));
+  if (x === 0) return ["0", null];
+  if (e >= -3 && e < digits) return [x.toPrecision(digits), null]; // a plain decimal
+  return e >= digits && e <= 3 ? [String(Number(x.toPrecision(digits))), null] : [m === "1" ? "" : m, e];
+};
+// … as TeX, and as the content of an element whose value changes often (no KaTeX for that).
+const texNumber = (x, digits = 2) => { const [m, e] = sciParts(x, digits); return e === null ? m : `${m && m + " \\cdot "}10^{${e}}`; };
+function showNumber(el, x, digits = 2) {
+  const [m, e] = sciParts(x, digits), sup = el.ownerDocument.createElement("sup");
+  sup.textContent = String(e).replace("-", "−");
+  el.replaceChildren(...(e === null ? [m.replace("-", "−")] : [`${m && m.replace("-", "−") + "·"}10`, sup]));
+}
+
+// mathKit(box, redraw) returns typeset(el, text), which fills an element: $…$ is math, and {name}
+// is a slot whose text changes later; it returns the slots by name. `redraw` is called once the
+// fonts for the canvas are there.
+function mathKit(box, redraw) {
+  const doc = box.ownerDocument, win = doc.defaultView, waiting = new Set();
+  const load = (tag, attrs, parent) => new Promise((ok, no) => {
+    const e = Object.assign(doc.createElement(tag), attrs, { crossOrigin: "anonymous", onload: ok, onerror: no });
+    parent.append(e);
+  });
+  load("link", { rel: "stylesheet", href: `${KATEX}.css`, integrity: KATEX_SRI.css }, box).catch(() => {});
+  Promise.all(["italic 13px KaTeX_Math", "13px KaTeX_Main"].map((f) => doc.fonts?.load(f))).then(redraw, () => {});
+  const render = (span) => { try { win.katex.render(span.dataset.tex, span, { throwOnError: false }); } catch { /* stays text */ } };
+  if (!win.katex) {
+    win.lemmataKatex ??= load("script", { src: `${KATEX}.js`, integrity: KATEX_SRI.js }, doc.head);
+    win.lemmataKatex.then(() => { for (const span of waiting) if (span.isConnected) render(span); waiting.clear(); }, () => {});
+  }
+  return (el, text) => {
+    const slots = {};
+    el.replaceChildren(...String(text).split(/(\$[^$]*\$|\{\w+\})/).filter(Boolean).map((part) => {
+      if (part[0] === "{" && part.at(-1) === "}") return (slots[part.slice(1, -1)] = doc.createElement("span"));
+      if (part[0] !== "$") return part;
+      const span = doc.createElement("span");
+      span.dataset.tex = part.slice(1, -1); span.textContent = plainMath(span.dataset.tex);
+      if (win.katex) render(span); else waiting.add(span);
+      return span;
+    }));
+    return slots;
+  };
+}
+
+// The pieces of a TeX fragment for a canvas, [{ s, font, x, dy }], and the total width.
+function layoutMath(ctx, tex, size) {
+  const runs = [];
+  const font = (italic, px) => `${italic ? "italic " : ""}${px}px ${italic ? "KaTeX_Math" : "KaTeX_Main, KaTeX_Size1"}, "Times New Roman", serif`;
+  const put = (s, italic, px, x, dy) => { ctx.font = font(italic, px); runs.push({ s, font: ctx.font, x, dy }); return ctx.measureText(s).width; };
+  const atom = (src, i) => { // an argument: one token or a braced group; returns [source, next index]
+    if (src[i] !== "{") { const m = /^\\([a-zA-Z]+|.)|^./.exec(src.slice(i)) ?? [""]; return [m[0], i + m[0].length]; }
+    let depth = 0, j = i;
+    do { if (src[j] === "{") depth++; if (src[j] === "}") depth--; j++; } while (depth && j < src.length);
+    return [src.slice(i + 1, j - 1), j];
+  };
+  const go = (src, px, x0, dy, spaced) => { // lays out src from x0; returns the end
+    let x = x0, i = 0, scripts = null, operand = false; // scripts: where the scripts of the last base start
+    while (i < src.length) {
+      let c = src[i], italic = false;
+      if (c === " ") { i++; continue; }
+      if (c === "_" || c === "^") {
+        const start = scripts ?? x, [arg, next] = atom(src, i + 1);
+        x = Math.max(x, go(arg, px * 0.7, start + px * 0.03, dy + (c === "_" ? 0.22 : -0.42) * px, false));
+        scripts = start; i = next; continue;
+      }
+      scripts = null;
+      if (c === "{") { const [arg, next] = atom(src, i); x = go(arg, px, x, dy, spaced); i = next; operand = true; continue; }
+      if (c === "\\") {
+        const m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i)); i += m[0].length;
+        if (m[1] === "text") { const [arg, next] = atom(src, i); x += put(arg, false, px, x, dy); i = next; operand = true; continue; }
+        c = SYMBOLS[m[1]] ?? ""; italic = /[α-ω]/.test(c) || c === "ℓ";
+      } else { i++; c = { "-": "−", "*": "∗" }[c] ?? c; italic = /[a-zA-Z]/.test(c); }
+      if (!c) continue;
+      // spaces around relations, and around binary operators (a sign after an operator has none)
+      const gap = !spaced ? 0 : /[=≤≥<>∈≈→]/.test(c) ? 0.28 : /[+−·]/.test(c) && operand ? 0.2 : 0;
+      x += gap * px; x += put(c, italic, px, x, dy); x += (c === "∑" ? 0.17 : gap) * px;
+      operand = !/[=≤≥<>∈≈→+−·(/,\u2009]/.test(c);
+    }
+    return x;
+  };
+  return { runs, width: go(tex, size, 0, 0, true) };
+}
+
+// Draws text with $…$ on a canvas at (x, y), in the current fill style; returns its width.
+function mathText(ctx, text, x, y, { size = 11, align = "left", family = "sans-serif" } = {}) {
+  const pieces = String(text).split("$").map((part, i) => {
+    if (i % 2) return layoutMath(ctx, part, Math.round(size * 1.18));
+    ctx.font = `${size}px ${family}`;
+    return { runs: [{ s: part, font: ctx.font, x: 0, dy: 0 }], width: ctx.measureText(part).width };
+  });
+  const width = pieces.reduce((w, p) => w + p.width, 0);
+  let at = x - (align === "right" ? width : align === "center" ? width / 2 : 0);
+  const saved = ctx.textAlign; ctx.textAlign = "left";
+  for (const p of pieces) { for (const r of p.runs) { ctx.font = r.font; ctx.fillText(r.s, at + r.x, y + r.dy); } at += p.width; }
+  ctx.textAlign = saved;
+  return width;
+}
+// --- end of the math block ---
+
+const decade = (e) => (e >= 0 && e < 4 ? `$${10 ** e}$` : `$10^{${e}}$`); // a tick label
+
 function elt(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -344,15 +468,20 @@ function setupCanvas(canvas, w, h) {
 }
 const COLORS = { a: "#d1495b", b: "#2e86ab", c: "#3c9d5d", d: "#e07a1f" };
 // values below 1e-12 are rounding, except for curves that are exact by construction
-const fmt = (y, exact) => (exact && y === 0 ? "0" : y < 1e-12 ? "< 1e−12" : y.toExponential(1).replace("-", "−"));
+const showGap = (el, y, exact) => {
+  if (Number.isFinite(y) && !(exact && y === 0) && y < 1e-12) { showNumber(el, 1e-12, 1); el.prepend("< "); } else showNumber(el, y);
+};
 const PLANAR = Object.keys(CORES);
 const HORIZON = { planar: 1000, hard: 300, hilbert: 300 };
 
 function render({ model, el: root }) {
   const box = elt("div", "lemmata-fs");
+  const typeset = mathKit(box, () => draw());
+  const said = new Map(); // what an element shows, so that it is typeset only when it changes
+  const say = (el, text) => { if (said.get(el) !== text) { said.set(el, text); typeset(el, text); } };
   const buttons = [];
   const button = (row, label, pressed, act) => {
-    const b = elt("button", "fs-btn", label); b.type = "button";
+    const b = elt("button", "fs-btn"); b.type = "button"; typeset(b, label);
     b.addEventListener("click", act); buttons.push([b, pressed]); row.append(b);
   };
   const group = (label) => { const g = elt("div", "fs-group"); g.append(elt("span", "fs-label", label)); return g; };
@@ -370,7 +499,7 @@ function render({ model, el: root }) {
   }
   const rowK = group("Dimension");
   for (const kk of [1, 2, 4, 8]) {
-    button(rowK, `256·${kk} + 1`, () => Number(model.get("k") || 2) === kk, () => model.set("k", kk));
+    button(rowK, `$256 \\cdot ${kk} + 1$`, () => Number(model.get("k") || 2) === kk, () => model.set("k", kk));
   }
   const rowLMO = group("LMO");
   for (const [key, lab] of [["vertex", "vertex LMO"], ["barycenter", "barycenter answer"],
@@ -380,7 +509,7 @@ function render({ model, el: root }) {
   const rowT = group("Oracle calls");
   const slider = elt("input", "fs-slider"); slider.type = "range"; slider.min = "0"; slider.max = "100";
   slider.step = "1"; slider.setAttribute("aria-label", "Number of oracle calls");
-  const tOut = elt("span", "fs-t");
+  const tOut = elt("span", "fs-t"), tSlot = typeset(tOut, "$t$ = {t}").t;
   slider.addEventListener("input", () => model.set("t", Number(slider.value)));
   rowT.append(slider, tOut);
 
@@ -399,7 +528,8 @@ function render({ model, el: root }) {
   const g = setupCanvas(geo, W, H), k = setupCanvas(chart, CW, CH);
   const toPx = (p) => [((p[0] + VIEW) / (2 * VIEW)) * W, ((VIEW - p[1]) / (2 * VIEW)) * H];
   const ink = () => getComputedStyle(box).color || "#333";
-  const font = (px) => `${px}px ${getComputedStyle(box).fontFamily || "sans-serif"}`;
+  const family = () => getComputedStyle(box).fontFamily || "sans-serif";
+  const text = (ctx, str, x, y, size, align = "left") => mathText(ctx, str, x, y, { size, align, family: family() });
   const cache = new Map();
   const memo = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
 
@@ -409,22 +539,20 @@ function render({ model, el: root }) {
     const lx = (s) => L + (Math.log10(s + 1) / Math.log10(T + 1)) * pw;
     const [ymin, ymax] = yrange;
     const ly = (y) => Tp + ((ymax - Math.log10(Math.max(y, 10 ** ymin))) / (ymax - ymin)) * ph;
-    k.strokeStyle = col; k.fillStyle = col; k.font = font(11); k.lineWidth = 1;
+    k.strokeStyle = col; k.fillStyle = col; k.lineWidth = 1;
     const step = ymax - ymin > 6 ? 2 : 1;
     for (let e = ymin; e <= ymax; e += step) {
       const y = ly(10 ** e);
       k.globalAlpha = 0.15; k.beginPath(); k.moveTo(L, y); k.lineTo(L + pw, y); k.stroke();
-      k.globalAlpha = 0.8; k.textAlign = "right"; k.fillText(e === 0 ? "1" : `1e${e}`.replace("-", "−"), L - 6, y + 4);
+      k.globalAlpha = 0.8; text(k, decade(e), L - 6, y + 4, 11, "right");
     }
-    k.textAlign = "center";
     for (const s of [1, 10, 100, 1000].filter((s) => s <= T)) {
       const x = lx(s);
       k.globalAlpha = 0.15; k.beginPath(); k.moveTo(x, Tp); k.lineTo(x, Tp + ph); k.stroke();
-      k.globalAlpha = 0.8; k.fillText(String(s), Math.min(x, L + pw - 12), Tp + ph + 14);
+      k.globalAlpha = 0.8; text(k, `$${s}$`, Math.min(x, L + pw - 12), Tp + ph + 14, 11, "center");
     }
-    k.globalAlpha = 0.9; k.fillText("oracle calls", L + pw / 2, Tp + ph + 29);
-    k.save(); k.translate(10, Tp + ph / 2); k.rotate(-Math.PI / 2); k.fillText("primal gap", 0, 0); k.restore();
-    k.textAlign = "left";
+    k.globalAlpha = 0.9; text(k, "oracle calls", L + pw / 2, Tp + ph + 29, 11, "center");
+    k.save(); k.translate(10, Tp + ph / 2); k.rotate(-Math.PI / 2); text(k, "primal gap", 0, 0, 11, "center"); k.restore();
     k.save(); k.beginPath(); k.rect(L, Tp, pw, ph); k.clip();
     for (const [fn, , opt = {}] of guides) {
       k.setLineDash(opt.dot ? [2, 3] : [6, 4]); k.globalAlpha = 0.75; k.strokeStyle = col; k.lineWidth = 1.3;
@@ -455,13 +583,13 @@ function render({ model, el: root }) {
     legend.replaceChildren();
     for (const [ys, color, label, exact] of curves) {
       const li = elt("li"); const sw = elt("span", "fs-swatch"); sw.style.background = color;
-      li.append(sw, elt("span", "fs-name", label),
-        elt("span", "fs-val", Number.isFinite(ys[t]) ? fmt(ys[t], exact) : "–"));
+      const name = elt("span", "fs-name"), value = elt("span", "fs-val"); typeset(name, label); showGap(value, ys[t], exact);
+      li.append(sw, name, value);
       legend.append(li);
     }
     for (const [, label, opt = {}] of guides) {
-      const li = elt("li", "fs-guide");
-      li.append(elt("span", opt.dot ? "fs-swatch fs-dash fs-dot" : "fs-swatch fs-dash"), elt("span", "fs-name", label));
+      const li = elt("li", "fs-guide"), name = elt("span", "fs-name"); typeset(name, label);
+      li.append(elt("span", opt.dot ? "fs-swatch fs-dash fs-dot" : "fs-swatch fs-dash"), name);
       legend.append(li);
     }
   }
@@ -490,16 +618,16 @@ function render({ model, el: root }) {
     const xs = toPx(S.xstar), cp = toPx(c);
     g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(xs[0], xs[1], 5, 0, 2 * Math.PI); g.stroke();
     g.strokeStyle = COLORS.d; g.lineWidth = 2; g.beginPath(); g.arc(cp[0], cp[1], 7, 0, 2 * Math.PI); g.stroke();
-    g.fillStyle = col; g.font = font(13); g.fillText("x⋆", xs[0] + 8, xs[1] - 6);
-    g.fillStyle = COLORS.d; g.fillText("c", cp[0] + 9, cp[1] + 15);
+    g.fillStyle = col; text(g, "$x^\\star$", xs[0] + 8, xs[1] - 6, 13);
+    g.fillStyle = COLORS.d; text(g, "$c$", cp[0] + 9, cp[1] + 15, 13);
     const guides = [];
-    if (S.delta > 0) guides.push([(s) => 2 * S.delta ** 2 / (s + 1), "bound 2δ²/(t + 1), Frank–Wolfe on K"]);
+    if (S.delta > 0) guides.push([(s) => 2 * S.delta ** 2 / (s + 1), "bound $2\\delta^2/(t+1)$, Frank–Wolfe on $K$"]);
     if (S.rate) guides.push([S.rate, "linear rate (inner and outer tangent balls)"]);
     drawChart([[byCalls(S.fw, S.calls.fw, T), COLORS.a, "Frank–Wolfe"],
-      [byCalls(S.qm, S.calls.qm, T), COLORS.b, "Frank–Wolfe on K"],
+      [byCalls(S.qm, S.calls.qm, T), COLORS.b, "Frank–Wolfe on $K$"],
       [byCalls(S.jm, S.calls.jm, T), COLORS.c, "projected gradient"]], guides, T, t, [-9, 1]);
     geo.setAttribute("aria-label", "The body, the target c, the minimizer and the iterates; drag to move c");
-    caption.textContent = "Drag c. The curves show the smallest primal gap reached so far.";
+    say(caption, "Drag $c$. The curves show the smallest primal gap reached so far.");
     return T;
   }
 
@@ -518,28 +646,28 @@ function render({ model, el: root }) {
       else { g.fillStyle = col; g.globalAlpha = 0.08; }
       g.fillRect(cx + 0.5, cy + 0.5, cell - 1, cell - 1);
     }
-    g.globalAlpha = 1; g.fillStyle = col; g.font = font(12);
+    g.globalAlpha = 1; g.fillStyle = col;
     const yt = y0 + rows * cell + 22;
-    g.fillText(`${S.N} indices; I contains ${S.d} of them.`, 12, yt);
-    const key = (color, alpha, text, y) => {
+    text(g, `${S.N} indices; $I$ contains ${S.d} of them.`, 12, yt, 12);
+    const key = (color, alpha, label, y) => {
       g.globalAlpha = alpha; g.fillStyle = color; g.fillRect(12, y - 9, 10, 10);
-      g.globalAlpha = 1; g.fillStyle = col; g.fillText(text, 28, y);
+      g.globalAlpha = 1; g.fillStyle = col; text(g, label, 28, y, 12);
     };
-    key(COLORS.d, 1, `in I and found after ${t} calls: ${found.size}`, yt + 20);
-    key(col, 0.55, "in I, not yet found", yt + 38);
+    key(COLORS.d, 1, `in $I$ and found after ${t} calls: ${found.size}`, yt + 20);
+    key(col, 0.55, "in $I$, not yet found", yt + 38);
     drawChart([[byCalls(S.fw, S.calls.fw, T), COLORS.a, "Frank–Wolfe"],
-      [byCalls(S.qm, S.calls.qm, T), COLORS.b, "Frank–Wolfe on K"],
-      [byCalls(S.probe, S.calls.qm, T), COLORS.d, "reads I off the answer", rule === "barycenter"]],
-      [[(s) => 2 * S.delta ** 2 / (s + 1), "bound 2δ²/(t + 1) of Frank–Wolfe on K"],
-        [() => S.lower, `threshold 1/(16k) for k − 1 = ${kk - 1} call${kk === 2 ? "" : "s"}`,
+      [byCalls(S.qm, S.calls.qm, T), COLORS.b, "Frank–Wolfe on $K$"],
+      [byCalls(S.probe, S.calls.qm, T), COLORS.d, "reads $I$ off the answer", rule === "barycenter"]],
+      [[(s) => 2 * S.delta ** 2 / (s + 1), "bound $2\\delta^2/(t+1)$ of Frank–Wolfe on $K$"],
+        [() => S.lower, `threshold $1/(16k)$ for $k - 1 = ${kk - 1}$ call${kk === 2 ? "" : "s"}`,
           { dot: true, from: 0, to: kk - 1 }]], T, t, [-9, 1]);
     geo.setAttribute("aria-label", "The indices; filled: indices of I found by Frank–Wolfe on K so far");
-    caption.textContent = {
-      vertex: "Each answer of the vertex LMO reveals one index of I: the first in the order of the query.",
-      barycenter: "The answer to the vertical call is the barycenter of the bottom face; it reveals all of I at once.",
-      unique: "With perturbed vertices every minimizer is unique; the indices of I with positive weight in an " +
+    say(caption, {
+      vertex: "Each answer of the vertex LMO reveals one index of $I$: the first in the order of the query.",
+      barycenter: "The answer to the vertical call is the barycenter of the bottom face; it reveals all of $I$ at once.",
+      unique: "With perturbed vertices every minimizer is unique; the indices of $I$ with positive weight in an " +
         "answer are revealed, one per answer until the iterates approach the minimizer.",
-    }[rule];
+    }[rule]);
     return T;
   }
 
@@ -561,24 +689,22 @@ function render({ model, el: root }) {
       const y1 = yv(Math.max(0, x[i])), y2 = yv(Math.min(0, x[i]));
       g.fillRect(left + i * bw, y1, Math.max(bw - (bw > 3 ? 1 : 0), 0.6), Math.max(y2 - y1, 0.5));
     }
-    g.fillStyle = col; g.font = font(11); g.textAlign = "right";
-    g.fillText(hi.toFixed(hi < 0.1 ? 3 : 2), left - 4, top + 4); g.fillText("0", left - 4, yv(0) + 4);
-    g.textAlign = "center"; g.fillText(`coordinate i = 0, …, ${used - 1}`, (left + right) / 2, bottom + 16);
-    g.textAlign = "left"; g.font = font(12);
-    const e2 = (v) => v.toExponential(2).replace("-", "−");
-    g.fillText(`Frank–Wolfe iterate after ${t} call${t === 1 ? "" : "s"}:`, 12, bottom + 40);
-    g.fillText(`Σ xᵢ = ${mass.toFixed(3)},   Σ xᵢ² = ${e2(sq)}`, 12, bottom + 58);
-    g.fillText(`(Σ xᵢ)²/(t + 1) = ${e2(mass * mass / (t + 1))}`, 12, bottom + 76);
+    g.fillStyle = col;
+    text(g, `$${hi.toFixed(hi < 0.1 ? 3 : 2)}$`, left - 4, top + 4, 11, "right"); text(g, "$0$", left - 4, yv(0) + 4, 11, "right");
+    text(g, `coordinate $i = 0, \\dots, ${used - 1}$`, (left + right) / 2, bottom + 16, 11, "center");
+    text(g, `Frank–Wolfe iterate after ${t} call${t === 1 ? "" : "s"}:`, 12, bottom + 40, 12);
+    text(g, `$\\sum x_i = ${mass.toFixed(3)}$,   $\\sum x_i^2 = ${texNumber(sq, 3)}$`, 12, bottom + 58, 12);
+    text(g, `$(\\sum x_i)^2/(t+1) = ${texNumber(mass * mass / (t + 1), 3)}$`, 12, bottom + 76, 12);
     const steps = S.open.map((_, s) => s);
-    drawChart([[byCalls(S.open, steps, T), COLORS.a, "Frank–Wolfe, step 2/(t + 2)"],
+    drawChart([[byCalls(S.open, steps, T), COLORS.a, "Frank–Wolfe, step $2/(t+2)$"],
       [byCalls(S.line, steps, T), COLORS.b, "Frank–Wolfe, line search"],
       [byCalls(S.vertical, steps, T), COLORS.d, "one call in the vertical direction", true]],
-      [[S.upper, "upper bound 2(15/4)²/(t + 2)"], [S.lower, "lower bound 31/(256(t + 1))", { dot: true }]],
+      [[S.upper, "upper bound $2(15/4)^2/(t+2)$"], [S.lower, "lower bound $31/(256(t+1))$", { dot: true }]],
       T, t, [-4, 1]);
     geo.setAttribute("aria-label", "The coordinates of the horizontal part of the Frank–Wolfe iterate");
-    caption.textContent = "The bars show the coordinates xᵢ of the Frank–Wolfe iterate. Each call adds at most one " +
-      "coordinate and Σ xᵢ stays at least 1/2, so Σ xᵢ² ≥ (Σ xᵢ)²/(t + 1): the primal gap stays above " +
-      "31/(256(t + 1)). A single call in the vertical direction returns the minimizer.";
+    say(caption, "The bars show the coordinates $x_i$ of the Frank–Wolfe iterate. Each call adds at most one " +
+      "coordinate and $\\sum x_i$ stays at least $1/2$, so $\\sum x_i^2 \\ge (\\sum x_i)^2/(t+1)$: the primal gap stays above " +
+      "$31/(256(t+1))$. A single call in the vertical direction returns the minimizer.");
     return T;
   }
 
@@ -590,7 +716,7 @@ function render({ model, el: root }) {
     const sv = model.get("t") == null ? 100 : Number(model.get("t"));
     slider.value = String(sv);
     const T = HORIZON[mode], t = Math.max(1, Math.min(T, Math.round(T ** (sv / 100))));
-    tOut.textContent = `t = ${t}`;
+    tSlot.textContent = t;
     g.clearRect(0, 0, W, H);
     if (mode === "hard") drawHard(t); else if (mode === "hilbert") drawHilbert(t); else drawPlanar(t);
   }
