@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-29
 
+- **New entry:** [Lower bounds for Frank–Wolfe on strongly convex sets](frank-wolfe-strongly-convex-lower-bound/index.md), formalizing the dynamics of Frank–Wolfe with exact line search on the projection onto the Euclidean unit ball.
 - **Updated entry:** [Frank–Wolfe oracle complexity with prescribed set smoothness](frank-wolfe-prescribed-smoothness/index.md), adding that the bodies of the main lower bound can be chosen strongly convex, with moduli of uniform convexity that are positive but at most $\beta/(10^8(T+1))$, for arbitrary and for feasible outputs.
 
 ## 2026-11-28

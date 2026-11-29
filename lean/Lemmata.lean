@@ -447,6 +447,10 @@ public import Lemmata.FWSelfConcordant.Main
 public import Lemmata.FWSelfConcordant.Monotonic
 public import Lemmata.FWSelfConcordant.Pairwise
 public import Lemmata.FWSelfConcordant.Statement
+public import Lemmata.FWStrongConvexLB.Dynamics
+public import Lemmata.FWStrongConvexLB.Main
+public import Lemmata.FWStrongConvexLB.Statement
+public import Lemmata.FWStrongConvexLB.Step
 public import Lemmata.FWUniformlyConvex.Examples
 public import Lemmata.FWUniformlyConvex.Heb
 public import Lemmata.FWUniformlyConvex.Local
