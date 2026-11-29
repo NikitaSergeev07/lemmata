@@ -130,7 +130,6 @@ theorem fw_vertex_distance_bound {C : Set E} {f : E → ℝ} {L c α q : ℝ} {x
   have h2 := le_max_right (B ^ (1 / (q - 1)) * A ^ e) (A ^ (1 / q))
   linarith
 
-set_option maxHeartbeats 1000000 in
 /-- **Theorem 2.5**, corrected. -/
 theorem local_scaling_rate_bound {C : Set E} {f : E → ℝ} {L : NNReal} {c α q : ℝ} {x v : ℕ → E}
     {γ : ℕ → ℝ} {xStar : E} {S : ℕ} (hC : Convex ℝ C) (hL : 0 < (L : ℝ))

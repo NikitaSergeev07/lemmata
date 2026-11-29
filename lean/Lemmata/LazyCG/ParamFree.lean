@@ -129,7 +129,6 @@ theorem pf_progress {P : Set E} {f : E → ℝ} {C K : ℝ} (hcurv : HasCurvatur
       ring
     linarith
 
-set_option maxHeartbeats 1000000 in
 theorem param_free_rate : ParamFreeRate.{u} := by
   intro E _ _ P f C K x Φ hP hconv hdiff hcurv hC hK hrun xStar hxs h1 ε hε N hN
   classical

@@ -246,7 +246,6 @@ theorem active_set_ell {V F : Finset E} {f : E → ℝ} {L μ θ κ : ℝ} {ℓ 
       zero_add] at hwv
     exact hwv
 
-set_option maxHeartbeats 1000000 in
 /-- **Proposition 5.4.** -/
 theorem polytope_gaps_bound {C Cs : Set E} {f : E → ℝ} {L B μ θ ρ : ℝ} {ℓ Q : ℕ} {x v : ℕ → E}
     (hCc : IsCompact C) (hC : Convex ℝ C) (hconv : ConvexOn ℝ C f)
