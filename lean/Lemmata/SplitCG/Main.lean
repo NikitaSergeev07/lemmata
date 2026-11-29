@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.SplitCG.Convex
+public import Lemmata.SplitCG.Nonconvex
 
 @[expose] public section
 
@@ -9,7 +9,8 @@ public import Lemmata.SplitCG.Convex
 
 The product-space reformulation behind the split conditional gradient algorithm of Woodstock and
 Pokutta: the geometry of the diagonal and the penalties, the behaviour of the penalized problems as
-the penalty parameter grows, and the convergence of the algorithm for convex objectives.
+the penalty parameter grows, and the convergence of the algorithm for convex and nonconvex
+objectives.
 -/
 
 namespace Lemmata.SplitCG
@@ -77,6 +78,12 @@ theorem convex_rate_fails_at_zero : ConvexRateFailsAtZero := Proof.convex_rate_f
 /-- Lemma 3.5: the gaps of the penalized problems bound the gap of the splitting problem and the
 penalty. -/
 theorem gap_bound : GapBound.{u, v} := Proof.gap_bound
+
+/-- Theorem 3.6: the averaged Frank–Wolfe gaps decrease at the rate `O(ln t/√t)`. -/
+theorem nonconvex_rate : NonconvexRate.{u, v} := Proof.nonconvex_rate
+
+/-- Theorem 3.6: limits along vanishing gaps are feasible stationary points. -/
+theorem nonconvex_stationarity : NonconvexStationarity.{u, v} := Proof.nonconvex_stationarity
 -- DOCS_END_MAIN
 
 end Lemmata.SplitCG
