@@ -24,7 +24,8 @@ $1/\beta$ ([](#lem-frank-wolfe-prescribed-smoothness-rolling)). Frank–Wolfe ap
 primal gap $2L(D - 2/\beta)^2/(T + 1)$ after $T$ oracle calls for the quadratic
 $\frac L2\|x - u\|^2$. No method does better than a constant fraction of this with probability
 at least $1/5$, even when the quadratic is known, the method is randomized, and every linear
-minimizer is unique.
+minimizer is unique. The hard bodies can even be chosen strongly convex, with a modulus that
+tends to zero as $T$ grows ([](#thm-frank-wolfe-prescribed-smoothness-strongly-convex)).
 
 | Methods | LMO | After at most $T$ oracle calls | |
 |---|---|---|---|
@@ -561,6 +562,80 @@ $\frac{97}{128} \cdot \frac{99}{100} \ge \frac34$. The primal gap is nonnegative
 the body, which gives the expectation.
 ```
 
+## Strong convexity of the bodies of the main result
+
+The bodies of the two theorems above have exactly one minimizer in every nonzero direction, so
+they are strictly convex. They are even strongly convex, but with a modulus that tends to zero as
+$T$ grows. Recall that a set $C$ is *$(\alpha, 2)$-uniformly convex* if
+$\theta x + (1 - \theta) y + \theta(1 - \theta)\,\alpha\|x - y\|^2 z \in C$ for all
+$x, y \in C$, $\theta \in [0, 1]$ and unit vectors $z$.
+
+```{prf:definition} Strong convexity with bounded moduli
+:label: def-frank-wolfe-prescribed-smoothness-moduli
+
+A set $C$ is *strongly convex with moduli at most $m$* if it is $(\alpha, 2)$-uniformly convex
+for some $\alpha > 0$, and every $\alpha$ for which it is $(\alpha, 2)$-uniformly convex
+satisfies $\alpha \le m$.
+```
+
+```{prf:theorem} The bodies of the main result are strongly convex
+:label: thm-frank-wolfe-prescribed-smoothness-strongly-convex
+
+In [](#thm-frank-wolfe-prescribed-smoothness-main) the body $C$ can be chosen strongly convex
+with moduli at most $\beta/(10^8 (T+1))$: it is $(\alpha, 2)$-uniformly convex for some
+$\alpha > 0$, and for no $\alpha > \beta/(10^8 (T+1))$.
+```
+
+```{prf:corollary} Feasible outputs on a strongly convex body
+:label: cor-frank-wolfe-prescribed-smoothness-strongly-convex-feasible
+
+In [](#thm-frank-wolfe-prescribed-smoothness-unique-feasible) the body $C$ can likewise be chosen
+strongly convex with moduli at most $\beta/(10^8 (T+1))$.
+```
+
+So strong convexity of the feasible region does not improve the order $1/T$ either, unless its
+modulus stays bounded away from zero: the faster rates on strongly convex sets have constants
+that depend on the modulus, as in [](#thm-frank-wolfe-prescribed-smoothness-linear), where the
+rate depends on the ratio of the two tangent-ball radii.
+
+```{prf:proof} of [](#thm-frank-wolfe-prescribed-smoothness-strongly-convex) and [](#cor-frank-wolfe-prescribed-smoothness-strongly-convex-feasible)
+:nonumber:
+
+The bodies are those of the two proofs above, and we use their notation. Before scaling by
+$r = 1/\beta$, such a body is the union of the balls of radius $R(u) = 1 + s(1 - \|u\|^2)$ about
+the points $c(u) = \sum_{j \in I} u_j v_j$, $u \in \Delta_I$, and its parameters satisfy
+$s \le \eta/4$ and $\eta \le 1/2$. We show both claims for this body; scaling by $r$ multiplies
+the moduli by $\beta$.
+
+*A positive modulus.* Let $x = c(u) + a$ and $y = c(w) + b$ be points of the body, with
+$\|a\| \le R(u)$ and $\|b\| \le R(w)$. Let $\theta \in [0, 1]$ and write
+$\tau = \theta(1 - \theta)$, $M = \theta R(u) + (1 - \theta) R(w)$ and $\delta = \|u - w\|$.
+The ball of the mixed weights $\theta u + (1 - \theta) w$ has radius $M + s\tau\delta^2$, and
+the mixed displacement satisfies
+
+$$
+\|\theta a + (1 - \theta) b\|^2 = \theta\|a\|^2 + (1 - \theta)\|b\|^2 - \tau\|a - b\|^2
+\;\le\; M^2 + \tau\bigl((R(u) - R(w))^2 - \|a - b\|^2\bigr) .
+$$
+
+Here $|R(u) - R(w)| = s\,\bigl|\|u\|^2 - \|w\|^2\bigr| \le 2s\delta$. As $1 \le M \le 5/4$ and
+$s \le 1/4$, this gives
+$\|\theta a + (1 - \theta) b\| \le M + \tau\bigl(s\delta^2/2 - \tfrac25\|a - b\|^2\bigr)$. So
+the ball of the mixed weights contains the ball of radius
+$\tau\bigl(s\delta^2/2 + \tfrac25\|a - b\|^2\bigr)$ about $\theta x + (1 - \theta) y$. With
+$S = \sum_j \|v_j\|^2$ we have $\|x - y\|^2 \le 2S\delta^2 + 2\|a - b\|^2$, so this radius is at
+least $\tau\alpha\|x - y\|^2$ for $\alpha = \min\{1/5,\, s/(4(S + 1))\}$, and the body is
+$(\alpha, 2)$-uniformly convex.
+
+*Every modulus is small.* The vertices $v_j$ have heights between $1 - \eta$ and $1 + \eta$. So
+every point of the body has height at least $-(\eta + s)$, and the points one unit below two
+different vertices $v_i$ and $v_j$ lie in the body and have height at most $\eta$. If the body
+is $(\alpha, 2)$-uniformly convex, it contains the point $\alpha\|v_i - v_j\|^2/4$ below the
+midpoint of these two points, hence $\alpha\|v_i - v_j\|^2/4 \le 2\eta + s \le 3\eta$. As
+$\|v_i - v_j\| \ge A - 2\eta \ge \frac{1999}{2000} A$ and $\eta = A^2/(10^6 k (A + 36)^2)$, this
+gives $\alpha \le 12.02/(10^6 k (A + 36)^2) \le 1/(10^8 k)$.
+```
+
 ## Upper bounds
 
 ```{prf:lemma} Inner balls and the inner parallel body
@@ -735,7 +810,9 @@ the iterates; here the output may be any point. For strongly convex sets, the ra
 bound of @pokutta2026lower is of order $1/T^2$ (see the entry
 [Distributional lower bounds for randomized linear-oracle optimization](../distributional-linear-oracle-lower-bounds/index.md)),
 and @halbey2026lower give lower
-bounds for vanilla Frank–Wolfe. The hard bodies are not strongly convex, consistent with
+bounds for vanilla Frank–Wolfe. The hard bodies with the vertex LMO are not strongly convex,
+and the bodies of the main result are strongly convex only with moduli that tend to zero as $T$
+grows ([](#thm-frank-wolfe-prescribed-smoothness-strongly-convex)), consistent with
 [](#thm-frank-wolfe-prescribed-smoothness-linear).
 
 The inner-ball and parallel-body descriptions of smooth sets are classical

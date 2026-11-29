@@ -3,6 +3,7 @@ module
 public import Lemmata.FrankWolfePS.Statement
 public import Lemmata.FrankWolfePS.Lower.Prescribed
 public import Lemmata.FrankWolfePS.Unique.Feasible
+public import Lemmata.FrankWolfePS.Unique.Convexity
 public import Lemmata.FrankWolfePS.Lower.Deterministic
 public import Lemmata.FrankWolfePS.Lower.Penalized
 
@@ -38,7 +39,19 @@ theorem lower_bound_unique_lmo_proof : LowerBoundUniqueLMO := by
   rw [cast_succ] at h9
   exact ⟨C, ⟨h1, h2, h3, h4, h5, h6, h7⟩, h8, h9⟩
 
-theorem lower_bound_unique_feasible_proof : LowerBoundUniqueFeasible := by
+theorem lower_bound_strongly_convex_proof : LowerBoundStronglyConvex := by
+  intro ι Ω _ _ _ T anchor hN L β D hL hβ hD μ _ s hs
+  obtain ⟨Dt, J, hJ, prob⟩ :=
+    Unique.prescribed_unique_lower_bound_instance T anchor hN hL hβ hD μ s hs
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, -, -⟩ := Unique.scaled_instance hβ hD T anchor Dt hJ
+  obtain ⟨c1, c2⟩ := Unique.scaled_instance_convexity hβ hD T anchor Dt hJ
+  rw [cast_succ] at prob
+  refine ⟨_, ⟨h1, h2, h3, h4, h5, h6, h7⟩, ⟨c1, fun α hα => ?_⟩,
+    fun q => Unique.reply_min h1 h7 q, prob⟩
+  have h := c2 α hα
+  rwa [cast_succ] at h
+
+theorem lower_bound_strongly_convex_feasible_proof : LowerBoundStronglyConvexFeasible := by
   intro ι Ω _ _ _ T anchor hN L β D hL hβ hD μ _ s hs hfeas
   have feas : ∀ Dt : Unique.Draw ι T, ∀ J ∈ instanceSets T anchor, ∀ ω,
       (s ω).run (Unique.reply ((1 / β) • Unique.instanceBody (Unique.unitScale β D) anchor T Dt
@@ -50,13 +63,23 @@ theorem lower_bound_unique_feasible_proof : LowerBoundUniqueFeasible := by
   obtain ⟨Dt, J, hJ, hp, he⟩ :=
     Unique.prescribed_unique_feasible T anchor hN hL hβ hD μ s hs feas
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, -, -⟩ := Unique.scaled_instance hβ hD T anchor Dt hJ
-  refine ⟨_, ⟨h1, h2, h3, h4, h5, h6, h7⟩, fun q => Unique.reply_min h1 h7 q, ?_, ?_⟩
+  obtain ⟨c1, c2⟩ := Unique.scaled_instance_convexity hβ hD T anchor Dt hJ
+  refine ⟨_, ⟨h1, h2, h3, h4, h5, h6, h7⟩, ⟨c1, fun α hα => ?_⟩,
+    fun q => Unique.reply_min h1 h7 q, ?_, ?_⟩
+  · have h := c2 α hα
+    rwa [cast_succ] at h
   · rw [cast_succ] at hp; exact hp
   · rw [cast_succ] at he
     have hT : (0 : ℝ) < (T : ℝ) + 1 := by positivity
     calc 3 * L * (D - 2 / β) ^ 2 / (256 * ((T : ℝ) + 1)) =
         3 / 4 * (L * (D - 2 / β) ^ 2 / (64 * ((T : ℝ) + 1))) := by field_simp; ring
       _ ≤ _ := he
+
+theorem lower_bound_unique_feasible_proof : LowerBoundUniqueFeasible := by
+  intro ι Ω _ _ _ T anchor hN L β D hL hβ hD μ _ s hs hfeas
+  obtain ⟨C, hC, -, hlmo, hp, he⟩ :=
+    lower_bound_strongly_convex_feasible_proof T anchor hN hL hβ hD μ s hs hfeas
+  exact ⟨C, hC, hlmo, hp, he⟩
 
 theorem lower_bound_vertex_lmo_proof : LowerBoundVertexLMO := by
   intro ι Ω _ _ _ T anchor hN L β D hL hβ hD μ _ s hs

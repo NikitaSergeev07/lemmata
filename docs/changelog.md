@@ -10,6 +10,10 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-11-29
+
+- **Updated entry:** [Frank–Wolfe oracle complexity with prescribed set smoothness](frank-wolfe-prescribed-smoothness/index.md), adding that the bodies of the main lower bound can be chosen strongly convex, with moduli of uniform convexity that are positive but at most $\beta/(10^8(T+1))$, for arbitrary and for feasible outputs.
+
 ## 2026-11-28
 
 - **Updated entry:** [Splitting the conditional gradient algorithm](splitting-conditional-gradient/index.md), adding the convergence analysis for convex objectives (Lemmas 3.2 and 3.5, Theorem 3.3 corrected from the first iteration on).

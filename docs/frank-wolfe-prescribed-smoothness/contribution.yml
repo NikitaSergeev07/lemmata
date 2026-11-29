@@ -12,7 +12,8 @@ abstract: >-
   unit normals, diameter at most $D$ and exactly one linear minimizer in every nonzero direction
   on which, with probability at least $1/5$, the method returns an infeasible point or a point
   with primal gap at least $L(D-2/\beta)^2/(64(T+1))$ for a known $L$-smooth and $L$-strongly
-  convex quadratic. For methods with feasible outputs the probability is $3/4$. Frank–Wolfe on
+  convex quadratic. For methods with feasible outputs the probability is $3/4$. The body can be
+  chosen strongly convex, with moduli of uniform convexity at most $\beta/(10^8(T+1))$. Frank–Wolfe on
   the inner parallel body reaches primal gap $2L(D-2/\beta)^2/(T+1)$ on every such body, so the
   order $L(D-2/\beta)^2/T$ is optimal. The entry also proves lower bounds for an oracle that breaks
   ties by index, including deterministic methods in dimension $64(T+1)+1$ and a penalty for
@@ -78,6 +79,18 @@ exports:
     kind: theorem
     page: index.md
     label: thm-frank-wolfe-prescribed-smoothness-unique-feasible
+  - name: Lemmata.FrankWolfePS.StronglyConvexWithModuliAtMost
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-prescribed-smoothness-moduli
+  - name: Lemmata.FrankWolfePS.lower_bound_strongly_convex
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-prescribed-smoothness-strongly-convex
+  - name: Lemmata.FrankWolfePS.lower_bound_strongly_convex_feasible
+    kind: theorem
+    page: index.md
+    label: cor-frank-wolfe-prescribed-smoothness-strongly-convex-feasible
   - name: Lemmata.FrankWolfePS.hardBody
     kind: definition
     page: index.md
