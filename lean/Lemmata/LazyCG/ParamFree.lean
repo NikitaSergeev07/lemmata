@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.LazyCG.Proof
+public import Lemmata.FrankWolfe.Proof.DualBound
 
 @[expose] public section
 
@@ -81,32 +82,11 @@ theorem pf_invariants {P : Set E} {f : E → ℝ} {K : ℝ} {x : ℕ → E} {Φ 
         rw [hΦ', hΦ, pow_succ]
         field_simp
 
-/-- If the gap is still above `ε`, at most `⌈log₂ (Φ₀/ε)⌉₊` halvings have happened. -/
-theorem negCount_le {Φ₀ ε : ℝ} (hε : 0 < ε) {n : ℕ} (h : ε < 2 * (Φ₀ / 2 ^ n)) :
-    n ≤ ⌈Real.logb 2 (Φ₀ / ε)⌉₊ := by
-  have h2n : (2 : ℝ) ^ n * ε < 2 * Φ₀ := by
-    have hp : (0 : ℝ) < 2 ^ n := by positivity
-    rw [mul_div_assoc', lt_div_iff₀ hp] at h
-    linarith
-  have hΦ₀ : 0 < Φ₀ := by
-    have : 0 < (2 : ℝ) ^ n * ε := by positivity
-    linarith
-  have hlt : (n : ℝ) < Real.logb 2 (2 * Φ₀ / ε) := by
-    rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by positivity), Real.rpow_natCast,
-      lt_div_iff₀ hε]
-    exact h2n
-  rw [show 2 * Φ₀ / ε = 2 * (Φ₀ / ε) by ring, Real.logb_mul (by norm_num) (by positivity),
-    Real.logb_self_eq_one (by norm_num)] at hlt
-  have hc := Nat.le_ceil (Real.logb 2 (Φ₀ / ε))
-  have : (n : ℝ) < 1 + ⌈Real.logb 2 (Φ₀ / ε)⌉₊ := by linarith
-  have : n < 1 + ⌈Real.logb 2 (Φ₀ / ε)⌉₊ := by exact_mod_cast this
-  omega
-
 theorem param_free_negatives : ParamFreeNegatives.{u} := by
   intro E _ _ P f K x Φ hconv hdiff hrun xStar hxs h1 ε hε N hN
   obtain ⟨hinv, hΦ⟩ := pf_invariants hconv hdiff hrun hxs h1 N
   show negCount Φ N ≤ _
-  apply negCount_le hε
+  apply halvings_le hε
   rw [← hΦ]
   linarith
 
@@ -158,7 +138,7 @@ theorem param_free_rate : ParamFreeRate.{u} := by
   by_contra hgap
   push Not at hgap
   obtain ⟨hinvN, hΦN⟩ := hinvs N
-  have hn := negCount_le hε (show ε < 2 * (Φ 0 / 2 ^ negCount Φ N) by rw [← hΦN]; linarith)
+  have hn := halvings_le hε (show ε < 2 * (Φ 0 / 2 ^ negCount Φ N) by rw [← hΦN]; linarith)
   have hΦ0 : 0 < Φ 0 := by
     have h2 : 0 < 2 * (Φ 0 / 2 ^ negCount Φ N) := by rw [← hΦN]; linarith
     have hp : (0 : ℝ) < 2 ^ negCount Φ N := by positivity

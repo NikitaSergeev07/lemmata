@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-29
 
+- **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the dual-bound accounting for lazy methods (negative answers, drop steps and good steps, with a sublinear and a linear rate). The six lazy rate proofs of the improvements and blended pairwise entries now use it.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the scaling inequalities (from a ball in the feasible region, over uniformly convex sets, and at relatively interior minimizers under an error bound) and co-coercivity, and hosting the smoothness of the squared p-norm. The block-iterative, Carathéodory and restarting entries no longer depend on the introduction or the open-loop entry for these.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the one-step bound of a run and the open-loop recursion for general parameters, together with shared lemmas on geometric contraction and on the Frank–Wolfe gap of the open-loop recursion. Nine entries now use these instead of their own inductions, and alternating linear minimization no longer depends on the introduction entry.
 - **New entry:** [The exact worst-case asymptotic rate of Nesterov acceleration](nesterov-exact-rate/index.md), formalizing the common-circle reduction and the exact squared-distance factor in both worst-case rate orders, with attainment on one fixed objective and two interactive illustrations.

@@ -515,6 +515,68 @@ $c_t \ge c_0$ for all $t$, then $h_t \le q^{\lceil t/2 \rceil} h_0$.
 With $c_t = |S_t|$ and $h_t$ the primal gap, this is the counting argument behind the linear
 rates of the away-step and blended pairwise algorithms.
 
+## Lazy methods
+
+A lazy method replaces linear minimization by a weaker oracle. It keeps an estimate $\phi_t$ of the
+Frank–Wolfe gap and asks only for a point whose gap is at least $\phi_t / K$. A *positive* answer
+is such a point. A *negative* answer certifies that no point has a gap above $\phi_t$, so that
+$h_t \le \phi_t$ for the primal gap $h_t$, and the method halves $\phi$. With the size $c_t$ of the
+active set as a counter, every step then has one of three outcomes, for constants $Q \gt 0$ and a
+natural number $a$:
+
+- a negative answer: $h_t \le \phi_t$, $h_{t+1} = h_t$, $c_{t+1} \le c_t$ and
+  $\phi_{t+1} = \phi_t / 2$;
+- a drop step: $h_{t+1} \le h_t$, $c_{t+1} + 1 \le c_t$ and $\phi_{t+1} = \phi_t$;
+- a good step: $h_{t+1} \le h_t - 4 \phi_t^2 / Q$, $c_{t+1} \le c_t + a$ and
+  $\phi_{t+1} = \phi_t$.
+
+Below, $\lceil r \rceil$ denotes the least natural number that is at least $r$.
+
+```{prf:theorem} Dual-bound accounting
+:label: thm-frank-wolfe-core-dual-bound
+:nonumber:
+
+Let $h_t \ge 0$ and $\phi_t$ be real numbers and $c_t$ natural numbers with $c_t \ge c_0$ for all
+$t$. Suppose $h_0 \le 2 \phi_0$ and $2 h_0 \le Q$, and every step has one of the three outcomes.
+Then for every $\varepsilon \gt 0$, $h_t \le \varepsilon$ for all
+
+$$
+t \ge \lceil \log_2 (\phi_0 / \varepsilon) \rceil + (a + 1) \lceil Q / \varepsilon \rceil .
+$$
+```
+
+The outcomes preserve $h_t \le 2 \phi_t$. So a good step decreases $h$ by at least $h_t^2 / Q$,
+and after $k$ good steps $h \le Q / (k + 2)$. After $n$ negative answers
+$h \le 2 \phi_0 / 2^n$. A drop step needs earlier good steps that added the vertices, so there are
+at most $a$ times as many drop steps as good steps.
+
+```{prf:theorem} Dual-bound accounting, linear rate
+:label: thm-frank-wolfe-core-dual-bound-linear
+:nonumber:
+
+In the same setting, without the condition $2 h_0 \le Q$, suppose that every negative answer also
+certifies $m h_t \le 2 \phi_t^2$ for a constant $m \gt 0$. Then for every $\varepsilon \gt 0$,
+$h_t \le \varepsilon$ for all
+
+$$
+t \ge \lceil \log_2 (\phi_0 / \varepsilon) \rceil + 1
+  + (a + 1) \lceil Q / (2 \phi_0) \rceil
+  + (a + 1) \lceil (2 Q / m) \ln (h_0 / \varepsilon) \rceil .
+$$
+```
+
+Before the first negative answer $\phi_t = \phi_0$, and a good step decreases $h$ by the constant
+$4 \phi_0^2 / Q$; there are at most $Q / (2 \phi_0)$ such steps. After it $m h_t \le 8 \phi_t^2$,
+so a good step contracts $h$ by the factor $1 - m / (2 Q)$. For a $\mu$-strongly convex objective
+over a polytope with pyramidal width $\delta$ the certificate holds with $m = \mu \delta^2$.
+
+These two statements carry the rates of lazy conditional gradients, lazy away-step Frank–Wolfe
+and blended conditional gradients in
+[Conditional gradient methods: AdaFW, LazyFW, LazyAFW, NEP-FW and BCG](../conditional-gradient-improvements/index.md)
+and of the lazified algorithm in
+[Blended pairwise conditional gradients: BPCG and LazyBPCG](../blended-pairwise-conditional-gradients/index.md).
+Each of them only has to establish the three outcomes.
+
 ## Entries building on the core
 
 The Frank–Wolfe entries of the archive import the core.

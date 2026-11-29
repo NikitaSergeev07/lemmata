@@ -11,7 +11,8 @@ public import Lemmata.BPCG.Proof
 The active-set invariants are those of away-step Frank–Wolfe. A negative answer certifies
 `h_t ≤ φ_t` and, through geometric strong convexity, `μ δ² h_t ≤ 2 φ_t²`; after the halving of `φ`
 this gives `μ δ² h_t ≤ 8 φ_t²` for the following steps. Steps that do not drop a vertex gain at
-least `φ_t²/(2 K² L D²)`.
+least `φ_t²/(2 K² L D²)`. The dual-bound accounting of the core (`dualBound_linear_rate`, with
+`Q = 8 K² L D²`) turns these outcomes into the rate.
 -/
 
 namespace Lemmata.CGImprovements
@@ -232,22 +233,11 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
     have h2 := hanti (Nat.zero_le t)
     have h3 : h t ≤ ε := by linarith
     simpa [hh] using h3
-  set c := μ * δ ^ 2 / (16 * K ^ 2 * (L * D ^ 2)) with hc
-  set q₀ := φ 0 ^ 2 / (2 * K ^ 2 * (L * D ^ 2)) with hq₀
-  set n₀ := ⌈Real.logb 2 (φ 0 / ε)⌉₊ with hn₀
-  have hc0 : 0 ≤ c := by positivity
-  have hφε : φ 0 / 2 ^ n₀ ≤ ε := by
-    rcases le_or_gt (φ 0) 0 with hφ | hφ
-    · have : φ 0 / 2 ^ n₀ ≤ 0 := div_nonpos_of_nonpos_of_nonneg hφ (by positivity)
-      linarith
-    · rw [div_le_iff₀ (by positivity)]
-      have h1 : Real.logb 2 (φ 0 / ε) ≤ n₀ := Nat.le_ceil _
-      have h2 : φ 0 / ε ≤ (2 : ℝ) ^ (n₀ : ℝ) := by
-        rw [← Real.logb_le_logb (b := 2) (by norm_num) (div_pos hφ hε) (by positivity),
-          Real.logb_rpow (by norm_num) (by norm_num)]
-        exact h1
-      rw [Real.rpow_natCast, div_le_iff₀ hε] at h2
-      linarith
+  set Q : ℝ := 8 * K ^ 2 * (L * D ^ 2) with hQ
+  have hQpos : 0 < Q := mul_pos (mul_pos (by norm_num) (pow_pos hK0 2)) hKpos
+  have hQ4 : ∀ a : ℝ, 4 * a / Q = a / (2 * K ^ 2 * (L * D ^ 2)) := fun a => by
+    rw [hQ, show (8 : ℝ) * K ^ 2 * (L * D ^ 2) = 4 * (2 * K ^ 2 * (L * D ^ 2)) by ring,
+      mul_div_mul_left _ _ (by norm_num : (4 : ℝ) ≠ 0)]
   have hneg : ∀ t, (∀ u ∈ S t, fderiv ℝ f (x t) (u - x t) ≤ φ t) →
       (∀ u ∈ V, fderiv ℝ f (x t) (x t - u) ≤ φ t) → μ * δ ^ 2 * h t ≤ 2 * φ t ^ 2 := by
     intro t hcS hcV
@@ -270,137 +260,25 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
     have h7 : (2 * φ t) ^ 2 = 4 * φ t ^ 2 := by ring
     simp only [hh] at h5 ⊢
     linarith
-  have hstate : ∀ t, ∃ n dr gpre gpost : ℕ, n + dr + gpre + gpost = t ∧
-      (S t).card + dr ≤ 1 + gpre + gpost ∧ φ t = φ 0 / 2 ^ n ∧ (n₀ + 1 ≤ n → h t ≤ ε) ∧
-      (n = 0 → gpost = 0 ∧ (gpre : ℝ) * q₀ ≤ h 0 - h t) ∧ (gpre : ℝ) * q₀ ≤ h 0 ∧
-      (1 ≤ n → μ * δ ^ 2 * h t ≤ 8 * φ t ^ 2) ∧ h t ≤ Real.exp (-(c * gpost)) * h 0 := by
-    intro t
-    induction t with
-    | zero =>
-      refine ⟨0, 0, 0, 0, rfl, by rw [hrun.2.1]; simp, by simp, fun h => absurd h (by omega),
-        fun _ => ⟨rfl, by simp⟩, by simp [hh0 0], fun h => absurd h (by omega), by simp⟩
-    | succ t ih =>
-      obtain ⟨n, dr, gpre, gpost, hsum, hcard, hφn, hε', hpre, hpre', hlin, hexp⟩ := ih
-      rcases hout t with ⟨hcS, hcV, he, hS', hφ'⟩ | ⟨hle, hc', hφ'⟩ | ⟨hle, hc', hφ'⟩
-      · refine ⟨n + 1, dr, gpre, gpost, by omega, by rw [hS']; omega,
-          by rw [hφ', hφn, pow_succ]; field_simp, fun hN => ?_, fun h => absurd h (by omega),
-          hpre', fun _ => ?_, by rw [he]; exact hexp⟩
-        · rw [he]
-          rcases Nat.lt_or_ge n (n₀ + 1) with hlt | hge
-          · have hN0 : n = n₀ := by omega
-            calc h t ≤ φ t := hcertgap t hcV
-              _ = φ 0 / 2 ^ n := hφn
-              _ = φ 0 / 2 ^ n₀ := by rw [hN0]
-              _ ≤ ε := hφε
-          · exact hε' hge
-        · rw [he, hφ']
-          have := hneg t hcS hcV
-          nlinarith
-      · refine ⟨n, dr + 1, gpre, gpost, by omega, by omega, by rw [hφ', hφn],
-          fun hN => hle.trans (hε' hN), fun h0 => ⟨(hpre h0).1, by linarith [(hpre h0).2]⟩,
-          hpre', fun h1 => ?_, hle.trans hexp⟩
-        rw [hφ']
-        have := hlin h1
-        have := mul_le_mul_of_nonneg_left hle (by positivity : (0 : ℝ) ≤ μ * δ ^ 2)
-        linarith
-      · rcases Nat.eq_zero_or_pos n with hn0 | hn1
-        · -- before the first negative answer: `φ_t = φ₀`
-          have hφt : φ t = φ 0 := by rw [hφn, hn0, pow_zero, div_one]
-          have hq : h (t + 1) ≤ h t - q₀ := by rw [hq₀, ← hφt]; exact hle
-          obtain ⟨hgp, hpre0⟩ := hpre hn0
-          refine ⟨n, dr, gpre + 1, gpost, by omega, by omega, by rw [hφ', hφn],
-            fun hN => absurd hN (by omega), fun _ => ⟨hgp, ?_⟩, ?_, fun h => absurd h (by omega),
-            ?_⟩
-          · push_cast; linarith
-          · push_cast; linarith [hh0 (t + 1)]
-          · rw [hgp]; simp only [Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, one_mul]
-            linarith [hanti (Nat.zero_le (t + 1))]
-        · have hl := hlin hn1
-          have hprog : c * h t ≤ φ t ^ 2 / (2 * K ^ 2 * (L * D ^ 2)) := by
-            rw [hc, div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
-            have := mul_le_mul_of_nonneg_right hl
-              (by positivity : (0 : ℝ) ≤ 2 * K ^ 2 * (L * D ^ 2))
-            linarith
-          have hstep : h (t + 1) ≤ Real.exp (-c) * h t := by
-            have := Real.add_one_le_exp (-c)
-            have := mul_le_mul_of_nonneg_right this (hh0 t)
-            linarith
-          refine ⟨n, dr, gpre, gpost + 1, by omega, by omega, by rw [hφ', hφn],
-            fun hN => (hmono t).trans (hε' hN), fun h => absurd h (by omega),
-            hpre', fun _ => ?_, ?_⟩
-          · rw [hφ']
-            have := mul_le_mul_of_nonneg_left (hmono t) (by positivity : (0 : ℝ) ≤ μ * δ ^ 2)
-            linarith
-          · calc h (t + 1) ≤ Real.exp (-c) * h t := hstep
-              _ ≤ Real.exp (-c) * (Real.exp (-(c * gpost)) * h 0) :=
-                mul_le_mul_of_nonneg_left hexp (Real.exp_pos _).le
-              _ = Real.exp (-(c * ((gpost + 1 : ℕ) : ℝ))) * h 0 := by
-                rw [← mul_assoc, ← Real.exp_add]; push_cast; ring_nf
-  obtain ⟨n, dr, gpre, gpost, hsum, hcard, -, hε', -, hpre', -, hexp⟩ := hstate t
-  by_cases hsmall : h 0 ≤ ε
-  · have := hanti (Nat.zero_le t)
-    have : h t ≤ ε := by linarith
-    simpa [hh] using this
-  push Not at hsmall
-  have hh0pos : 0 < h 0 := lt_trans hε hsmall
-  have hφ0pos : 0 < φ 0 := by
-    have : 0 < f (x 0) - f xStar := hh0pos
-    linarith
-  set A := ⌈4 * K ^ 2 * L * D ^ 2 / φ 0⌉₊ with hA
-  set B := ⌈16 * K ^ 2 * L * D ^ 2 / (μ * δ ^ 2) * Real.log ((f (x 0) - f xStar) / ε)⌉₊ with hB
-  rcases Nat.lt_or_ge n (n₀ + 1) with hn | hn
-  swap
-  · simpa [hh] using hε' hn
-  rcases Nat.lt_or_ge gpost B with hgp | hgp
-  swap
-  · have hcinv : c * (16 * K ^ 2 * L * D ^ 2 / (μ * δ ^ 2)) = 1 := by
-      have hpos' : 0 < 16 * K ^ 2 * (L * D ^ 2) * (μ * δ ^ 2) :=
-        mul_pos (mul_pos (mul_pos (by norm_num) (pow_pos hK0 2)) hKpos) (mul_pos hμ (pow_pos hδ 2))
-      rw [hc, div_mul_div_comm,
-        show μ * δ ^ 2 * (16 * K ^ 2 * L * D ^ 2) = 16 * K ^ 2 * (L * D ^ 2) * (μ * δ ^ 2) by ring]
-      exact div_self hpos'.ne'
-    have h1 : 16 * K ^ 2 * L * D ^ 2 / (μ * δ ^ 2) * Real.log ((f (x 0) - f xStar) / ε) ≤ B :=
-      Nat.le_ceil _
-    have h2 : (B : ℝ) ≤ gpost := by exact_mod_cast hgp
-    have hcB : Real.log ((f (x 0) - f xStar) / ε) ≤ c * gpost := by
-      calc Real.log ((f (x 0) - f xStar) / ε) =
-            c * (16 * K ^ 2 * L * D ^ 2 / (μ * δ ^ 2) * Real.log ((f (x 0) - f xStar) / ε)) := by
-            rw [← mul_assoc, hcinv, one_mul]
-        _ ≤ c * B := mul_le_mul_of_nonneg_left h1 hc0
-        _ ≤ c * gpost := mul_le_mul_of_nonneg_left h2 hc0
-    have h3 : Real.exp (-(c * gpost)) ≤ Real.exp (-Real.log ((f (x 0) - f xStar) / ε)) :=
-      Real.exp_le_exp.mpr (by linarith)
-    have hpos : 0 < (f (x 0) - f xStar) / ε := div_pos hh0pos hε
-    rw [show Real.exp (-Real.log ((f (x 0) - f xStar) / ε)) = ((f (x 0) - f xStar) / ε)⁻¹ by
-      rw [Real.exp_neg, Real.exp_log hpos]] at h3
-    have h4 : Real.exp (-(c * gpost)) * h 0 ≤ ε := by
-      calc Real.exp (-(c * gpost)) * h 0 ≤ ((f (x 0) - f xStar) / ε)⁻¹ * h 0 :=
-            mul_le_mul_of_nonneg_right h3 hh0pos.le
-        _ = ε := by
-            have : h 0 = f (x 0) - f xStar := rfl
-            rw [this, inv_div]
-            exact div_mul_cancel₀ ε hh0pos.ne'
-    simpa [hh] using hexp.trans h4
-  exfalso
-  have hgpre : gpre ≤ A := by
-    have h1 : (gpre : ℝ) * q₀ ≤ 2 * φ 0 := by
-      have : h 0 ≤ 2 * φ 0 := by simp only [hh]; linarith
-      linarith
-    have hq : (gpre : ℝ) * φ 0 ^ 2 ≤ 2 * φ 0 * (2 * K ^ 2 * (L * D ^ 2)) := by
-      rw [hq₀, mul_div_assoc', div_le_iff₀ (by positivity)] at h1
-      exact h1
-    have h2 : (gpre : ℝ) * φ 0 ≤ 4 * K ^ 2 * L * D ^ 2 := by
-      have h3 : (gpre : ℝ) * φ 0 * φ 0 ≤ (4 * K ^ 2 * L * D ^ 2) * φ 0 := by
-        have e1 : (gpre : ℝ) * φ 0 * φ 0 = (gpre : ℝ) * φ 0 ^ 2 := by ring
-        have e2 : (4 * K ^ 2 * L * D ^ 2) * φ 0 = 2 * φ 0 * (2 * K ^ 2 * (L * D ^ 2)) := by ring
-        rw [e1, e2]; exact hq
-      exact le_of_mul_le_mul_right h3 hφ0pos
-    have h4 : (gpre : ℝ) ≤ A := by
-      have : (gpre : ℝ) ≤ 4 * K ^ 2 * L * D ^ 2 / φ 0 := by rw [le_div_iff₀ hφ0pos]; exact h2
-      exact this.trans (Nat.le_ceil _)
-    exact_mod_cast h4
-  have hS1 : 1 ≤ (S t).card := (inv t).card_pos
-  omega
+  have h0 : h 0 ≤ 2 * φ 0 := by simp only [hh]; linarith
+  have eA : Q / (2 * φ 0) = 4 * K ^ 2 * L * D ^ 2 / φ 0 := by rw [hQ]; ring
+  have eB : 2 * Q / (μ * δ ^ 2) = 16 * K ^ 2 * L * D ^ 2 / (μ * δ ^ 2) := by rw [hQ]; ring
+  -- the dual-bound accounting of the core, with the size of the active set as counter
+  have key : h t ≤ ε := by
+    refine dualBound_linear_rate (c := fun t => (S t).card) (a := 1) (m := μ * δ ^ 2) hQpos
+      (by positivity) hh0 h0 (fun t => ?_) (fun t => ?_) hε
+      (by rw [eA, eB]; simp only [hh]; omega)
+    · show (S 0).card ≤ (S t).card
+      rw [hrun.2.1, Finset.card_singleton]
+      exact (inv t).card_pos
+    · rcases hout t with ⟨hcS, hcV, he, hS', hφ'⟩ | ⟨hle, hc', hφ'⟩ | ⟨hle, hc', hφ'⟩
+      · left
+        exact ⟨hcertgap t hcV, hneg t hcS hcV, he, by rw [hS'], hφ'⟩
+      · right; left
+        exact ⟨hle, by omega, hφ'⟩
+      · right; right
+        exact ⟨by rw [hQ4]; exact hle, hc', hφ'⟩
+  simpa [hh] using key
 
 end Proof
 
