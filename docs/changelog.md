@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-28
 
+- **Updated entry:** [Splitting the conditional gradient algorithm](splitting-conditional-gradient/index.md), adding the convergence analysis for nonconvex objectives (Theorem 3.6: the rate of the averaged gaps and stationarity of the limit points).
 - **Updated entry:** [Splitting the conditional gradient algorithm](splitting-conditional-gradient/index.md), adding the convergence analysis for convex objectives (Lemmas 3.2 and 3.5, Theorem 3.3 corrected from the first iteration on).
 - **New entry:** [Splitting the conditional gradient algorithm](splitting-conditional-gradient/index.md), formalizing the product-space reformulation and the penalized problems behind the split conditional gradient algorithm of Woodstock and Pokutta.
 - **Updated entry:** [Flexible block-iterative analysis for Frank–Wolfe](frank-wolfe-block-iterative/index.md), adding the adaptive variant that estimates the smoothness constant (Remark 2.1 and Theorem 2.2).

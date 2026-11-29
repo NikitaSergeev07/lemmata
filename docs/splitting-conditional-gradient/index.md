@@ -13,8 +13,9 @@ Woodstock and Sebastian Pokutta [@woodstock2023splitting]: the product-space ref
 the split conditional gradient algorithm (Proposition 2.1, Fact 2.2, equation (1.6)), the penalties
 measuring feasibility (Proposition 2.6, Corollary 2.7, Remark 2.8), the behaviour of the penalized
 problems as the penalty parameter grows (Lemma 1.3, Lemma 2.10, Propositions 2.11, 2.14 and 2.15,
-Corollary 2.12, Example 2.13), and the convergence of the algorithm for convex objectives (Lemmas
-3.1, 3.2 and 3.5, Theorem 3.3, corrected); numbers refer to the arXiv version.
+Corollary 2.12, Example 2.13), and the convergence of the algorithm for convex (Lemmas 3.1 and 3.2,
+Theorem 3.3, corrected) and nonconvex objectives (Lemma 3.5, Theorem 3.6); numbers refer to the
+arXiv version.
 :::
 
 The problem is to minimize a smooth function $f$ over an intersection $\bigcap_{i \in I} C_i$ of
@@ -429,6 +430,53 @@ $-\|\nabla f(Ax)\| \sum_{i \in I} \omega_i R_i$.
 So the gaps that the algorithm can compute bound both the Frank–Wolfe gap of the splitting problem
 at the average and the penalty $\lambda \operatorname{dist}_D^2(x)$.
 
+### Nonconvex objectives
+
+Without convexity the gaps $H_t$ need not tend to zero, and the measure of progress is the
+Frank–Wolfe gap $G_t$ of the penalized problem, which the algorithm computes at the cost of one
+inner product. Let $\|\nabla f\| \le \beta$ on the Minkowski combination.
+
+```{prf:theorem} Nonconvex objectives: the rate
+:label: thm-splitting-conditional-gradient-nonconvex
+:enumerator: 3.6
+
+Let $\gamma_t = 1/\sqrt{t+1}$, $\lambda_0 \gt 0$ and $\lambda_t = \lambda_0 \sum_{k \lt t} 1/(k+1)$
+for $t \ge 1$. Then the gaps $G_t$ are nonnegative and, for every $t \ge 1$,
+
+$$
+\frac{1}{t} \sum_{k \lt t} G_k \le
+\frac{\beta \sum_{i \in I} \omega_i R_i + (L + 2\lambda_0) R}{\sqrt t}
+  + \frac{\ln t}{\sqrt t}\, 2 \lambda_0 R .
+$$
+```
+
+```{prf:theorem} Nonconvex objectives: stationarity
+:label: thm-splitting-conditional-gradient-stationary
+:enumerator: 3.6
+
+If moreover $\nabla f$ is continuous on the Minkowski combination, then some subsequence of the gaps
+tends to zero, and along every subsequence on which the gaps tend to zero, every limit $\bar x$ of
+the iterates has a feasible average $A\bar x \in \bigcap_{i \in I} C_i$ that is stationary for the
+splitting problem: $\langle \nabla f(A\bar x), A\bar x - w \rangle \le 0$ for all
+$w \in \bigcap_{i \in I} C_i$.
+```
+
+A step on $F_{\lambda_k}$ gives
+$\gamma_k G_k \le H_k - H_{k+1} + (\lambda_{k+1} - \lambda_k) R/2 + \gamma_k^2 (L + \lambda_k) R/2$,
+where now $H_k \le c_k = \beta \sum_{i \in I} \omega_i R_i + \lambda_k R$ by the mean value theorem
+and Lemma 3.1. Instead of summing by parts, the potential
+
+$$
+\sum_{k \lt t} G_k + \frac{H_t}{\gamma_{t-1}} \le \frac{c_t}{\gamma_{t-1}}
+  + \sum_{k \lt t} \gamma_k \frac{L + \lambda_k}{2} R
+$$
+
+propagates by induction, and $\sum_{k \lt t} \gamma_k \le 2\sqrt t$ and
+$\lambda_t \le \lambda_0(1 + \ln t)$ give the rate. As the averages tend to zero and the gaps are
+nonnegative, the gaps are small infinitely often. By Lemma 3.5,
+$\lambda_t \operatorname{dist}_D^2(x_t) \le G_t + \beta \sum_{i \in I} \omega_i R_i$, so the limits
+lie on the diagonal, and $\langle \nabla f(Ax_t), Ax_t - w \rangle \le G_t$ passes to the limit.
+
 :::{note}
 **Differences from the paper.**
 
@@ -453,14 +501,19 @@ at the average and the penalty $\lambda \operatorname{dist}_D^2(x)$.
   the Minkowski combination.
 - Lemma 3.5 is stated at an oracle answer, which attains the supremum by Fact 2.2, and for every
   point of the intersection instead of with suprema.
+- Theorem 3.6 assumes a bound $\beta$ on $\|\nabla f\|$ over the Minkowski combination, the paper's
+  $\beta_f$. The paper's constant $B = \max(\beta_p \sqrt R, R)$ equals $R$ by Lemma 3.1, and the
+  bound is stated with $\ln t$ instead of $\ln(t+1)$. The stationarity part assumes $\nabla f$
+  continuous on the Minkowski combination, which the last step of the paper's proof uses, and is
+  stated for limits along subsequences on which the gaps vanish.
 :::
 
 ## Coverage
 
 This entry covers Propositions 2.1, 2.6, 2.11, 2.14 (i) and the lower half of (ii), and 2.15, Fact
 2.2, equation (1.6), Corollaries 2.7 and 2.12, Remark 2.8, Lemmas 1.3, 2.10, 3.1, 3.2 and 3.5,
-Example 2.13, and Theorem 3.3 (corrected). Not covered yet are the nonconvex convergence result
-(Theorem 3.6), Proposition 2.14 (iii), Remark 3.4 and the experiments.
+Example 2.13, Theorem 3.3 (corrected) and Theorem 3.6. Not covered are Proposition 2.14 (iii), the
+graphical convergence of subdifferentials, Remark 3.4 and the experiments.
 
 ## The formal statements at a glance
 

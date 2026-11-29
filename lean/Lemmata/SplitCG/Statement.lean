@@ -338,4 +338,40 @@ def GapBound : Prop :=
       scgGap ω grad lam x (fun _ => v) ≤ scgGap ω grad lam x w ∧
       -(‖grad (avg ω x)‖ * ∑ i, ω i * R i) ≤ scgGap ω grad lam x (fun _ => v)
 
+/-- **Theorem 3.6** (rate). For `L`-smooth `f` with `‖∇f‖ ≤ β` on `∑_i ω_i C_i`, step sizes
+`γ_t = 1/√(t+1)` and penalty parameters `λ_t = λ_0 ∑_{k<t} 1/(k+1)` (`t ≥ 1`), the Frank–Wolfe gaps
+of the penalized problems are nonnegative and their averages satisfy
+`(1/t) ∑_{k<t} G_k ≤ (β ∑ ω_i R_i + (L + 2λ_0) ∑ ω_i R_i²)/√t + (ln t/√t) 2λ_0 ∑ ω_i R_i²`. -/
+def NonconvexRate : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ) (grad : H → H) (L lam0 β : ℝ)
+    (lam : ℕ → ℝ) (x v : ℕ → ι → H), IsSplitSetting ω C R f grad L → 0 < lam0 →
+    (∀ y ∈ minkowski ω C, ‖grad y‖ ≤ β) → lam 0 = lam0 →
+    (∀ t : ℕ, 1 ≤ t → lam t = lam0 * ∑ k ∈ Finset.range t, 1 / ((k : ℝ) + 1)) →
+    IsSCGRun ω C grad lam (fun t => 1 / Real.sqrt ((t : ℝ) + 1)) x v →
+      (∀ t, 0 ≤ scgGap ω grad (lam t) (x t) (v t)) ∧
+      ∀ t : ℕ, 1 ≤ t → (∑ k ∈ Finset.range t, scgGap ω grad (lam k) (x k) (v k)) / t ≤
+        (β * ∑ i, ω i * R i + (L + 2 * lam0) * ∑ i, ω i * R i ^ 2) / Real.sqrt t +
+          Real.log t / Real.sqrt t * (2 * lam0 * ∑ i, ω i * R i ^ 2)
+
+/-- **Theorem 3.6** (stationarity). In the setting of the rate, if `∇f` is continuous on
+`∑_i ω_i C_i`, some subsequence of the gaps tends to zero, and along every subsequence on which the
+gaps tend to zero, every limit `x̄` of the iterates has a feasible average `Ax̄ ∈ ⋂_i C_i` that is
+stationary for the splitting problem: `⟪∇f(Ax̄), Ax̄ - w⟫ ≤ 0` for all `w ∈ ⋂_i C_i`. -/
+def NonconvexStationarity : Prop :=
+  ∀ {ι : Type u} [Fintype ι] {H : Type v} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [CompleteSpace H]
+    (ω : ι → ℝ) (C : ι → Set H) (R : ι → ℝ) (f : H → ℝ) (grad : H → H) (L lam0 β : ℝ)
+    (lam : ℕ → ℝ) (x v : ℕ → ι → H), IsSplitSetting ω C R f grad L → 0 < lam0 →
+    (∀ y ∈ minkowski ω C, ‖grad y‖ ≤ β) → ContinuousOn grad (minkowski ω C) → lam 0 = lam0 →
+    (∀ t : ℕ, 1 ≤ t → lam t = lam0 * ∑ k ∈ Finset.range t, 1 / ((k : ℝ) + 1)) →
+    IsSCGRun ω C grad lam (fun t => 1 / Real.sqrt ((t : ℝ) + 1)) x v →
+      (∃ φ : ℕ → ℕ, StrictMono φ ∧
+        Tendsto (fun k => scgGap ω grad (lam (φ k)) (x (φ k)) (v (φ k))) atTop (𝓝 0)) ∧
+      ∀ (φ : ℕ → ℕ) (xbar : ι → H), StrictMono φ →
+        Tendsto (fun k => scgGap ω grad (lam (φ k)) (x (φ k)) (v (φ k))) atTop (𝓝 0) →
+        Tendsto (x ∘ φ) atTop (𝓝 xbar) →
+          avg ω xbar ∈ ⋂ i, C i ∧ ∀ w ∈ ⋂ i, C i, ⟪grad (avg ω xbar), avg ω xbar - w⟫_ℝ ≤ 0
+
 end Lemmata.SplitCG
