@@ -1,0 +1,89 @@
+schema_version: 1
+id: frank-wolfe-strongly-convex-lower-bound
+lean_namespace: Lemmata.FWStrongConvexLB
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2602.04378"
+note: >-
+  Formalizes the dynamics of Frank–Wolfe with exact line search on the projection onto the Euclidean
+  unit ball from @halbey2026lower: Lemma 1, Propositions 2–5, Definition 7 and Lemmas 8 and 9, with
+  the closed form of one exact step and a correction to Lemma 8.
+abstract: >-
+  Frank–Wolfe converges at the rate O(1/√ε) on strongly convex sets, and linearly when the optimum
+  is interior or the gradient stays away from zero. The simplest instance with the optimum on the
+  boundary is the projection of a point of the unit sphere onto the Euclidean unit ball, where
+  objective and set are smooth and strongly convex with matching constants. This entry formalizes
+  the dynamics of Frank–Wolfe with exact line search on this problem: the iterates stay in a plane,
+  one step has a closed form in the residual and the angle at the optimum, the residuals satisfy
+  r_{t+1} ≤ r_t/(1 + r_t), which gives the uniform rate, and residuals and contraction factors
+  follow an explicit two-dimensional forward map, every state of which is realized by a point of the
+  ball.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Frank–Wolfe: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.FWStrongConvexLB.ballObj
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-objective
+  - name: Lemmata.FWStrongConvexLB.ballLMO
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-lmo
+  - name: Lemmata.FWStrongConvexLB.ball_lmo
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-lmo
+  - name: Lemmata.FWStrongConvexLB.invariant_subspace
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-subspace
+  - name: Lemmata.FWStrongConvexLB.two_step_termination
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-strongly-convex-lower-bound-two-step
+  - name: Lemmata.FWStrongConvexLB.exact_step
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-step
+  - name: Lemmata.FWStrongConvexLB.residual_rate
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-strongly-convex-lower-bound-upper
+  - name: Lemmata.FWStrongConvexLB.fwdMap
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-forward
+  - name: Lemmata.FWStrongConvexLB.domM
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-domain
+  - name: Lemmata.FWStrongConvexLB.forward_dynamics
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-strongly-convex-lower-bound-forward
+  - name: Lemmata.FWStrongConvexLB.jump_characterization
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-strongly-convex-lower-bound-jump
+  - name: Lemmata.FWStrongConvexLB.forward_well_defined
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-well-defined
+  - name: Lemmata.FWStrongConvexLB.reconstruction
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-reconstruction
