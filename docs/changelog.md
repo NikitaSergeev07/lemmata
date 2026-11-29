@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-29
 
+- **Updated entry:** [Lower bounds for Frank–Wolfe on strongly convex sets](frank-wolfe-strongly-convex-lower-bound/index.md), adding a widget for the construction of Theorem 6: the slow trajectory between the bounds, and the same run computed forward with a chosen number of bits.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the restart lemma (a sequence that at each step restarts below a threshold or contracts). The affine-invariant and log-adaptive open-loop entries use it, and the step lemmas under growth conditions are now proved once, for arbitrary step sizes.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the dual-bound accounting for lazy methods (negative answers, drop steps and good steps, with a sublinear and a linear rate). The six lazy rate proofs of the improvements and blended pairwise entries now use it.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the scaling inequalities (from a ball in the feasible region, over uniformly convex sets, and at relatively interior minimizers under an error bound) and co-coercivity, and hosting the smoothness of the squared p-norm. The block-iterative, Carathéodory and restarting entries no longer depend on the introduction or the open-loop entry for these.
