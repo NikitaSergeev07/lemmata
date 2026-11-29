@@ -73,12 +73,6 @@ section Algorithms
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- A weighted active set of `x`: `S ⊆ V` with nonnegative weights that vanish outside `S`, sum to
-`1` and represent `x`. -/
-def IsWeightedState (V : Finset E) (x : E) (S : Finset E) (lam : E → ℝ) : Prop :=
-  S ⊆ V ∧ (∀ w, 0 ≤ lam w) ∧ (∀ w ∉ S, lam w = 0) ∧ ∑ w ∈ S, lam w = 1 ∧
-    x = ∑ w ∈ S, lam w • w
-
 /-- `w` is the strong Wolfe gap of `x` with active set `S`: `w = f'(x)(a - v)` for a Frank–Wolfe
 vertex `v ∈ V` and an away vertex `a ∈ S`. -/
 def IsStrongWolfeGapAt (V : Finset E) (f : E → ℝ) (x : E) (S : Finset E) (w : ℝ) : Prop :=

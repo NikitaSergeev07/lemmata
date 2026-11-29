@@ -23,60 +23,14 @@ namespace Proof
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 open Classical in
-theorem inv_away_step {V : Finset E} {x : E} {S : Finset E} {lam : E → ℝ}
-    (h : Lemmata.AwayStepFW.Proof.Inv V x S lam) {a : E} (ha : a ∈ S) (hlt : lam a < 1) {γ : ℝ}
-    (hγ0 : 0 ≤ γ) (hγ : γ ≤ lam a / (1 - lam a)) :
-    Lemmata.AwayStepFW.Proof.Inv V (x - γ • (a - x))
-      (if γ = lam a / (1 - lam a) then S.erase a else S)
-      (fun u => (1 + γ) * lam u - if u = a then γ else 0) := by
-  set lam' : E → ℝ := fun u => (1 + γ) * lam u - if u = a then γ else 0 with hlam'
-  have h1a : 0 < 1 - lam a := by linarith
-  have hγa : γ * (1 - lam a) ≤ lam a := by rwa [le_div_iff₀ h1a] at hγ
-  have hnn : ∀ u, 0 ≤ lam' u := fun u => by
-    simp only [hlam']
-    have := h.nonneg u
-    split_ifs with hua
-    · rw [hua]; nlinarith
-    · nlinarith
-  have hsupp : ∀ u ∉ S, lam' u = 0 := fun u hu => by
-    have hua : u ≠ a := fun e => hu (e ▸ ha)
-    simp [hlam', hua, h.supp u hu]
-  have hsum : ∑ u ∈ S, lam' u = 1 := by
-    simp only [hlam', Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq', ha, ite_true,
-      h.sum]
-    ring
-  have hrep : ∑ u ∈ S, lam' u • u = x - γ • (a - x) := by
-    simp only [hlam', sub_smul, mul_smul, Finset.sum_sub_distrib, ← Finset.smul_sum, ite_smul,
-      zero_smul, Finset.sum_ite_eq', ha, ite_true, ← h.rep]
-    module
-  by_cases hdrop : γ = lam a / (1 - lam a)
-  · rw [ite_eq_left hdrop]
-    have hza : lam' a = 0 := by
-      simp only [hlam', ite_true]
-      rw [hdrop]; field_simp; ring
-    refine ⟨(Finset.erase_subset a S).trans h.sub, hnn, fun u hu => ?_, ?_, ?_⟩
-    · by_cases hua : u = a
-      · rw [hua]; exact hza
-      · exact hsupp u (fun huS => hu (Finset.mem_erase.mpr ⟨hua, huS⟩))
-    · rw [Finset.sum_erase _ hza]; exact hsum
-    · rw [Finset.sum_erase _ (by rw [hza, zero_smul])]; exact hrep.symm
-  · rw [ite_eq_right hdrop]
-    exact ⟨h.sub, hnn, hsupp, hsum, hrep.symm⟩
-
-open Classical in
 theorem lazy_afw_run_inv {V : Finset E} {f : E → ℝ} {L K : ℝ} (hL : 0 ≤ L) (hK : 0 < K)
     {x : ℕ → E} {S : ℕ → Finset E} {lam : ℕ → E → ℝ} {φ : ℕ → ℝ}
     (hφ : ∀ t, 0 ≤ φ t) (h : IsLazyAFWRun V f L K x S lam φ) :
-    ∀ t, Lemmata.AwayStepFW.Proof.Inv V (x t) (S t) (lam t) := by
+    ∀ t, IsWeightedState V (x t) (S t) (lam t) := by
   obtain ⟨hx0, hS0, hlam0, hsteps⟩ := h
   intro t
   induction t with
-  | zero =>
-    refine ⟨by rw [hS0]; simpa using hx0, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-    · rw [hlam0]; dsimp only; split_ifs <;> norm_num
-    · rw [hS0, Finset.mem_singleton] at hw; rw [hlam0]; simp [hw]
-    · rw [hS0, hlam0]; simp
-    · rw [hS0, hlam0]; simp
+  | zero => rw [hS0, hlam0]; exact isWeightedState_singleton hx0
   | succ t ih =>
     rcases hsteps t with ⟨a, ha, hga, γ, hγ, hx', hlam', hS', -⟩ |
         ⟨v, hv, hgv, γ, hγ, hx', hlam', hS', -⟩ | ⟨-, -, hx', hS', hlam', -⟩
@@ -102,13 +56,13 @@ theorem lazy_afw_run_inv {V : Finset E} {f : E → ℝ} {L K : ℝ} (hL : 0 ≤ 
       have hγ0 : 0 ≤ γ := by
         rw [hγ]; exact le_min (div_nonneg hg0.le (by positivity)) (div_nonneg hla (by linarith))
       rw [hx', hlam', hS']
-      exact inv_away_step ih ha hlt hγ0 (by rw [hγ]; exact min_le_right _ _)
+      exact ih.away_step ha hlt ⟨hγ0, by rw [hγ]; exact min_le_right _ _⟩
     · have hg0 : 0 < fderiv ℝ f (x t) (x t - v) := lt_of_le_of_lt (div_nonneg (hφ t) hK.le) hgv
       have hγ01 : γ ∈ Set.Icc (0 : ℝ) 1 :=
         ⟨by rw [hγ]; exact le_min (div_nonneg hg0.le (by positivity)) zero_le_one,
           by rw [hγ]; exact min_le_right _ _⟩
       rw [hx', hlam', hS']
-      exact Lemmata.BPCG.Proof.inv_fw_step ih hv hγ01
+      exact ih.fw_step hv hγ01
     · rw [hx', hS', hlam']; exact ih
 
 universe u
@@ -134,7 +88,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
       · rw [hφ']; exact ⟨by linarith [ih.1], by linarith [ih.1, ih.2]⟩
   have inv := lazy_afw_run_inv (NNReal.coe_nonneg L) hK0 (fun t => (hφb t).1) hrun
   have hxP : ∀ t, x t ∈ P := fun t =>
-    convexHull_mono (by exact_mod_cast (inv t).sub) (inv t).mem_convexHull
+    (inv t).mem_hull
   have hh0 : ∀ t, 0 ≤ h t := fun t => by simp only [hh]; linarith [hxs.2 _ (hxP t)]
   have hPc : IsCompact P := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hdist : ∀ y ∈ P, ∀ z ∈ P, ‖y - z‖ ≤ D := fun y hy z hz => by
@@ -445,12 +399,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
       have : (gpre : ℝ) ≤ 4 * K ^ 2 * L * D ^ 2 / φ 0 := by rw [le_div_iff₀ hφ0pos]; exact h2
       exact this.trans (Nat.le_ceil _)
     exact_mod_cast h4
-  have hS1 : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hS1 : 1 ≤ (S t).card := (inv t).card_pos
   omega
 
 end Proof

@@ -659,6 +659,7 @@ public import Lemmata.FockCircuits.Wick
 public import Lemmata.FrankWolfe.Defs
 public import Lemmata.FrankWolfe.HilbertDefs
 public import Lemmata.FrankWolfe.Main
+public import Lemmata.FrankWolfe.Polytope.ActiveSet
 public import Lemmata.FrankWolfe.Polytope.Cone
 public import Lemmata.FrankWolfe.Polytope.Defs
 public import Lemmata.FrankWolfe.Polytope.Faces
@@ -667,6 +668,7 @@ public import Lemmata.FrankWolfe.Proof.Hilbert
 public import Lemmata.FrankWolfe.Proof.Interfaces
 public import Lemmata.FrankWolfe.Proof.Rate
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Sequences
 public import Lemmata.FrankWolfe.Proof.StepRules
 public import Lemmata.FrankWolfe.Runs
 public import Lemmata.FrankWolfe.Statement

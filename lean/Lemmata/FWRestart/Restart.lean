@@ -30,9 +30,9 @@ theorem segment_inv_gen {V : Finset E} {f : E → ℝ} {φ : ℝ → ℝ} {ε : 
       ∀ v ∈ convexHull ℝ (↑V : Set E), ∀ η ∈ Set.Icc (0 : ℝ) 1,
         f (x + η • (u - v)) ≤ f x + η * fderiv ℝ f x (u - v) + φ η)
     {x : ℕ → E} {S : ℕ → Finset E} {lam : ℕ → E → ℝ} {t₀ : ℕ}
-    (h0 : Inv V (x t₀) (S t₀) (lam t₀)) :
+    (h0 : IsWeightedState V (x t₀) (S t₀) (lam t₀)) :
     ∀ n : ℕ, (∀ i < n, IsFAFWIter V f ε x S lam (t₀ + i)) →
-      Inv V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) := by
+      IsWeightedState V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) := by
   intro n
   induction n with
   | zero => intro _; simpa using h0
@@ -48,9 +48,9 @@ theorem segment_inv {V : Finset E} {f : E → ℝ} {L : NNReal} {D ε : ℝ}
     (hconv : ConvexOn ℝ Set.univ f) (hsm : IsSmooth f L)
     (hD : ∀ y ∈ convexHull ℝ (↑V : Set E), ∀ z ∈ convexHull ℝ (↑V : Set E), ‖y - z‖ ≤ D)
     {x : ℕ → E} {S : ℕ → Finset E} {lam : ℕ → E → ℝ} {t₀ : ℕ}
-    (h0 : Inv V (x t₀) (S t₀) (lam t₀)) :
+    (h0 : IsWeightedState V (x t₀) (S t₀) (lam t₀)) :
     ∀ n : ℕ, (∀ i < n, IsFAFWIter V f ε x S lam (t₀ + i)) →
-      Inv V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) :=
+      IsWeightedState V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) :=
   segment_inv_gen hconv (smooth_curv hsm hD) h0
 
 section Restart
@@ -68,10 +68,11 @@ theorem restart_inv_gen {φ : ℝ → ℝ} (hconv : ConvexOn ℝ Set.univ f)
     (hcurv : ∀ x ∈ convexHull ℝ (↑V : Set E), ∀ u ∈ convexHull ℝ (↑V : Set E),
       ∀ v ∈ convexHull ℝ (↑V : Set E), ∀ η ∈ Set.Icc (0 : ℝ) 1,
         f (x + η • (u - v)) ≤ f x + η * fderiv ℝ f x (u - v) + φ η)
-    (hrun : IsRestartRun V f γ x S lam τ W) : ∀ k, Inv V (x (τ k)) (S (τ k)) (lam (τ k)) := by
+    (hrun : IsRestartRun V f γ x S lam τ W) :
+    ∀ k, IsWeightedState V (x (τ k)) (S (τ k)) (lam (τ k)) := by
   intro k
   induction k with
-  | zero => rw [hrun.2.1]; exact inv_of_weighted hrun.1
+  | zero => rw [hrun.2.1]; exact hrun.1
   | succ k ih =>
     have hle := (hrun.2.2 k).1
     have := segment_inv_gen hconv hcurv ih (τ (k + 1) - τ k) (restart_iter hrun k)
@@ -79,14 +80,15 @@ theorem restart_inv_gen {φ : ℝ → ℝ} (hconv : ConvexOn ℝ Set.univ f)
 
 theorem restart_inv {L : NNReal} {D : ℝ} (hconv : ConvexOn ℝ Set.univ f) (hsm : IsSmooth f L)
     (hD : ∀ y ∈ convexHull ℝ (↑V : Set E), ∀ z ∈ convexHull ℝ (↑V : Set E), ‖y - z‖ ≤ D)
-    (hrun : IsRestartRun V f γ x S lam τ W) : ∀ k, Inv V (x (τ k)) (S (τ k)) (lam (τ k)) :=
+    (hrun : IsRestartRun V f γ x S lam τ W) :
+    ∀ k, IsWeightedState V (x (τ k)) (S (τ k)) (lam (τ k)) :=
   restart_inv_gen hconv (smooth_curv hsm hD) hrun
 
-theorem restart_gap_nonneg (hinv : ∀ k, Inv V (x (τ k)) (S (τ k)) (lam (τ k)))
+theorem restart_gap_nonneg (hinv : ∀ k, IsWeightedState V (x (τ k)) (S (τ k)) (lam (τ k)))
     (hrun : IsRestartRun V f γ x S lam τ W) (k : ℕ) : 0 ≤ W k := by
   obtain ⟨v, -, hv, a, -, haS, hW⟩ := (hrun.2.2 k).2.1
   rw [hW]
-  exact gap_nonneg (hinv k) hv haS
+  exact (hinv k).gap_nonneg hv haS
 
 theorem restart_chain (hrun : IsRestartRun V f γ x S lam τ W) (k : ℕ) :
     ∀ j : ℕ, W (k + j) ≤ Real.exp (-(γ * j)) * W k := by
@@ -108,7 +110,7 @@ theorem restart_zero (hrun : IsRestartRun V f γ x S lam τ W) {k : ℕ} (h0 : W
   have hlt : τ k < τ (k + 1) := lt_of_le_of_ne hle (Ne.symm hne)
   obtain ⟨v', hv'V, hv', a', ha', ha'S, hgap', -⟩ := (hrun.2.2 k).2.2.2 (τ k) le_rfl hlt
   obtain ⟨v, hvV, hv, a, ha, haS, hW⟩ := (hrun.2.2 k).2.1
-  have e := gap_eq hvV hv'V hv hv' ha ha' haS ha'S
+  have e := strongWolfeGap_eq hvV hv'V hv hv' ha ha' haS ha'S
   rw [← e, ← hW, h0, mul_zero] at hgap'
   exact lt_irrefl _ hgap'
 
@@ -159,7 +161,7 @@ theorem burn_in : BurnIn.{u} := by
         exact pos_of_mul_pos_right h' (Real.exp_pos _).le
       obtain ⟨v, -, hv, a, -, haS, hWeq⟩ := (hrun.2.2 k).2.1
       have hprimal : ∀ y ∈ convexHull ℝ (↑V : Set E), f (x (τ k)) - f y ≤ W k := fun y hy => by
-        rw [hWeq]; exact primal_le_gap hconv hsm.1 (hinv k) hv haS hy
+        rw [hWeq]; exact (hinv k).primal_le_gap hconv hsm.1 hv haS hy
       have hle := (hrun.2.2 k).1
       have hb := (burn_in_run hconv hsm hD hWk hlarge.le (hinv k) hprimal (τ (k + 1) - τ k)
         (restart_iter hrun k)).2
@@ -194,7 +196,7 @@ theorem restart_rate : RestartRate.{u} := by
   have hprim : ∀ k, f (x (τ k)) - f xStar ≤ W k := fun k => by
     obtain ⟨v, -, hv, a, -, haS, hW⟩ := (hrun.2.2 k).2.1
     rw [hW]
-    exact primal_le_gap hconv hsm.1 (hinv k) hv haS hxs.1
+    exact (hinv k).primal_le_gap hconv hsm.1 hv haS hxs.1
   -- the per-run bound (Proposition 4.1 with the strong Wolfe primal bound of Lemma 3.6)
   have hrunb : ∀ k, ((τ (k + 1) : ℝ) - τ k) ≤
       (S (τ k)).card - (S (τ (k + 1))).card + K * W k ^ (r - 2) := by

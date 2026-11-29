@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.AwayStepFW.Progress
+public import Lemmata.FrankWolfe.Proof.Sequences
 
 @[expose] public section
 
@@ -102,28 +103,19 @@ theorem away_step_convergence : AwayStepConvergence.{u} := by
     exact step_outcome hL hμ hδ hsc hconv hsm hstrong hxs (inv s) hvV hv ha haS hstep
   have hbase := first_step_bound hL hconv hsm hxs h
   have hne : ∀ s, 1 ≤ (S s).card := fun s =>
-    Finset.card_pos.mpr (Finset.nonempty_of_sum_ne_zero (by rw [(inv s).sum]; norm_num))
+    (inv s).card_pos
   have hS0 : (S 0).card = 1 := by rw [h.2.1]; simp
   have hS1 : (S 1).card ≤ 2 := by
     rcases hout 0 with ⟨-, h0⟩ | ⟨-, h0⟩
     · simp only [zero_add] at h0; omega
     · simp only [zero_add] at h0; have := hne 1; omega
-  have key : ∀ t, 1 ≤ t → ∃ k b : ℕ, k + b = t - 1 ∧
-      f (x t) - f xStar ≤ (1 - ρ) ^ k * (L * D ^ 2 / 2) ∧ (S t).card + b ≤ (S 1).card + k := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨0, 0, rfl, by simpa using hbase, le_refl _⟩
-    | succ t ht ih =>
-      obtain ⟨k, b, hkb, hh, hcard⟩ := ih
-      rcases hout t with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · refine ⟨k + 1, b, by omega, ?_, by omega⟩
-        calc f (x (t + 1)) - f xStar ≤ (1 - ρ) * (f (x t) - f xStar) := h1
-          _ ≤ (1 - ρ) * ((1 - ρ) ^ k * (L * D ^ 2 / 2)) := mul_le_mul_of_nonneg_left hh hq0
-          _ = (1 - ρ) ^ (k + 1) * (L * D ^ 2 / 2) := by ring
-      · exact ⟨k, b + 1, by omega, by linarith, by omega⟩
-  obtain ⟨k, b, hkb, hh, hcard⟩ := key t ht
+  obtain ⟨k, b, hkb, hcard, hh⟩ := drop_step_count (h := fun n => f (x (n + 1)) - f xStar)
+    (c := fun n => (S (n + 1)).card) hq0
+    (fun n => (hout (n + 1)).imp id (fun ⟨h1, h2⟩ => ⟨by linarith, h2.le⟩)) (t - 1)
+  simp only [zero_add, Nat.sub_add_cancel ht] at hcard hh
   have hk : (t - 1) / 2 ≤ k := by have := hne t; omega
-  calc f (x t) - f xStar ≤ (1 - ρ) ^ k * (L * D ^ 2 / 2) := hh
+  calc f (x t) - f xStar ≤ (1 - ρ) ^ k * (f (x 1) - f xStar) := hh
+    _ ≤ (1 - ρ) ^ k * (L * D ^ 2 / 2) := mul_le_mul_of_nonneg_left hbase (pow_nonneg hq0 k)
     _ ≤ (1 - ρ) ^ ((t - 1) / 2) * (L * D ^ 2 / 2) :=
         mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hq0 hq1 hk) (by positivity)
 

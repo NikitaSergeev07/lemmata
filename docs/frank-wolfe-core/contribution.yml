@@ -15,7 +15,9 @@ abstract: >-
   smoothness over the feasible region, Hölderian error bounds and strong convexity, with the
   progress bound of a run and the scaling inequalities that accelerated rates start from. Short-step
   runs and runs with exact line search fix the step-size rule of a run, and both exact line search
-  and the short step produce short-step runs.
+  and the short step produce short-step runs. For algorithms with active sets over a polytope, it
+  provides weighted active sets with the Frank–Wolfe, away and pairwise updates of the weights, and
+  the accounting of drop steps.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -160,3 +162,27 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-short-step-run
+  - name: Lemmata.FrankWolfe.IsWeightedState
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-core-weighted-state
+  - name: Lemmata.FrankWolfe.weighted_state_bounds
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-weighted-bounds
+  - name: Lemmata.FrankWolfe.weighted_state_fw_step
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-weighted-fw-step
+  - name: Lemmata.FrankWolfe.weighted_state_away_step
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-weighted-away-step
+  - name: Lemmata.FrankWolfe.weighted_state_pairwise_step
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-weighted-pairwise-step
+  - name: Lemmata.FrankWolfe.drop_step_accounting
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-drop-steps

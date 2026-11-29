@@ -7,8 +7,8 @@ public import Lemmata.AwayStepFW.Progress
 /-!
 # Pairwise Frank–Wolfe: invariants
 
-A pairwise step moves weight from the away vertex to the Frank–Wolfe vertex, so the weights stay
-nonnegative, vanish outside the active set, sum to `1` and represent the iterate.
+A pairwise step moves weight from the away vertex to the Frank–Wolfe vertex, so the state stays a
+weighted active set of the core (`IsWeightedState`).
 -/
 
 namespace Lemmata.AwayStepFW
@@ -19,93 +19,51 @@ namespace Proof
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem Inv.pstep {V : Finset E} {L : ℝ} (hL : 0 ≤ L) {g : StrongDual ℝ E} {x : E} {S : Finset E}
-    {lam : E → ℝ} (h : Inv V x S lam) {v a : E} (hvV : v ∈ V) (hv : ∀ w ∈ V, g v ≤ g w)
-    (ha : a ∈ S) (haS : ∀ w ∈ S, g w ≤ g a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
-    (hstep : IsPFWStep L g x S lam v a x' S' lam') : Inv V x' S' lam' := by
+/-- A pairwise Frank–Wolfe step keeps the weighted active set: it is the step between two active
+vertices of the core, after the Frank–Wolfe vertex has joined the active set with weight zero. -/
+theorem pfw_step_inv {V : Finset E} {L : ℝ} (hL : 0 ≤ L) {g : StrongDual ℝ E} {x : E}
+    {S : Finset E} {lam : E → ℝ} (h : IsWeightedState V x S lam) {v a : E} (hvV : v ∈ V)
+    (hv : ∀ w ∈ V, g v ≤ g w) (ha : a ∈ S) (haS : ∀ w ∈ S, g w ≤ g a) {x' : E} {S' : Finset E}
+    {lam' : E → ℝ} (hstep : IsPFWStep L g x S lam v a x' S' lam') :
+    IsWeightedState V x' S' lam' := by
   classical
   unfold IsPFWStep at hstep
   dsimp only at hstep
   obtain ⟨hx', hlam', hS'⟩ := hstep
   set γ := min (g (a - v) / (L * ‖a - v‖ ^ 2)) (lam a) with hγ
-  have hgav : 0 ≤ g (a - v) := by
-    rw [map_sub]; linarith [h.apply_le g haS, h.le_apply g hv]
-  have hγ0 : 0 ≤ γ := le_min (div_nonneg hgav (by positivity)) (h.nonneg a)
-  have hγa : γ ≤ lam a := min_le_right _ _
-  have hsub : S ⊆ insert v S := Finset.subset_insert v S
-  have hsumlam : ∑ w ∈ insert v S, lam w = 1 := by
-    rw [← h.sum]; symm
-    exact Finset.sum_subset hsub (fun w _ hw => h.supp w hw)
-  have hsumx : ∑ w ∈ insert v S, lam w • w = x := by
-    rw [h.rep]; symm
-    exact Finset.sum_subset hsub (fun w _ hw => by rw [h.supp w hw, zero_smul])
-  have haI : a ∈ insert v S := Finset.mem_insert_of_mem ha
-  have hvI : v ∈ insert v S := Finset.mem_insert_self v S
-  have hsumI : ∑ w ∈ insert v S, lam' w = 1 := by
-    rw [hlam']
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq', haI, hvI,
-      ite_true, hsumlam]
-    ring
-  have hrepI : ∑ w ∈ insert v S, lam' w • w = x' := by
-    rw [hlam', hx']
-    simp only [add_smul, sub_smul, Finset.sum_add_distrib, Finset.sum_sub_distrib, ite_smul,
-      zero_smul, Finset.sum_ite_eq', haI, hvI, ite_true, hsumx]
-    module
-  have hnn : ∀ w, 0 ≤ lam' w := by
-    intro w
-    rw [hlam']
-    dsimp only
-    have h1 : 0 ≤ (if w = v then γ else 0) := by split_ifs <;> linarith
-    have h2 : 0 ≤ lam w - (if w = a then γ else 0) := by
-      split_ifs with hwa
-      · rw [hwa]; linarith
-      · simpa using h.nonneg w
-    linarith
-  have hsuppI : ∀ w ∉ insert v S, lam' w = 0 := by
-    intro w hw
-    rw [Finset.mem_insert, not_or] at hw
-    have hwa : w ≠ a := fun e => hw.2 (e ▸ ha)
-    rw [hlam']
-    simp [hwa, hw.1, h.supp w hw.2]
+  have hgav : 0 ≤ g (a - v) := h.gap_nonneg hv haS
+  have hγI : γ ∈ Set.Icc (0 : ℝ) (lam a) :=
+    ⟨le_min (div_nonneg hgav (by positivity)) (h.nonneg a), min_le_right _ _⟩
+  have key := (h.insert hvV).local_step (Finset.mem_insert_of_mem ha)
+    (Finset.mem_insert_self v S) hγI
+  rw [hx', hlam', hS']
   by_cases hdrop : γ = lam a
-  · rw [ite_eq_left hdrop] at hS'
-    subst hS'
-    have hza : lam' a = 0 := by
-      rw [hlam']
-      by_cases hav : a = v
-      · -- then `γ = 0`, so `lam a = 0`
-        have hγz : γ = 0 := by
-          rw [hγ, hav, sub_self, map_zero, zero_div]; exact min_eq_left (hav ▸ h.nonneg a)
-        simp [hav, hγz] at hdrop ⊢
-        linarith [hdrop]
-      · simp [hav, hdrop]
-    refine ⟨(Finset.erase_subset a _).trans (Finset.insert_subset hvV h.sub), hnn,
-      fun w hw => ?_, ?_, ?_⟩
-    · by_cases hwa : w = a
-      · rw [hwa]; exact hza
-      · exact hsuppI w (fun hwI => hw (Finset.mem_erase.mpr ⟨hwa, hwI⟩))
-    · rw [Finset.sum_erase _ hza]; exact hsumI
-    · rw [Finset.sum_erase _ (by rw [hza, zero_smul])]; exact hrepI.symm
-  · rw [ite_eq_right hdrop] at hS'
-    subst hS'
-    exact ⟨Finset.insert_subset hvV h.sub, hnn, hsuppI, hsumI, hrepI.symm⟩
+  · rw [ite_eq_left hdrop]
+    by_cases hav : a = v
+    · -- then `γ = 0`, so `a` has weight zero and can leave the active set
+      have hγz : γ = 0 := by
+        rw [hγ, hav, sub_self, map_zero, zero_div]; exact min_eq_left (hav ▸ h.nonneg a)
+      have hla : lam a = 0 := by rw [← hdrop, hγz]
+      rw [ite_eq_right (fun hc : γ = lam a ∧ a ≠ v => hc.2 hav)] at key
+      have hza : lam a - (if a = a then γ else 0) + (if a = v then γ else 0) = 0 := by
+        rw [ite_eq_left rfl, ite_eq_left hav, hla, hγz]; ring
+      exact key.erase hza
+    · rw [ite_eq_left ⟨hdrop, hav⟩] at key
+      exact key
+  · rw [ite_eq_right hdrop]
+    rw [ite_eq_right (fun hc : γ = lam a ∧ a ≠ v => hdrop hc.1)] at key
+    exact key
 
 theorem pfw_run_inv {V : Finset E} {f : E → ℝ} {L : ℝ} (hL : 0 ≤ L) {x : ℕ → E}
     {S : ℕ → Finset E} {lam : ℕ → E → ℝ} (h : IsPFWRun V f L x S lam) :
-    ∀ t, Inv V (x t) (S t) (lam t) := by
-  classical
+    ∀ t, IsWeightedState V (x t) (S t) (lam t) := by
   obtain ⟨hx0, hS0, hlam0, hsteps⟩ := h
   intro t
   induction t with
-  | zero =>
-    refine ⟨by rw [hS0]; simpa using hx0, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-    · rw [hlam0]; dsimp only; split_ifs <;> norm_num
-    · rw [hS0, Finset.mem_singleton] at hw; rw [hlam0]; simp [hw]
-    · rw [hS0, hlam0]; simp
-    · rw [hS0, hlam0]; simp
+  | zero => rw [hS0, hlam0]; exact isWeightedState_singleton hx0
   | succ t ih =>
     obtain ⟨v, hvV, hv, a, ha, haS, hstep⟩ := hsteps t
-    exact ih.pstep hL hvV hv ha haS hstep
+    exact pfw_step_inv hL ih hvV hv ha haS hstep
 
 /-- Positivity of `g(a - v)` while the primal gap is positive. -/
 theorem pgap_pos {V : Finset E} {f : E → ℝ} {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ)
@@ -113,7 +71,7 @@ theorem pgap_pos {V : Finset E} {f : E → ℝ} {μ δ : ℝ} (hμ : 0 < μ) (h�
     (hstrong : ∀ x ∈ convexHull ℝ (↑V : Set E), ∀ y ∈ convexHull ℝ (↑V : Set E),
       f x + fderiv ℝ f x (y - x) + μ / 2 * ‖y - x‖ ^ 2 ≤ f y)
     {xStar : E} (hxs : xStar ∈ minimizers (convexHull ℝ (↑V : Set E)) f)
-    {x : E} {S : Finset E} {lam : E → ℝ} (h : Inv V x S lam) {v a : E} (hvV : v ∈ V)
+    {x : E} {S : Finset E} {lam : E → ℝ} (h : IsWeightedState V x S lam) {v a : E} (hvV : v ∈ V)
     (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w) (ha : a ∈ S)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) (hh : 0 < f x - f xStar) :
     0 < fderiv ℝ f x (a - v) := by
@@ -133,7 +91,8 @@ theorem pstep_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} 
     (hstrong : ∀ x ∈ convexHull ℝ (↑V : Set E), ∀ y ∈ convexHull ℝ (↑V : Set E),
       f x + fderiv ℝ f x (y - x) + μ / 2 * ‖y - x‖ ^ 2 ≤ f y)
     {xStar : E} (hxs : xStar ∈ minimizers (convexHull ℝ (↑V : Set E)) f)
-    {x : E} {S : Finset E} {lam : E → ℝ} (h : Inv V x S lam) (hposw : ∀ w ∈ S, 0 < lam w)
+    {x : E} {S : Finset E} {lam : E → ℝ} (h : IsWeightedState V x S lam)
+    (hposw : ∀ w ∈ S, 0 < lam w)
     (hh : 0 < f x - f xStar) {v a : E} (hvV : v ∈ V)
     (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w) (ha : a ∈ S)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
@@ -232,7 +191,7 @@ theorem pstep_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} 
 
 /-- Every pairwise step decreases `f` weakly. -/
 theorem pstep_mono {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (L : ℝ)) (hsm : IsSmooth f L)
-    {x : E} {S : Finset E} {lam : E → ℝ} (h : Inv V x S lam) {v a : E}
+    {x : E} {S : Finset E} {lam : E → ℝ} (h : IsWeightedState V x S lam) {v a : E}
     (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
     (hstep : IsPFWStep L (fderiv ℝ f x) x S lam v a x' S' lam') : f x' ≤ f x := by
@@ -383,7 +342,7 @@ open Classical in
 /-- Along `r` consecutive swap steps the weights are permuted and `f` strictly decreases, so no
 weight vector repeats: `r < |V|!`. -/
 theorem swap_run_bound {V : Finset E} {f : E → ℝ} {x : ℕ → E} {S : ℕ → Finset E}
-    {lam : ℕ → E → ℝ} (hinv : ∀ t, Inv V (x t) (S t) (lam t)) (t0 r : ℕ)
+    {lam : ℕ → E → ℝ} (hinv : ∀ t, IsWeightedState V (x t) (S t) (lam t)) (t0 r : ℕ)
     (hswap : ∀ k < r, f (x (t0 + k + 1)) < f (x (t0 + k)) ∧ ∃ a ∈ V, ∃ v ∈ V,
       lam (t0 + k + 1) = fun w => lam (t0 + k) (Equiv.swap a v w)) :
     r < V.card.factorial := by

@@ -5,6 +5,8 @@ public import Lemmata.FrankWolfe.Statement
 public import Lemmata.FrankWolfe.Proof.Interfaces
 public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.StepRules
+public import Lemmata.FrankWolfe.Proof.Sequences
+public import Lemmata.FrankWolfe.Polytope.ActiveSet
 
 @[expose] public section
 
@@ -67,6 +69,26 @@ theorem els_run_is_short_step_run : ELSRunIsShortStepRun := Proof.els_run_is_sho
 /-- Runs with the short step are short-step runs. -/
 theorem short_step_is_short_step_run : ShortStepIsShortStepRun :=
   Proof.short_step_is_short_step_run
+
+/-- A weighted active set lies in the hull of its active set, between a Frank–Wolfe vertex and an
+away vertex. -/
+theorem weighted_state_bounds : WeightedStateBounds := fun _ _ _ _ h =>
+  ⟨h.mem_convexHull, h.mem_hull, fun g _ _ hv ha => ⟨h.le_apply g hv, h.apply_le g ha⟩⟩
+
+/-- The Frank–Wolfe step keeps a weighted active set. -/
+theorem weighted_state_fw_step : WeightedStateFWStep := fun _ _ _ _ _ _ h hw hγ => h.fw_step hw hγ
+
+/-- The away step keeps a weighted active set. -/
+theorem weighted_state_away_step : WeightedStateAwayStep := fun _ _ _ _ _ _ h ha hlt hγ =>
+  h.away_step ha hlt hγ
+
+/-- The pairwise step between active vertices keeps a weighted active set. -/
+theorem weighted_state_pairwise_step : WeightedStatePairwiseStep := fun _ _ _ _ _ _ _ h ha hs hγ =>
+  h.local_step ha hs hγ
+
+/-- Drop-step accounting: at least half of the steps of an active-set method contract. -/
+theorem drop_step_accounting : DropStepAccounting := fun _ _ _ hq hstep =>
+  ⟨drop_step_count hq hstep, fun hq1 h0 hc => drop_step_geometric hq hq1 h0 hc hstep⟩
 -- DOCS_END_MAIN
 
 end Lemmata.FrankWolfe

@@ -31,107 +31,40 @@ theorem eta4_le_one (k : ℕ) : eta 4 k ≤ 1 := by
   have : (0 : ℝ) ≤ (k : ℤ) := by exact_mod_cast Nat.cast_nonneg k
   linarith
 
+/-- A step of the open-loop away-step algorithm keeps the weighted active set: both branches are
+steps on weights of the core. -/
 theorem inv_olstep {V : Finset E} {L D : ℝ} {g : StrongDual ℝ E} {x : E} {S : Finset E}
-    {lam : E → ℝ} {ℓ : ℕ} (h : Inv V x S lam) {v a : E} (hvV : v ∈ V) (hv : ∀ w ∈ V, g v ≤ g w)
-    (ha : a ∈ S) (haS : ∀ w ∈ S, g w ≤ g a) {x' : E} {S' : Finset E} {lam' : E → ℝ} {ℓ' : ℕ}
-    (hstep : IsOLAFWStep L D g x S lam ℓ v a x' S' lam' ℓ') : Inv V x' S' lam' := by
+    {lam : E → ℝ} {ℓ : ℕ} (h : IsWeightedState V x S lam) {v a : E} (hvV : v ∈ V)
+    (hv : ∀ w ∈ V, g v ≤ g w) (ha : a ∈ S) {x' : E} {S' : Finset E} {lam' : E → ℝ} {ℓ' : ℕ}
+    (hstep : IsOLAFWStep L D g x S lam ℓ v a x' S' lam' ℓ') : IsWeightedState V x' S' lam' := by
   classical
   have hη0 := eta4_pos_nat ℓ
   unfold IsOLAFWStep at hstep
   split_ifs at hstep with hfw
   · dsimp only at hstep
     obtain ⟨hx', hlam', hS', -⟩ := hstep
-    set γ := min (eta 4 ℓ) 1 with hγ
-    have hγ0 : 0 ≤ γ := le_min hη0.le zero_le_one
-    have hγ1 : γ ≤ 1 := min_le_right _ _
-    have hsub : S ⊆ insert v S := Finset.subset_insert v S
-    have hsumlam : ∑ w ∈ insert v S, lam w = 1 := by
-      rw [← h.sum]; symm
-      exact Finset.sum_subset hsub (fun w _ hw => h.supp w hw)
-    have hsumx : ∑ w ∈ insert v S, lam w • w = x := by
-      rw [h.rep]; symm
-      exact Finset.sum_subset hsub (fun w _ hw => by rw [h.supp w hw, zero_smul])
-    subst hlam'
-    rcases eq_or_ne γ 1 with h1 | h1
-    · rw [ite_eq_left h1] at hS'
-      subst hS'
-      refine ⟨by simpa using hvV, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-      · have := h.nonneg w; split_ifs <;> nlinarith
-      · rw [Finset.mem_singleton] at hw; simp [hw, h1]
-      · simp [h1]
-      · rw [hx', h1]; simp
-    · rw [ite_eq_right h1] at hS'
-      subst hS'
-      refine ⟨Finset.insert_subset hvV h.sub, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-      · have := h.nonneg w; split_ifs <;> nlinarith
-      · rw [Finset.mem_insert, not_or] at hw
-        simp [hw.1, h.supp w hw.2]
-      · rw [Finset.sum_add_distrib, ← Finset.mul_sum, hsumlam, Finset.sum_ite_eq']
-        simp
-      · simp only [add_smul, Finset.sum_add_distrib, mul_smul, ← Finset.smul_sum, hsumx, ite_smul,
-          zero_smul, Finset.sum_ite_eq', Finset.mem_insert_self, ite_true]
-        rw [hx']
-        module
+    have e : ∀ γ : ℝ, x + γ • (v - x) = x - γ • (x - v) := fun γ => by module
+    rw [hx', hlam', hS', e]
+    exact h.fw_step hvV ⟨le_min hη0.le zero_le_one, min_le_right _ _⟩
   · dsimp only at hstep
     obtain ⟨hx', hlam', hS', -⟩ := hstep
     have hlt := h.lam_lt_one g hv ha hfw
-    set γmax := lam a / (1 - lam a) with hγmax
-    set γ := min (eta 4 ℓ) γmax with hγ
-    have hmax0 : 0 ≤ γmax := div_nonneg (h.nonneg a) (by linarith)
-    have hγ0 : 0 ≤ γ := le_min hη0.le hmax0
-    have hγle : γ ≤ γmax := min_le_right _ _
-    have hnna : 0 ≤ (1 + γ) * lam a - γ := by
-      have : γ * (1 - lam a) ≤ lam a := by
-        rw [← le_div_iff₀ (by linarith)]; exact hγle
-      nlinarith
-    have hsumS : ∑ w ∈ S, ((1 + γ) * lam w - if w = a then γ else 0) = 1 := by
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, h.sum, Finset.sum_ite_eq', ite_eq_left ha]; ring
-    have hrepS : ∑ w ∈ S, ((1 + γ) * lam w - if w = a then γ else 0) • w = x' := by
-      simp only [sub_smul, Finset.sum_sub_distrib, mul_smul, ← Finset.smul_sum, ← h.rep, ite_smul,
-        zero_smul, Finset.sum_ite_eq', ite_eq_left ha]
-      rw [hx']
-      module
-    subst hlam'
-    rcases eq_or_ne γ γmax with hd | hd
-    · rw [ite_eq_left hd] at hS'
-      subst hS'
-      have hza : (1 + γ) * lam a - γ = 0 := by
-        rw [hd, hγmax]; field_simp; ring
-      refine ⟨(Finset.erase_subset a S).trans h.sub, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-      · by_cases hwa : w = a
-        · simp only [hwa, ite_true]; exact hnna
-        · simp only [hwa, ite_false, sub_zero]; exact mul_nonneg (by linarith) (h.nonneg w)
-      · by_cases hwa : w = a
-        · simp only [hwa, ite_true]; exact hza
-        · have hwS : w ∉ S := fun hwS => hw (Finset.mem_erase.mpr ⟨hwa, hwS⟩)
-          simp [hwa, h.supp w hwS]
-      · rw [Finset.sum_erase _ (by simp only [ite_true]; exact hza)]; exact hsumS
-      · rw [Finset.sum_erase _ (by simp only [ite_true]; rw [hza, zero_smul])]; exact hrepS.symm
-    · rw [ite_eq_right hd] at hS'
-      subst hS'
-      refine ⟨h.sub, fun w => ?_, fun w hw => ?_, hsumS, hrepS.symm⟩
-      · by_cases hwa : w = a
-        · simp only [hwa, ite_true]; exact hnna
-        · simp only [hwa, ite_false, sub_zero]; exact mul_nonneg (by linarith) (h.nonneg w)
-      · have hwa : w ≠ a := fun e => hw (e ▸ ha)
-        simp [hwa, h.supp w hw]
+    have hmax0 : 0 ≤ lam a / (1 - lam a) := div_nonneg (h.nonneg a) (by linarith)
+    have e : ∀ γ : ℝ, x + γ • (x - a) = x - γ • (a - x) := fun γ => by module
+    rw [hx', hlam', hS', e]
+    exact h.away_step ha hlt ⟨le_min hη0.le hmax0, min_le_right _ _⟩
 
 theorem olafw_inv {V : Finset E} {f : E → ℝ} {L : ℝ} {x : ℕ → E} {S : ℕ → Finset E}
     {lam : ℕ → E → ℝ} {ℓ : ℕ → ℕ} (h : IsOLAFWRun V f L x S lam ℓ) :
-    ∀ t, Inv V (x t) (S t) (lam t) := by
+    ∀ t, IsWeightedState V (x t) (S t) (lam t) := by
   classical
   obtain ⟨hx0, hS0, hlam0, -, hsteps⟩ := h
   intro t
   induction t with
-  | zero =>
-    refine ⟨by rw [hS0]; simpa using hx0, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-    · rw [hlam0]; dsimp only; split_ifs <;> norm_num
-    · rw [hS0, Finset.mem_singleton] at hw; rw [hlam0]; simp [hw]
-    · rw [hS0, hlam0]; simp
-    · rw [hS0, hlam0]; simp
+  | zero => rw [hS0, hlam0]; exact isWeightedState_singleton hx0
   | succ t ih =>
-    obtain ⟨v, hvV, hv, a, ha, haS, hstep⟩ := hsteps t
-    exact inv_olstep ih hvV hv ha haS hstep
+    obtain ⟨v, hvV, hv, a, ha, -, hstep⟩ := hsteps t
+    exact inv_olstep ih hvV hv ha hstep
 
 /-- **Lemma 5.5.** -/
 theorem drop_step_bound : DropStep := by
@@ -247,7 +180,7 @@ theorem olafw_step {V : Finset E} {f : E → ℝ} {L : ℝ} {x : ℕ → E} {S :
   set P := convexHull ℝ (↑V : Set E) with hPdef
   have hPc : IsCompact P := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hmemP : ∀ τ, x τ ∈ P := fun τ =>
-    convexHull_mono (by exact_mod_cast (hinv τ).sub) (hinv τ).mem_convexHull
+    (hinv τ).mem_hull
   have hdist : ∀ y ∈ P, ∀ z ∈ P, ‖y - z‖ ≤ Metric.diam (↑V : Set E) := fun y hy z hz => by
     rw [← dist_eq_norm, ← convexHull_diam]; exact Metric.dist_le_diam_of_mem hPc.isBounded hy hz
   obtain ⟨v, hvV, hv, a, ha, haS, hstep⟩ := hrun.2.2.2.2 t
@@ -424,7 +357,7 @@ theorem olafw_baseline_bound {V : Finset E} {f : E → ℝ} {L : ℝ} {x : ℕ �
 /-- Scaling through the pyramidal width (Lemma 5.8) and the Hölderian error bound:
 `(ω/μ) h^{1-θ} ≤ f'(x)(a - v)` for an away vertex `a` and a Frank–Wolfe vertex `v`. -/
 theorem pyramidal_gap {V : Finset E} {f : E → ℝ} {μ θ : ℝ} {x : E} {S : Finset E} {lam : E → ℝ}
-    (hinv : Inv V x S lam) (hconv : ConvexOn ℝ (convexHull ℝ (↑V : Set E)) f)
+    (hinv : IsWeightedState V x S lam) (hconv : ConvexOn ℝ (convexHull ℝ (↑V : Set E)) f)
     (hdiff : ∀ y ∈ convexHull ℝ (↑V : Set E), DifferentiableAt ℝ f y)
     (heb : IsHolderErrorBound (convexHull ℝ (↑V : Set E)) f μ θ) (hμ : 0 < μ) (hθ : θ < 1)
     {xStar : E} (hxs : xStar ∈ minimizers (convexHull ℝ (↑V : Set E)) f)
@@ -435,7 +368,7 @@ theorem pyramidal_gap {V : Finset E} {f : E → ℝ} {μ θ : ℝ} {x : E} {S : 
   set ω := AwayStepFW.pyramidalWidth V with hω
   have hPc : IsCompact (convexHull ℝ (↑V : Set E)) := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hxP : x ∈ convexHull ℝ (↑V : Set E) :=
-    convexHull_mono (by exact_mod_cast hinv.sub) hinv.mem_convexHull
+    hinv.mem_hull
   have hgav : 0 ≤ g (a - v) := by
     have h1 := hinv.apply_le g haS
     have h2 := hinv.le_apply g hv
@@ -495,7 +428,7 @@ theorem olafw_rate_bound {V : Finset E} {f : E → ℝ} {L μ θ : ℝ} {x : ℕ
   have hθ1 : θ < 1 := by linarith [hθ.2]
   have hinv := olafw_inv hrun
   have hP : ∀ τ, x τ ∈ convexHull ℝ (↑V : Set E) := fun τ =>
-    convexHull_mono (by exact_mod_cast (hinv τ).sub) (hinv τ).mem_convexHull
+    (hinv τ).mem_hull
   have hh0 : ∀ τ, 0 ≤ f (x τ) - f xStar := fun τ => sub_nonneg.mpr (hxs.2 _ (hP τ))
   set e := 1 / (2 * (1 - θ)) with he
   set Q := eta 4 (((1 : ℕ) : ℤ) - 2) * eta 4 (((1 : ℕ) : ℤ) - 1) with hQ

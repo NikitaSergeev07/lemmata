@@ -25,7 +25,7 @@ open Classical in
 theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (L : ℝ))
     (hconv : ConvexOn ℝ Set.univ f) (hsm : IsSmooth f L) {xStar : E}
     (hxs : xStar ∈ minimizers (convexHull ℝ (↑V : Set E)) f) {x : E} {S : Finset E}
-    {lam : E → ℝ} (h : Lemmata.AwayStepFW.Proof.Inv V x S lam) {v a : E} (hvV : v ∈ V)
+    {lam : E → ℝ} (h : IsWeightedState V x S lam) {v a : E} (hvV : v ∈ V)
     (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w) (ha : a ∈ S)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
     (hstep : Lemmata.AwayStepFW.IsAFWStep L (fderiv ℝ f x) x S lam v a x' S' lam') :
@@ -37,7 +37,7 @@ theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < 
   set K : ℝ := L * D ^ 2 with hK
   have hP : IsCompact (convexHull ℝ (↑V : Set E)) := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hxV : x ∈ convexHull ℝ (↑V : Set E) :=
-    convexHull_mono (by exact_mod_cast h.sub) h.mem_convexHull
+    h.mem_hull
   have hdist : ∀ y ∈ convexHull ℝ (↑V : Set E), ∀ z ∈ convexHull ℝ (↑V : Set E), ‖y - z‖ ≤ D :=
     fun y hy z hz => by
       rw [← dist_eq_norm, hD, ← convexHull_diam]
@@ -167,7 +167,7 @@ theorem sharp_away_linear : SharpAwayLinear.{u} := by
   have hρ1 : ρ ≤ 1 / 2 := min_le_left _ _
   have inv := Lemmata.AwayStepFW.Proof.run_inv (NNReal.coe_nonneg L) hrun
   have hxP : ∀ t, x t ∈ convexHull ℝ (↑V : Set E) := fun t =>
-    convexHull_mono (by exact_mod_cast (inv t).sub) (inv t).mem_convexHull
+    (inv t).mem_hull
   have hh0 : ∀ t, 0 ≤ f (x t) - f xStar := fun t => by linarith [hxs.2 _ (hxP t)]
   have hout : ∀ t, (f (x (t + 1)) - f xStar ≤ (1 - ρ) * (f (x t) - f xStar) ∧
       (S (t + 1)).card ≤ (S t).card + 1) ∨
@@ -221,33 +221,22 @@ theorem sharp_away_linear : SharpAwayLinear.{u} := by
                 nlinarith
       linarith
     · right; exact h
+  have hbase := Lemmata.AwayStepFW.Proof.first_step_bound hL hconv hsm hxs hrun
   have hstate : ∀ n, ∃ G Dr : ℕ, G + Dr = n ∧ (S (n + 1)).card + Dr ≤ (S 1).card + G ∧
       f (x (n + 1)) - f xStar ≤ (1 - ρ) ^ G * (L * D ^ 2 / 2) := by
     intro n
-    induction n with
-    | zero =>
-      exact ⟨0, 0, rfl, le_rfl, by
-        simpa using Lemmata.AwayStepFW.Proof.first_step_bound hL hconv hsm hxs hrun⟩
-    | succ n ih =>
-      obtain ⟨G, Dr, hsum, hcard, hbd⟩ := ih
-      rcases hout (n + 1) with ⟨h1, hc'⟩ | ⟨h1, hc'⟩
-      · refine ⟨G + 1, Dr, by omega, by omega, ?_⟩
-        calc f (x (n + 1 + 1)) - f xStar ≤ (1 - ρ) * (f (x (n + 1)) - f xStar) := h1
-          _ ≤ (1 - ρ) * ((1 - ρ) ^ G * (L * D ^ 2 / 2)) :=
-            mul_le_mul_of_nonneg_left hbd (by linarith)
-          _ = (1 - ρ) ^ (G + 1) * (L * D ^ 2 / 2) := by ring
-      · exact ⟨G, Dr + 1, by omega, by omega, by linarith⟩
+    obtain ⟨G, Dr, hsum, hcard, hbd⟩ := drop_step_count (h := fun n => f (x (n + 1)) - f xStar)
+      (c := fun n => (S (n + 1)).card) (q := 1 - ρ) (by linarith)
+      (fun n => (hout (n + 1)).imp id (fun ⟨h1, h2⟩ => ⟨by linarith, h2.le⟩)) n
+    simp only [zero_add] at hcard hbd
+    exact ⟨G, Dr, hsum, hcard,
+      hbd.trans (mul_le_mul_of_nonneg_left hbase (pow_nonneg (by linarith) G))⟩
   have hS1 : (S 1).card ≤ 2 := by
     rcases hout 0 with ⟨-, hc'⟩ | ⟨-, hc'⟩ <;>
       simp only [zero_add, hrun.2.1, Finset.card_singleton] at hc' <;> omega
   obtain ⟨G, Dr, hsum, hcard, hbd⟩ := hstate (t - 1)
   rw [show t - 1 + 1 = t by omega] at hcard hbd
-  have hSt : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hSt : 1 ≤ (S t).card := (inv t).card_pos
   have hG : (t - 1) / 2 ≤ G := by omega
   calc f (x t) - f xStar ≤ (1 - ρ) ^ G * (L * D ^ 2 / 2) := hbd
     _ ≤ (1 - ρ) ^ ((t - 1) / 2) * (L * D ^ 2 / 2) :=

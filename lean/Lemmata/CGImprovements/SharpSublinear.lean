@@ -112,7 +112,7 @@ theorem sharp_away_sublinear : SharpAwaySublinear.{u} := by
   have ha1 : 1 - 2 * θ ≤ 1 := by linarith
   have inv := Lemmata.AwayStepFW.Proof.run_inv (NNReal.coe_nonneg L) hrun
   have hxP : ∀ t, x t ∈ convexHull ℝ (↑V : Set E) := fun t =>
-    convexHull_mono (by exact_mod_cast (inv t).sub) (inv t).mem_convexHull
+    (inv t).mem_hull
   set h : ℕ → ℝ := fun t => f (x t) - f xStar with hh
   have hh0 : ∀ t, 0 ≤ h t := fun t => by simp only [hh]; linarith [hxs.2 _ (hxP t)]
   have hP : IsCompact (convexHull ℝ (↑V : Set E)) := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
@@ -212,28 +212,19 @@ theorem sharp_away_sublinear : SharpAwaySublinear.{u} := by
   have hstate : ∀ n, ∃ G Dr : ℕ, G + Dr = n ∧ (S (n + 1)).card + Dr ≤ (S 1).card + G ∧
       h (n + 1) ≤ u G := by
     intro n
-    induction n with
-    | zero =>
-      refine ⟨0, 0, rfl, le_rfl, ?_⟩
+    have h1 : h 1 ≤ u 0 := by
       rw [hu0]
       simpa [hh] using Lemmata.AwayStepFW.Proof.first_step_bound hL hconv hsm hxs hrun
-    | succ n ih =>
-      obtain ⟨G, Dr, hsum, hcard, hbd⟩ := ih
-      rcases hout (n + 1) with ⟨h1, hc'⟩ | ⟨h1, hc'⟩
-      · exact ⟨G + 1, Dr, by omega, by omega,
-          h1.trans (by rw [husucc]; exact hφmono _ _ (hh0 _) hbd)⟩
-      · exact ⟨G, Dr + 1, by omega, by omega, h1.trans hbd⟩
+    exact drop_step_induction (c := fun n => (S (n + 1)).card) (P := fun G n => h (n + 1) ≤ u G)
+      h1 (fun n G hbd => (hout (n + 1)).imp
+        (fun ⟨h1, hc'⟩ => ⟨h1.trans (by rw [husucc]; exact hφmono _ _ (hh0 _) hbd), hc'⟩)
+        (fun ⟨h1, hc'⟩ => ⟨h1.trans hbd, hc'.le⟩)) n
   have hS1 : (S 1).card ≤ 2 := by
     rcases hout 0 with ⟨-, hc'⟩ | ⟨-, hc'⟩ <;>
       simp only [zero_add, hrun.2.1, Finset.card_singleton] at hc' <;> omega
   obtain ⟨G, Dr, hsum, hcard, hbd⟩ := hstate (t - 1)
   rw [show t - 1 + 1 = t by omega] at hcard hbd
-  have hSt : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hSt : 1 ≤ (S t).card := (inv t).card_pos
   have hG : (t - 1) / 2 ≤ G := by omega
   have hht : h t ≤ u ((t - 1) / 2) := hbd.trans (huanti hG)
   set w : ℕ → ℝ := fun T => u (T - 1) with hw

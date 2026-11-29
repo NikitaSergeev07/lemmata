@@ -69,10 +69,10 @@ theorem holder_run {V : Finset E} {f : E → ℝ} {C s γ w₀ μ r : ℝ}
     (hconv : ConvexOn ℝ Set.univ f) (hcurv : IsHolderCurvature V f C s) (hs : 1 < s)
     (hw₀ : 0 < w₀) (hburn : Real.exp (-γ) * w₀ / 2 ≤ C)
     {x : ℕ → E} {S : ℕ → Finset E} {lam : ℕ → E → ℝ} {t₀ : ℕ}
-    (h0 : Inv V (x t₀) (S t₀) (lam t₀))
+    (h0 : IsWeightedState V (x t₀) (S t₀) (lam t₀))
     (hprimal : ∀ y ∈ convexHull ℝ (↑V : Set E), f (x t₀) - f y ≤ μ * w₀ ^ r) (n : ℕ)
     (hit : ∀ i < n, IsFAFWIter V f (Real.exp (-γ) * w₀) x S lam (t₀ + i)) :
-    Inv V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) ∧
+    IsWeightedState V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) ∧
       (n : ℝ) ≤ (S t₀).card - (S (t₀ + n)).card + 2 ^ (1 + s / (s - 1)) * (s / (s - 1)) *
         Real.exp (s / (s - 1) * γ) * μ * C ^ (1 / (s - 1)) * w₀ ^ (r - s / (s - 1)) := by
   set G := Real.exp (-γ) * w₀ / 2 with hGdef
@@ -102,7 +102,7 @@ theorem holder_run {V : Finset E} {f : E → ℝ} {C s γ w₀ μ r : ℝ}
   obtain ⟨hinv, hb⟩ := segment_bound_gen (φ := fun η => C * η ^ s / s) hconv hcurv hη₀ hP hPle h0
     n hit
   refine ⟨hinv, ?_⟩
-  have hfT := hprimal (x (t₀ + n)) (mem_hull_of_inv hinv)
+  have hfT := hprimal (x (t₀ + n)) (hinv.mem_hull)
   have hstep : 2 * (f (x t₀) - f (x (t₀ + n))) / P ≤ 2 * (μ * w₀ ^ r) / P :=
     div_le_div_of_nonneg_right (by linarith) hP.le
   rw [hPdef, mul_assoc, hGdef, hη₀def, hp, ← mul_assoc, holder_algebra hw₀ hC hs] at hstep
@@ -111,7 +111,7 @@ theorem holder_run {V : Finset E} {f : E → ℝ} {C s γ w₀ μ r : ℝ}
 theorem holder_complexity : HolderComplexity.{u} := by
   intro E _ _ V f C s γ w₀ μ r x S lam T hconv _ hcurv hs hw₀ hburn hrun hprimal
   obtain ⟨hst, hit⟩ := hrun
-  have h := (holder_run hconv hcurv hs hw₀ hburn (t₀ := 0) (by simpa using inv_of_weighted hst)
+  have h := (holder_run hconv hcurv hs hw₀ hburn (t₀ := 0) (by simpa using hst)
     (by simpa using hprimal) T (fun i hi => by simpa using hit i hi)).2
   simpa using h
 
@@ -120,10 +120,10 @@ theorem holder_burn_run {V : Finset E} {f : E → ℝ} {C s γ w₀ : ℝ}
     (hconv : ConvexOn ℝ Set.univ f) (hcurv : IsHolderCurvature V f C s) (hs : 1 < s)
     (hw₀ : 0 < w₀) (hlarge : C ≤ Real.exp (-γ) * w₀ / 2)
     {x : ℕ → E} {S : ℕ → Finset E} {lam : ℕ → E → ℝ} {t₀ : ℕ}
-    (h0 : Inv V (x t₀) (S t₀) (lam t₀))
+    (h0 : IsWeightedState V (x t₀) (S t₀) (lam t₀))
     (hprimal : ∀ y ∈ convexHull ℝ (↑V : Set E), f (x t₀) - f y ≤ w₀) (n : ℕ)
     (hit : ∀ i < n, IsFAFWIter V f (Real.exp (-γ) * w₀) x S lam (t₀ + i)) :
-    Inv V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) ∧
+    IsWeightedState V (x (t₀ + n)) (S (t₀ + n)) (lam (t₀ + n)) ∧
       (n : ℝ) ≤ (S t₀).card - (S (t₀ + n)).card + 4 * (s / (s - 1)) * Real.exp γ := by
   set G := Real.exp (-γ) * w₀ / 2 with hGdef
   have hG : 0 < G := by positivity
@@ -139,7 +139,7 @@ theorem holder_burn_run {V : Finset E} {f : E → ℝ} {C s γ w₀ : ℝ}
   obtain ⟨hinv, hb⟩ := segment_bound_gen (φ := fun η => C * η ^ s / s) hconv hcurv
     ⟨zero_le_one, le_rfl⟩ hP hPle h0 n hit
   refine ⟨hinv, ?_⟩
-  have hf := hprimal (x (t₀ + n)) (mem_hull_of_inv hinv)
+  have hf := hprimal (x (t₀ + n)) (hinv.mem_hull)
   have h1 : 2 * (f (x t₀) - f (x (t₀ + n))) / ((s - 1) / s * G) ≤ 2 * w₀ / ((s - 1) / s * G) :=
     div_le_div_of_nonneg_right (by linarith) hP.le
   have h2 : 2 * w₀ / ((s - 1) / s * G) = 4 * (s / (s - 1)) * Real.exp γ := by
@@ -190,7 +190,7 @@ theorem holder_burn_in : HolderBurnIn.{u} := by
         exact pos_of_mul_pos_right h' (Real.exp_pos _).le
       obtain ⟨v, -, hv, a, -, haS, hWeq⟩ := (hrun.2.2 k).2.1
       have hprimal : ∀ y ∈ convexHull ℝ (↑V : Set E), f (x (τ k)) - f y ≤ W k := fun y hy => by
-        rw [hWeq]; exact primal_le_gap hconv hdiff (hinv k) hv haS hy
+        rw [hWeq]; exact (hinv k).primal_le_gap hconv hdiff hv haS hy
       have hle := (hrun.2.2 k).1
       have hb := (holder_burn_run hconv hcurv hs hWk hlarge.le (hinv k) hprimal
         (τ (k + 1) - τ k) (restart_iter hrun k)).2
@@ -306,7 +306,7 @@ theorem holder_restart_rate : HolderRestartRate.{u} := by
   have hprim : ∀ k, f (x (τ k)) - f xStar ≤ W k := fun k => by
     obtain ⟨v, -, hv, a, -, haS, hW⟩ := (hrun.2.2 k).2.1
     rw [hW]
-    exact primal_le_gap hconv hdiff (hinv k) hv haS hxs.1
+    exact (hinv k).primal_le_gap hconv hdiff hv haS hxs.1
   -- `C ≥ 0` from the burn-in condition
   have hC0 : 0 ≤ C := le_trans (by have := hWnn 0; positivity) hburn
   have hK0 : 0 ≤ K := by

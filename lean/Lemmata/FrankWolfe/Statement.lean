@@ -167,4 +167,62 @@ def ShortStepIsShortStepRun : Prop :=
     (∀ t, γ t = min (fderiv ℝ f (x t) (x t - v t) / ((L : ℝ) * ‖v t - x t‖ ^ 2)) 1) →
       IsShortStepRun C f L x v γ
 
+/-- **Weighted active sets.** If `(x, S, λ)` is a weighted active set over `V`, then `x` lies in
+`conv S ⊆ conv V`, and every linear functional `g` satisfies `g v ≤ g x ≤ g a` for a Frank–Wolfe
+vertex `v` (a minimizer of `g` over `V`) and an away vertex `a` (a maximizer of `g` over `S`). In
+particular the strong Wolfe gap `g(a - v)` is nonnegative. -/
+def WeightedStateBounds : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (V : Finset E) (x : E) (S : Finset E)
+    (lam : E → ℝ), IsWeightedState V x S lam →
+      x ∈ convexHull ℝ (↑S : Set E) ∧ x ∈ convexHull ℝ (↑V : Set E) ∧
+      ∀ (g : StrongDual ℝ E) (v a : E), (∀ w ∈ V, g v ≤ g w) → (∀ w ∈ S, g w ≤ g a) →
+        g v ≤ g x ∧ g x ≤ g a
+
+open Classical in
+/-- **The Frank–Wolfe step on weights.** From a weighted active set `(x, S, λ)`, the step
+`x - γ (x - w)` toward a vertex `w ∈ V` with `γ ∈ [0, 1]` has the weights `(1 - γ) λ + γ δ_w` and
+the active set `S ∪ {w}`, or `{w}` if `γ = 1`. -/
+def WeightedStateFWStep : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (V : Finset E) (x : E) (S : Finset E)
+    (lam : E → ℝ) (w : E) (γ : ℝ), IsWeightedState V x S lam → w ∈ V →
+    γ ∈ Set.Icc (0 : ℝ) 1 →
+      IsWeightedState V (x - γ • (x - w)) (if γ = 1 then {w} else insert w S)
+        (fun u => (1 - γ) * lam u + (if u = w then γ else 0))
+
+open Classical in
+/-- **The away step on weights.** From a weighted active set `(x, S, λ)` and an active vertex `a`
+with `λ_a < 1`, the step `x - γ (a - x)` away from `a` with `γ ∈ [0, λ_a / (1 - λ_a)]` has the
+weights `(1 + γ) λ - γ δ_a` and the active set `S`, or `S \ {a}` at the maximal step size (a
+drop step). -/
+def WeightedStateAwayStep : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (V : Finset E) (x : E) (S : Finset E)
+    (lam : E → ℝ) (a : E) (γ : ℝ), IsWeightedState V x S lam → a ∈ S → lam a < 1 →
+    γ ∈ Set.Icc (0 : ℝ) (lam a / (1 - lam a)) →
+      IsWeightedState V (x - γ • (a - x)) (if γ = lam a / (1 - lam a) then S.erase a else S)
+        (fun u => (1 + γ) * lam u - if u = a then γ else 0)
+
+open Classical in
+/-- **The pairwise step on weights.** From a weighted active set `(x, S, λ)` and active vertices
+`a, s`, moving the weight `γ ∈ [0, λ_a]` from `a` to `s` gives the point `x - γ (a - s)` with the
+weights `λ - γ δ_a + γ δ_s` and the active set `S`, or `S \ {a}` if `γ = λ_a` and `a ≠ s` (a
+drop step). -/
+def WeightedStatePairwiseStep : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (V : Finset E) (x : E) (S : Finset E)
+    (lam : E → ℝ) (a s : E) (γ : ℝ), IsWeightedState V x S lam → a ∈ S → s ∈ S →
+    γ ∈ Set.Icc (0 : ℝ) (lam a) →
+      IsWeightedState V (x - γ • (a - s)) (if γ = lam a ∧ a ≠ s then S.erase a else S)
+        (fun u => lam u - (if u = a then γ else 0) + (if u = s then γ else 0))
+
+/-- **Drop-step accounting.** Let `h` be a real sequence and `c` a sequence of natural numbers such
+that every step either contracts `h` by the factor `q ≥ 0` while `c` grows by at most one, or does
+not increase `h` while `c` drops by at least one. Then the first `t` steps split into `k`
+contracting steps and `b` drop steps with `c_t + b ≤ c_0 + k`, and `h_t ≤ q^k h_0`. If moreover
+`q ≤ 1`, `h_0 ≥ 0` and `c_t ≥ c_0` for all `t`, then `h_t ≤ q^⌈t/2⌉ h_0`. -/
+def DropStepAccounting : Prop :=
+  ∀ (h : ℕ → ℝ) (c : ℕ → ℕ) (q : ℝ), 0 ≤ q →
+    (∀ t, (h (t + 1) ≤ q * h t ∧ c (t + 1) ≤ c t + 1) ∨
+      (h (t + 1) ≤ h t ∧ c (t + 1) + 1 ≤ c t)) →
+    (∀ t, ∃ k b : ℕ, k + b = t ∧ c t + b ≤ c 0 + k ∧ h t ≤ q ^ k * h 0) ∧
+    (q ≤ 1 → 0 ≤ h 0 → (∀ t, c 0 ≤ c t) → ∀ t, h t ≤ q ^ ((t + 1) / 2) * h 0)
+
 end Lemmata.FrankWolfe
