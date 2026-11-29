@@ -418,6 +418,7 @@ public import Lemmata.FWOpenLoop.Statement
 public import Lemmata.FWOpenLoop.Uniform
 public import Lemmata.FWPivoting.Cleanup
 public import Lemmata.FWPivoting.Examples
+public import Lemmata.FWPivoting.Identification
 public import Lemmata.FWPivoting.Lift
 public import Lemmata.FWPivoting.Main
 public import Lemmata.FWPivoting.Run

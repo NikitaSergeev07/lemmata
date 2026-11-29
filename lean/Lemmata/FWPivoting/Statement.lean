@@ -208,4 +208,75 @@ def ActiveSetLeavesSupport : Prop :=
     b ∈ activeSet (mergeCols (N.updateCol k (ext v)) (pivotWeights r (colWeights N β) (β v) k) ℓ) ∧
     b ∉ T
 
+/-! ### Active set identification for BPFW over the simplex (Appendix C) -/
+
+/-- Points of the probability simplex. -/
+def IsSimplexPt {n : ℕ} (x : Fin n → ℝ) : Prop :=
+  (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1
+
+/-- The multiplier `λ_i(x) = ⟨∇f(x), e_i - x⟩` of coordinate `i` for the gradient `g` at `x`. -/
+def mult {n : ℕ} (g x : Fin n → ℝ) (i : Fin n) : ℝ :=
+  g i - ∑ j, g j * x j
+
+/-- One iteration of the blended pairwise Frank–Wolfe algorithm over the simplex (Algorithm 7) with
+gradient `g` at `x`: the away vertex `a` and the local Frank–Wolfe vertex `w` maximize and minimize
+`g` over the support of `x`, and the Frank–Wolfe vertex `v` minimizes `g`. If
+`⟨g, v - x⟩ ≥ ⟨g, w - a⟩` the algorithm moves weight `η ≤ x_a` from `a` to `w`, with the step
+size lower bound `η ≥ min(x_a, ⟨g, a - w⟩/(L‖e_w - e_a‖²))` of Assumption 1; otherwise it takes a
+Frank–Wolfe step towards `v`. -/
+def IsBPFWStep {n : ℕ} (L : ℝ) (g x x' : Fin n → ℝ) : Prop :=
+  ∃ a w v : Fin n, 0 < x a ∧ 0 < x w ∧ (∀ i, 0 < x i → g i ≤ g a) ∧
+    (∀ i, 0 < x i → g w ≤ g i) ∧ (∀ i, g v ≤ g i) ∧
+    ((g w - g a ≤ g v - ∑ j, g j * x j ∧ ∃ η, 0 ≤ η ∧ η ≤ x a ∧
+        min (x a) ((g a - g w) / (2 * L)) ≤ η ∧ x' = x + η • (Pi.single w 1 - Pi.single a 1)) ∨
+      (g v - ∑ j, g j * x j < g w - g a ∧ ∃ η, 0 ≤ η ∧ η ≤ 1 ∧
+        x' = x + η • (Pi.single v 1 - x)))
+
+/-- The coordinates with positive multiplier at `x⋆` that are positive at `y` (the set `J`). -/
+noncomputable def identSet {n : ℕ} (gs xs y : Fin n → ℝ) : Finset (Fin n) :=
+  open Classical in Finset.univ.filter fun i => 0 < mult gs xs i ∧ 0 < y i
+
+/-- **Lemma 9.1** (BPFW step multipliers). The choice between the two steps compares the spread
+`λ_a - λ_w` of the multipliers on the support with the Frank–Wolfe gap `-λ_v`, and a coordinate
+outside the support with positive multiplier stays zero. -/
+def StepMultipliers : Prop :=
+  ∀ (n : ℕ) (L : ℝ) (g x x' : Fin n → ℝ), IsSimplexPt x →
+    (∀ a w v : Fin n, (g w - g a ≤ g v - ∑ j, g j * x j ↔ -mult g x v ≤ mult g x a - mult g x w)) ∧
+    (IsBPFWStep L g x x' → ∀ j, x j = 0 → 0 < mult g x j → x' j = 0)
+
+/-- **Lemma 3.1 of Bomze, Rinaldi and Zeffiro.** Let `x⋆` be stationary on the simplex (all
+multipliers nonnegative), let the gradient be `L`-Lipschitz in the `ℓ¹` norms between `x` and
+`x⋆`, and let `δ` bound the multipliers at `x⋆` of the coordinates outside
+`O = {i : λ_i(x⋆) > 0, x_i = 0}`. Then `|λ_i(x) - λ_i(x⋆)| ≤ ‖x - x⋆‖₁ (L + δ/2)` for all `i`. -/
+def MultiplierPerturbation : Prop :=
+  ∀ (n : ℕ) (L δ : ℝ) (g gs x xs : Fin n → ℝ), IsSimplexPt x → IsSimplexPt xs →
+    (∀ i, 0 ≤ mult gs xs i) → ∑ i, |g i - gs i| ≤ L * ∑ i, |x i - xs i| →
+    (∀ i, (mult gs xs i = 0 ∨ 0 < x i) → mult gs xs i ≤ δ) →
+      ∀ i, |mult g x i - mult gs xs i| ≤ (∑ j, |x j - xs j|) * (L + δ / 2)
+
+/-- **Lemma 9.2** (bounds on the multipliers). In the setting of Lemma 3.1, if
+`‖x - x⋆‖₁ < h`, the multipliers of the coordinates with zero multiplier at `x⋆` are below
+`h(L + δ/2)`, and those with multiplier at least `δ_min` at `x⋆` exceed `δ_min - h(L + δ/2)`. -/
+def MultiplierBounds : Prop :=
+  ∀ (n : ℕ) (L δ dmin h : ℝ) (g gs x xs : Fin n → ℝ), IsSimplexPt x → IsSimplexPt xs →
+    (∀ i, 0 ≤ mult gs xs i) → ∑ i, |g i - gs i| ≤ L * ∑ i, |x i - xs i| →
+    (∀ i, (mult gs xs i = 0 ∨ 0 < x i) → mult gs xs i ≤ δ) → 0 < L + δ / 2 →
+    ∑ i, |x i - xs i| < h →
+      (∀ i, mult gs xs i = 0 → mult g x i < h * (L + δ / 2)) ∧
+      (∀ j, dmin ≤ mult gs xs j → dmin - h * (L + δ / 2) < mult g x j)
+
+/-- **Theorem 9.3** (BPFW identification). Let `x⋆` be stationary on the simplex, let the
+gradient be `L`-Lipschitz in the `ℓ¹` norms, let `δ_min > 0` bound the positive multipliers at
+`x⋆` from below and `δ` bound the multipliers at `x⋆` outside `O` from above. If
+`‖x - x⋆‖₁ < h⋆ = δ_min/(3L + max(δ, δ_min))`, one BPFW iteration from `x` removes a coordinate
+from `J = {i : λ_i(x⋆) > 0, x_i > 0}` unless `J` is empty: `|J⁺| ≤ max(0, |J| - 1)`. -/
+def BPFWIdentification : Prop :=
+  ∀ (n : ℕ) (L δ dmin : ℝ) (grad : (Fin n → ℝ) → Fin n → ℝ) (x x' xs : Fin n → ℝ),
+    0 < L → 0 < dmin → IsSimplexPt x → IsSimplexPt xs → (∀ i, 0 ≤ mult (grad xs) xs i) →
+    ∑ i, |grad x i - grad xs i| ≤ L * ∑ i, |x i - xs i| →
+    (∀ j, 0 < mult (grad xs) xs j → dmin ≤ mult (grad xs) xs j) →
+    (∀ i, (mult (grad xs) xs i = 0 ∨ 0 < x i) → mult (grad xs) xs i ≤ δ) →
+    ∑ i, |x i - xs i| < dmin / (3 * L + max δ dmin) → IsBPFWStep L (grad x) x x' →
+      (identSet (grad xs) xs x').card ≤ (identSet (grad xs) xs x).card - 1
+
 end Lemmata.FWPivoting
