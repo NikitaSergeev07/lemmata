@@ -16,8 +16,23 @@ contributors:
   - Sebastian Pokutta
   - Bartolomeo Stellato
 ai_use: >-
-  AI assistants helped develop and port the Lean formalization and draft the
-  exposition and widgets. The widgets are illustrations, not proof certificates.
+  Generative AI tools assisted with literature comparison, formulation and
+  revision of mathematical arguments, proof writing, implementation of
+  verification and plotting scripts, formalization, and manuscript editing.
+  The associated checks include symbolic calculations, numerical and adversarial
+  tests, and machine-checked proofs for the results covered by the formalization.
+  The authors have reviewed all AI-assisted work, verified the claims, and take
+  responsibility for the final manuscript.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This research was also supported by a Sloan Research Fellowship from the
+  Alfred P. Sloan Foundation (grant FG-2026-79479) and the ONR YIP Award
+  N000142512147. This work has been partially supported by OpenAI's Academic
+  Researchers program. The authors also thank Volker Mehrmann for helpful
+  discussions.
 related:
   - {kind: other, title: "Interactive Nesterov trajectory and rate explorer", url: "https://nagsc.iol.berlin/"}
 pages: [index.md]
