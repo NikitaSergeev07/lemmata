@@ -596,9 +596,9 @@ $$
 $$
 where
 $$
-p=\binom{2k+3}{3},\qquad
-A=\frac{10k(1+\varepsilon)^2}{(1-\varepsilon)p},\qquad
-B=\frac{3(1+\varepsilon)^6}{1-\varepsilon},\qquad
+p=\binom{2k+3}{3},\quad
+A=\frac{10k(1+\varepsilon)^2}{(1-\varepsilon)p},\quad
+B=\frac{3(1+\varepsilon)^6}{1-\varepsilon},\quad
 E_s=\frac{2^{-\delta s}+2^{-\zeta s}}{1-\varepsilon}.
 $$
 Here $\delta,\zeta>0$ depend only on $k,\varepsilon$.

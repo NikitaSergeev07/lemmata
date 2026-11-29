@@ -211,10 +211,12 @@ Let $0 \lt \lambda_0 \lt \lambda_1 \lt \cdots$, let $x_t^\star$ minimize $F_{\la
 product, and let $z$ minimize $f \circ A$ over the product. Then
 
 $$
-f(Az) \le f(Ax_t^\star) \le f(Ax_{t+1}^\star) \le \inf_{\bigcap_{i \in I} C_i} f
-\quad\text{and}\quad
-\operatorname{dist}_D^2(x_{t+1}^\star) \le \operatorname{dist}_D^2(x_t^\star)
+\begin{aligned}
+&f(Az) \le f(Ax_t^\star) \le f(Ax_{t+1}^\star) \le \inf_{\bigcap_{i \in I} C_i} f
+\quad\text{and} \\
+&\operatorname{dist}_D^2(x_{t+1}^\star) \le \operatorname{dist}_D^2(x_t^\star)
 \le \operatorname{dist}_D^2(z) .
+\end{aligned}
 $$
 ```
 

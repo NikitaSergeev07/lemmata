@@ -141,8 +141,10 @@ $$
 $$
 The projection coordinates and a separating functional are
 $$
- Q=(-141,133,-109,69,-13,-43,91,-123,139),\qquad
- w=(-15,27,-21,8,59,24,-5,-6,10).
+\begin{aligned}
+ Q&=(-141,133,-109,69,-13,-43,91,-123,139),\\
+ w&=(-15,27,-21,8,59,24,-5,-6,10).
+\end{aligned}
 $$
 Writing $V_h=289((v_h)_{r00})_{r=0}^8$, exact arithmetic gives:
 

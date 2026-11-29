@@ -413,9 +413,12 @@ Under the hypotheses of Proposition 5.4 with $L, D > 0$ and $\theta \in (0, 1/2]
 $S = \max\{1, \lceil 2^{1/\theta}\ell M/m^{1/\theta} - \ell\rceil, Q\}$. For all $t \ge S$,
 
 $$
-f(x_t) - f^\star \le \max\left\{(f(x_S) - f^\star)\left(\frac{\eta_{t-1}}{\eta_{S-1}}\right)^\ell,
-\eta_{t-1}^{\min\{\ell, 1/(1-\theta), 2\}}\left(\left(\frac{M}{m}\right)^{1/(1-\theta)} +
-\frac{M}{2}\right)\right\},
+\begin{aligned}
+f(x_t) - f^\star \le \max\Bigg\{
+&(f(x_S) - f^\star)\left(\frac{\eta_{t-1}}{\eta_{S-1}}\right)^\ell, \\
+&\eta_{t-1}^{\min\{\ell, 1/(1-\theta), 2\}}\left(\left(\frac{M}{m}\right)^{1/(1-\theta)} +
+\frac{M}{2}\right)\Bigg\},
+\end{aligned}
 $$
 
 which is $O(t^{-1/(1-\theta)})$.

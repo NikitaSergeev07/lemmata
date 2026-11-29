@@ -56,7 +56,10 @@ $$
 $$
 So $E(p)=W(n):=\sum_{i<j}g(n_i,n_j)-12\sum_in_i^2$, a symmetric function of the multiset of the $n_i$. Write $H(d)=2d(d-1)(2d-3)$. We prove $W(n)\le H(d)$, plus four when exactly two $n_i$ vanish, by induction on $d$. Let the largest value $m$ occur $k\ge1$ times, and let $\ell=d-k$ smaller values remain. If $m=0$, all values vanish and $W=4d(d-1)$, while $H(d)-4d(d-1)=2d(d-1)(2d-5)$ is negative only for $d=2$, where it equals $-4$. If $m>0$, the copies of $m$ add $12k(k-1)m+k\ell(24m-8)-12km^2$ to $W$ and leave the zero count unchanged, and
 $$
- H(\ell+k)-H(\ell)-\bigl(12k(k-1)m+k\ell(24m-8)-12km^2\bigr)=k\bigl(3(2(m-\ell)-k+1)^2+(k-1)(k-3)\bigr).
+\begin{aligned}
+ &H(\ell+k)-H(\ell)-\bigl(12k(k-1)m+k\ell(24m-8)-12km^2\bigr)\\
+ &\qquad=k\bigl(3(2(m-\ell)-k+1)^2+(k-1)(k-3)\bigr).
+\end{aligned}
 $$
 This is nonnegative: for $k\ge3$ both terms are, for $k=1$ the second vanishes, and for $k=2$ the square is odd and hence at least one.
 ```

@@ -614,8 +614,10 @@ The ball of the mixed weights $\theta u + (1 - \theta) w$ has radius $M + s\tau\
 the mixed displacement satisfies
 
 $$
-\|\theta a + (1 - \theta) b\|^2 = \theta\|a\|^2 + (1 - \theta)\|b\|^2 - \tau\|a - b\|^2
-\;\le\; M^2 + \tau\bigl((R(u) - R(w))^2 - \|a - b\|^2\bigr) .
+\begin{aligned}
+\|\theta a + (1 - \theta) b\|^2 &= \theta\|a\|^2 + (1 - \theta)\|b\|^2 - \tau\|a - b\|^2 \\
+&\le M^2 + \tau\bigl((R(u) - R(w))^2 - \|a - b\|^2\bigr) .
+\end{aligned}
 $$
 
 Here $|R(u) - R(w)| = s\,\bigl|\|u\|^2 - \|w\|^2\bigr| \le 2s\delta$. As $1 \le M \le 5/4$ and
@@ -996,8 +998,11 @@ The body can depend on the strategy; it is fixed for all budgets of that strateg
 
 **Proof of the common transcript.** The construction uses an explicit orthonormal sequence $d_i$ in the target space. Put $d_0=v$. Having seen the output and query at budget $t$, choose the unit $d_{t+1}$ perpendicular to the previous directions and to the horizontal components of all outputs and queries through $t$. This is possible because their span is finite-dimensional. Write
 $$
+\begin{gathered}
  c_i=\frac1{\sqrt{(i+1)(i+2)}},\quad m_k=\sum_{i<k}c_i d_i,\quad
- h=\sum_{i\ge0}c_i d_i,\quad a_i=m_i+(i+2)c_i d_i,\quad e_i=a_i-h .
+ h=\sum_{i\ge0}c_i d_i,\\
+ a_i=m_i+(i+2)c_i d_i,\quad e_i=a_i-h .
+\end{gathered}
 $$
 The telescoping identity $\sum_{i<k}c_i^2=1-1/(k+1)$ gives convergence of $h$ in norm, $\|h\|=1$, $\langle h,a_i\rangle=1$, and $\langle a_i,a_j\rangle=1+\mathbf1_{\{i=j\}}$. Hence $h,e_0,e_1,\ldots$ is an orthonormal system and $a_0=\sqrt2\,v$.
 
