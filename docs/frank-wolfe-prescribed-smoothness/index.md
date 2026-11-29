@@ -1005,52 +1005,6 @@ For a captured horizontal vector $x$ at budget $t$, put $k=t+1$. Then $\langle x
 
 Finally, $\sum_{i<k}a_i=(k+1)m_k$, so $h-\sum_{i<k}e_i=(k+1)(h-m_k)$. The output at budget $t$ annihilates this witness by construction, and the preceding projection bound applies. The proof includes the budget-zero output before the first reply. The claim about strategies here is deterministic.
 
-## Interactive illustration
-
-The widget runs the methods of this entry on three examples; the slider sets the number $t$ of
-oracle calls. The curves show, on logarithmic axes, the smallest primal gap among the points
-computed with at most $t$ oracle calls.
-
-- *Smooth planar body.* A planar body $K + B_r$, where $K$ is a point, a segment, a triangle or
-  an ellipse, and the objective $\frac12\|x - c\|^2$; drag the point $c$. *Frank–Wolfe* uses the
-  LMO of the body, *Frank–Wolfe on $K$* is the method of
-  [](#thm-frank-wolfe-prescribed-smoothness-upper), and *projected gradient* is the method of
-  [](#thm-frank-wolfe-prescribed-smoothness-linear). The dashed lines are the bound
-  $2\delta^2/(t + 1)$ of [](#thm-frank-wolfe-prescribed-smoothness-upper) and, for the disk and
-  the rounded ellipse, which also have outer tangent balls, the linear rate.
-- *Hard body.* An instance of the hard bodies with $a = r = 1$ in dimension $256k + 1$, with the
-  vertex LMO, an LMO that answers the vertical direction with the barycenter of the bottom face,
-  or the LMO of a body with perturbed vertices. The left panel shows the indices of $I$ that the
-  answers to Frank–Wolfe on $K$ have revealed. With the barycenter answer, a method that reads $I$
-  off the answer solves the instance after one call. With the vertex LMO each answer reveals one
-  index of $I$; with perturbed vertices the same holds until the iterates come close to the
-  minimizer, where the weights of several vertices tie. The dotted segment is the threshold
-  $1/(16k)$ of [](#thm-frank-wolfe-prescribed-smoothness-vertex) for $k - 1$ calls.
-- *Fixed Hilbert body.* The body of [](#thm-frank-wolfe-prescribed-smoothness-hilbert-gradient),
-  computed exactly on the coordinates in use. Frank–Wolfe from the exposed start, with step
-  sizes $2/(t + 2)$ and with exact line search, stays between the bounds $31/(256(t + 1))$ and
-  $2(15/4)^2/(t + 2)$ of [](#thm-frank-wolfe-prescribed-smoothness-hilbert-rate) and
-  [](#thm-frank-wolfe-prescribed-smoothness-hilbert-trial), while a single call in the vertical
-  direction returns the minimizer ([](#lem-frank-wolfe-prescribed-smoothness-hilbert-escape)).
-  The left panel shows the coordinates $x_i$ of the horizontal part $\sum_i x_i d_i$ of the
-  Frank–Wolfe iterate: each call adds at most one coordinate and $\sum_i x_i \ge 1/2$, so
-  $\sum_i x_i^2 \ge (\sum_i x_i)^2/(t + 1)$ and the primal gap cannot decrease faster than
-  $1/t$.
-
-```{anywidget} ./widgets/fs.mjs
-:css: ./widgets/fs.css
-{"body": "segment", "cx": 0.37, "cy": -1.62, "k": 2, "rule": "vertex"}
-```
-
-## Not formalized here
-
-The minimax rate for general smooth convex objectives has two terms, $LD^2/T^2$ and
-$L(D - 2/\beta)^2/T$. The second is [](#thm-frank-wolfe-prescribed-smoothness-main); the first
-follows from the first-order lower bound of @drori2017exact on a ball, which is not formalized
-here. The note also contains a second proof of [](#thm-frank-wolfe-prescribed-smoothness-main)
-by averaging support functions, and an earlier, weaker estimate with probability $5/42$; the
-formal proofs supersede both.
-
 ## Finite optimal order and convergence on a fixed compact set
 
 ```{prf:corollary} Optimal order for the disclosed quadratic
@@ -1127,6 +1081,52 @@ For each jointly measurable randomized anytime method there is a single body on 
 :::
 
 On the dyadic budgets $2^j-1$, the mean over bodies of the conditional failure probability is at least $6/25$. Thus the set of bodies with conditional probability at least $1/5$ has measure at least $1/25$ at each such budget. Continuity of probability on decreasing tail unions gives a body in infinitely many of these sets. Applying the same argument to the seed sections proves the single-seed assertion. The prior, quadratic and starting point were fixed before either the method or the budget was chosen.
+
+## Interactive illustration
+
+The widget runs the methods of this entry on three examples; the slider sets the number $t$ of
+oracle calls. The curves show, on logarithmic axes, the smallest primal gap among the points
+computed with at most $t$ oracle calls.
+
+- *Smooth planar body.* A planar body $K + B_r$, where $K$ is a point, a segment, a triangle or
+  an ellipse, and the objective $\frac12\|x - c\|^2$; drag the point $c$. *Frank–Wolfe* uses the
+  LMO of the body, *Frank–Wolfe on $K$* is the method of
+  [](#thm-frank-wolfe-prescribed-smoothness-upper), and *projected gradient* is the method of
+  [](#thm-frank-wolfe-prescribed-smoothness-linear). The dashed lines are the bound
+  $2\delta^2/(t + 1)$ of [](#thm-frank-wolfe-prescribed-smoothness-upper) and, for the disk and
+  the rounded ellipse, which also have outer tangent balls, the linear rate.
+- *Hard body.* An instance of the hard bodies with $a = r = 1$ in dimension $256k + 1$, with the
+  vertex LMO, an LMO that answers the vertical direction with the barycenter of the bottom face,
+  or the LMO of a body with perturbed vertices. The left panel shows the indices of $I$ that the
+  answers to Frank–Wolfe on $K$ have revealed. With the barycenter answer, a method that reads $I$
+  off the answer solves the instance after one call. With the vertex LMO each answer reveals one
+  index of $I$; with perturbed vertices the same holds until the iterates come close to the
+  minimizer, where the weights of several vertices tie. The dotted segment is the threshold
+  $1/(16k)$ of [](#thm-frank-wolfe-prescribed-smoothness-vertex) for $k - 1$ calls.
+- *Fixed Hilbert body.* The body of [](#thm-frank-wolfe-prescribed-smoothness-hilbert-gradient),
+  computed exactly on the coordinates in use. Frank–Wolfe from the exposed start, with step
+  sizes $2/(t + 2)$ and with exact line search, stays between the bounds $31/(256(t + 1))$ and
+  $2(15/4)^2/(t + 2)$ of [](#thm-frank-wolfe-prescribed-smoothness-hilbert-rate) and
+  [](#thm-frank-wolfe-prescribed-smoothness-hilbert-trial), while a single call in the vertical
+  direction returns the minimizer ([](#lem-frank-wolfe-prescribed-smoothness-hilbert-escape)).
+  The left panel shows the coordinates $x_i$ of the horizontal part $\sum_i x_i d_i$ of the
+  Frank–Wolfe iterate: each call adds at most one coordinate and $\sum_i x_i \ge 1/2$, so
+  $\sum_i x_i^2 \ge (\sum_i x_i)^2/(t + 1)$ and the primal gap cannot decrease faster than
+  $1/t$.
+
+```{anywidget} ./widgets/fs.mjs
+:css: ./widgets/fs.css
+{"body": "segment", "cx": 0.37, "cy": -1.62, "k": 2, "rule": "vertex"}
+```
+
+## Not formalized here
+
+The minimax rate for general smooth convex objectives has two terms, $LD^2/T^2$ and
+$L(D - 2/\beta)^2/T$. The second is [](#thm-frank-wolfe-prescribed-smoothness-main); the first
+follows from the first-order lower bound of @drori2017exact on a ball, which is not formalized
+here. The note also contains a second proof of [](#thm-frank-wolfe-prescribed-smoothness-main)
+by averaging support functions, and an earlier, weaker estimate with probability $5/42$; the
+formal proofs supersede both.
 
 ## The formal statements at a glance
 
