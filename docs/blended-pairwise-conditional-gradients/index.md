@@ -108,6 +108,8 @@ $\lceil \log_2(\Phi_0/\varepsilon) \rceil_+ + 1 + 2\lceil 8J^2LD^2/\varepsilon \
 A gap step certifies $h_t \le f'(x_t)(x_t - w_t) < \Phi_t/J \le \Phi_t$, so $\Phi_t \ge h_t/2$
 throughout. A local pairwise step that does not drop a vertex gains at least $\Phi_t^2/(2LD^2)$ and a
 Frank–Wolfe step at least $\Phi_t^2/(2J^2LD^2)$; drop steps are at most as many as Frank–Wolfe steps.
+The dual-bound accounting of [the core](../frank-wolfe-core/index.md) turns these outcomes into the
+rate, here and in the strongly convex case.
 The paper states case (B) as $\mathcal{O}(1/T)$; the formal statement gives explicit constants.
 
 ```{prf:theorem} Lazified BPCG, strongly convex objectives

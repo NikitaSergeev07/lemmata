@@ -7,6 +7,7 @@ public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.StepRules
 public import Lemmata.FrankWolfe.Proof.Sequences
 public import Lemmata.FrankWolfe.Proof.Scaling
+public import Lemmata.FrankWolfe.Proof.DualBound
 public import Lemmata.FrankWolfe.Proof.Quadratic
 public import Lemmata.FrankWolfe.Lp.Dual
 public import Lemmata.FrankWolfe.Polytope.ActiveSet
@@ -117,6 +118,16 @@ theorem uniformlyConvexSet_scaling : UniformlyConvexSetScaling :=
 theorem interior_errorBound_scaling : InteriorErrorBoundScaling :=
   fun _ _ _ _ _ hC hconv hdiff heb hμ hθ hβ hball _ hxs _ hx _ hp =>
     interior_gap hC hconv hdiff heb hμ hθ hβ hball hxs hx hp
+
+/-- Dual-bound accounting for lazy methods: the sublinear rate. -/
+theorem dualBound_sublinear : DualBoundSublinear :=
+  fun _ _ _ _ _ hQ hh0 h0 hQ0 hc hstep _ hε _ ht =>
+    dualBound_sublinear_rate hQ hh0 h0 hQ0 hc hstep hε ht
+
+/-- Dual-bound accounting for lazy methods: the linear rate. -/
+theorem dualBound_linear : DualBoundLinear :=
+  fun _ _ _ _ _ _ hQ hm hh0 h0 hc hstep _ hε _ ht =>
+    dualBound_linear_rate hQ hm hh0 h0 hc hstep hε ht
 -- DOCS_END_MAIN
 
 end Lemmata.FrankWolfe

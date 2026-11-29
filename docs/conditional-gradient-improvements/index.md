@@ -135,8 +135,10 @@ $\lceil \log_2(\phi_0/\varepsilon) \rceil_+ + \lceil 8K^2LD^2/\varepsilon \rceil
 
 A negative answer certifies $h_t \le \phi_t$, so $\phi_t \ge h_t/2$ throughout. A positive answer
 gains at least $\phi_t^2/(2K^2LD^2) \ge h_t^2/(8K^2LD^2)$, so after $k$ positive answers
-$h_t \le 8K^2LD^2/(k+8)$; after $\lceil \log_2(\phi_0/\varepsilon) \rceil_+ + 1$ negative
-answers, the last one certifies $h_t \le \phi_t \le \varepsilon$.
+$h_t \le 8K^2LD^2/(k+2)$; after $\lceil \log_2(\phi_0/\varepsilon) \rceil_+ + 1$ negative
+answers, the last one certifies $h_t \le \phi_t \le \varepsilon$. The counting is the dual-bound
+accounting of [the core](../frank-wolfe-core/index.md), which the lazy away-step and blended
+variants below use as well.
 
 ### Lazy away-step Frank–Wolfe (LazyAFW)
 

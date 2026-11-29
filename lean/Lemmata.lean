@@ -666,6 +666,7 @@ public import Lemmata.FrankWolfe.Polytope.Cone
 public import Lemmata.FrankWolfe.Polytope.Defs
 public import Lemmata.FrankWolfe.Polytope.Faces
 public import Lemmata.FrankWolfe.Proof.Calculus
+public import Lemmata.FrankWolfe.Proof.DualBound
 public import Lemmata.FrankWolfe.Proof.Hilbert
 public import Lemmata.FrankWolfe.Proof.Interfaces
 public import Lemmata.FrankWolfe.Proof.Quadratic

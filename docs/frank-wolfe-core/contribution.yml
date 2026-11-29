@@ -21,6 +21,8 @@ abstract: >-
   into rates are stated once, among them the open-loop recursion for general parameters. The
   scaling inequalities that linear rates start from are proved for a ball inside the feasible
   region, for uniformly convex sets and for relatively interior minimizers under an error bound.
+  For lazy methods, which keep a halving estimate of the Frank–Wolfe gap, the accounting of
+  negative answers, drop steps and good steps is stated once, with a sublinear and a linear rate.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -213,3 +215,11 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-interior-heb-scaling
+  - name: Lemmata.FrankWolfe.dualBound_sublinear
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-core-dual-bound
+  - name: Lemmata.FrankWolfe.dualBound_linear
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-core-dual-bound-linear

@@ -6,6 +6,7 @@ public import Lemmata.FrankWolfe.HilbertDefs
 public import Lemmata.FrankWolfe.Runs
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 @[expose] public section
@@ -285,5 +286,35 @@ def InteriorErrorBoundScaling : Prop :=
     (∀ y ∈ minimizers C f, ∀ z ∈ affineSpan ℝ C, ‖z - y‖ ≤ β → z ∈ C) →
     ∀ xStar ∈ minimizers C f, ∀ x ∈ C, ∀ p : E, (∀ y ∈ C, fderiv ℝ f x p ≤ fderiv ℝ f x y) →
       β / μ * (f x - f xStar) ^ (1 - θ) ≤ fderiv ℝ f x (x - p)
+
+/-- **Dual-bound accounting, sublinear rate.** Let `h ≥ 0` be the primal gap, `φ` a dual bound
+with `h 0 ≤ 2 φ 0`, `c` a counter with `c t ≥ c 0` and `Q > 0` with `2 h 0 ≤ Q`. Suppose every
+step is a negative answer (`h t ≤ φ t`, `h` and `c` do not change, `φ` is halved), a drop step
+(`h` does not increase, `c` drops) or a good step (`h` decreases by `4 φ t² / Q`, `c` grows by at
+most `a`). Then `h t ≤ ε` for all `t ≥ ⌈log₂ (φ₀/ε)⌉₊ + (a + 1) ⌈Q/ε⌉₊`. -/
+def DualBoundSublinear : Prop :=
+  ∀ (h φ : ℕ → ℝ) (c : ℕ → ℕ) (Q : ℝ) (a : ℕ), 0 < Q → (∀ t, 0 ≤ h t) → h 0 ≤ 2 * φ 0 →
+    2 * h 0 ≤ Q → (∀ t, c 0 ≤ c t) →
+    (∀ t,
+      (h t ≤ φ t ∧ h (t + 1) = h t ∧ c (t + 1) ≤ c t ∧ φ (t + 1) = φ t / 2) ∨
+      (h (t + 1) ≤ h t ∧ c (t + 1) + 1 ≤ c t ∧ φ (t + 1) = φ t) ∨
+      (h (t + 1) ≤ h t - 4 * φ t ^ 2 / Q ∧ c (t + 1) ≤ c t + a ∧ φ (t + 1) = φ t)) →
+    ∀ ε : ℝ, 0 < ε → ∀ t : ℕ, ⌈Real.logb 2 (φ 0 / ε)⌉₊ + (a + 1) * ⌈Q / ε⌉₊ ≤ t → h t ≤ ε
+
+/-- **Dual-bound accounting, linear rate.** In the setting of `DualBoundSublinear`, without the
+condition `2 h 0 ≤ Q`, let every negative answer also certify `m h t ≤ 2 φ t²` for some `m > 0`.
+Then `h t ≤ ε` for all
+`t ≥ ⌈log₂ (φ₀/ε)⌉₊ + 1 + (a + 1) ⌈Q/(2 φ₀)⌉₊ + (a + 1) ⌈(2Q/m) ln (h₀/ε)⌉₊`. -/
+def DualBoundLinear : Prop :=
+  ∀ (h φ : ℕ → ℝ) (c : ℕ → ℕ) (Q m : ℝ) (a : ℕ), 0 < Q → 0 < m → (∀ t, 0 ≤ h t) →
+    h 0 ≤ 2 * φ 0 → (∀ t, c 0 ≤ c t) →
+    (∀ t,
+      (h t ≤ φ t ∧ m * h t ≤ 2 * φ t ^ 2 ∧ h (t + 1) = h t ∧ c (t + 1) ≤ c t ∧
+        φ (t + 1) = φ t / 2) ∨
+      (h (t + 1) ≤ h t ∧ c (t + 1) + 1 ≤ c t ∧ φ (t + 1) = φ t) ∨
+      (h (t + 1) ≤ h t - 4 * φ t ^ 2 / Q ∧ c (t + 1) ≤ c t + a ∧ φ (t + 1) = φ t)) →
+    ∀ ε : ℝ, 0 < ε → ∀ t : ℕ,
+      ⌈Real.logb 2 (φ 0 / ε)⌉₊ + 1 + (a + 1) * ⌈Q / (2 * φ 0)⌉₊ +
+        (a + 1) * ⌈2 * Q / m * Real.log (h 0 / ε)⌉₊ ≤ t → h t ≤ ε
 
 end Lemmata.FrankWolfe
