@@ -318,9 +318,11 @@ has $s_t \le s_{t+1}$ for all $t \lt T$.
 Along the orbit of Theorem 6, Lemma 13 applies on the stable trajectory, where
 
 $$
-(1 + s) r (2s + r) - (1 - s)(2s + 1) = r^2\left(3c - \frac{22}{9}
-+ \left(\frac{20}{9} + \frac{2c}{3}\right) r + \left(2c^2 - \frac{13c}{3}\right) r^2
-+ 2c^2 r^3\right) \gt 0 .
+\begin{aligned}
+&(1 + s) r (2s + r) - (1 - s)(2s + 1) \\
+&\quad = r^2\left(3c - \frac{22}{9} + \left(\frac{20}{9} + \frac{2c}{3}\right) r
++ \left(2c^2 - \frac{13c}{3}\right) r^2 + 2c^2 r^3\right) \gt 0 .
+\end{aligned}
 $$
 
 ```{prf:corollary} Ellipsoids
@@ -339,6 +341,42 @@ $(x_t, v_t, \gamma_t)$ is a run for $g \circ \Phi$ over $\Phi^{-1}(C)$, then
 $(\Phi x_t, \Phi v_t, \gamma_t)$ is a run for $g$ over $C$. The gradients transform by the chain
 rule, the oracle by the substitution $z = \Phi^{-1} y$, and the line search does not change. In
 finite dimension, $\Phi = A^{1/2}$ gives the ellipsoids $\{x : x^\top A x \le 1\}$ of the paper.
+
+## The construction in the plane
+
+The widget runs Frank–Wolfe with exact line search on the unit disk with $p = (0, 1)$. For the
+horizon $T$ it builds the starting point of Theorem 6 as in the proof: backward from
+$(\varepsilon, 1 - \frac43 \varepsilon + 2\varepsilon^2)$ with $\varepsilon = 1/(11 + 3T)$ until the
+residual exceeds $1/10$. The chart shows $t^2 h_t$ for the primal gap $h_t = r_t^2$ on log–log axes,
+so a level curve is the rate $1/t^2$ and a falling curve is faster. Proposition 3 gives
+$t^2 h_t \le 1$ from every starting point, and Theorem 6 gives $t^2 h_t \ge 9t^2/(54 + 8t)^2$ for
+$t \le T$ from the constructed one, a bound that tends to $9/64$. The gray curve is the slow
+trajectory of the construction. The red curve is the same run computed forward from the starting
+point in the chosen arithmetic, and the green curve starts from a point $x_0$ of your choice: click
+or drag in the left panel. The dashed segments there point to the oracle's answers.
+
+```{anywidget} ./widgets/lb.mjs
+:css: ./widgets/lb.css
+{"horizon": 200, "bits": 256, "chart": "gap", "zoom": "near", "ux": 0.55, "uy": -0.35}
+```
+
+Things to try:
+
+- **64-bit floats.** The computed run leaves the slow trajectory after about 40 steps and then
+  converges much faster, so floating point does not see the lower bound beyond a few dozen
+  iterations. With $b$ bits the run stays slow for about $b$ steps: the starting point of Theorem 6
+  depends on $T$ and has to be known to about $T$ bits.
+- **The stable band.** The second chart shows the coefficient $c_t$ in
+  $s_t = 1 - \frac43 r_t + c_t r_t^2$. Along the exact trajectory it stays in $[1, 5/2]$, which is
+  Lemma 15. By Lemma 14, a backward step maps $c$ to $3 - c/2$ up to terms of order $r$, so it
+  halves a deviation from the slow trajectory. A forward step doubles it: the computed run leaves
+  the band once its rounding error has grown to order one, and a jump follows.
+- **Your own starting point.** From a typical point the run alternates between plateaus and jumps
+  and falls far below the lower bound. Proposition 5 describes the jumps: a fast step needs a
+  slow one before it.
+- **Larger horizons.** The constructed trajectory has $K \ge T$ slow steps. The starting points for
+  different horizons are close to each other, with $r_0$ between $0.09$ and $0.1$, but they differ:
+  the theorem provides a starting point for each horizon. For $T = 500$ take $1024$ bits.
 
 :::{admonition} Errata
 :class: warning
