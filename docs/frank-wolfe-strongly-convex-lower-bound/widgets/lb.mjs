@@ -114,10 +114,134 @@ export function instance(T, bits, steps = T_MAX) {
 export const lower = (t) => 9 / (54 + 8 * t) ** 2; // Theorem 6
 export const upper = (r0, t) => (r0 / (1 + t * r0)) ** 2; // Proposition 3; at most 1/t²
 
+// --- math in the widget ---
+// Text may contain TeX between dollar signs. In HTML it is typeset by KaTeX, in the version of
+// the page's stylesheet and loaded once per page, as the catalog does; a widget lives in a shadow
+// root and needs the stylesheet again. On a canvas, mathText draws the subset of TeX used here
+// (letters, digits, sub- and superscripts, a few symbols) in KaTeX's fonts. A widget is one
+// self-contained module, so this block is repeated in every widget of the Frank–Wolfe entries;
+// tests/widget-math.mjs checks that the copies agree.
+
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min";
+const KATEX_SRI = {
+  css: "sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ",
+  js: "sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY",
+};
+const SYMBOLS = { le: "≤", ge: "≥", in: "∈", approx: "≈", to: "→", cdot: "·", times: "×", star: "⋆", ell: "ℓ",
+  infty: "∞", nabla: "∇", sum: "∑", dots: "…", "|": "‖", ",": "\u2009", gamma: "γ", delta: "δ", varepsilon: "ε",
+  eta: "η", theta: "θ", kappa: "κ", mu: "μ" };
+
+// TeX as plain text, for the moment before KaTeX has loaded (or if it cannot be loaded).
+const plainMath = (tex) => tex.replace(/\\([a-zA-Z]+|.)/g, (_, c) => SYMBOLS[c] ?? "")
+  .replace(/([_^])\{([^{}]*)\}/g, (_, s, g) => (g.length > 1 ? `${s}(${g})` : s + g)).replace(/[{}]/g, "").replace(/-/g, "−");
+
+// A number in scientific notation: [mantissa, exponent], or [text, null] when it needs no power of ten.
+const sciParts = (x, digits) => {
+  if (!Number.isFinite(x)) return ["–", null];
+  const [m, e] = x.toExponential(digits - 1).split("e").map((part, i) => (i ? Number(part) : part));
+  if (x === 0) return ["0", null];
+  if (e >= -3 && e < digits) return [x.toPrecision(digits), null]; // a plain decimal
+  return e >= digits && e <= 3 ? [String(Number(x.toPrecision(digits))), null] : [m === "1" ? "" : m, e];
+};
+// … as TeX, and as the content of an element whose value changes often (no KaTeX for that).
+const texNumber = (x, digits = 2) => { const [m, e] = sciParts(x, digits); return e === null ? m : `${m && m + " \\cdot "}10^{${e}}`; };
+function showNumber(el, x, digits = 2) {
+  const [m, e] = sciParts(x, digits), sup = el.ownerDocument.createElement("sup");
+  sup.textContent = String(e).replace("-", "−");
+  el.replaceChildren(...(e === null ? [m.replace("-", "−")] : [`${m && m.replace("-", "−") + "·"}10`, sup]));
+}
+
+// mathKit(box, redraw) returns typeset(el, text), which fills an element: $…$ is math, and {name}
+// is a slot whose text changes later; it returns the slots by name. `redraw` is called once the
+// fonts for the canvas are there.
+function mathKit(box, redraw) {
+  const doc = box.ownerDocument, win = doc.defaultView, waiting = new Set();
+  const load = (tag, attrs, parent) => new Promise((ok, no) => {
+    const e = Object.assign(doc.createElement(tag), attrs, { crossOrigin: "anonymous", onload: ok, onerror: no });
+    parent.append(e);
+  });
+  load("link", { rel: "stylesheet", href: `${KATEX}.css`, integrity: KATEX_SRI.css }, box).catch(() => {});
+  Promise.all(["italic 13px KaTeX_Math", "13px KaTeX_Main"].map((f) => doc.fonts?.load(f))).then(redraw, () => {});
+  const render = (span) => { try { win.katex.render(span.dataset.tex, span, { throwOnError: false }); } catch { /* stays text */ } };
+  if (!win.katex) {
+    win.lemmataKatex ??= load("script", { src: `${KATEX}.js`, integrity: KATEX_SRI.js }, doc.head);
+    win.lemmataKatex.then(() => { for (const span of waiting) if (span.isConnected) render(span); waiting.clear(); }, () => {});
+  }
+  return (el, text) => {
+    const slots = {};
+    el.replaceChildren(...String(text).split(/(\$[^$]*\$|\{\w+\})/).filter(Boolean).map((part) => {
+      if (part[0] === "{" && part.at(-1) === "}") return (slots[part.slice(1, -1)] = doc.createElement("span"));
+      if (part[0] !== "$") return part;
+      const span = doc.createElement("span");
+      span.dataset.tex = part.slice(1, -1); span.textContent = plainMath(span.dataset.tex);
+      if (win.katex) render(span); else waiting.add(span);
+      return span;
+    }));
+    return slots;
+  };
+}
+
+// The pieces of a TeX fragment for a canvas, [{ s, font, x, dy }], and the total width.
+function layoutMath(ctx, tex, size) {
+  const runs = [];
+  const font = (italic, px) => `${italic ? "italic " : ""}${px}px ${italic ? "KaTeX_Math" : "KaTeX_Main, KaTeX_Size1"}, "Times New Roman", serif`;
+  const put = (s, italic, px, x, dy) => { ctx.font = font(italic, px); runs.push({ s, font: ctx.font, x, dy }); return ctx.measureText(s).width; };
+  const atom = (src, i) => { // an argument: one token or a braced group; returns [source, next index]
+    if (src[i] !== "{") { const m = /^\\([a-zA-Z]+|.)|^./.exec(src.slice(i)) ?? [""]; return [m[0], i + m[0].length]; }
+    let depth = 0, j = i;
+    do { if (src[j] === "{") depth++; if (src[j] === "}") depth--; j++; } while (depth && j < src.length);
+    return [src.slice(i + 1, j - 1), j];
+  };
+  const go = (src, px, x0, dy, spaced) => { // lays out src from x0; returns the end
+    let x = x0, i = 0, scripts = null, operand = false; // scripts: where the scripts of the last base start
+    while (i < src.length) {
+      let c = src[i], italic = false;
+      if (c === " ") { i++; continue; }
+      if (c === "_" || c === "^") {
+        const start = scripts ?? x, [arg, next] = atom(src, i + 1);
+        x = Math.max(x, go(arg, px * 0.7, start + px * 0.03, dy + (c === "_" ? 0.22 : -0.42) * px, false));
+        scripts = start; i = next; continue;
+      }
+      scripts = null;
+      if (c === "{") { const [arg, next] = atom(src, i); x = go(arg, px, x, dy, spaced); i = next; operand = true; continue; }
+      if (c === "\\") {
+        const m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i)); i += m[0].length;
+        if (m[1] === "text") { const [arg, next] = atom(src, i); x += put(arg, false, px, x, dy); i = next; operand = true; continue; }
+        c = SYMBOLS[m[1]] ?? ""; italic = /[α-ω]/.test(c) || c === "ℓ";
+      } else { i++; c = { "-": "−", "*": "∗" }[c] ?? c; italic = /[a-zA-Z]/.test(c); }
+      if (!c) continue;
+      // spaces around relations, and around binary operators (a sign after an operator has none)
+      const gap = !spaced ? 0 : /[=≤≥<>∈≈→]/.test(c) ? 0.28 : /[+−·]/.test(c) && operand ? 0.2 : 0;
+      x += gap * px; x += put(c, italic, px, x, dy); x += (c === "∑" ? 0.17 : gap) * px;
+      operand = !/[=≤≥<>∈≈→+−·(/,\u2009]/.test(c);
+    }
+    return x;
+  };
+  return { runs, width: go(tex, size, 0, 0, true) };
+}
+
+// Draws text with $…$ on a canvas at (x, y), in the current fill style; returns its width.
+function mathText(ctx, text, x, y, { size = 11, align = "left", family = "sans-serif" } = {}) {
+  const pieces = String(text).split("$").map((part, i) => {
+    if (i % 2) return layoutMath(ctx, part, Math.round(size * 1.18));
+    ctx.font = `${size}px ${family}`;
+    return { runs: [{ s: part, font: ctx.font, x: 0, dy: 0 }], width: ctx.measureText(part).width };
+  });
+  const width = pieces.reduce((w, p) => w + p.width, 0);
+  let at = x - (align === "right" ? width : align === "center" ? width / 2 : 0);
+  const saved = ctx.textAlign; ctx.textAlign = "left";
+  for (const p of pieces) { for (const r of p.runs) { ctx.font = r.font; ctx.fillText(r.s, at + r.x, y + r.dy); } at += p.width; }
+  ctx.textAlign = saved;
+  return width;
+}
+// --- end of the math block ---
+
 // --- drawing ---
 
 const RED = "#d1495b", TEAL = "#2a9d8f", GRAY = "rgba(136,136,136,0.55)";
-const ZOOMS = { disk: { name: "disk", c: [0, 0], h: 1.2 }, near: { name: "near p", c: [0, 0.93], h: 0.13 } };
+const ZOOMS = { disk: { name: "disk", c: [0, 0], h: 1.2 }, near: { name: "near $p$", c: [0, 0.93], h: 0.13 } };
+const decade = (e) => (e >= 0 && e < 4 ? `$${10 ** e}$` : `$10^{${e}}$`); // a tick label
+const GAP = "\u00a0\u00a0 "; // between the entries of the status line; a line may break after it
 const arithmetic = (bits) => (bits ? `${bits}-bit arithmetic` : "64-bit floats");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -137,18 +261,20 @@ function setupCanvas(canvas, w, h) {
 
 function render({ model, el: root }) {
   const box = el("div", "lemmata-lb");
+  const typeset = mathKit(box, () => I && draw());
   const controls = el("div", "lb-controls");
   const btns = {};
   const group = (label, key, options) => {
-    const g = el("div", "lb-group"); g.append(el("span", "lb-label", label));
+    const g = el("div", "lb-group"), title = el("span", "lb-label");
+    typeset(title, label); g.append(title);
     for (const [value, name] of options) {
-      const b = el("button", "lb-btn", name); b.type = "button";
+      const b = el("button", "lb-btn"); b.type = "button"; typeset(b, name);
       b.addEventListener("click", () => model.set(key, value));
       g.append(b); btns[`${key}:${value}`] = b;
     }
     controls.append(g); return g;
   };
-  group("Horizon T", "horizon", HORIZONS.map((T) => [T, String(T)]));
+  group("Horizon $T$", "horizon", HORIZONS.map((T) => [T, `$${T}$`]));
   group("Arithmetic", "bits", PRECISIONS.map((b) => [b, b ? `${b} bits` : "64-bit floats"]));
   group("Chart", "chart", [["gap", "primal gap"], ["band", "stable band"]]);
   const gView = group("View", "zoom", Object.entries(ZOOMS).map(([k, z]) => [k, z.name]));
@@ -162,7 +288,7 @@ function render({ model, el: root }) {
   box.append(controls, panes, stats, verdict);
   root.append(box);
   const gctx = setupCanvas(geo, 300, 300), cctx = setupCanvas(chart, 370, 300);
-  let I = null, user = null, t = 1, playing = true, raf = null;
+  let I = null, user = null, slots = {}, t = 1, playing = true, raf = null;
   const fg = () => getComputedStyle(root).color || "#333";
   const get = (key, fallback, allowed) => {
     const v = model.get(key);
@@ -185,14 +311,16 @@ function render({ model, el: root }) {
       b.setAttribute("aria-pressed", String(state[k]) === value ? "true" : "false");
     }
     const { leaves, K } = I;
-    verdict.textContent = leaves > T
-      ? `With ${arithmetic(bits)} the computed run (red) follows the constructed trajectory through the horizon T = ${T}: ` +
-        "for t ≤ T the primal gap h_t stays above 9/(54 + 8t)² (Theorem 6) and below 1/t² (Proposition 3), so t²·h_t stays level. " +
-        `It leaves the slow trajectory at t = ${leaves}, ` +
-        (leaves > K ? `after the ${K} constructed steps.` : "when the rounding error has grown to order one.")
+    slots = typeset(stats, `$t$ = {t}${GAP}$r_0$ = ${I.r0.toFixed(4)}${GAP}slow steps $K$ = ${K}${GAP}` +
+      "$t^2 h_t$: computed {computed} · exact {exact} · Thm. 6 {rel}{bound}");
+    typeset(verdict, leaves > T
+      ? `With ${arithmetic(bits)} the computed run (red) follows the constructed trajectory through the horizon $T = ${T}$: ` +
+        "for $t \\le T$ the primal gap $h_t$ stays above $9/(54 + 8t)^2$ (Theorem 6) and below $1/t^2$ (Proposition 3), " +
+        `so $t^2 h_t$ stays level. It leaves the slow trajectory at $t = ${leaves}$, ` +
+        (leaves > K ? `after the $${K}$ constructed steps.` : "when the rounding error has grown to order one.")
       : `With ${arithmetic(bits)} the rounding error roughly doubles at every step, and the computed run (red) falls off the ` +
-        `slow trajectory at t = ${leaves}, before the horizon T = ${T}. The exact run (gray) stays slow: Theorem 6 is about ` +
-        "exact arithmetic, and its starting point has to be known to about T bits.";
+        `slow trajectory at $t = ${leaves}$, before the horizon $T = ${T}$. The exact run (gray) stays slow: Theorem 6 is about ` +
+        "exact arithmetic, and its starting point has to be known to about $T$ bits.");
     t = 1;
     draw();
   }
@@ -220,17 +348,17 @@ function render({ model, el: root }) {
       ctx.globalAlpha = 1;
       ctx.beginPath(); ctx.arc(X(x[0]), Y(x[1]), 3.2, 0, 2 * Math.PI); ctx.fill();
     }
-    ctx.strokeStyle = fg(); ctx.fillStyle = fg(); ctx.lineWidth = 1.5; ctx.font = "12px sans-serif";
+    ctx.strokeStyle = fg(); ctx.fillStyle = fg(); ctx.lineWidth = 1.5;
     const u = user.pts[0];
     ctx.beginPath(); ctx.moveTo(X(u[0]) - 5, Y(u[1]) - 5); ctx.lineTo(X(u[0]) + 5, Y(u[1]) + 5);
     ctx.moveTo(X(u[0]) - 5, Y(u[1]) + 5); ctx.lineTo(X(u[0]) + 5, Y(u[1]) - 5); ctx.stroke();
-    ctx.fillText("x₀", X(u[0]) + 7, Y(u[1]) - 6);
+    mathText(ctx, "$x_0$", X(u[0]) + 7, Y(u[1]) - 6, { size: 12 });
     ctx.beginPath(); ctx.arc(X(0), Y(1), 3.5, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillText("p", X(0) + 7, Y(1) - 6);
+    mathText(ctx, "$p$", X(0) + 7, Y(1) - 6, { size: 12 });
   }
 
   function drawChart() {
-    const ctx = cctx, W = 370, Hh = 300, ml = 44, mr = 8, mt = 10, mb = 30;
+    const ctx = cctx, W = 370, Hh = 300, ml = 40, mr = 16, mt = 10, mb = 30;
     const band = get("chart", "gap", ["gap", "band"]) === "band", T = I.T;
     ctx.clearRect(0, 0, W, Hh);
     const px = (s) => ml + (Math.log10(Math.max(s, 1)) / Math.log10(T_MAX)) * (W - ml - mr);
@@ -238,31 +366,31 @@ function render({ model, el: root }) {
     const py = band
       ? (c) => mt + ((c1 - clamp(c, c0, c1)) / (c1 - c0)) * (Hh - mt - mb)
       : (h) => mt + ((ly1 - Math.log10(Math.max(h, 10 ** ly0))) / (ly1 - ly0)) * (Hh - mt - mb);
-    ctx.strokeStyle = "rgba(136,136,136,0.35)"; ctx.fillStyle = fg(); ctx.font = "11px sans-serif"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(136,136,136,0.35)"; ctx.fillStyle = fg(); ctx.lineWidth = 1;
     if (band) {
       ctx.fillStyle = "rgba(136,136,136,0.18)"; ctx.fillRect(ml, py(2.5), W - ml - mr, py(1) - py(2.5));
       ctx.fillStyle = fg();
       for (const c of [0, 1, 2, 2.5, 3]) {
         ctx.beginPath(); ctx.moveTo(ml, py(c)); ctx.lineTo(W - mr, py(c)); ctx.stroke();
-        ctx.fillText(String(c), 22, py(c) + 4);
+        mathText(ctx, `$${c}$`, ml - 5, py(c) + 4, { align: "right" });
       }
-      ctx.fillText("c", 4, mt + 10);
-      ctx.fillText("Lemma 15: 1 ≤ c ≤ 5/2", ml + 6, py(1) - 6);
+      mathText(ctx, "$c_t$", ml + 6, mt + 13);
+      mathText(ctx, "Lemma 15: $1 \\le c \\le 5/2$", ml + 6, py(1) - 6);
     } else {
       for (let e = ly0; e <= 0; e++) {
         ctx.beginPath(); ctx.moveTo(ml, py(10 ** e)); ctx.lineTo(W - mr, py(10 ** e)); ctx.stroke();
-        ctx.fillText(e ? "1e" + e : "1", 4, py(10 ** e) + 4);
+        mathText(ctx, decade(e), ml - 5, py(10 ** e) + 4, { align: "right" });
       }
-      ctx.fillText("t²·h", 4, mt + 6);
+      mathText(ctx, "$t^2 h_t$", ml + 6, mt + 13);
     }
-    for (const s of [1, 10, 100, 1000]) {
-      ctx.beginPath(); ctx.moveTo(px(s), mt); ctx.lineTo(px(s), Hh - mb); ctx.stroke();
-      ctx.fillText(String(s), px(s) - 6, Hh - mb + 14);
+    for (let e = 0; e <= 3; e++) {
+      ctx.beginPath(); ctx.moveTo(px(10 ** e), mt); ctx.lineTo(px(10 ** e), Hh - mb); ctx.stroke();
+      mathText(ctx, decade(e), px(10 ** e), Hh - mb + 14, { align: "center" });
     }
-    ctx.fillText("t", W - mr - 8, Hh - 4);
+    mathText(ctx, "$t$", W - mr - 2, Hh - 2, { align: "right" });
     ctx.strokeStyle = fg(); ctx.globalAlpha = 0.5;
     ctx.beginPath(); ctx.moveTo(px(T), mt); ctx.lineTo(px(T), Hh - mb); ctx.stroke();
-    ctx.globalAlpha = 1; ctx.fillText("T", px(T) + 3, mt + 10);
+    ctx.globalAlpha = 1; mathText(ctx, "$T$", px(T) + 3, mt + 11);
     const curve = (f, from, to) => {
       ctx.beginPath();
       for (let k = 0; k <= 120; k++) {
@@ -285,8 +413,8 @@ function render({ model, el: root }) {
       curve(() => 1, 1, T_MAX); curve(low, 1, T);
       ctx.setLineDash([1, 4]); curve(low, T, T_MAX);
       ctx.setLineDash([]); ctx.globalAlpha = 1;
-      ctx.fillText("Prop. 3", px(1.3), py(1) - 5);
-      ctx.fillText("Thm. 6", px(22), py(low(22)) + 16);
+      mathText(ctx, "Prop. 3", px(4), py(1) - 5);
+      mathText(ctx, "Thm. 6", px(22), py(low(22)) + 16);
     }
     const key = band ? "C" : "R", val = band ? (a) => a : (a) => a.map((r, i) => i * i * r * r);
     ctx.strokeStyle = GRAY; ctx.lineWidth = 5; series(val(I.exact[key]), T_MAX);
@@ -295,20 +423,19 @@ function render({ model, el: root }) {
     ctx.strokeStyle = RED; series(val(I.computed[key]), t);
     let y = Hh - mb - (band ? 22 : 36);
     const legend = [[GRAY, "exact, from the construction"], [RED, `computed, ${arithmetic(I.bits)}`]];
-    if (!band) legend.push([TEAL, "from your x₀, 64-bit floats"]);
+    if (!band) legend.push([TEAL, "from your $x_0$, 64-bit floats"]);
     for (const [color, name] of legend) {
       ctx.fillStyle = color; ctx.fillRect(ml + 6, y - 8, 10, 10);
-      ctx.fillStyle = fg(); ctx.fillText(name, ml + 20, y + 1); y += 14;
+      ctx.fillStyle = fg(); mathText(ctx, name, ml + 20, y + 1); y += 14;
     }
   }
 
   function draw() {
     drawGeometry(); drawChart();
     const n = Math.min(t, I.computed.R.length - 1), e = Math.min(n, I.exact.R.length - 1);
-    const scaled = (h) => (n * n * h).toPrecision(2);
-    stats.textContent = `t = ${n}   r₀ = ${I.r0.toFixed(4)}   slow steps K = ${I.K}   t²·h_t: computed ` +
-      `${scaled(I.computed.R[n] ** 2)} · exact ${n === e ? scaled(I.exact.R[e] ** 2) : "—"} · ` +
-      `Thm. 6 ${n <= I.T ? "≥ " + scaled(lower(n)) : "—"}`;
+    slots.t.textContent = n; showNumber(slots.computed, n * n * I.computed.R[n] ** 2);
+    showNumber(slots.exact, n === e ? n * n * I.exact.R[e] ** 2 : NaN);
+    slots.rel.textContent = n <= I.T ? "≥ " : ""; showNumber(slots.bound, n <= I.T ? n * n * lower(n) : NaN);
   }
 
   function loop() {

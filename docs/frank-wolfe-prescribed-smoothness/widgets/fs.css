@@ -6,9 +6,11 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-bottom: 0.35rem;
 }
 .lemmata-fs .fs-group[hidden] { display: none; }
-.lemmata-fs .fs-label { font-size: 0.85rem; opacity: 0.75; min-width: 6.5rem; }
+.lemmata-fs [data-tex] { white-space: nowrap; }
+.lemmata-fs sup { font-size: 0.75em; line-height: 0; }
+.lemmata-fs .fs-label { font-size: 0.85rem; line-height: 1.5; opacity: 0.75; min-width: 6.5rem; }
 .lemmata-fs .fs-btn {
-  font: inherit; font-size: 0.85rem; padding: 0.15rem 0.6rem; border-radius: 4px;
+  font: inherit; font-size: 0.85rem; line-height: 1.5; padding: 0.15rem 0.6rem; border-radius: 4px;
   border: 1px solid #8886; background: transparent; color: inherit; cursor: pointer;
 }
 .lemmata-fs .fs-btn[aria-pressed="true"] { background: #8883; border-color: #888c; font-weight: 600; }

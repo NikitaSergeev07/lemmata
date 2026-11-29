@@ -107,6 +107,131 @@ export function simulate(P, ruleKey, T = T_MAX) {
   return { xs, G, H };
 }
 
+// --- math in the widget ---
+// Text may contain TeX between dollar signs. In HTML it is typeset by KaTeX, in the version of
+// the page's stylesheet and loaded once per page, as the catalog does; a widget lives in a shadow
+// root and needs the stylesheet again. On a canvas, mathText draws the subset of TeX used here
+// (letters, digits, sub- and superscripts, a few symbols) in KaTeX's fonts. A widget is one
+// self-contained module, so this block is repeated in every widget of the Frank–Wolfe entries;
+// tests/widget-math.mjs checks that the copies agree.
+
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min";
+const KATEX_SRI = {
+  css: "sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ",
+  js: "sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY",
+};
+const SYMBOLS = { le: "≤", ge: "≥", in: "∈", approx: "≈", to: "→", cdot: "·", times: "×", star: "⋆", ell: "ℓ",
+  infty: "∞", nabla: "∇", sum: "∑", dots: "…", "|": "‖", ",": "\u2009", gamma: "γ", delta: "δ", varepsilon: "ε",
+  eta: "η", theta: "θ", kappa: "κ", mu: "μ" };
+
+// TeX as plain text, for the moment before KaTeX has loaded (or if it cannot be loaded).
+const plainMath = (tex) => tex.replace(/\\([a-zA-Z]+|.)/g, (_, c) => SYMBOLS[c] ?? "")
+  .replace(/([_^])\{([^{}]*)\}/g, (_, s, g) => (g.length > 1 ? `${s}(${g})` : s + g)).replace(/[{}]/g, "").replace(/-/g, "−");
+
+// A number in scientific notation: [mantissa, exponent], or [text, null] when it needs no power of ten.
+const sciParts = (x, digits) => {
+  if (!Number.isFinite(x)) return ["–", null];
+  const [m, e] = x.toExponential(digits - 1).split("e").map((part, i) => (i ? Number(part) : part));
+  if (x === 0) return ["0", null];
+  if (e >= -3 && e < digits) return [x.toPrecision(digits), null]; // a plain decimal
+  return e >= digits && e <= 3 ? [String(Number(x.toPrecision(digits))), null] : [m === "1" ? "" : m, e];
+};
+// … as TeX, and as the content of an element whose value changes often (no KaTeX for that).
+const texNumber = (x, digits = 2) => { const [m, e] = sciParts(x, digits); return e === null ? m : `${m && m + " \\cdot "}10^{${e}}`; };
+function showNumber(el, x, digits = 2) {
+  const [m, e] = sciParts(x, digits), sup = el.ownerDocument.createElement("sup");
+  sup.textContent = String(e).replace("-", "−");
+  el.replaceChildren(...(e === null ? [m.replace("-", "−")] : [`${m && m.replace("-", "−") + "·"}10`, sup]));
+}
+
+// mathKit(box, redraw) returns typeset(el, text), which fills an element: $…$ is math, and {name}
+// is a slot whose text changes later; it returns the slots by name. `redraw` is called once the
+// fonts for the canvas are there.
+function mathKit(box, redraw) {
+  const doc = box.ownerDocument, win = doc.defaultView, waiting = new Set();
+  const load = (tag, attrs, parent) => new Promise((ok, no) => {
+    const e = Object.assign(doc.createElement(tag), attrs, { crossOrigin: "anonymous", onload: ok, onerror: no });
+    parent.append(e);
+  });
+  load("link", { rel: "stylesheet", href: `${KATEX}.css`, integrity: KATEX_SRI.css }, box).catch(() => {});
+  Promise.all(["italic 13px KaTeX_Math", "13px KaTeX_Main"].map((f) => doc.fonts?.load(f))).then(redraw, () => {});
+  const render = (span) => { try { win.katex.render(span.dataset.tex, span, { throwOnError: false }); } catch { /* stays text */ } };
+  if (!win.katex) {
+    win.lemmataKatex ??= load("script", { src: `${KATEX}.js`, integrity: KATEX_SRI.js }, doc.head);
+    win.lemmataKatex.then(() => { for (const span of waiting) if (span.isConnected) render(span); waiting.clear(); }, () => {});
+  }
+  return (el, text) => {
+    const slots = {};
+    el.replaceChildren(...String(text).split(/(\$[^$]*\$|\{\w+\})/).filter(Boolean).map((part) => {
+      if (part[0] === "{" && part.at(-1) === "}") return (slots[part.slice(1, -1)] = doc.createElement("span"));
+      if (part[0] !== "$") return part;
+      const span = doc.createElement("span");
+      span.dataset.tex = part.slice(1, -1); span.textContent = plainMath(span.dataset.tex);
+      if (win.katex) render(span); else waiting.add(span);
+      return span;
+    }));
+    return slots;
+  };
+}
+
+// The pieces of a TeX fragment for a canvas, [{ s, font, x, dy }], and the total width.
+function layoutMath(ctx, tex, size) {
+  const runs = [];
+  const font = (italic, px) => `${italic ? "italic " : ""}${px}px ${italic ? "KaTeX_Math" : "KaTeX_Main, KaTeX_Size1"}, "Times New Roman", serif`;
+  const put = (s, italic, px, x, dy) => { ctx.font = font(italic, px); runs.push({ s, font: ctx.font, x, dy }); return ctx.measureText(s).width; };
+  const atom = (src, i) => { // an argument: one token or a braced group; returns [source, next index]
+    if (src[i] !== "{") { const m = /^\\([a-zA-Z]+|.)|^./.exec(src.slice(i)) ?? [""]; return [m[0], i + m[0].length]; }
+    let depth = 0, j = i;
+    do { if (src[j] === "{") depth++; if (src[j] === "}") depth--; j++; } while (depth && j < src.length);
+    return [src.slice(i + 1, j - 1), j];
+  };
+  const go = (src, px, x0, dy, spaced) => { // lays out src from x0; returns the end
+    let x = x0, i = 0, scripts = null, operand = false; // scripts: where the scripts of the last base start
+    while (i < src.length) {
+      let c = src[i], italic = false;
+      if (c === " ") { i++; continue; }
+      if (c === "_" || c === "^") {
+        const start = scripts ?? x, [arg, next] = atom(src, i + 1);
+        x = Math.max(x, go(arg, px * 0.7, start + px * 0.03, dy + (c === "_" ? 0.22 : -0.42) * px, false));
+        scripts = start; i = next; continue;
+      }
+      scripts = null;
+      if (c === "{") { const [arg, next] = atom(src, i); x = go(arg, px, x, dy, spaced); i = next; operand = true; continue; }
+      if (c === "\\") {
+        const m = /^\\([a-zA-Z]+|.)/.exec(src.slice(i)); i += m[0].length;
+        if (m[1] === "text") { const [arg, next] = atom(src, i); x += put(arg, false, px, x, dy); i = next; operand = true; continue; }
+        c = SYMBOLS[m[1]] ?? ""; italic = /[α-ω]/.test(c) || c === "ℓ";
+      } else { i++; c = { "-": "−", "*": "∗" }[c] ?? c; italic = /[a-zA-Z]/.test(c); }
+      if (!c) continue;
+      // spaces around relations, and around binary operators (a sign after an operator has none)
+      const gap = !spaced ? 0 : /[=≤≥<>∈≈→]/.test(c) ? 0.28 : /[+−·]/.test(c) && operand ? 0.2 : 0;
+      x += gap * px; x += put(c, italic, px, x, dy); x += (c === "∑" ? 0.17 : gap) * px;
+      operand = !/[=≤≥<>∈≈→+−·(/,\u2009]/.test(c);
+    }
+    return x;
+  };
+  return { runs, width: go(tex, size, 0, 0, true) };
+}
+
+// Draws text with $…$ on a canvas at (x, y), in the current fill style; returns its width.
+function mathText(ctx, text, x, y, { size = 11, align = "left", family = "sans-serif" } = {}) {
+  const pieces = String(text).split("$").map((part, i) => {
+    if (i % 2) return layoutMath(ctx, part, Math.round(size * 1.18));
+    ctx.font = `${size}px ${family}`;
+    return { runs: [{ s: part, font: ctx.font, x: 0, dy: 0 }], width: ctx.measureText(part).width };
+  });
+  const width = pieces.reduce((w, p) => w + p.width, 0);
+  let at = x - (align === "right" ? width : align === "center" ? width / 2 : 0);
+  const saved = ctx.textAlign; ctx.textAlign = "left";
+  for (const p of pieces) { for (const r of p.runs) { ctx.font = r.font; ctx.fillText(r.s, at + r.x, y + r.dy); } at += p.width; }
+  ctx.textAlign = saved;
+  return width;
+}
+// --- end of the math block ---
+
+const decade = (e) => (e >= 0 && e < 4 ? `$${10 ** e}$` : `$10^{${e}}$`); // a tick label
+const GAP = "\u00a0\u00a0 "; // between the entries of the status line; a line may break after it
+
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -123,6 +248,7 @@ function setupCanvas(canvas, w, h) {
 
 function render({ model, el: root }) {
   const box = el("div", "lemmata-pd");
+  const typeset = mathKit(box, () => P && draw());
   const controls = el("div", "pd-controls");
   const group = (label) => { const g = el("div", "pd-group"); g.append(el("span", "pd-label", label)); controls.append(g); return g; };
   const btns = {};
@@ -132,8 +258,8 @@ function render({ model, el: root }) {
     b.addEventListener("click", () => model.set("region", k)); gRegion.append(b); btns["region:" + k] = b;
   }
   const gObj = group("Objective");
-  for (const [k, name] of [["round", "round (μ = 1)"], ["elongated", "elongated (μ = 0.15)"]]) {
-    const b = el("button", "pd-btn", name); b.type = "button";
+  for (const [k, name] of [["round", "round ($\\mu = 1$)"], ["elongated", "elongated ($\\mu = 0.15$)"]]) {
+    const b = el("button", "pd-btn"); b.type = "button"; typeset(b, name);
     b.addEventListener("click", () => model.set("objective", k)); gObj.append(b); btns["objective:" + k] = b;
   }
   const gRules = group("Rules");
@@ -163,7 +289,7 @@ function render({ model, el: root }) {
   const gctx = setupCanvas(geo, 300, 300), cctx = setupCanvas(chart, 370, 300);
 
   const rulesOn = () => String(model.get("rules") || "").split(",").filter((k) => RULES[k]);
-  let P = null, runs = {}, t = 0, playing = true, raf = null;
+  let P = null, runs = {}, slots = {}, t = 0, playing = true, raf = null;
 
   function start() {
     const region = REGIONS[model.get("region")] ? model.get("region") : "square";
@@ -178,6 +304,7 @@ function render({ model, el: root }) {
       b.setAttribute("aria-pressed", on ? "true" : "false");
     }
     primalBtn.setAttribute("aria-pressed", model.get("primal") ? "true" : "false");
+    slots = typeset(stats, `$t$ = {t}${GAP}$G_t$: ` + rulesOn().map((k) => `${RULES[k].name} {${k}}`).join(" · "));
     draw();
   }
 
@@ -201,13 +328,13 @@ function render({ model, el: root }) {
     ctx.strokeStyle = fg(); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(X(c[0]) - 5, Y(c[1]) - 5); ctx.lineTo(X(c[0]) + 5, Y(c[1]) + 5);
     ctx.moveTo(X(c[0]) - 5, Y(c[1]) + 5); ctx.lineTo(X(c[0]) + 5, Y(c[1]) - 5); ctx.stroke();
-    ctx.fillStyle = fg(); ctx.font = "12px sans-serif"; ctx.fillText("c", X(c[0]) + 7, Y(c[1]) - 6);
+    ctx.fillStyle = fg(); mathText(ctx, "$c$", X(c[0]) + 7, Y(c[1]) - 6, { size: 12 });
     ctx.beginPath(); ctx.arc(X(P.xs[0]), Y(P.xs[1]), 4, 0, 2 * Math.PI); ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillText("x*", X(P.xs[0]) + 6, Y(P.xs[1]) + 14);
+    mathText(ctx, "$x^*$", X(P.xs[0]) + 6, Y(P.xs[1]) + 16, { size: 12 });
   }
 
   function drawChart() {
-    const ctx = cctx, W = 370, Hh = 300, ml = 44, mr = 8, mt = 10, mb = 30;
+    const ctx = cctx, W = 370, Hh = 300, ml = 40, mr = 12, mt = 10, mb = 30;
     ctx.clearRect(0, 0, W, Hh);
     const guide = (s) => (2 * P.L * P.R.diam ** 2) / (s + 2);
     let lo = Infinity, hi = guide(1);
@@ -218,20 +345,22 @@ function render({ model, el: root }) {
     const ly0 = Math.floor(Math.log10(lo)), ly1 = Math.ceil(Math.log10(hi));
     const px = (s) => ml + (Math.log10(s) / Math.log10(T_MAX)) * (W - ml - mr);
     const py = (g) => mt + ((ly1 - Math.log10(Math.max(g, 10 ** ly0))) / (ly1 - ly0)) * (Hh - mt - mb);
-    ctx.strokeStyle = "rgba(136,136,136,0.35)"; ctx.fillStyle = fg(); ctx.font = "11px sans-serif"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(136,136,136,0.35)"; ctx.fillStyle = fg(); ctx.lineWidth = 1;
+    const every = ly1 - ly0 > 8 ? 2 : 1; // label every second decade when there are many
     for (let e = ly0; e <= ly1; e++) {
       ctx.beginPath(); ctx.moveTo(ml, py(10 ** e)); ctx.lineTo(W - mr, py(10 ** e)); ctx.stroke();
-      ctx.fillText("1e" + e, 4, py(10 ** e) + 4);
+      if ((ly1 - e) % every === 0) mathText(ctx, decade(e), ml - 5, py(10 ** e) + 4, { align: "right" });
     }
-    for (const s of [1, 10, 100, 1000]) {
-      ctx.beginPath(); ctx.moveTo(px(s), mt); ctx.lineTo(px(s), Hh - mb); ctx.stroke();
-      ctx.fillText(String(s), px(s) - 6, Hh - mb + 14);
+    for (let e = 0; e <= 3; e++) {
+      ctx.beginPath(); ctx.moveTo(px(10 ** e), mt); ctx.lineTo(px(10 ** e), Hh - mb); ctx.stroke();
+      mathText(ctx, decade(e), px(10 ** e), Hh - mb + 14, { align: "center" });
     }
-    ctx.fillText("t", W - mr - 8, Hh - 4);
+    mathText(ctx, "$t$", W - mr - 2, Hh - 2, { align: "right" });
+    mathText(ctx, "$G_t$", W - mr - 6, mt + 13, { align: "right" });
     ctx.setLineDash([5, 4]); ctx.strokeStyle = fg(); ctx.globalAlpha = 0.6; ctx.beginPath();
     for (let s = 1; s <= T_MAX; s = Math.ceil(s * 1.05)) (s === 1 ? ctx.moveTo : ctx.lineTo).call(ctx, px(s), py(guide(s)));
     ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    ctx.fillText("2LD²/(t+2)", px(2), py(guide(2)) - 6);
+    mathText(ctx, "$2LD^2/(t+2)$", px(2), py(guide(2)) - 6);
     const n = Math.min(t, T_MAX - 1);
     for (const k of rulesOn()) {
       const curve = (arr, dash, width) => {
@@ -248,15 +377,18 @@ function render({ model, el: root }) {
     }
   }
 
+  let shown = "";
   function draw() {
     drawGeometry(); drawChart();
     const n = Math.min(t, T_MAX - 1), on = rulesOn();
-    stats.textContent = `t = ${n}   G_t: ` + on.map((k) => `${RULES[k].name} ${runs[k].G[n].toExponential(1)}`).join(" · ");
+    slots.t.textContent = n;
+    for (const k of on) showNumber(slots[k], runs[k].G[n]);
     const best = on.slice().sort((a, b) => runs[a].G[n] - runs[b].G[n])[0];
     const over = on.filter((k) => runs[k].G.slice(1, n + 1).some((g, i) => g > (2 * P.L * P.R.diam ** 2) / (i + 3) + 1e-12));
-    verdict.textContent = !on.length ? "Pick at least one rule." :
+    const text = !on.length ? "Pick at least one rule." :
       `Smallest certified gap now: ${RULES[best].name}.` +
-      (over.length ? ` Above the guarantee at some t: ${over.map((k) => RULES[k].name).join(", ")} (the guarantee covers open loop, the primal-dual rules and heavy ball, not the classical short step).` : " Every curve stays below the guarantee.");
+      (over.length ? ` Above the guarantee at some $t$: ${over.map((k) => RULES[k].name).join(", ")} (the guarantee covers open loop, the primal-dual rules and heavy ball, not the classical short step).` : " Every curve stays below the guarantee.");
+    if (text !== shown) typeset(verdict, shown = text);
   }
 
   function loop() {
