@@ -6,19 +6,22 @@ cross_lists: [cs.LG]
 topics: [frank-wolfe]
 arxiv: "2602.04378"
 note: >-
-  Formalizes the dynamics of Frank–Wolfe with exact line search on the projection onto the Euclidean
-  unit ball from @halbey2026lower: Lemma 1, Propositions 2–5, Definition 7 and Lemmas 8 and 9, with
-  the closed form of one exact step and a correction to Lemma 8.
+  Formalizes the paper @halbey2026lower on Frank–Wolfe with exact line search for the projection
+  onto the Euclidean unit ball: Lemma 1, Propositions 2–5, Theorem 6, Definitions 7 and 10, Lemmas
+  8, 9 and 11–15, and Corollaries 16 and 17, with the closed form of one exact step, the lower bound
+  with explicit constants, the extension to every ellipsoid, and a correction to Lemma 8.
 abstract: >-
   Frank–Wolfe converges at the rate O(1/√ε) on strongly convex sets, and linearly when the optimum
   is interior or the gradient stays away from zero. The simplest instance with the optimum on the
   boundary is the projection of a point of the unit sphere onto the Euclidean unit ball, where
   objective and set are smooth and strongly convex with matching constants. This entry formalizes
-  the dynamics of Frank–Wolfe with exact line search on this problem: the iterates stay in a plane,
-  one step has a closed form in the residual and the angle at the optimum, the residuals satisfy
-  r_{t+1} ≤ r_t/(1 + r_t), which gives the uniform rate, and residuals and contraction factors
-  follow an explicit two-dimensional forward map, every state of which is realized by a point of the
-  ball.
+  the proof that Frank–Wolfe with exact line search needs Ω(1/√ε) iterations on this problem. The
+  iterates stay in a plane, one step has a closed form, and the residuals satisfy r_{t+1} ≤ r_t/(1 +
+  r_t), which gives the uniform rate. Residuals and contraction factors follow an explicit forward
+  map, every state of which is realized by a point of the ball, and the backward map keeps a slow
+  trajectory invariant. Running it backward from near the optimum yields, for every horizon T, a
+  starting point from which every run has f(x_t) − f(p) ≥ 9/(54 + 8t)² for all t ≤ T. By affine
+  invariance the bound holds on every ellipsoid, and with general constants it reads Ω(μD²/t²).
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -87,3 +90,47 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-strongly-convex-lower-bound-reconstruction
+  - name: Lemmata.FWStrongConvexLB.bwdMap
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-backward
+  - name: Lemmata.FWStrongConvexLB.domMt
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-strongly-convex-lower-bound-backward-domain
+  - name: Lemmata.FWStrongConvexLB.backward_bound
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-backward-bound
+  - name: Lemmata.FWStrongConvexLB.backward_inverse
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-backward-inverse
+  - name: Lemmata.FWStrongConvexLB.monotone_condition
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-monotone
+  - name: Lemmata.FWStrongConvexLB.xy_bounds
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-xy
+  - name: Lemmata.FWStrongConvexLB.stable_invariant
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-strongly-convex-lower-bound-stable
+  - name: Lemmata.FWStrongConvexLB.lower_bound
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-strongly-convex-lower-bound-lower
+  - name: Lemmata.FWStrongConvexLB.lower_bound_scaled
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-strongly-convex-lower-bound-lower-scaled
+  - name: Lemmata.FWStrongConvexLB.monotone_contraction
+    kind: theorem
+    page: index.md
+    label: cor-frank-wolfe-strongly-convex-lower-bound-monotone
+  - name: Lemmata.FWStrongConvexLB.ellipsoid_lower_bound
+    kind: theorem
+    page: index.md
+    label: cor-frank-wolfe-strongly-convex-lower-bound-ellipsoid

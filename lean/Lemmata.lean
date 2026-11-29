@@ -447,7 +447,11 @@ public import Lemmata.FWSelfConcordant.Main
 public import Lemmata.FWSelfConcordant.Monotonic
 public import Lemmata.FWSelfConcordant.Pairwise
 public import Lemmata.FWSelfConcordant.Statement
+public import Lemmata.FWStrongConvexLB.Backward
+public import Lemmata.FWStrongConvexLB.Bounds
 public import Lemmata.FWStrongConvexLB.Dynamics
+public import Lemmata.FWStrongConvexLB.Ellipsoid
+public import Lemmata.FWStrongConvexLB.Lower
 public import Lemmata.FWStrongConvexLB.Main
 public import Lemmata.FWStrongConvexLB.Statement
 public import Lemmata.FWStrongConvexLB.Step

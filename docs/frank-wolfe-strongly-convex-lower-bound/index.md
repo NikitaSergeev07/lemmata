@@ -11,8 +11,9 @@ numbering:
 This entry formalizes results of the paper *Lower bounds for Frank–Wolfe on strongly convex sets* by
 Jannis Halbey, Daniel Deza, Max Zimmer, Christophe Roux, Bartolomeo Stellato and Sebastian Pokutta
 [@halbey2026lower]: the dynamics of Frank–Wolfe with exact line search on the projection onto the
-Euclidean unit ball (Lemma 1, Propositions 2–5), the forward dynamics of residuals and contraction
-factors (Definition 7, Lemmas 8 and 9); numbers refer to the arXiv version.
+Euclidean unit ball (Lemma 1, Propositions 2–5), the forward and backward dynamics of residuals and
+contraction factors (Definitions 7 and 10, Lemmas 8, 9 and 11–15), and the lower bound (Theorem 6,
+Corollaries 16 and 17); numbers refer to the arXiv version.
 :::
 
 On strongly convex sets, Frank–Wolfe converges at the rate $O(1/\sqrt{\varepsilon})$ uniformly, and
@@ -173,6 +174,171 @@ $s^2(1 + r) \lt r/2$, this follows from the identity
 $(1 - s^2)(1 - s^2(1+r)^2) - (r/2 - s^2(1+r))^2 = 1 - r^2/4 - s^2(2 + r)$, which is nonnegative on
 $M$.
 
+## The backward dynamics
+
+The forward dynamics are not injective, and inverting them means solving a quadratic equation.
+Choosing the root that stays on the slow trajectory gives the backward dynamics, and the lower bound
+is built backward: start close to the optimum on the slow trajectory and run the backward dynamics
+until the residual is large.
+
+```{prf:definition} Backward dynamics
+:label: def-frank-wolfe-strongly-convex-lower-bound-backward
+:enumerator: 10
+
+With $X(r, s) = (1 + r)s^2 - r$ and $Y(r, s) = \sqrt{(1 - s^2)(1 - (1+r)^2 s^2)}$, the backward
+dynamics are $G(r, s) = \left(\frac{r}{X + Y}, X + Y\right)$.
+```
+
+```{prf:definition} The domain of the backward dynamics
+:label: def-frank-wolfe-strongly-convex-lower-bound-backward-domain
+:nonumber:
+
+$\widetilde M$ consists of the pairs with $0 \lt r \le 1/3$ and $0 \le s \le 1/(1 + r)$.
+```
+
+```{prf:lemma} The backward dynamics are defined
+:label: lem-frank-wolfe-strongly-convex-lower-bound-backward-bound
+:enumerator: 11
+
+On $\widetilde M$ the radicand of $Y$ is nonnegative and $X + Y \ge 5/12$.
+```
+
+With $K = 1/(1 + r) - (1 + r)s^2 \ge 0$, the identity $Y^2 - K^2 = (1 - (1+r)^2 s^2)(1 - 1/(1+r)^2)$
+gives $Y \ge K$, so $X + Y \ge 1/(1 + r) - r \ge 3/4 - 1/3$.
+
+```{prf:lemma} The backward step
+:label: lem-frank-wolfe-strongly-convex-lower-bound-backward-inverse
+:enumerator: 12
+
+The backward dynamics map $\widetilde M$ into $M$, and $F(G(r, s)) = (r, s)$ on $\widetilde M$.
+```
+
+Since $Y \le 1 - (1 + r)s^2$, the new contraction factor $s' = X + Y$ is at most $1 - r$, which
+places $G(r, s)$ in $M$. Squaring $s' - X = Y$ gives
+$1 - (1 + r')^2 s'^2 = s^2 \left(2 - 2s' - (2 + r') r' s'^2\right)$ for $r' = r/s'$, which says that
+$F$ returns $s$.
+
+```{prf:lemma} Monotonicity condition
+:label: lem-frank-wolfe-strongly-convex-lower-bound-monotone
+:enumerator: 13
+
+On $\widetilde M$ with $s \lt 1$, the backward step does not increase the contraction factor,
+$X + Y \le s$, if and only if $(1 - s)(2s + 1) \le (1 + s) r (2s + r)$.
+```
+
+Here $s - X \ge 0$, and
+$(s - X)^2 - Y^2 = (1 - s)\left((1 + s) r (2s + r) - (1 - s)(2s + 1)\right)$.
+
+## The stable trajectory
+
+Numerically, the slow trajectory lies just above the line $s = 1 - \frac43 r$. The proof keeps the
+backward iterates on curves $s = 1 - \frac43 r + c r^2$ with $c \in [1, 5/2]$.
+
+```{prf:lemma} Bounds on the backward step
+:label: lem-frank-wolfe-strongly-convex-lower-bound-xy
+:enumerator: 14
+
+For $0 \lt r \le 1/10$ and $s = 1 - \frac43 r + c r^2$ with $1 \le c \le 5/2$, the point $(r, s)$
+lies in $\widetilde M$, and with $L = 1 - \frac43 r + \left(\frac{11}{9} - \frac c2\right) r^2$,
+
+$$
+L - 5r^3 \le X + Y \le L + 2r^3 .
+$$
+```
+
+The expansion $X = 1 - \frac83 r + \left(2c - \frac89\right) r^2 + O(r^3)$ has a remainder in
+$[0, 2r^3]$. For $Y$, expand $Y^2 = P^2 + r^4 Q$ with
+$P = \frac43 r + \left(\frac{19}{9} - \frac52 c\right) r^2$ and a polynomial $Q$ whose coefficients
+are bounded on $c \in [1, 5/2]$. Then $-8.4 \le Q \lt 0$, hence $P - 5r^3 \le Y \le P$.
+
+```{prf:lemma} The stable trajectory is invariant
+:label: lem-frank-wolfe-strongly-convex-lower-bound-stable
+:enumerator: 15
+
+For $0 \lt r \le 1/10$ and $s = 1 - \frac43 r + c r^2$ with $1 \le c \le 5/2$, the backward step
+$(r', s') = G(r, s)$ satisfies $s' = 1 - \frac43 r' + c' r'^2$ for some $c' \in [1, 5/2]$.
+```
+
+With $Z = X + Y$ and $r' = r/Z$, the coefficient is $c' = (Z^2(Z - 1) + \frac43 r Z)/r^2$. Since
+$Z \lt 1$, the bounds of Lemma 14 reduce $1 \le c' \le 5/2$ to two polynomial inequalities in $r$
+and $c$. After dividing by $r^2$, they read $(c - 1)(\frac12 - 2r) + \frac{88}{27} r + O(r^2) \ge 0$
+and $(\frac52 - c)(\frac12 - 2r) + \frac34 - \frac{196}{27} r + O(r^2) \ge 0$, and bounds on the
+coefficients of the higher powers of $r$ over $c \in [1, 5/2]$ finish them.
+
+## The lower bound
+
+```{prf:theorem} Lower bound
+:label: thm-frank-wolfe-strongly-convex-lower-bound-lower
+:enumerator: 6
+
+In a space with orthonormal $p, q$, for every horizon $T$ there is a starting point $x_0$ in the
+ball with $r_0 = \|x_0 - p\| \ge 1/18$ such that every run with exact line search from $x_0$ has,
+for all $t \le T$,
+
+$$
+r_t \ge \frac{r_0}{1 + \frac83 r_0 t}, \qquad
+f(x_t) - f(p) = r_t^2 \ge \frac{9}{(54 + 8t)^2} .
+$$
+```
+
+Start the backward dynamics at $(\varepsilon, 1 - \frac43 \varepsilon + 2\varepsilon^2)$ with
+$\varepsilon = 1/(11 + 3T)$. By Lemma 15 the iterates $(u_k, v_k)$ stay on the stable trajectory
+while $u_k \le 1/10$. There $v_{k+1} \ge 1 - \frac43 u_{k+1}$, so $1/u_k \le 1/u_{k+1} + \frac83$.
+The residuals grow by at least $\varepsilon^2$ per step, so some residual exceeds $1/10$. Let $u_N$
+be the first. The telescoped bound $1/u_k \ge 11 + 3(T - k)$ shows $T \lt N$. The last iterate below
+the threshold has $u_{N-1} = u_N v_N \ge \frac{1}{10} \cdot \frac59 = \frac{1}{18}$ because
+$v_N \ge (u_N - \frac23)^2 + \frac59$. Lemma 9 realizes $(u_{N-1}, v_{N-1})$ by a starting point.
+Along every run from it, Proposition 4 and Lemma 12 show that the residuals and contraction factors
+retrace the backward iterates, $r_t = u_{N-1-t}$, and telescoping gives the bound.
+
+```{prf:theorem} Lower bound, general constants
+:label: thm-frank-wolfe-strongly-convex-lower-bound-lower-scaled
+:enumerator: 6
+
+For $\mu \gt 0$ and $D \gt 0$, on the ball of diameter $D$ with the $\mu$-strongly convex objective
+$f(x) = \frac\mu2 \|x - \frac D2 p\|^2$, whose minimum $0$ is attained at $\frac D2 p$, for every
+horizon $T$ there is a starting point such that every run with exact line search has
+$f(x_t) \ge \frac{\mu D^2}{8} \cdot \frac{9}{(54 + 8t)^2}$ for all $t \le T$.
+```
+
+Dividing by $R = D/2$ maps runs on the ball of radius $R$ to runs of the model problem, and
+$f(x) = \frac{\mu R^2}{2} \|x/R - p\|^2$. So every run needs $\Omega(\sqrt{\mu D^2/\varepsilon})$
+iterations to reach accuracy $\varepsilon$, and the uniform rate $O(1/\sqrt\varepsilon)$ of
+Proposition 3 is tight.
+
+```{prf:corollary} Monotone contraction factors
+:label: cor-frank-wolfe-strongly-convex-lower-bound-monotone
+:enumerator: 16
+
+For every horizon $T$ there is $(r_0, s_0) \in M$ whose forward orbit $(r_t, s_t) = F^t(r_0, s_0)$
+has $s_t \le s_{t+1}$ for all $t \lt T$.
+```
+
+Along the orbit of Theorem 6, Lemma 13 applies on the stable trajectory, where
+
+$$
+(1 + s) r (2s + r) - (1 - s)(2s + 1) = r^2\left(3c - \frac{22}{9}
++ \left(\frac{20}{9} + \frac{2c}{3}\right) r + \left(2c^2 - \frac{13c}{3}\right) r^2
++ 2c^2 r^3\right) \gt 0 .
+$$
+
+```{prf:corollary} Ellipsoids
+:label: cor-frank-wolfe-strongly-convex-lower-bound-ellipsoid
+:enumerator: 17
+
+Let $\Phi$ be a continuous linear equivalence from a normed space onto an inner product space with
+orthonormal $p, q$. On the ellipsoid $\{x : \|\Phi x\| \le 1\}$ with the quadratic
+$f(x) = \|\Phi x - p\|^2$, whose minimum $0$ is attained at $\Phi^{-1} p$, for every horizon $T$
+there is a starting point such that every run with exact line search has $f(x_t) \ge 9/(54 + 8t)^2$
+for all $t \le T$.
+```
+
+Frank–Wolfe with exact line search is invariant under linear changes of variables. If
+$(x_t, v_t, \gamma_t)$ is a run for $g \circ \Phi$ over $\Phi^{-1}(C)$, then
+$(\Phi x_t, \Phi v_t, \gamma_t)$ is a run for $g$ over $C$. The gradients transform by the chain
+rule, the oracle by the substitution $z = \Phi^{-1} y$, and the line search does not change. In
+finite dimension, $\Phi = A^{1/2}$ gives the ellipsoids $\{x : x^\top A x \le 1\}$ of the paper.
+
 :::{admonition} Errata
 :class: warning
 
@@ -193,14 +359,27 @@ points with $s \gt 0$, which is what is formalized; the lower bound only uses su
   $r_t \le r_0/(1 + t r_0)$, which also holds once the run has reached $p$; Proposition 4 is stated
   as $F(r_t, s_t) = (r_{t+1}, s_{t+1})$.
 - Lemma 9 is stated for every run from the reconstructed point.
+- Lemma 12 is stated as $G(\widetilde M) \subseteq M$ together with $F \circ G = \mathrm{id}$ on
+  $\widetilde M$; Lemma 14 and Lemma 15 are stated for $0 \lt r \le 1/10$.
+- In the proof of Lemma 14, the coefficient of $r^3$ in $Q$ is enclosed in $[-1, 52]$; at $c = 1$ it
+  equals $-40/27$. With the enclosure $[-2, 52]$ the bound $Q \gt -8.4$ still follows. The formal
+  proof uses its own coefficient bounds.
+- Theorem 6 is stated with explicit constants, $r_0 \ge 1/18$ and $f(x_t) - f(p) \ge 9/(54 + 8t)^2$,
+  for every run with exact line search from the constructed point, and for $0 \le t \le T$. The
+  proof takes $\varepsilon = 1/(11 + 3T)$ instead of $1/(10 + \frac83 T)$: the latter only gives
+  $u_T \le 1/10$, while the last index below the threshold is defined by $u \lt 1/10$, so the
+  boundary case $u_T = 1/10$ is left open.
+- Corollary 17 holds for every ellipsoid, given by any continuous linear equivalence $\Phi$, with
+  the quadratic $\|\Phi x - p\|^2$; the paper states the existence of one ellipsoid and one
+  quadratic.
 :::
 
 ## Coverage
 
-This entry covers Lemma 1, Propositions 2–5, Definition 7 and Lemmas 8 and 9, together with the
-closed form of one exact step. Not covered yet are the backward dynamics and the lower bound
-(Definition 10, Lemmas 11–15, Theorem 6, Corollaries 16 and 17), the monotonicity threshold, the
-grid and bisection searches, and the experiments.
+This entry covers all numbered results of the paper: Lemma 1, Propositions 2–5, Theorem 6,
+Definitions 7 and 10, Lemmas 8, 9 and 11–15, and Corollaries 16 and 17, together with the closed
+form of one exact step. Not covered are the monotonicity threshold $g(r)$, which is only described
+informally, the grid and bisection searches, and the experiments.
 
 ## The formal statements at a glance
 
