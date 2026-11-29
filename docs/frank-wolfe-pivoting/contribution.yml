@@ -1,0 +1,104 @@
+schema_version: 1
+id: frank-wolfe-pivoting
+lean_namespace: Lemmata.FWPivoting
+subject: math.OC
+cross_lists: [cs.LG]
+topics: [frank-wolfe]
+arxiv: "2407.11760"
+note: >-
+  Formalizes the active set cleanup and the invariants of the pivoting meta algorithm of
+  @wirth2024pivoting: Proposition 4.1 and Theorem 4.2 in corrected form, Theorem 5.1, Corollary 5.2
+  and the decomposition of pairwise updates, with counterexamples to the pivot weights printed in
+  Algorithm 5 and to Property 4 of Theorem 4.2.
+abstract: >-
+  Frank–Wolfe variants write their iterates as convex combinations of vertices, and the set of
+  vertices with positive weight can grow with every iteration, although by Carathéodory's theorem n
+  + 1 vertices suffice in n dimensions. The pivoting meta algorithm keeps the active set this small:
+  it lifts points s to (s, 0, 1), maintains an invertible basis whose vertex columns are the lifted
+  active vertices, and after each update of the underlying algorithm performs at most one pivot step
+  of the simplex method. This entry formalizes the cleanup step and the invariants of the algorithm:
+  the basis stays invertible, the weights represent the current iterate, the active set has at most
+  n + 1 points, and the active points are affinely independent, so their number is bounded by the
+  dimension of any set containing them. Two statements of the paper are corrected: the weight of the
+  entering column must include the weight of the new vertex, and a dropped vertex can return to the
+  active set, so the active set need not stay inside the support of the update.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of Mathlib.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI for Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.FWPivoting.ext
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-lift
+  - name: Lemmata.FWPivoting.IsPMState
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-state
+  - name: Lemmata.FWPivoting.activeSet
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-active
+  - name: Lemmata.FWPivoting.state_representation
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-pivoting-representation
+  - name: Lemmata.FWPivoting.pivotWeights
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-pivot
+  - name: Lemmata.FWPivoting.mergeCols
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-cleanup
+  - name: Lemmata.FWPivoting.cleanup_no_new_point
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-pivoting-cleanup
+  - name: Lemmata.FWPivoting.cleanup_new_point
+    kind: theorem
+    page: index.md
+    label: prop-frank-wolfe-pivoting-pivot
+  - name: Lemmata.FWPivoting.pivot_exists
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-pivoting-exists
+  - name: Lemmata.FWPivoting.paper_pivot_fails
+    kind: theorem
+    page: index.md
+    label: ex-frank-wolfe-pivoting-weights
+  - name: Lemmata.FWPivoting.active_set_leaves_support
+    kind: theorem
+    page: index.md
+    label: ex-frank-wolfe-pivoting-support
+  - name: Lemmata.FWPivoting.initBasis
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-initial
+  - name: Lemmata.FWPivoting.IsPMRun
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-pivoting-run
+  - name: Lemmata.FWPivoting.pm_properties
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-pivoting-properties
+  - name: Lemmata.FWPivoting.active_set_dimension
+    kind: theorem
+    page: index.md
+    label: thm-frank-wolfe-pivoting-dimension
+  - name: Lemmata.FWPivoting.pairwise_decomposition
+    kind: theorem
+    page: index.md
+    label: obs-frank-wolfe-pivoting-pairwise

@@ -416,6 +416,13 @@ public import Lemmata.FWOpenLoop.SeqGen
 public import Lemmata.FWOpenLoop.Sequence
 public import Lemmata.FWOpenLoop.Statement
 public import Lemmata.FWOpenLoop.Uniform
+public import Lemmata.FWPivoting.Cleanup
+public import Lemmata.FWPivoting.Examples
+public import Lemmata.FWPivoting.Lift
+public import Lemmata.FWPivoting.Main
+public import Lemmata.FWPivoting.Run
+public import Lemmata.FWPivoting.State
+public import Lemmata.FWPivoting.Statement
 public import Lemmata.FWProduct.Facet
 public import Lemmata.FWProduct.KFold
 public import Lemmata.FWProduct.Main

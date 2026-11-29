@@ -1,0 +1,211 @@
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+
+@[expose] public section
+
+/-!
+# The pivoting framework: statements
+
+The pivoting meta algorithm keeps the active set of a Frank–Wolfe-type algorithm small. Points
+`s ∈ ℝ^n` are lifted to `s̃ = (s, 0, 1) ∈ ℝ^{n+2}`, and the algorithm maintains an invertible basis
+`M ∈ ℝ^{(n+2) × (n+2)}` and weights `λ ≥ 0` with `Mλ = x̃`: the vertex columns of `M` (those with
+row `n+1` equal to zero) are the lifted active vertices, and the other columns keep `M` invertible.
+After every convex-combination update of the underlying algorithm, a single pivot step of the
+simplex method brings a new vertex into the basis. Rows `n+1` and `n+2` are the indices `n` and
+`n+1` of `Fin (n+2)`.
+-/
+
+namespace Lemmata.FWPivoting
+
+open Matrix
+
+/-- The lifted vector `x̃ = (x, 0, 1) ∈ ℝ^{n+2}` of `x ∈ ℝ^n`. -/
+def ext {n : ℕ} (x : Fin n → ℝ) : Fin (n + 2) → ℝ := fun i =>
+  if h : (i : ℕ) < n then x ⟨i, h⟩ else if (i : ℕ) = n then 0 else 1
+
+/-- Row `n+1` of a matrix with `n+2` rows. -/
+def rowA (n : ℕ) : Fin (n + 2) := ⟨n, by omega⟩
+
+/-- Row `n+2` of a matrix with `n+2` rows. -/
+def rowB (n : ℕ) : Fin (n + 2) := ⟨n + 1, by omega⟩
+
+/-- The first `n` coordinates of a vector of `ℝ^{n+2}`. -/
+def dec {n : ℕ} (w : Fin (n + 2) → ℝ) : Fin n → ℝ := fun j => w ⟨j, by omega⟩
+
+/-- Column `i` of a matrix. -/
+def column {n : ℕ} (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (i : Fin (n + 2)) :
+    Fin (n + 2) → ℝ := fun r => M r i
+
+/-- A state of the pivoting meta algorithm for the point `x` (the invariant of Theorem 4.2):
+`M` is invertible with row `n+1` nonnegative and row `n+2` at least one, the weights are
+nonnegative with `Mλ = x̃`, and every vertex column (row `n+1` zero) has positive weight and is a
+lifted point (row `n+2` one). -/
+def IsPMState {n : ℕ} (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : Fin (n + 2) → ℝ)
+    (x : Fin n → ℝ) : Prop :=
+  M.det ≠ 0 ∧ (∀ i, 0 ≤ M (rowA n) i) ∧ (∀ i, 1 ≤ M (rowB n) i) ∧ (∀ i, 0 ≤ lam i) ∧
+    M *ᵥ lam = ext x ∧ ∀ i, M (rowA n) i = 0 → 0 < lam i ∧ M (rowB n) i = 1
+
+open Classical in
+/-- The active set of a state: the points whose lifts are the vertex columns. -/
+noncomputable def activeSet {n : ℕ} (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) :
+    Finset (Fin n → ℝ) :=
+  (Finset.univ.filter fun i => M (rowA n) i = 0).image fun i => dec (column M i)
+
+open Classical in
+/-- The weight of the point `s` in the state `(M, λ)`. -/
+noncomputable def weight {n : ℕ} (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ)
+    (lam : Fin (n + 2) → ℝ) (s : Fin n → ℝ) : ℝ :=
+  ∑ i, if M (rowA n) i = 0 ∧ dec (column M i) = s then lam i else 0
+
+/-- The weights `β` of the points of the vertex columns of `N`, and zero on the other columns
+(the vectors `λ` and `μ` of Algorithm 5). -/
+noncomputable def colWeights {n : ℕ} (N : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ)
+    (β : (Fin n → ℝ) → ℝ) (i : Fin (n + 2)) : ℝ :=
+  open Classical in if N (rowA n) i = 0 then β (dec (column N i)) else 0
+
+/-- The ratio test: `k` attains `min_{r_i < 0} -μ_i/r_i`. -/
+def IsRatioIndex {n : ℕ} (r mu : Fin (n + 2) → ℝ) (k : Fin (n + 2)) : Prop :=
+  r k < 0 ∧ ∀ i, r i < 0 → -mu k / r k ≤ -mu i / r i
+
+/-- The weights after the pivot, with the entering column `k` carrying `β_v + θ*` and
+`θ* = -μ_k/r_k`. -/
+noncomputable def pivotWeights {n : ℕ} (r mu : Fin (n + 2) → ℝ) (bv : ℝ) (k i : Fin (n + 2)) :
+    ℝ :=
+  if i = k then bv + -mu k / r k else mu i + -mu k / r k * r i
+
+/-- The weights after the pivot as printed in Line 11 of Algorithm 5, with `λ_k = θ*`. -/
+noncomputable def paperPivotWeights {n : ℕ} (r mu : Fin (n + 2) → ℝ) (k i : Fin (n + 2)) : ℝ :=
+  if i = k then -mu k / r k else mu i + -mu k / r k * r i
+
+/-- The cleanup of Algorithm 5: column `ℓ` is added to every vertex column of weight zero. -/
+noncomputable def mergeCols {n : ℕ} (Q : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ)
+    (lam : Fin (n + 2) → ℝ) (ℓ : Fin (n + 2)) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+  open Classical in fun r i => if lam i = 0 ∧ Q (rowA n) i = 0 then Q r i + Q r ℓ else Q r i
+
+/-- The initial basis `(x̃_0, D_n)` with `D_n = (I_n, 0; 1ᵀ, 1; 1ᵀ, 1)`. -/
+def initBasis {n : ℕ} (x0 : Fin n → ℝ) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ := fun r c =>
+  if (c : ℕ) = 0 then ext x0 r else if (r : ℕ) < n then (if (r : ℕ) + 1 = c then 1 else 0) else 1
+
+/-- Runs of the pivoting meta algorithm (Algorithm 4) on top of convex-combination updates: in
+iteration `t` the underlying algorithm produces weights `β_t`, positive exactly on the finite set
+`T_t`, representing `x_{t+1}`, and either uses only active points or adds one new point `v`; the
+active set cleanup then either reweights the basis or performs one pivot step, and adds a column
+`ℓ` with nonzero row `n+1` to the vertex columns of weight zero. -/
+def IsPMRun {n : ℕ} (x : ℕ → Fin n → ℝ) (β : ℕ → (Fin n → ℝ) → ℝ)
+    (T : ℕ → Finset (Fin n → ℝ)) (M : ℕ → Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ)
+    (lam : ℕ → Fin (n + 2) → ℝ) : Prop :=
+  M 0 = initBasis (x 0) ∧ lam 0 = Pi.single 0 1 ∧
+  ∀ t, (∀ s, 0 ≤ β t s) ∧ (∀ s, 0 < β t s ↔ s ∈ T t) ∧
+    ∑ s ∈ T t, β t s • ext s = ext (x (t + 1)) ∧
+    ((T t ⊆ activeSet (M t) ∧ ∃ ℓ, M t (rowA n) ℓ ≠ 0 ∧
+        M (t + 1) = mergeCols (M t) (colWeights (M t) (β t)) ℓ ∧
+        lam (t + 1) = colWeights (M t) (β t)) ∨
+      ∃ (v : Fin n → ℝ) (r : Fin (n + 2) → ℝ) (k ℓ : Fin (n + 2)), v ∈ T t ∧
+        v ∉ activeSet (M t) ∧ T t ⊆ insert v (activeSet (M t)) ∧ M t *ᵥ r = -ext v ∧
+        IsRatioIndex r (colWeights (M t) (β t)) k ∧ (M t).updateCol k (ext v) (rowA n) ℓ ≠ 0 ∧
+        M (t + 1) = mergeCols ((M t).updateCol k (ext v))
+          (pivotWeights r (colWeights (M t) (β t)) (β t v) k) ℓ ∧
+        lam (t + 1) = pivotWeights r (colWeights (M t) (β t)) (β t v) k)
+
+/-- **States represent convex combinations** (Theorem 4.2, Properties 1 and 3). In a state for
+`x`, the active points have positive weights summing to one, and `x` is their convex
+combination. -/
+def StateRepresentation : Prop :=
+  ∀ (n : ℕ) (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : Fin (n + 2) → ℝ) (x : Fin n → ℝ),
+    IsPMState M lam x →
+      (∀ s ∈ activeSet M, 0 < weight M lam s) ∧ ∑ s ∈ activeSet M, weight M lam s = 1 ∧
+      ∑ s ∈ activeSet M, weight M lam s • s = x
+
+/-- **Proposition 4.1**, no new point (Lines 1–3 of Algorithm 5). If the update only uses active
+points, reweighting the basis and cleaning up gives a state for the new point whose active set is
+contained in the new support `T`. -/
+def CleanupNoNewPoint : Prop :=
+  ∀ (n : ℕ) (N : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lamOld : Fin (n + 2) → ℝ)
+    (x y : Fin n → ℝ) (β : (Fin n → ℝ) → ℝ) (T : Finset (Fin n → ℝ)) (ℓ : Fin (n + 2)),
+    IsPMState N lamOld x → (∀ s, 0 ≤ β s) → (∀ s, 0 < β s ↔ s ∈ T) →
+    ∑ s ∈ T, β s • ext s = ext y → T ⊆ activeSet N → N (rowA n) ℓ ≠ 0 →
+      IsPMState (mergeCols N (colWeights N β) ℓ) (colWeights N β) y ∧
+      activeSet (mergeCols N (colWeights N β) ℓ) ⊆ T
+
+/-- **Proposition 4.1** (corrected), one new point `v` (Lines 4–12 of Algorithm 5). With
+`Nr = -ṽ`, a ratio index `k`, the pivot weights with `λ_k = β_v + θ*`, the basis `Q` with column
+`k` replaced by `ṽ` and the cleanup, the result is a state for the new point. Its active set lies
+in `T ∪ S` for the old active set `S`, and in `T` if no active point was dropped. -/
+def CleanupNewPoint : Prop :=
+  ∀ (n : ℕ) (N : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lamOld : Fin (n + 2) → ℝ)
+    (x y : Fin n → ℝ) (β : (Fin n → ℝ) → ℝ) (T : Finset (Fin n → ℝ)) (v : Fin n → ℝ)
+    (r : Fin (n + 2) → ℝ) (k ℓ : Fin (n + 2)),
+    IsPMState N lamOld x → (∀ s, 0 ≤ β s) → (∀ s, 0 < β s ↔ s ∈ T) →
+    ∑ s ∈ T, β s • ext s = ext y → v ∈ T → v ∉ activeSet N → T ⊆ insert v (activeSet N) →
+    N *ᵥ r = -ext v → IsRatioIndex r (colWeights N β) k → N.updateCol k (ext v) (rowA n) ℓ ≠ 0 →
+      IsPMState (mergeCols (N.updateCol k (ext v)) (pivotWeights r (colWeights N β) (β v) k) ℓ)
+        (pivotWeights r (colWeights N β) (β v) k) y ∧
+      activeSet (mergeCols (N.updateCol k (ext v)) (pivotWeights r (colWeights N β) (β v) k) ℓ)
+        ⊆ T ∪ activeSet N ∧
+      (activeSet N ⊆ T → activeSet (mergeCols (N.updateCol k (ext v))
+        (pivotWeights r (colWeights N β) (β v) k) ℓ) ⊆ T)
+
+/-- **The pivot is always possible** (proof of Proposition 4.1). In a state, `Nr = -ṽ` has a
+solution with a negative entry, so a ratio index exists, and every invertible basis has a column
+with nonzero row `n+1`. -/
+def PivotExists : Prop :=
+  ∀ (n : ℕ) (N : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lamOld : Fin (n + 2) → ℝ)
+    (x v : Fin n → ℝ) (mu : Fin (n + 2) → ℝ), IsPMState N lamOld x →
+      (∃ r, N *ᵥ r = -ext v) ∧ (∀ r, N *ᵥ r = -ext v → ∃ k, IsRatioIndex r mu k) ∧
+      ∀ Q : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ, Q.det ≠ 0 → ∃ ℓ, Q (rowA n) ℓ ≠ 0
+
+/-- **Theorem 4.2** (corrected). Along every run of the pivoting meta algorithm, `(M_t, λ_t)` is a
+state for `x_t`, the active set has at most `n + 1` points, and each new active set lies in the
+support of the update together with the previous active set. -/
+def PMProperties : Prop :=
+  ∀ (n : ℕ) (x : ℕ → Fin n → ℝ) (β : ℕ → (Fin n → ℝ) → ℝ) (T : ℕ → Finset (Fin n → ℝ))
+    (M : ℕ → Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : ℕ → Fin (n + 2) → ℝ),
+    IsPMRun x β T M lam → ∀ t,
+      IsPMState (M t) (lam t) (x t) ∧ (activeSet (M t)).card ≤ n + 1 ∧
+      activeSet (M (t + 1)) ⊆ T t ∪ activeSet (M t)
+
+/-- **Theorem 5.1 and Corollary 5.2.** In a state, the active points are affinely independent;
+hence if they lie in a set `C⋆`, there are at most `dim C⋆ + 1` of them. -/
+def ActiveSetDimension : Prop :=
+  ∀ (n : ℕ) (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : Fin (n + 2) → ℝ) (x : Fin n → ℝ)
+    (Cstar : Set (Fin n → ℝ)), IsPMState M lam x →
+      AffineIndependent ℝ (fun s : activeSet M => (s : Fin n → ℝ)) ∧
+      ((activeSet M : Set (Fin n → ℝ)) ⊆ Cstar →
+        (activeSet M).card ≤ Module.finrank ℝ (vectorSpan ℝ Cstar) + 1)
+
+/-- **The pairwise update** (Section 3.1). For `η ≠ 1`, a pairwise update
+`x + η(v - a)` is the away update `y = x + η/(1-η) (x - a)` followed by the Frank–Wolfe update
+`y + η(v - y)`. -/
+def PairwiseDecomposition : Prop :=
+  ∀ {E : Type} [AddCommGroup E] [Module ℝ E] (x a v : E) (η : ℝ), η ≠ 1 →
+    x + η • (v - a) = (x + (η / (1 - η)) • (x - a)) +
+      η • (v - (x + (η / (1 - η)) • (x - a)))
+
+/-- **Algorithm 5 as printed fails.** For `n = 1`, the initial basis at `x_0 = 0`, and the
+Frank–Wolfe update to `v = 1` with step size `1/2`, the hypotheses of Proposition 4.1 hold, but
+the printed weights (`λ_k = θ*`) do not represent the new point `1/2`. -/
+def PaperPivotFails : Prop :=
+  ∃ (β : (Fin 1 → ℝ) → ℝ) (T : Finset (Fin 1 → ℝ)) (v y : Fin 1 → ℝ) (r : Fin 3 → ℝ) (k : Fin 3),
+    (∀ s, 0 ≤ β s) ∧ (∀ s, 0 < β s ↔ s ∈ T) ∧ ∑ s ∈ T, β s • ext s = ext y ∧ v ∈ T ∧
+    v ∉ activeSet (initBasis (0 : Fin 1 → ℝ)) ∧ T ⊆ insert v (activeSet (initBasis 0)) ∧
+    initBasis 0 *ᵥ r = -ext v ∧ IsRatioIndex r (colWeights (initBasis 0) β) k ∧
+    (initBasis 0).updateCol k (ext v) *ᵥ paperPivotWeights r (colWeights (initBasis 0) β) k ≠
+      ext y
+
+/-- **The active set can leave the support** (Theorem 4.2, Property 4, fails). In the unit square,
+after Frank–Wolfe steps from `(0,0)` to `(1,1)` and `(1,0)`, a pairwise update that moves all
+weight from `(1,0)` to `(0,1)` drops `(1,0)` from the support, but the pivot brings it back into
+the active set. -/
+def ActiveSetLeavesSupport : Prop :=
+  ∃ (N : Matrix (Fin 4) (Fin 4) ℝ) (lamOld : Fin 4 → ℝ) (x y v b : Fin 2 → ℝ)
+    (β : (Fin 2 → ℝ) → ℝ) (T : Finset (Fin 2 → ℝ)) (r : Fin 4 → ℝ) (k ℓ : Fin 4),
+    IsPMState N lamOld x ∧ (∀ s, 0 ≤ β s) ∧ (∀ s, 0 < β s ↔ s ∈ T) ∧
+    ∑ s ∈ T, β s • ext s = ext y ∧ v ∈ T ∧ v ∉ activeSet N ∧ T ⊆ insert v (activeSet N) ∧
+    N *ᵥ r = -ext v ∧ IsRatioIndex r (colWeights N β) k ∧ N.updateCol k (ext v) (rowA 2) ℓ ≠ 0 ∧
+    b ∈ activeSet (mergeCols (N.updateCol k (ext v)) (pivotWeights r (colWeights N β) (β v) k) ℓ) ∧
+    b ∉ T
+
+end Lemmata.FWPivoting
