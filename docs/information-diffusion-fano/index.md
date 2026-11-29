@@ -142,8 +142,10 @@ Let $X \to Y \to \hat X$ be a Markov chain and $R$ a measurable relation between
 of $\hat X$, and let $p_{\min} \le P[(X, \hat x) \in R] \le p_{\max}$ for every $\hat x$, where
 $0 \le p_{\min}$, $0 < p_{\max}$ and $p_{\min} + p_{\max} < 1$. If $I(X; Y) < \infty$, then
 $$
-P[R] \le \frac{I(X; \hat X) + H(P[R]) + \log(1 - p_{\min})}{\log\bigl((1 - p_{\min})/p_{\max}\bigr)}
-  \le \frac{I(X; Y) + H(P[R]) + \log(1 - p_{\min})}{\log\bigl((1 - p_{\min})/p_{\max}\bigr)}.
+\begin{aligned}
+P[R] &\le \frac{I(X; \hat X) + H(P[R]) + \log(1 - p_{\min})}{\log\bigl((1 - p_{\min})/p_{\max}\bigr)} \\
+  &\le \frac{I(X; Y) + H(P[R]) + \log(1 - p_{\min})}{\log\bigl((1 - p_{\min})/p_{\max}\bigr)}.
+\end{aligned}
 $$
 ```
 

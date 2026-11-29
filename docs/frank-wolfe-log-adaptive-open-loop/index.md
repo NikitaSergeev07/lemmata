@@ -136,9 +136,10 @@ satisfies, for all $t \ge S$,
 
 $$
 \mathrm{pd}_t \le \max\left\{ \frac{\mathrm{pd}_S}{\eta_{S-1}^{1/(1-r)}},\
-\left(\frac{M (2 + \log t)}{2}\right)^{1/(1-r)} \right\} \left(\frac{2 + \log t}{t}\right)^{1/(1-r)}
-= \tilde O\!\left(t^{-1/(1-r)}\right).
+\left(\frac{M (2 + \log t)}{2}\right)^{1/(1-r)} \right\} \left(\frac{2 + \log t}{t}\right)^{1/(1-r)} ,
 $$
+
+which is $\tilde O\!\left(t^{-1/(1-r)}\right)$.
 ```
 
 The threshold gives $g(S) - 1 \ge 1/(1 - r)$, so $k = 1/(1 - r)$, and

@@ -25,11 +25,12 @@ and @marton2026exact.
 For a nonzero real matrix $M\in\mathbb R^{n\times m}$, write
 
 $$
-C(M)=\max_{a\in\{\pm1\}^n,\,b\in\{\pm1\}^m}a^{\mathsf T}Mb
-    =\max_{a\in\{\pm1\}^n}\|M^{\mathsf T}a\|_1,
-\qquad
-Q_d(M)=\max_{u_i,v_j\in\mathbb S^{d-1}}
+\begin{aligned}
+C(M)&=\max_{a\in\{\pm1\}^n,\,b\in\{\pm1\}^m}a^{\mathsf T}Mb
+    =\max_{a\in\{\pm1\}^n}\|M^{\mathsf T}a\|_1,\\
+Q_d(M)&=\max_{u_i,v_j\in\mathbb S^{d-1}}
        \sum_{i,j}M_{ij}\langle u_i,v_j\rangle.
+\end{aligned}
 $$ (eq-grothendieck-lower-bounds-definitions)
 
 The real Grothendieck constant of order $d$ is
@@ -175,8 +176,10 @@ $$
 The classical maximum and the witnessed ratio are
 
 $$
-C(M_*)=641951276514383746,\qquad
-\frac{q_*}{C(M_*)}=1.439613903075240450253037537110037145\ldots .
+\begin{aligned}
+C(M_*)&=641951276514383746,\\
+\frac{q_*}{C(M_*)}&=1.439613903075240450253037537110037145\ldots .
+\end{aligned}
 $$
 
 ```{prf:theorem} Order three with 141 rows

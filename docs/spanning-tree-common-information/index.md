@@ -19,8 +19,10 @@ the spanning-tree factorization entry. Its columns are the actual spanning trees
 $T$ of $K_n$ on $V_n=\{0,\ldots,n-1\}$. Its two row families are
 
 $$
- M_n(S,T)=|S|-1-|E(T)\cap\tbinom S2| \quad(2\le |S|<n),
- \qquad M_n(e,T)=\mathbf1_{e\in E(T)} \quad(e\in\tbinom{V_n}{2}).
+\begin{aligned}
+ M_n(S,T)&=|S|-1-|E(T)\cap\tbinom S2| &&(2\le |S|<n),\\
+ M_n(e,T)&=\mathbf1_{e\in E(T)} &&(e\in\tbinom{V_n}{2}).
+\end{aligned}
 $$ (eq-spanning-tree-common-information-matrix)
 
 Let $M_n^{\mathrm{sub}}$ be the restriction to the proper subtour rows. The
@@ -90,9 +92,11 @@ This is one admissible seed in the unrestricted common-information infimum.
 Its information cost is
 
 $$
+\begin{aligned}
  H_2(M/Z)-\sum_{s_z>0}w_z\log_2s_z
- =H_2(M/Z)-\log_2Z+H_2(w)
- \le\log_2(ab)-\log_2Z+\log_2k.
+ &=H_2(M/Z)-\log_2Z+H_2(w)\\
+ &\le\log_2(ab)-\log_2Z+\log_2k.
+\end{aligned}
 $$ (eq-spanning-tree-common-information-seed)
 
 The last inequality bounds the two entropies by their alphabet sizes. No
@@ -150,9 +154,10 @@ $$ (eq-spanning-tree-common-information-rows)
 For $n\ge3$ and every actual spanning tree $T$ of $K_n$,
 
 $$
- \sum_S M_n^{\mathrm{sub}}(S,T)=(n-3)2^{n-2}+1=:d_{\mathrm{sub}},
- \qquad
- \sum_R M_n(R,T)=(n-3)2^{n-2}+n=:d_{\mathrm{full}}.
+\begin{aligned}
+ \sum_S M_n^{\mathrm{sub}}(S,T)&=(n-3)2^{n-2}+1=:d_{\mathrm{sub}},\\
+ \sum_R M_n(R,T)&=(n-3)2^{n-2}+n=:d_{\mathrm{full}}.
+\end{aligned}
 $$ (eq-spanning-tree-common-information-masses)
 ```
 
