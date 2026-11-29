@@ -274,10 +274,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem fderiv_scaledObj (μ R : ℝ) (p x h : E) :
     fderiv ℝ (fun y : E => μ / 2 * ‖y - R • p‖ ^ 2) x h = μ * ⟪x - R • p, h⟫_ℝ := by
-  have hd : HasFDerivAt (fun y : E => ‖y - R • p‖ ^ 2)
-      (2 • (innerSL ℝ (x - R • p)).comp (ContinuousLinearMap.id ℝ E)) x :=
-    ((hasFDerivAt_id x).sub_const (R • p)).norm_sq
-  rw [(hd.const_mul (μ / 2)).fderiv]
+  rw [((hasFDerivAt_norm_sub_sq (R • p) x).const_mul (μ / 2)).fderiv]
   simp
   rw [inner_sub_left, real_inner_smul_left]
   ring

@@ -132,8 +132,7 @@ theorem heb_scaling_bound {C : Set E} {f : E → ℝ} {α q μ θ : ℝ} {xStar 
     (hθ : θ ∈ Set.Icc (0 : ℝ) (1 / 2)) (hxs : xStar ∈ minimizers C f) (hx : x ∈ C) (hv : v ∈ C)
     (hvmin : ∀ y ∈ C, fderiv ℝ f x v ≤ fderiv ℝ f x y) :
     α / μ * ‖x - v‖ ^ q * (f x - f xStar) ^ (1 - θ) ≤ fderiv ℝ f x (x - v) := by
-  have hsc := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α q hUC (fderiv ℝ f x) v hv
-    hvmin x hx
+  have hsc := uniformlyConvex_scaling hUC (fderiv ℝ f x) hv hvmin hx
   have hg := heb_grad_lower hconv hdiff heb hμ (by linarith [hθ.2]) hxs hx
   have hn : 0 ≤ ‖x - v‖ ^ q := Real.rpow_nonneg (norm_nonneg _) q
   calc α / μ * ‖x - v‖ ^ q * (f x - f xStar) ^ (1 - θ) ≤

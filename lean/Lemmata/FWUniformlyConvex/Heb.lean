@@ -61,8 +61,7 @@ theorem heb_rate_bound {C : Set E} {f : E → ℝ} {L : NNReal} {α q μ θ : �
     obtain ⟨hxC, hhg, -, hs⟩ := hfacts τ
     have hg := heb_grad_lower hconvC hdiffC heb hμ (by linarith [hθ.2]) hxs hxC
     obtain ⟨hvC, hvmin, -, -⟩ := hrun.2 τ
-    have hsc := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α q hUC (fderiv ℝ f (x τ))
-      (v τ) hvC hvmin (x τ) hxC
+    have hsc := uniformlyConvex_scaling hUC (fderiv ℝ f (x τ)) hvC hvmin hxC
     set β := α * h τ ^ (1 - θ) / μ with hβ
     have hβpos : 0 < β := by
       have : 0 < h τ ^ (1 - θ) := Real.rpow_pos_of_pos hpos _

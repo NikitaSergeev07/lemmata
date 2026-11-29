@@ -18,7 +18,9 @@ abstract: >-
   and the short step produce short-step runs. For algorithms with active sets over a polytope, it
   provides weighted active sets with the Frank–Wolfe, away and pairwise updates of the weights, and
   the accounting of drop steps. The recursions for real sequences that turn these one-step bounds
-  into rates are stated once, among them the open-loop recursion for general parameters.
+  into rates are stated once, among them the open-loop recursion for general parameters. The
+  scaling inequalities that linear rates start from are proved for a ball inside the feasible
+  region, for uniformly convex sets and for relatively interior minimizers under an error bound.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -195,3 +197,19 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-open-loop-recursion
+  - name: Lemmata.FrankWolfe.cocoercivity
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-cocoercive
+  - name: Lemmata.FrankWolfe.ball_scaling_bound
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-ball-scaling
+  - name: Lemmata.FrankWolfe.uniformlyConvexSet_scaling
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-uc-scaling
+  - name: Lemmata.FrankWolfe.interior_errorBound_scaling
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-interior-heb-scaling

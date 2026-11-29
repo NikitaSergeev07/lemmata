@@ -55,8 +55,7 @@ theorem smooth_strong_growth : SmoothStrongGrowth.{u} := by
 theorem uniform_strong_growth : UniformStrongGrowth.{u} := by
   intro E _ _ C f α p L lam hC hUC hα hp hL hlam hs hgrad x hx v hv hvmin η hη
   have h1 := bregman_le_smooth hC hs hx hv hη
-  have hsc := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α p hUC (fderiv ℝ f x) v hv hvmin
-    x hx
+  have hsc := uniformlyConvex_scaling hUC (fderiv ℝ f x) hv hvmin hx
   set g := fderiv ℝ f x (x - v) with hg
   have hg0 : 0 ≤ g := fw_gap_nonneg hx hvmin
   set d := ‖x - v‖ with hd
@@ -101,8 +100,7 @@ theorem uniform_weak_growth : UniformWeakGrowth.{u} := by
     positivity
   obtain ⟨y, -, -, -, -, hnorm⟩ := Lemmata.FrankWolfe.Proof.heb_scaling C f μ θ hC hconv hdiff
     heb xStar hxs x hx (by linarith)
-  have hsc := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α p hUC (fderiv ℝ f x) v hv hvmin
-    x hx
+  have hsc := uniformlyConvex_scaling hUC (fderiv ℝ f x) hv hvmin hx
   set d := ‖x - v‖ with hd
   have hvx : ‖v - x‖ = d := norm_sub_rev _ _
   have hdp0 : 0 ≤ d ^ p := Real.rpow_nonneg (norm_nonneg _) p

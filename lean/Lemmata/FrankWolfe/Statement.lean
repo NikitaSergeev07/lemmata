@@ -6,6 +6,7 @@ public import Lemmata.FrankWolfe.HilbertDefs
 public import Lemmata.FrankWolfe.Runs
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 @[expose] public section
 
@@ -249,5 +250,40 @@ def OpenLoopRecursion : Prop :=
     h S ≤ M / (S + ℓ) →
     (∀ t : ℕ, S ≤ t → h (t + 1) ≤ (1 - a / (t + ℓ)) * h t + B / (t + ℓ) ^ 2) →
     ∀ t : ℕ, S ≤ t → h t ≤ M / (t + ℓ)
+
+/-- **Co-coercivity.** For a convex `L`-smooth `f` with `L > 0`, in any real normed space,
+`‖f'(y) - f'(x)‖² ≤ 2L (f y - f x - f'(x)(y - x))`. -/
+def Cocoercivity : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : E → ℝ) (L : NNReal),
+    ConvexOn ℝ Set.univ f → IsSmooth f L → 0 < L → ∀ x y : E,
+      ‖fderiv ℝ f y - fderiv ℝ f x‖ ^ 2 ≤ 2 * L * (f y - f x - fderiv ℝ f x (y - x))
+
+/-- **Scaling from a ball.** If `C` contains the ball of radius `r ≥ 0` around `c` and `v`
+minimizes the functional `ψ` over `C`, then `r ‖ψ‖ ≤ ψ(c - v)`. If moreover `ψ(x - c) ≥ 0`, as
+for `ψ = f'(x)` and a minimizer `c` of a convex `f`, then `r ‖ψ‖ ≤ ψ(x - v)`. -/
+def BallScaling : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (ψ : StrongDual ℝ E)
+    (c v : E) (r : ℝ), 0 ≤ r → Metric.closedBall c r ⊆ C → (∀ y ∈ C, ψ v ≤ ψ y) →
+      r * ‖ψ‖ ≤ ψ (c - v) ∧ ∀ x : E, 0 ≤ ψ (x - c) → r * ‖ψ‖ ≤ ψ (x - v)
+
+/-- **Scaling over a uniformly convex set.** If `C` is `(α, q)`-uniformly convex and `v ∈ C`
+minimizes the functional `ψ` over `C`, then `α ‖ψ‖ ‖x - v‖^q ≤ ψ(x - v)` for every `x ∈ C`. -/
+def UniformlyConvexSetScaling : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (α q : ℝ),
+    IsUniformlyConvexSet C α q → ∀ (ψ : StrongDual ℝ E) (v : E), v ∈ C → (∀ y ∈ C, ψ v ≤ ψ y) →
+    ∀ x ∈ C, α * ‖ψ‖ * ‖x - v‖ ^ q ≤ ψ (x - v)
+
+/-- **Scaling at relatively interior minimizers under an error bound.** Let `C` be compact, and
+let `f` be convex over `C`, differentiable at the points of `C` and `(μ, θ)`-sharp over `C` with
+`μ > 0` and `θ < 1`. If every minimizer has a ball of radius `β > 0` of the affine hull of `C`
+inside `C`, then at every `x ∈ C`, for a minimizer `p` of `f'(x)` over `C`,
+`(β/μ) (f x - f x⋆)^{1-θ} ≤ f'(x)(x - p)`. -/
+def InteriorErrorBoundScaling : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ) (μ θ β : ℝ),
+    IsCompact C → ConvexOn ℝ C f → (∀ y ∈ C, DifferentiableAt ℝ f y) →
+    IsHolderErrorBound C f μ θ → 0 < μ → θ < 1 → 0 < β →
+    (∀ y ∈ minimizers C f, ∀ z ∈ affineSpan ℝ C, ‖z - y‖ ≤ β → z ∈ C) →
+    ∀ xStar ∈ minimizers C f, ∀ x ∈ C, ∀ p : E, (∀ y ∈ C, fderiv ℝ f x p ≤ fderiv ℝ f x y) →
+      β / μ * (f x - f xStar) ^ (1 - θ) ≤ fderiv ℝ f x (x - p)
 
 end Lemmata.FrankWolfe

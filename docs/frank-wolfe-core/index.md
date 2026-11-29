@@ -115,6 +115,14 @@ If $f$ is $L$-smooth, a step of length $\gamma$ from $x$ toward $v$ satisfies
 $f(x + \gamma (v - x)) \le f(x) - \gamma f'(x)(x - v) + \gamma^2 \tfrac{L}{2} \|v - x\|^2$.
 ```
 
+```{prf:lemma} Co-coercivity
+:label: lem-frank-wolfe-core-cocoercive
+:nonumber:
+
+For a convex $L$-smooth $f$ with $L \gt 0$,
+$\|f'(y) - f'(x)\|^2 \le 2L \bigl(f(y) - f(x) - f'(x)(y - x)\bigr)$ for all $x, y$.
+```
+
 ```{prf:theorem} $O(1/t)$ convergence
 :label: thm-frank-wolfe-core-rate
 :nonumber:
@@ -281,6 +289,55 @@ differentiability of $f$ elsewhere. The runs of
 sharpness of
 [Conditional gradient methods: AdaFW, LazyFW, LazyAFW, NEP-FW and BCG](../conditional-gradient-improvements/index.md)
 are the runs and the Hölderian error bound defined here.
+
+## Scaling inequalities
+
+A scaling inequality bounds the Frank–Wolfe gap $\psi(x - v)$ of a minimizer $v$ of a linear
+functional $\psi$ over $C$ from below by the norm of $\psi$. With $\psi = f'(x)$ it turns the
+progress of a step into a contraction of the primal gap, so linear and accelerated rates start
+from it. The error bound above gives one such inequality. The geometry of $C$ gives more.
+
+```{prf:lemma} Scaling from a ball
+:label: lem-frank-wolfe-core-ball-scaling
+:nonumber:
+
+If $C$ contains the ball of radius $r \ge 0$ around $c$ and $v$ minimizes $\psi$ over $C$, then
+$r \|\psi\| \le \psi(c - v)$. If moreover $\psi(x - c) \ge 0$, then $r \|\psi\| \le \psi(x - v)$.
+```
+
+For $\psi = f'(x)$ and a minimizer $c$ of a convex $f$, the condition $\psi(x - c) \ge 0$ holds.
+This is the scaling behind the linear rate when the minimizer lies in the interior of $C$.
+
+```{prf:lemma} Scaling over a uniformly convex set
+:label: lem-frank-wolfe-core-uc-scaling
+:nonumber:
+
+If $C$ is $(\alpha, q)$-uniformly convex and $v \in C$ minimizes $\psi$ over $C$, then
+$\alpha \|\psi\| \|x - v\|^q \le \psi(x - v)$ for every $x \in C$.
+```
+
+Both proofs bound $\psi$ on unit vectors $z$. The points $c - r z$, respectively
+$\theta v + (1 - \theta) x + \theta (1 - \theta) \alpha \|x - v\|^q z$, lie in $C$, where $\psi$ is
+at least $\psi(v)$.
+
+```{prf:lemma} Scaling at relatively interior minimizers
+:label: lem-frank-wolfe-core-interior-heb-scaling
+:nonumber:
+
+Let $C$ be compact, and let $f$ be convex over $C$, differentiable at the points of $C$ and
+satisfy a $(\mu, \theta)$-Hölderian error bound with $\mu \gt 0$ and $\theta \lt 1$. Suppose
+that around every minimizer the ball of radius $\beta \gt 0$ of the affine hull of $C$ lies in
+$C$. Then for every $x \in C$ and every minimizer $p$ of $f'(x)$ over $C$,
+
+$$
+\frac{\beta}{\mu} \bigl(f(x) - f(x^\star)\bigr)^{1 - \theta} \le f'(x)(x - p) .
+$$
+```
+
+The proof combines the scaling from the error bound with a step of length $\beta$ from the
+nearest minimizer $y$ in the direction $y - x$, which stays in $C$. For polytopes the
+corresponding inequality uses the pyramidal width and is part of
+[Conditional gradient methods: away-step, fully-corrective and pairwise Frank–Wolfe](../away-step-frank-wolfe/index.md).
 
 ## Runs with a step-size rule
 

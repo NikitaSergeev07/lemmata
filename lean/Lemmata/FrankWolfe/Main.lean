@@ -6,6 +6,9 @@ public import Lemmata.FrankWolfe.Proof.Interfaces
 public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.StepRules
 public import Lemmata.FrankWolfe.Proof.Sequences
+public import Lemmata.FrankWolfe.Proof.Scaling
+public import Lemmata.FrankWolfe.Proof.Quadratic
+public import Lemmata.FrankWolfe.Lp.Dual
 public import Lemmata.FrankWolfe.Polytope.ActiveSet
 
 @[expose] public section
@@ -98,6 +101,22 @@ theorem run_step : RunStep := fun _ _ _ _ _ _ hC hconv hdiff hsm hrun _ hxs t =>
 /-- The open-loop recursion `h_{t+1} ≤ (1 - a/(t + ℓ)) h_t + B/(t + ℓ)²` gives `h_t ≤ M/(t + ℓ)`. -/
 theorem openLoop_recursion : OpenLoopRecursion := fun _ _ _ _ _ _ ha haℓ hM hBM hbase hrec =>
   rate_of_openLoop_recursion ha haℓ hM hBM hbase hrec
+
+/-- Co-coercivity of the derivative of a convex smooth function. -/
+theorem cocoercivity : Cocoercivity := fun _ _ hconv hsm hL x y => cocoercive hconv hsm hL x y
+
+/-- Scaling from a ball inside the feasible region. -/
+theorem ball_scaling_bound : BallScaling := fun _ _ _ _ _ hr hball hv =>
+  ⟨ball_scaling hr hball hv, fun _ hx => interior_scaling hr hball hv hx⟩
+
+/-- Scaling over a uniformly convex set. -/
+theorem uniformlyConvexSet_scaling : UniformlyConvexSetScaling :=
+  fun _ _ _ hUC ψ _ hv hmin _ hx => uniformlyConvex_scaling hUC ψ hv hmin hx
+
+/-- Scaling at relatively interior minimizers under a Hölderian error bound. -/
+theorem interior_errorBound_scaling : InteriorErrorBoundScaling :=
+  fun _ _ _ _ _ hC hconv hdiff heb hμ hθ hβ hball _ hxs _ hx _ hp =>
+    interior_gap hC hconv hdiff heb hμ hθ hβ hball hxs hx hp
 -- DOCS_END_MAIN
 
 end Lemmata.FrankWolfe

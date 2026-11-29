@@ -3,6 +3,7 @@ module
 public import Lemmata.FWOpenLoop.Sequence
 public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.Sequences
+public import Lemmata.FrankWolfe.Proof.Scaling
 
 @[expose] public section
 
@@ -108,58 +109,6 @@ theorem gm_scaling_bound {C : Set E} {f : E → ℝ} {β : ℝ} {xStar : E}
       _ ≤ Metric.diam C * (β * fderiv ℝ f x u) := mul_le_mul_of_nonneg_right hd (by positivity)
       _ ≤ Metric.diam C * fderiv ℝ f x (x - p) :=
           mul_le_mul_of_nonneg_left hcore Metric.diam_nonneg
-
-/-- The interior scaling used for Theorem 3.6: at every `x ∈ C`, `(β/μ) h^{1-θ} ≤ f'(x)(x - p)`. -/
-theorem interior_gap {C : Set E} {f : E → ℝ} {μ θ β : ℝ}
-    (hC : IsCompact C) (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
-    (heb : IsHolderErrorBound C f μ θ) (hμ : 0 < μ) (hθ : θ < 1) (hβ : 0 < β)
-    (hball : ∀ y ∈ minimizers C f, ∀ z ∈ affineSpan ℝ C, ‖z - y‖ ≤ β → z ∈ C)
-    {xStar : E} (hxs : xStar ∈ minimizers C f) {x : E} (hx : x ∈ C) {p : E}
-    (hpmin : ∀ y ∈ C, fderiv ℝ f x p ≤ fderiv ℝ f x y) :
-    β / μ * (f x - f xStar) ^ (1 - θ) ≤ fderiv ℝ f x (x - p) := by
-  have hgap : 0 ≤ fderiv ℝ f x (x - p) := by
-    have := hpmin x hx; rw [map_sub]; linarith
-  rcases (hxs.2 x hx).eq_or_lt with heq | hlt
-  · rw [heq, sub_self, Real.zero_rpow (by linarith), mul_zero]; exact hgap
-  obtain ⟨y, hyM, hxy, -, hmain, -⟩ :=
-    Lemmata.FrankWolfe.Proof.heb_scaling C f μ θ hC hconv hdiff heb xStar hxs x hx hlt
-  set d := ‖x - y‖ with hd
-  have hdpos : 0 < d := norm_pos_iff.mpr (sub_ne_zero.mpr hxy)
-  set u := d⁻¹ • (x - y) with hu
-  have hv : x - y ∈ vectorSpan ℝ C := by
-    rw [← vsub_eq_sub]; exact vsub_mem_vectorSpan ℝ hx hyM.1
-  have hmem : y - β • u ∈ C := by
-    apply hball y hyM
-    · have : y - β • u = (-(β • u)) +ᵥ y := by rw [vadd_eq_add]; abel
-      rw [this]
-      apply AffineSubspace.vadd_mem_of_mem_direction
-      · rw [direction_affineSpan]
-        exact Submodule.neg_mem _ (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ hv))
-      · exact subset_affineSpan ℝ C hyM.1
-    · rw [sub_sub_cancel_left, norm_neg, norm_smul, hu, norm_smul, norm_inv, norm_norm,
-        inv_mul_cancel₀ hdpos.ne', Real.norm_eq_abs, abs_of_pos hβ, mul_one]
-  have h1 := hpmin _ hmem
-  set F := fderiv ℝ f x (x - y) with hF
-  set H := (f x - f xStar) ^ (1 - θ) with hH
-  have hH0 : 0 ≤ H := Real.rpow_nonneg (by linarith) _
-  have hlin : fderiv ℝ f x (y - β • u) = fderiv ℝ f x y - β * (d⁻¹ * F) := by
-    rw [map_sub, map_smul, hu, map_smul, smul_eq_mul, smul_eq_mul]
-  have hlin2 : fderiv ℝ f x (x - p) = fderiv ℝ f x x - fderiv ℝ f x p := map_sub _ _ _
-  have hlin3 : F = fderiv ℝ f x x - fderiv ℝ f x y := map_sub _ _ _
-  have hF0 : 0 ≤ F := by
-    have : 0 ≤ H * d := mul_nonneg hH0 hdpos.le
-    have := le_trans this hmain
-    exact nonneg_of_mul_nonneg_right (by linarith) hμ
-  have hstep : β * (d⁻¹ * F) ≤ fderiv ℝ f x (x - p) := by
-    have : 0 ≤ F := hF0
-    linarith
-  have key : β * H ≤ β * (d⁻¹ * F) * μ := by
-    have := mul_le_mul_of_nonneg_left hmain (by positivity : 0 ≤ β * d⁻¹)
-    calc β * H = β * d⁻¹ * (H * d) := by field_simp
-      _ ≤ β * d⁻¹ * (μ * F) := this
-      _ = β * (d⁻¹ * F) * μ := by ring
-  rw [div_mul_eq_mul_div, div_le_iff₀ hμ]
-  nlinarith
 
 /-- A `β`-ball of `aff(C)` around a point of `C` fits in `C`, so `2β ≤ diam C`. -/
 theorem two_beta_le_diam {C : Set E} (hC : IsCompact C) {β : ℝ} (hβ : 0 < β) {y : E}

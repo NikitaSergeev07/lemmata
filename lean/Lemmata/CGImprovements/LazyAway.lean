@@ -138,7 +138,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
         (x t) (hxP t)
       have hdD2 : (L : ℝ) * ‖a - x t‖ ^ 2 ≤ L * D ^ 2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hd.le hdD 2) (NNReal.coe_nonneg L)
-      have hq := Lemmata.BPCG.Proof.quad_along hsm (x t) (a - x t) γ
+      have hq := quad_along hsm (x t) (a - x t) γ
       rw [← hG, ← hx'] at hq
       have hc : 0 < (L : ℝ) * ‖a - x t‖ ^ 2 := by positivity
       have hγs : γ ≤ G / (L * ‖a - x t‖ ^ 2) := by rw [hγ]; exact min_le_left _ _
@@ -182,7 +182,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
         hdist (x t) (hxP t) v (subset_convexHull ℝ _ (by exact_mod_cast hv))
       have hdD2 : (L : ℝ) * ‖x t - v‖ ^ 2 ≤ L * D ^ 2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hd.le hdD 2) (NNReal.coe_nonneg L)
-      have hq := Lemmata.BPCG.Proof.quad_along hsm (x t) (x t - v) γ
+      have hq := quad_along hsm (x t) (x t - v) γ
       rw [← hG, ← hx'] at hq
       have hc : 0 < (L : ℝ) * ‖x t - v‖ ^ 2 := by positivity
       have hDpos : 0 < (L : ℝ) * D ^ 2 :=

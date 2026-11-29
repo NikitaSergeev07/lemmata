@@ -89,7 +89,7 @@ theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < 
       rw [hx', hxv, smul_zero, sub_zero]
       have : min (G / 2) (G ^ 2 / (2 * K)) = 0 := by rw [hG0]; simp
       linarith
-    have hq := Lemmata.BPCG.Proof.quad_along hsm x (x - v)
+    have hq := quad_along hsm x (x - v)
       (min (G / (L * ‖x - v‖ ^ 2)) 1)
     rw [← hG, ← hx'] at hq
     have hc : 0 < (L : ℝ) * ‖x - v‖ ^ 2 := by positivity
@@ -131,7 +131,7 @@ theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < 
     have hγc : γ * (L * ‖a - x‖ ^ 2) ≤ G := by
       have : γ ≤ G / (L * ‖a - x‖ ^ 2) := min_le_left _ _
       rwa [le_div_iff₀ hc] at this
-    have hq := Lemmata.BPCG.Proof.quad_along hsm x (a - x) γ
+    have hq := quad_along hsm x (a - x) γ
     rw [← hG, ← hx'] at hq
     by_cases hdrop : γ = γmax
     · right

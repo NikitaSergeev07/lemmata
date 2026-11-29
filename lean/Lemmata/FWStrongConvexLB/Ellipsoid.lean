@@ -56,7 +56,7 @@ end Transfer
 
 theorem differentiableAt_ballObj {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (p y : F) : DifferentiableAt ℝ (ballObj p) y :=
-  ((hasFDerivAt_id y).sub_const p).norm_sq.differentiableAt
+  differentiable_norm_sub_sq p y
 
 namespace Proof
 

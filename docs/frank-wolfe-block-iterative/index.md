@@ -246,8 +246,8 @@ $$
 ```
 
 For a convex function with an $L$-Lipschitz gradient, the condition of Fact 2.1 holds with
-$M_t = L$; this is the co-coercivity of [The Frank–Wolfe algorithm: a short
-introduction](../frank-wolfe-introduction/index.md). Lemma 2.1 then gives
+$M_t = L$; this is the co-coercivity of [the core](../frank-wolfe-core/index.md). Lemma 2.1 then
+gives
 $h_n - h_{n+1} \ge \rho(h_n + A_{nK}, KLD^2)$, and Lemma 1.3 solves this recursion. The rate
 $O(KLD^2/n)$ after $nK$ iterations matches the rate of short-step Frank–Wolfe for $K = 1$.
 

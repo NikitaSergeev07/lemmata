@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.FWStrongConvexLB.Statement
-public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Lemmata.FrankWolfe.Proof.Quadratic
 
 @[expose] public section
 
@@ -25,13 +25,8 @@ universe u
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-theorem fderiv_ballObj (p x h : E) : fderiv ℝ (ballObj p) x h = 2 * ⟪x - p, h⟫_ℝ := by
-  have hd : HasFDerivAt (fun y : E => ‖y - p‖ ^ 2)
-      (2 • (innerSL ℝ (x - p)).comp (ContinuousLinearMap.id ℝ E)) x :=
-    ((hasFDerivAt_id x).sub_const p).norm_sq
-  have : ballObj p = fun y : E => ‖y - p‖ ^ 2 := rfl
-  rw [this, hd.fderiv]
-  simp [inner_sub_left]
+theorem fderiv_ballObj (p x h : E) : fderiv ℝ (ballObj p) x h = 2 * ⟪x - p, h⟫_ℝ :=
+  fderiv_norm_sub_sq_apply p x h
 
 omit [InnerProductSpace ℝ E] in
 theorem mem_ball_iff (y : E) : y ∈ Metric.closedBall (0 : E) 1 ↔ ‖y‖ ≤ 1 := by

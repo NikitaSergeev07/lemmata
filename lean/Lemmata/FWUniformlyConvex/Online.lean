@@ -34,10 +34,10 @@ theorem maximizer_stability_bound {C : Set E} {α q : ℝ} {φ₁ φ₂ : Strong
   set X := ‖φ₁ - φ₂‖ with hX
   set d := ‖v₁ - v₂‖ with hd
   have hq1 : 0 < q - 1 := by linarith
-  have hs1 := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α q hUC (-φ₁) v₁ hv₁
-    (fun y hy => by simp only [neg_apply]; linarith [h₁ y hy]) v₂ hv₂
-  have hs2 := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α q hUC (-φ₂) v₂ hv₂
-    (fun y hy => by simp only [neg_apply]; linarith [h₂ y hy]) v₁ hv₁
+  have hs1 := uniformlyConvex_scaling hUC (-φ₁) hv₁
+    (fun y hy => by simp only [neg_apply]; linarith [h₁ y hy]) hv₂
+  have hs2 := uniformlyConvex_scaling hUC (-φ₂) hv₂
+    (fun y hy => by simp only [neg_apply]; linarith [h₂ y hy]) hv₁
   rw [norm_neg, norm_sub_rev, neg_apply, ← map_neg, neg_sub] at hs1
   rw [norm_neg, neg_apply, ← map_neg, neg_sub] at hs2
   have hp1 : 0 ≤ φ₁ (v₁ - v₂) := by rw [map_sub]; linarith [h₁ v₂ hv₂]

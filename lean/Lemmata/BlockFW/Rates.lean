@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.BlockFW.Window
-public import Lemmata.FrankWolfeIntro.Cocoercive
+public import Lemmata.FrankWolfe.Proof.Calculus
 
 @[expose] public section
 
@@ -400,7 +400,7 @@ theorem exit_of_smooth {f : PiLp 2 E → ℝ} {grad : PiLp 2 E → PiLp 2 E} {L 
     refine ⟨fun w => (hg w).differentiableAt, LipschitzWith.of_dist_le_mul fun a b => ?_⟩
     rw [dist_eq_norm, dist_eq_norm, hfd, hfd, ← map_sub, LinearIsometryEquiv.norm_map]
     exact hlip a b
-  have h := Lemmata.FrankWolfeIntro.Proof.cocoercive hconv hsm hL z y
+  have h := Lemmata.FrankWolfe.cocoercive hconv hsm hL z y
   rw [hfd, hfd, ← map_sub, LinearIsometryEquiv.norm_map, InnerProductSpace.toDual_apply_apply]
     at h
   change ‖grad y - grad z‖ ^ 2 ≤ 2 * L * (f y - f z - ⟪grad z, y - z⟫_ℝ) at h

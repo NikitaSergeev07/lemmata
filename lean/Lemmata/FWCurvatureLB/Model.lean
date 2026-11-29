@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.FWCurvatureLB.UC
-public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Lemmata.FrankWolfe.Proof.Quadratic
 
 @[expose] public section
 
@@ -22,14 +22,8 @@ open Lemmata.FrankWolfe
 variable {n : ℕ}
 
 theorem hasFDerivAt_projObj (x : EuclideanSpace ℝ (Fin (n + 2))) :
-    HasFDerivAt (projObj n) ((2 : ℝ) • innerSL ℝ (x - e1 n)) x := by
-  have h := ((hasFDerivAt_id x).sub_const (e1 n)).norm_sq
-  have e : (2 • (innerSL ℝ (id x - e1 n)).comp (ContinuousLinearMap.id ℝ _) :
-      EuclideanSpace ℝ (Fin (n + 2)) →L[ℝ] ℝ) = (2 : ℝ) • innerSL ℝ (x - e1 n) := by
-    ext y
-    simp
-  rw [e] at h
-  exact h
+    HasFDerivAt (projObj n) ((2 : ℝ) • innerSL ℝ (x - e1 n)) x :=
+  hasFDerivAt_norm_sub_sq (e1 n) x
 
 theorem fderiv_projObj (x : EuclideanSpace ℝ (Fin (n + 2))) :
     fderiv ℝ (projObj n) x = (2 : ℝ) • innerSL ℝ (x - e1 n) :=

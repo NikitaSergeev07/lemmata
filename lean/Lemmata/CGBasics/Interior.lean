@@ -2,6 +2,7 @@ module
 
 public import Lemmata.CGBasics.Statement
 public import Lemmata.FrankWolfe.Proof.Rate
+public import Lemmata.FrankWolfe.Proof.Scaling
 
 @[expose] public section
 
@@ -33,32 +34,9 @@ theorem scaling_interior : ScalingInterior.{u} := by
     have e : φ (xStar - x) = -φ (x - xStar) := by rw [← map_neg, neg_sub]
     rw [← hφ, e] at h1
     linarith
-  have hb : ∀ u : E, ‖u‖ ≤ 1 → r * φ u ≤ φ xStar - φ v := by
-    intro u hu
-    have hmem : xStar - r • u ∈ C := by
-      apply hball
-      rw [Metric.mem_closedBall, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
-        Real.norm_of_nonneg hr.le]
-      nlinarith [hu, hr]
-    have := hvmin _ hmem
-    rw [map_sub, map_smul, smul_eq_mul] at this
-    linarith
-  have hM0 : 0 ≤ (φ xStar - φ v) / r := by
-    have := hb 0 (by simp)
-    simp only [map_zero, mul_zero] at this
-    exact div_nonneg (by linarith) hr.le
-  have hle : ‖φ‖ ≤ (φ xStar - φ v) / r := by
-    refine ContinuousLinearMap.opNorm_le_of_unit_norm hM0 (fun u hu => ?_)
-    have h1 := hb u hu.le
-    have h2 := hb (-u) (by rw [norm_neg]; exact hu.le)
-    rw [map_neg] at h2
-    rw [Real.norm_eq_abs, abs_le]
-    constructor
-    · rw [neg_le, le_div_iff₀ hr]; linarith
-    · rw [le_div_iff₀ hr]; linarith
   have hnorm : r * ‖φ‖ ≤ φ xStar - φ v := by
-    have := mul_le_mul_of_nonneg_left hle hr.le
-    rwa [mul_div_cancel₀ _ hr.ne'] at this
+    have := ball_scaling hr.le hball hvmin
+    rwa [map_sub] at this
   refine ⟨?_, ?_⟩
   · have e : φ (x - v) = φ (x - xStar) + (φ xStar - φ v) := by rw [map_sub, map_sub]; ring
     rw [e]

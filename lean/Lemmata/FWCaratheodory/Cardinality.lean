@@ -2,7 +2,7 @@ module
 
 public import Lemmata.FWCaratheodory.Hadamard
 public import Lemmata.CGBasics.Main
-public import Lemmata.FWOpenLoop.Interior
+public import Lemmata.FrankWolfe.Proof.Scaling
 
 @[expose] public section
 
@@ -18,7 +18,7 @@ over strongly convex sets of the basics entry with `c = dist(x⋆, C)` (Corollar
 
 namespace Lemmata.FWCaratheodory
 
-open Lemmata.FrankWolfe Lemmata.CGBasics Lemmata.FWOpenLoop
+open Lemmata.FrankWolfe Lemmata.CGBasics
 
 universe u
 
