@@ -194,7 +194,10 @@ $$
 With the threshold $T_i = (\eta_i \ell M/(2\varepsilon))^{1/(1-r)}$, a step whose Frank–Wolfe gap is
 at most $T_i$ leaves $\mathrm{pd}_{i+1} \le T_i$, and every other step contracts $\mathrm{pd}$ by
 $1 - (1 - \varepsilon/\ell)\eta_i$. So $\mathrm{pd}_t$ is at most the value at the start of its last
-stretch of contracting steps times a product that Lemma 3.5 bounds.
+stretch of contracting steps times a product that Lemma 3.5 bounds. The two kinds of steps are
+proved for arbitrary step sizes, with any $\theta \in (0, 1]$ in place of $\varepsilon/\ell$, and the
+bookkeeping of the last small step is the restart lemma of
+[the core](../frank-wolfe-core/index.md).
 
 ## Weak growth
 

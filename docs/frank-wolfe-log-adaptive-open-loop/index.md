@@ -124,7 +124,8 @@ $$
 A step whose Frank–Wolfe gap is at most $\left(M g(i) \eta_i/(2\varepsilon)\right)^{1/(1-r)}$ leaves
 a best duality gap of at most this value; every other step contracts the best duality gap by
 $1 - (1 - \varepsilon/g(i))\eta_i$. Lemma 3.1 bounds the contractions since the last small step, and
-A2 handles the maximum over its position.
+A2 handles the maximum over its position. The two kinds of steps are the step lemmas of the
+affine-invariant entry, which hold for arbitrary step sizes, with $\theta = \varepsilon/g(i)$.
 
 ```{prf:theorem} The log-adaptive case
 :label: thm-frank-wolfe-log-adaptive-open-loop-log-strong

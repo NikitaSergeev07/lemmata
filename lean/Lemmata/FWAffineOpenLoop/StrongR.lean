@@ -10,7 +10,8 @@ public import Lemmata.FWAffineOpenLoop.Strong
 With the threshold `T_i = (η_i ℓM/(2ε))^{1/(1-r)}`, a step whose Frank–Wolfe gap is at most `T_i`
 leaves a best duality gap of at most `T_i`, and every other step contracts it by
 `c_i = 1 - (1 - ε/ℓ) η_i`. Hence `pd_t` is at most the starting value of its last stretch of
-contracting steps times the product of the `c_i`, which Lemma 3.5 bounds.
+contracting steps (`restart_product` of the core) times the product of the `c_i`, which
+Lemma 3.5 bounds.
 -/
 
 namespace Lemmata.FWAffineOpenLoop
@@ -49,54 +50,14 @@ theorem strong_r_step {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x 
     ((eta ℓ i * ℓ * M / (2 * ε)) ^ (1 / (1 - r)) < fderiv ℝ f (x i) (x i - v i) →
       pdGap f x v (i + 1) ≤
         pdGap f x v i - (1 - ε / ℓ) * (eta ℓ i * fderiv ℝ f (x i) (x i - v i))) := by
-  obtain ⟨hr0, hr1⟩ := hr
-  obtain ⟨hε0, hεℓ⟩ := hε
-  have hmem := hrun.mem hC
-  have h1 := pd_step hrun i
-  obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
-  have h3 := hg (x i) (hmem i) (v i) hvC hvmin (eta ℓ i) hγ
-  rw [← hx] at h3
-  have hpg := pd_le_gap f x v i
-  have hg0 := hrun.gap_nonneg hC i
-  set g := fderiv ℝ f (x i) (x i - v i) with hgdef
-  set η := eta ℓ i with hη
-  have hηpos : 0 < η := by rw [hη, eta_nat]; positivity
-  have hη1 : η ≤ 1 := hγ.2
-  set a := η * ℓ * M / (2 * ε) with ha
-  have hapos : 0 < a := by positivity
-  set T := a ^ (1 / (1 - r)) with hT
-  have hTpos : 0 < T := Real.rpow_pos_of_pos hapos _
-  have h1r : 0 < 1 - r := by linarith
-  have hT1r : T ^ (1 - r) = a := by
-    rw [hT, ← Real.rpow_mul hapos.le, one_div_mul_cancel h1r.ne', Real.rpow_one]
   have hℓr : (0 : ℝ) < ℓ := by exact_mod_cast hℓ
-  have hMη : M * η ^ 2 / 2 = η * (ε / ℓ) * a := by rw [ha]; field_simp
-  refine ⟨fun hsmall => ?_, fun hbig => ?_⟩
-  · have hgr : g ^ r ≤ T ^ r := Real.rpow_le_rpow hg0 hsmall hr0
-    have hsplit : T ^ (1 - r) * T ^ r = T := by
-      rw [← Real.rpow_add hTpos, sub_add_cancel, Real.rpow_one]
-    have hεℓ' : ε / ℓ ≤ 1 := by rw [div_le_one hℓr]; exact hεℓ.le
-    have h5 : M * η ^ 2 / 2 * g ^ r ≤ η * T := by
-      rw [hMη]
-      calc η * (ε / ℓ) * a * g ^ r ≤ η * 1 * a * T ^ r := by
-            apply mul_le_mul _ hgr (Real.rpow_nonneg hg0 _) (by positivity)
-            apply mul_le_mul_of_nonneg_right _ hapos.le
-            exact mul_le_mul_of_nonneg_left hεℓ' hηpos.le
-        _ = η * T := by rw [mul_one, mul_assoc, ← hT1r, hsplit]
-    have h6 : (1 - η) * g ≤ (1 - η) * T := mul_le_mul_of_nonneg_left hsmall (by linarith)
-    nlinarith
-  · have hgpos : 0 < g := lt_trans hTpos hbig
-    have hga : a ≤ g ^ (1 - r) := by
-      rw [← hT1r]; exact Real.rpow_le_rpow hTpos.le hbig.le h1r.le
-    have hsplit : g ^ (1 - r) * g ^ r = g := by
-      rw [← Real.rpow_add hgpos, sub_add_cancel, Real.rpow_one]
-    have h5 : M * η ^ 2 / 2 * g ^ r ≤ η * (ε / ℓ) * g := by
-      rw [hMη]
-      calc η * (ε / ℓ) * a * g ^ r ≤ η * (ε / ℓ) * g ^ (1 - r) * g ^ r := by
-            apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hg0 _)
-            exact mul_le_mul_of_nonneg_left hga (by positivity)
-        _ = η * (ε / ℓ) * g := by rw [mul_assoc, hsplit]
-    nlinarith
+  have hηpos : 0 < eta ℓ i := by rw [eta_nat]; positivity
+  have e : M * eta ℓ i / (2 * (ε / ℓ)) = eta ℓ i * ℓ * M / (2 * ε) := by
+    have := hε.1
+    field_simp
+  have h := growth_pd_step hC hM hr (div_pos hε.1 hℓr) ((div_le_one hℓr).mpr hε.2.le) hg hrun i
+    hηpos
+  rwa [e] at h
 
 theorem eta_pos_nat (ℓ : ℕ) (hℓ : 1 ≤ ℓ) (t : ℕ) (ht : 1 ≤ t) : 0 < eta ℓ ((t : ℤ) - 1) := by
   rw [eta_pred]
@@ -148,28 +109,17 @@ theorem pd_rate_r_bound {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {
   have hstep := strong_r_step hconv.1 hM hℓ ⟨hr0, hr1⟩ ⟨hε0, hεℓ⟩ hg hrun
   have hinv : ∀ t, 1 ≤ t → ∃ R, 1 ≤ R ∧ R ≤ t ∧
       pdGap f x v t ≤ term R * ∏ i ∈ Finset.Ico R t, c i := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨1, le_rfl, le_rfl, by simp [hterm]⟩
-    | succ t ht ih =>
-      obtain ⟨R, hR1, hRt, hR⟩ := ih
-      by_cases hsmall : fderiv ℝ f (x t) (x t - v t) ≤ (eta ℓ t * ℓ * M / (2 * ε)) ^ a
-      · refine ⟨t + 1, by omega, le_rfl, ?_⟩
-        rw [Finset.Ico_self, Finset.prod_empty, mul_one]
-        simp only [hterm, show t + 1 ≠ 1 by omega, ↓reduceIte, Nat.add_sub_cancel]
-        exact (hstep t).1 hsmall
-      · refine ⟨R, hR1, by omega, ?_⟩
-        rw [Finset.prod_Ico_succ_top hRt]
-        have h := (hstep t).2 (lt_of_not_ge hsmall)
-        have hpg := pd_le_gap f x v t
-        have hcoef : 0 ≤ (1 - ε / ℓ) * eta ℓ t := mul_nonneg hcoef0 (eta_mem ℓ hℓ t).1
-        have h2 : pdGap f x v (t + 1) ≤ c t * pdGap f x v t := by
-          simp only [hc]
-          have := mul_le_mul_of_nonneg_left hpg hcoef
-          nlinarith
-        calc pdGap f x v (t + 1) ≤ c t * pdGap f x v t := h2
-          _ ≤ c t * (term R * ∏ i ∈ Finset.Ico R t, c i) := mul_le_mul_of_nonneg_left hR (hc0 t)
-          _ = term R * ((∏ i ∈ Finset.Ico R t, c i) * c t) := by ring
+    refine restart_product (a := fun t => pdGap f x v t)
+      (B := fun i => (eta ℓ (i : ℤ) * ℓ * M / (2 * ε)) ^ a) hc0 (fun t _ => ?_)
+    by_cases hsmall : fderiv ℝ f (x t) (x t - v t) ≤ (eta ℓ t * ℓ * M / (2 * ε)) ^ a
+    · exact Or.inl ((hstep t).1 hsmall)
+    · right
+      have h := (hstep t).2 (lt_of_not_ge hsmall)
+      have hpg := pd_le_gap f x v t
+      have hcoef : 0 ≤ (1 - ε / ℓ) * eta ℓ t := mul_nonneg hcoef0 (eta_mem ℓ hℓ t).1
+      simp only [hc]
+      have := mul_le_mul_of_nonneg_left hpg hcoef
+      nlinarith
   intro t ht
   obtain ⟨R, hR1, hRt, hR⟩ := hinv t ht
   set q := eta ℓ ((t : ℤ) - 1) with hq

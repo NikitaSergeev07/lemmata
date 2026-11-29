@@ -162,6 +162,20 @@ $h_{t+1} \le (1 - \eta_t) h_t + \eta_t^2 K/2$ is the case $a = \ell$ and $B = \e
 $\ell = 2$ and $M = 2K$ this is the bound $2K/(t+2)$ of the theorem. The induction step is the
 inequality $B(s + 1) \le M((a - 1)s + a)$ for $s = t + \ell$.
 
+```{prf:lemma} Restarts and contractions
+:label: lem-frank-wolfe-core-restart-product
+:nonumber:
+
+Let $a_t$, $B_t$ and $c_t \ge 0$ be real numbers and $S$ an index. Suppose that for every
+$t \ge S$ either $a_{t+1} \le B_t$ or $a_{t+1} \le c_t a_t$. Then for every $t \ge S$, either
+$a_t \le a_S \prod_{i=S}^{t-1} c_i$, or there is $R$ with $S \lt R \le t$ and
+$a_t \le B_{R-1} \prod_{i=R}^{t-1} c_i$.
+```
+
+Rates of open-loop step sizes under growth conditions use this with the primal gap or the best
+duality gap as $a_t$: a step below a threshold restarts the bound at $B_t$, and every other step
+contracts. The bound is the value after the last restart times the contractions since.
+
 ## Runs, error bounds and strong convexity
 
 Many analyses follow a single run of the algorithm, whatever the oracle answers, and assume

@@ -68,7 +68,7 @@ theorem relaxed_gaps_bound {C : Set E} {f : E → ℝ} {M m r : ℝ} {ℓ S : �
   have hsmall : ∀ i, S ≤ i → f (x i) - f xStar ≤ (eta ℓ i * M / m) ^ a →
       f (x (i + 1)) - f xStar ≤ eta ℓ i ^ min a 2 * ((M / m) ^ a + M / 2) := by
     intro i hi hle
-    have h1 := weak_small_step (xStar := xStar) hconv hg0 hrun i
+    have h1 := growth_small_step (xStar := xStar) hconv hg0 hrun i
     have hη0 := (eta_mem ℓ hℓ1 i).1
     have hη1 := (eta_mem ℓ hℓ1 i).2
     have e1 : (eta ℓ i * M / m) ^ a = eta ℓ i ^ a * (M / m) ^ a := by
@@ -132,23 +132,12 @@ theorem relaxed_gaps_bound {C : Set E} {f : E → ℝ} {M m r : ℝ} {ℓ S : �
     eta ℓ ((R - 1 : ℕ) : ℤ) ^ min a 2 * ((M / m) ^ a + M / 2) with hterm
   have hinv : ∀ t, S ≤ t → ∃ R, S ≤ R ∧ R ≤ t ∧
       f (x t) - f xStar ≤ term R * ∏ i ∈ Finset.Ico R t, (1 - eta ℓ i) := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact ⟨S, le_rfl, le_rfl, by simp [hterm]⟩
-    | succ t ht ih =>
-      obtain ⟨R, hSR, hRt, hR⟩ := ih
-      by_cases hle : f (x t) - f xStar ≤ (eta ℓ t * M / m) ^ a
-      · refine ⟨t + 1, by omega, le_rfl, ?_⟩
-        rw [Finset.Ico_self, Finset.prod_empty, mul_one]
-        simp only [hterm, show t + 1 ≠ S by omega, ↓reduceIte, Nat.add_sub_cancel]
-        exact hsmall t ht hle
-      · refine ⟨R, hSR, by omega, ?_⟩
-        rw [Finset.prod_Ico_succ_top hRt]
-        calc f (x (t + 1)) - f xStar ≤ (1 - eta ℓ t) * (f (x t) - f xStar) :=
-              hbig t ht (lt_of_not_ge hle)
-          _ ≤ (1 - eta ℓ t) * (term R * ∏ i ∈ Finset.Ico R t, (1 - eta ℓ i)) :=
-              mul_le_mul_of_nonneg_left hR (hc0 t)
-          _ = term R * ((∏ i ∈ Finset.Ico R t, (1 - eta ℓ i)) * (1 - eta ℓ t)) := by ring
+    refine restart_product (a := fun t => f (x t) - f xStar)
+      (B := fun i => eta ℓ (i : ℤ) ^ min a 2 * ((M / m) ^ a + M / 2)) (c := fun i => 1 - eta ℓ i)
+      hc0 (fun t ht => ?_)
+    by_cases hle : f (x t) - f xStar ≤ (eta ℓ t * M / m) ^ a
+    · exact Or.inl (hsmall t ht hle)
+    · exact Or.inr (hbig t ht (lt_of_not_ge hle))
   intro t ht
   obtain ⟨R, hSR, hRt, hR⟩ := hinv t ht
   have hR1 : 1 ≤ R := le_trans hS1 hSR

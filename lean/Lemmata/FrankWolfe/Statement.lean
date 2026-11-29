@@ -7,6 +7,7 @@ public import Lemmata.FrankWolfe.Runs
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Analysis.Convex.Strong
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 @[expose] public section
@@ -286,6 +287,16 @@ def InteriorErrorBoundScaling : Prop :=
     (∀ y ∈ minimizers C f, ∀ z ∈ affineSpan ℝ C, ‖z - y‖ ≤ β → z ∈ C) →
     ∀ xStar ∈ minimizers C f, ∀ x ∈ C, ∀ p : E, (∀ y ∈ C, fderiv ℝ f x p ≤ fderiv ℝ f x y) →
       β / μ * (f x - f xStar) ^ (1 - θ) ≤ fderiv ℝ f x (x - p)
+
+/-- **Restarts and contractions.** Let `c ≥ 0`, and suppose that from every `t ≥ S` the next
+value satisfies `a (t + 1) ≤ B t` or `a (t + 1) ≤ c t * a t`. Then for every `t ≥ S`, either
+`a t ≤ a S * ∏_{i ∈ [S, t)} c i`, or there is `R` with `S < R ≤ t` and
+`a t ≤ B (R - 1) * ∏_{i ∈ [R, t)} c i`. -/
+def RestartProduct : Prop :=
+  ∀ (a B c : ℕ → ℝ) (S : ℕ), (∀ i, 0 ≤ c i) →
+    (∀ t, S ≤ t → a (t + 1) ≤ B t ∨ a (t + 1) ≤ c t * a t) →
+    ∀ t, S ≤ t → a t ≤ a S * ∏ i ∈ Finset.Ico S t, c i ∨
+      ∃ R, S < R ∧ R ≤ t ∧ a t ≤ B (R - 1) * ∏ i ∈ Finset.Ico R t, c i
 
 /-- **Dual-bound accounting, sublinear rate.** Let `h ≥ 0` be the primal gap, `φ` a dual bound
 with `h 0 ≤ 2 φ 0`, `c` a counter with `c t ≥ c 0` and `Q > 0` with `2 h 0 ≤ Q`. Suppose every

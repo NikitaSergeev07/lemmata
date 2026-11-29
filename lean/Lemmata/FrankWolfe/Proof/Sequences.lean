@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.BigOperators.Intervals
 
 @[expose] public section
 
@@ -62,6 +63,32 @@ theorem drop_step_geometric {h : ℕ → ℝ} {c : ℕ → ℕ} {q : ℝ} (hq : 
   obtain ⟨k, b, hkb, hcard, hh⟩ := drop_step_count hq hstep t
   have hk : (t + 1) / 2 ≤ k := by have := hc t; omega
   exact hh.trans (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hq hq1 hk) h0)
+
+/-! ### Restarts -/
+
+/-- **Restart-product bound.** Let `c ≥ 0`. Suppose that from every `t ≥ S` the next value
+satisfies `a (t + 1) ≤ B t` (a restart) or `a (t + 1) ≤ c t * a t` (a contraction). Then every
+`t ≥ S` has an index `R` with `S ≤ R ≤ t` and `a t ≤ T R * ∏ i ∈ [R, t), c i`, where `T S = a S`
+and `T R = B (R - 1)` for `R > S`: the value after the last restart, contracted since. -/
+theorem restart_product {a B c : ℕ → ℝ} {S : ℕ} (hc : ∀ i, 0 ≤ c i)
+    (hstep : ∀ t, S ≤ t → a (t + 1) ≤ B t ∨ a (t + 1) ≤ c t * a t) :
+    ∀ t, S ≤ t → ∃ R, S ≤ R ∧ R ≤ t ∧
+      a t ≤ (if R = S then a S else B (R - 1)) * ∏ i ∈ Finset.Ico R t, c i := by
+  intro t ht
+  induction t, ht using Nat.le_induction with
+  | base => exact ⟨S, le_rfl, le_rfl, by simp⟩
+  | succ t ht ih =>
+    obtain ⟨R, hSR, hRt, hR⟩ := ih
+    rcases hstep t ht with hsmall | hbig
+    · refine ⟨t + 1, by omega, le_rfl, ?_⟩
+      rw [Finset.Ico_self, Finset.prod_empty, mul_one, ite_eq_right (by omega), Nat.add_sub_cancel]
+      exact hsmall
+    · refine ⟨R, hSR, by omega, ?_⟩
+      rw [Finset.prod_Ico_succ_top hRt]
+      calc a (t + 1) ≤ c t * a t := hbig
+        _ ≤ c t * ((if R = S then a S else B (R - 1)) * ∏ i ∈ Finset.Ico R t, c i) :=
+            mul_le_mul_of_nonneg_left hR (hc t)
+        _ = (if R = S then a S else B (R - 1)) * ((∏ i ∈ Finset.Ico R t, c i) * c t) := by ring
 
 /-! ### Geometric contraction -/
 
