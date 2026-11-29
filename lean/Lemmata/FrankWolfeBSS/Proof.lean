@@ -2,6 +2,7 @@ module
 
 public import Lemmata.FrankWolfeBSS.Statement
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Sequences
 
 @[expose] public section
 
@@ -90,17 +91,6 @@ theorem pdBound_le_smooth {f : E → ℝ} {L : NNReal} (hsm : IsSmooth f L) (G :
   simp only [pdBound, pdSmoothBound]
   linear_combination hd
 
-theorem rate_step (K : ℝ) (hK : 0 ≤ K) (t : ℝ) (ht : 0 ≤ t) :
-    (1 - 2 / (t + 3)) * (2 * K / (t + 2)) + (2 / (t + 3)) ^ 2 * K / 2 ≤ 2 * K / (t + 3) := by
-  have h2 : 0 < t + 2 := by linarith
-  have h3 : 0 < t + 3 := by linarith
-  have e : 2 * K / (t + 3) - ((1 - 2 / (t + 3)) * (2 * K / (t + 2)) + (2 / (t + 3)) ^ 2 * K / 2) =
-      2 * K / ((t + 2) * (t + 3) ^ 2) := by
-    field_simp
-    ring
-  have : 0 ≤ 2 * K / ((t + 2) * (t + 3) ^ 2) := by positivity
-  linarith
-
 /-- The rate from the gap inequality: any sequence `G` with `G₀ ≤ L/2 D²` and
 `G_{t+1} ≤ pdBound (G_t) (γ_{t+1})`, whose steps follow one of the three rules, satisfies
 `G_t ≤ 2 L D²/(t + 2)`. -/
@@ -119,39 +109,33 @@ theorem rate_of_gap_bound {f : E → ℝ} {L : NNReal} (hsm : IsSmooth f L) {x v
     ∀ t : ℕ, G t ≤ 2 * L * D ^ 2 / ((t : ℝ) + 2) := by
   have hL0 : (0 : ℝ) ≤ L := L.2
   have hK : 0 ≤ (L : ℝ) * D ^ 2 := mul_nonneg hL0 (sq_nonneg D)
+  -- the open-loop recursion with `a = 2`, `ℓ = 3` gives `G_t ≤ 2 L D²/(t + 3)`
+  have hsharp : ∀ t : ℕ, 0 ≤ t → G t ≤ 2 * (L * D ^ 2) / ((t : ℝ) + 3) := by
+    refine rate_of_openLoop_recursion (a := 2) (ℓ := 3) (B := 2 * (L * D ^ 2))
+      (M := 2 * (L * D ^ 2)) (S := 0) (by norm_num) (by norm_num) (by positivity) (by linarith)
+      ?_ (fun t _ => ?_)
+    · norm_num
+      linarith
+    · set s0 : ℝ := 2 / ((t : ℝ) + 3) with hs0
+      have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
+      have hs0I : s0 ∈ Set.Icc (0 : ℝ) 1 :=
+        ⟨by positivity, by rw [hs0, div_le_one (by positivity)]; linarith⟩
+      have hkey : G (t + 1) ≤ pdSmoothBound L (G t) (x (t + 1)) (v (t + 1)) s0 := by
+        refine (hrec t).trans ?_
+        rcases hrule t with h1 | h2 | h3
+        · rw [h1]; exact pdBound_le_smooth hsm _ _ _ _
+        · exact (pdBound_le_smooth hsm _ _ _ _).trans (h2 s0 hs0I)
+        · exact (h3 s0 hs0I).trans (pdBound_le_smooth hsm _ _ _ _)
+      simp only [pdSmoothBound] at hkey
+      have hB : s0 ^ 2 * (L / 2) * ‖v (t + 1) - x (t + 1)‖ ^ 2 ≤ s0 ^ 2 * (L / 2) * D ^ 2 :=
+        mul_le_mul_of_nonneg_left (hdist (t + 1)) (by positivity)
+      have e : s0 ^ 2 * (L / 2) * D ^ 2 = 2 * (L * D ^ 2) / ((t : ℝ) + 3) ^ 2 := by
+        rw [hs0]; field_simp
+      linarith
   intro t
-  induction t with
-  | zero =>
-    rw [Nat.cast_zero, zero_add]
-    have e : (2 : ℝ) * L * D ^ 2 / 2 = L * D ^ 2 := by ring
-    rw [e]
-    linarith
-  | succ t ih =>
-    set s0 : ℝ := 2 / ((t : ℝ) + 3) with hs0
-    have ht0 : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    have hs0I : s0 ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨by positivity, by rw [hs0, div_le_one (by positivity)]; linarith⟩
-    have hkey : G (t + 1) ≤ pdSmoothBound L (G t) (x (t + 1)) (v (t + 1)) s0 := by
-      refine (hrec t).trans ?_
-      rcases hrule t with h1 | h2 | h3
-      · rw [h1]; exact pdBound_le_smooth hsm _ _ _ _
-      · exact (pdBound_le_smooth hsm _ _ _ _).trans (h2 s0 hs0I)
-      · exact (h3 s0 hs0I).trans (pdBound_le_smooth hsm _ _ _ _)
-    simp only [pdSmoothBound] at hkey
-    have hA : (1 - s0) * G t ≤ (1 - s0) * (2 * L * D ^ 2 / ((t : ℝ) + 2)) :=
-      mul_le_mul_of_nonneg_left ih (sub_nonneg.mpr hs0I.2)
-    have hB : s0 ^ 2 * (L / 2) * ‖v (t + 1) - x (t + 1)‖ ^ 2 ≤ s0 ^ 2 * (L / 2) * D ^ 2 :=
-      mul_le_mul_of_nonneg_left (hdist (t + 1)) (by positivity)
-    have hstep := rate_step (L * D ^ 2) hK t ht0
-    have ecast : ((t + 1 : ℕ) : ℝ) + 2 = (t : ℝ) + 3 := by push_cast; ring
-    rw [ecast]
-    have e1 : s0 ^ 2 * (L / 2) * D ^ 2 = (2 / ((t : ℝ) + 3)) ^ 2 * (L * D ^ 2) / 2 := by
-      rw [hs0]; ring
-    have e2 : (1 - s0) * (2 * L * D ^ 2 / ((t : ℝ) + 2)) =
-        (1 - 2 / ((t : ℝ) + 3)) * (2 * (L * D ^ 2) / ((t : ℝ) + 2)) := by
-      rw [hs0]; ring
-    have e3 : 2 * (L * D ^ 2) / ((t : ℝ) + 3) = 2 * L * D ^ 2 / ((t : ℝ) + 3) := by ring
-    linarith
+  refine (hsharp t (Nat.zero_le t)).trans ?_
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [mul_nonneg hK (Nat.cast_nonneg (α := ℝ) t)]
 
 theorem primal_dual_rate : PrimalDualRate.{u} := by
   intro E _ _ C f L x v γ hC hCc hconv hsm h hγ0 hrule
@@ -159,7 +143,7 @@ theorem primal_dual_rate : PrimalDualRate.{u} := by
   have hxC := h.mem hCc
   have hdist : ∀ t, ‖v t - x t‖ ^ 2 ≤ Metric.diam C ^ 2 := fun t =>
     pow_le_pow_left₀ (norm_nonneg _)
-      (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd (h.2 t).1 (hxC t)) 2
+      (by exact norm_sub_le_diam hbdd (h.2 t).1 (hxC t)) 2
   refine rate_of_gap_bound (G := pdGap f (fderiv ℝ f) x v γ) hsm hdist ?_
     (fun t => (gap_recursion C f x v γ h t).le) hrule
   have hx1 : x 1 = v 0 := by rw [(h.2 0).2.2.2, hγ0, one_smul, add_sub_cancel]
@@ -264,7 +248,7 @@ theorem hb_rate : HeavyBallRate.{u} := by
   have hxC := steps_mem hCc h.1 (fun t => ⟨(h.2 t).1, (h.2 t).2.2.1, (h.2 t).2.2.2⟩)
   have hdist : ∀ t, ‖v t - x t‖ ^ 2 ≤ Metric.diam C ^ 2 := fun t =>
     pow_le_pow_left₀ (norm_nonneg _)
-      (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd (h.2 t).1 (hxC t)) 2
+      (by exact norm_sub_le_diam hbdd (h.2 t).1 (hxC t)) 2
   refine rate_of_gap_bound (G := hbGap f (fderiv ℝ f) x v γ) hsm hdist ?_
     (hb_gap_recursion C f x v γ h) hrule
   have hx1 : x 1 = v 0 := by rw [(h.2 0).2.2.2, hγ0, one_smul, add_sub_cancel]

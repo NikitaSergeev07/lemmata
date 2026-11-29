@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.CGBasics.Statement
+public import Lemmata.FrankWolfe.Proof.Sequences
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -21,15 +22,11 @@ namespace Proof
 
 theorem contraction_linear : ContractionLinear := by
   intro h c₀ c₁ hnn hc1 hc1' h1 hrec t ht
-  induction t, ht using Nat.le_induction with
-  | base => simpa using h1
-  | succ t ht ih =>
-    have := hrec t ht
-    have hc : 0 ≤ 1 - c₁ := by linarith
-    calc h (t + 1) ≤ (1 - c₁) * h t := by linarith
-      _ ≤ (1 - c₁) * (c₀ * (1 - c₁) ^ (t - 1)) := mul_le_mul_of_nonneg_left ih hc
-      _ = c₀ * (1 - c₁) ^ (t + 1 - 1) := by
-        rw [show t + 1 - 1 = (t - 1) + 1 by omega, pow_succ]; ring
+  have hc : 0 ≤ 1 - c₁ := by linarith
+  have := Lemmata.FrankWolfe.geometric_of_contraction (h := h) (S := 1) hc
+    (fun t ht => by have := hrec t ht; linarith) t ht
+  rw [mul_comm]
+  exact this.trans (mul_le_mul_of_nonneg_left h1 (pow_nonneg hc _))
 
 theorem contraction_power : ContractionPower := by
   intro h c₀ c₂ α hpos hc₀ hc₂ hα h1 hrec t ht

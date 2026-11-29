@@ -76,7 +76,7 @@ theorem scaling_cvx_bound {V F : Finset E} {f : E → ℝ} {L α β κ : ℝ} {x
   have hθ : (1 / 2 : ℝ) ∈ Set.Ioc (0 : ℝ) (1 / 2) := ⟨by norm_num, le_rfl⟩
   have hμ : 0 < Real.sqrt (2 / α) := Real.sqrt_pos.mpr (by positivity)
   have hS' := hS.trans (thresholds_eq (L := L) (δ := δ) hα hβ hκ)
-  have hxC : x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun t
+  have hxC : x t ∈ C := hrun.mem hconv.1 t
   set h := f (x t) - f xStar with hh
   have hh0 : 0 ≤ h := sub_nonneg.mpr (hxs.2 _ hxC)
   set r4 := (eta 4 t / eta 4 S) ^ 4 with hr4
@@ -88,7 +88,7 @@ theorem scaling_cvx_bound {V F : Finset E} {f : E → ℝ} {L α β κ : ℝ} {x
     rintro _ ⟨z, hz, rfl⟩
     have h1 := hlip z hz xStar hxs.1
     have h2 : ‖z - xStar‖ ≤ δ := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hCc.isBounded hz hxs.1
+      exact norm_sub_le_diam hCc.isBounded hz hxs.1
     have h3 : ‖fderiv ℝ f z‖ ≤ ‖fderiv ℝ f xStar‖ + ‖fderiv ℝ f z - fderiv ℝ f xStar‖ := by
       have := norm_add_le (fderiv ℝ f xStar) (fderiv ℝ f z - fderiv ℝ f xStar)
       rwa [add_sub_cancel] at this
@@ -246,7 +246,7 @@ theorem polytope_face_bound {V F : Finset E} {f : E → ℝ} {L α β κ : ℝ} 
   have hCc : IsCompact C := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hxs : xStar ∈ minimizers C f := by rw [huniq]; rfl
   have hconv : ConvexOn ℝ C f := strongConvexOn_zero.mp (hsc.mono hα.le)
-  have hmem : ∀ τ, x τ ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem : ∀ τ, x τ ∈ C := hrun.mem hconv.1
   have hh0 : ∀ τ, 0 ≤ f (x τ) - f xStar := fun τ => sub_nonneg.mpr (hxs.2 _ (hmem τ))
   have hM0 : 0 ≤ M := by
     rw [hM]
@@ -294,7 +294,7 @@ theorem polytope_face_bound {V F : Finset E} {f : E → ℝ} {L α β κ : ℝ} 
       obtain ⟨hvC, hvmin, -, -⟩ := hrun.2 t
       have hvd : ‖v t - x t‖ ^ 2 ≤ δ ^ 2 := by
         apply pow_le_pow_left₀ (norm_nonneg _)
-        rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hCc.isBounded hvC (hmem t)
+        exact norm_sub_le_diam hCc.isBounded hvC (hmem t)
       set g := fderiv ℝ f (x t) (x t - v t) with hg
       set h := f (x t) - f xStar with hh
       have hprog : f (x (t + 1)) - f xStar ≤ h - η * g + η ^ 2 * cE := by

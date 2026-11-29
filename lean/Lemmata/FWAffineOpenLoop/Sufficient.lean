@@ -39,24 +39,13 @@ theorem fw_gap_nonneg {C : Set E} {f : E → ℝ} {x v : E} (hx : x ∈ C)
     (hvmin : ∀ y ∈ C, fderiv ℝ f x v ≤ fderiv ℝ f x y) : 0 ≤ fderiv ℝ f x (x - v) := by
   have := hvmin x hx; rw [map_sub]; linarith
 
-/-- The primal gap is at most the Frank–Wolfe gap. -/
-theorem subopt_le_fw_gap {C : Set E} {f : E → ℝ} (hconv : ConvexOn ℝ C f)
-    (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y) {x v xStar : E} (hx : x ∈ C)
-    (hvmin : ∀ y ∈ C, fderiv ℝ f x v ≤ fderiv ℝ f x y) (hxs : xStar ∈ minimizers C f) :
-    f x - f xStar ≤ fderiv ℝ f x (x - v) := by
-  have h1 := Lemmata.FrankWolfe.convexOn_add_fderiv_le hconv hx (hdiff x hx) hxs.1
-  have h2 := hvmin xStar hxs.1
-  rw [map_sub]
-  rw [map_sub] at h1
-  linarith
-
 namespace Proof
 
 theorem smooth_strong_growth : SmoothStrongGrowth.{u} := by
   intro E _ _ C f L hC hb hL hs x hx v hv _ η hη
   have h1 := bregman_le_smooth hC hs hx hv hη
   have h2 : ‖v - x‖ ≤ Metric.diam C := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hb hv hx
+    exact norm_sub_le_diam hb hv hx
   have h3 : ‖v - x‖ ^ 2 ≤ Metric.diam C ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h2 2
   rw [Real.rpow_zero, mul_one]
   calc bregman f (x + η • (v - x)) x ≤ L / 2 * η ^ 2 * ‖v - x‖ ^ 2 := h1
@@ -100,7 +89,8 @@ theorem uniform_weak_growth : UniformWeakGrowth.{u} := by
   have hg0 : 0 ≤ g := fw_gap_nonneg hx hvmin
   set h := f x - f xStar with hh
   have hh0 : 0 ≤ h := sub_nonneg.mpr (hxs.2 x hx)
-  have hhg : h ≤ g := subopt_le_fw_gap hconv hdiff hx hvmin hxs
+  have hhg : h ≤ g :=
+    primal_le_fw_gap hconv hx hxs.1 (hdiff x hx) (hvmin xStar hxs.1)
   have hp0 : 0 < p := by linarith
   have hr1 : 0 < 1 - 2 * θ / p := by
     rw [sub_pos, div_lt_one hp0]; linarith [hθ.2]

@@ -97,6 +97,35 @@ theorem convexOn_add_fderiv_le {C : Set E} {f : E → ℝ} (hconv : ConvexOn ℝ
   have := strongConvexOn_add_fderiv_le (strongConvexOn_zero.mpr hconv) hx hf hy
   simpa using this
 
+/-- **The primal gap is at most the Frank–Wolfe gap**, pointwise: for `f` convex on `K`,
+`x, y ∈ K` and an atom `v` with `f'(x) v ≤ f'(x) y`, `f x - f y ≤ f'(x)(x - v)`. -/
+theorem primal_le_fw_gap {K : Set E} {f : E → ℝ} (hconv : ConvexOn ℝ K f) {x y : E} (hx : x ∈ K)
+    (hy : y ∈ K) (hf : DifferentiableAt ℝ f x) {v : E}
+    (hv : fderiv ℝ f x v ≤ fderiv ℝ f x y) : f x - f y ≤ fderiv ℝ f x (x - v) := by
+  have h1 := convexOn_add_fderiv_le hconv hx hf hy
+  rw [map_sub] at h1 ⊢
+  linarith
+
+/-- The Frank–Wolfe gap along a run on a convex set is nonnegative. -/
+theorem IsFWRun.gap_nonneg {C : Set E} {f' : E → StrongDual ℝ E} {x v : ℕ → E} {γ : ℕ → ℝ}
+    (h : IsFWRun C f' x v γ) (hC : Convex ℝ C) (t : ℕ) : 0 ≤ f' (x t) (x t - v t) := by
+  have := (h.2 t).2.1 (x t) (h.mem hC t)
+  rw [map_sub]
+  linarith
+
+/-- Along a run, the primal gap to any point of `C` is at most the Frank–Wolfe gap. -/
+theorem IsFWRun.primal_le_gap {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ}
+    (h : IsFWRun C (fderiv ℝ f) x v γ) (hconv : ConvexOn ℝ C f)
+    (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y) {y : E} (hy : y ∈ C) (t : ℕ) :
+    f (x t) - f y ≤ fderiv ℝ f (x t) (x t - v t) :=
+  primal_le_fw_gap hconv (h.mem hconv.1 t) hy (hdiff _ (h.mem hconv.1 t)) ((h.2 t).2.1 y hy)
+
+/-- Along a run on a bounded convex set, the steps are at most the diameter long. -/
+theorem IsFWRun.norm_le_diam {C : Set E} {f' : E → StrongDual ℝ E} {x v : ℕ → E} {γ : ℕ → ℝ}
+    (h : IsFWRun C f' x v γ) (hC : Convex ℝ C) (hb : Bornology.IsBounded C) (t : ℕ) :
+    ‖v t - x t‖ ≤ Metric.diam C :=
+  norm_sub_le_diam hb (h.2 t).1 (h.mem hC t)
+
 /-- Quadratic growth around the minimizers of a strongly convex function. -/
 theorem strongConvexOn_growth {C : Set E} {f : E → ℝ} {μ : ℝ} (hsc : StrongConvexOn C μ f)
     {xStar : E} (hxs : xStar ∈ minimizers C f) {x : E} (hx : x ∈ C) :
@@ -216,5 +245,20 @@ theorem strongConvex_heb : StrongConvexHEB.{u} := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_eq_rpow (f x - f xStar)]
 
 end Proof
+
+/-- **One step of a run.** For a run on a compact convex set `C` with `f` convex and `L`-smooth
+over `C`: the progress bound, primal gap ≤ Frank–Wolfe gap, and `‖v_t - x_t‖ ≤ diam C`. -/
+theorem basic_step {C : Set E} {f : E → ℝ} {L : ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} {xStar : E}
+    (hC : IsCompact C) (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
+    (hsm : IsSmoothOn C f L) (hrun : IsFWRun C (fderiv ℝ f) x v γ)
+    (hxs : xStar ∈ minimizers C f) (t : ℕ) :
+    f (x (t + 1)) - f xStar ≤ (f (x t) - f xStar) - γ t * fderiv ℝ f (x t) (x t - v t) +
+        γ t ^ 2 * L / 2 * ‖v t - x t‖ ^ 2 ∧
+      f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) ∧
+      ‖v t - x t‖ ≤ Metric.diam C ∧ x t ∈ C ∧ v t ∈ C := by
+  refine ⟨?_, hrun.primal_le_gap hconv hdiff hxs.1 t, hrun.norm_le_diam hconv.1 hC.isBounded t,
+    hrun.mem hconv.1 t, (hrun.2 t).1⟩
+  have := Proof.run_progress C f L x v γ hconv.1 hsm hrun t
+  linarith
 
 end Lemmata.FrankWolfe

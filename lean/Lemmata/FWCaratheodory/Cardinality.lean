@@ -229,16 +229,10 @@ theorem interior_cardinality : InteriorCardinality := by
     nlinarith
   have hrate : ∀ s, 1 ≤ s → f (x s) ≤ (1 - 1 / K) ^ (s - 1) * (L * D ^ 2 / 2) := by
     intro s hs
-    induction s, hs using Nat.le_induction with
-    | base => simpa using hf1
-    | succ s hs ih =>
-      have hq : 0 ≤ 1 - 1 / K := by
-        rw [sub_nonneg, div_le_one (by linarith)]; linarith
-      calc f (x (s + 1)) ≤ (1 - 1 / K) * f (x s) := hstep s
-        _ ≤ (1 - 1 / K) * ((1 - 1 / K) ^ (s - 1) * (L * D ^ 2 / 2)) :=
-            mul_le_mul_of_nonneg_left ih hq
-        _ = (1 - 1 / K) ^ (s + 1 - 1) * (L * D ^ 2 / 2) := by
-            rw [show s + 1 - 1 = s - 1 + 1 by omega, pow_succ]; ring
+    have hq : 0 ≤ 1 - 1 / K := by
+      rw [sub_nonneg, div_le_one (by linarith)]; linarith
+    exact (geometric_of_contraction (h := fun s => f (x s)) (S := 1) hq (fun s _ => hstep s) s
+      hs).trans (mul_le_mul_of_nonneg_left hf1 (pow_nonneg hq _))
   have h2 := linear_threshold (by linarith) (by positivity) hε ht1 (hrate t ht1) htε
   exact ⟨norm_le_of_obj hε h2, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
 

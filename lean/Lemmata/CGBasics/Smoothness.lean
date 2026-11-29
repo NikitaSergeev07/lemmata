@@ -131,7 +131,7 @@ theorem gap_by_primal_gap : GapByPrimalGap.{u} := by
   have hK0 : 0 ≤ K := by positivity
   have hd2 : ‖v - x‖ ^ 2 ≤ D ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _)
-      (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd hv hx) 2
+      (by exact norm_sub_le_diam hbdd hv hx) 2
   have key : ∀ γ ∈ Set.Icc (0 : ℝ) 1,
       γ * fderiv ℝ f x (x - v) ≤ f x - f xStar + γ ^ 2 * K / 2 := by
     intro γ hγ

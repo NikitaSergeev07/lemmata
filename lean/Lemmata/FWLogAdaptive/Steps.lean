@@ -32,12 +32,12 @@ theorem strong_step {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε : ℝ}
       pdGap f x v (i + 1) ≤
         pdGap f x v i - (1 - ε / g i) * (etaG g i * fderiv ℝ f (x i) (x i - v i))) := by
   obtain ⟨hr0, hr1⟩ := hr
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hC hrun
+  have hmem := hrun.mem hC
   have h1 := pd_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hgr (x i) (hmem i) (v i) hvC hvmin (etaG g i) hγ
   rw [← hx] at h3
-  have hg0 := gap_nonneg hC hrun i
+  have hg0 := hrun.gap_nonneg hC i
   have hgi := hg2 i
   set G := fderiv ℝ f (x i) (x i - v i) with hGdef
   set η := etaG g i with hη
@@ -85,12 +85,12 @@ theorem weak_small_step {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M : ℝ} 
     (hconv : ConvexOn ℝ C f) (hgr0 : IsStrongGrowth C f M 0)
     (hrun : IsFWRun C (fderiv ℝ f) x v (etaG g)) (i : ℕ) :
     f (x (i + 1)) - f xStar ≤ (f (x i) - f xStar) + etaG g i ^ 2 * M / 2 := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1 := f_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hgr0 (x i) (hmem i) (v i) hvC hvmin (etaG g i) hγ
   rw [Real.rpow_zero, mul_one, ← hx] at h3
-  have hg := gap_nonneg hconv.1 hrun i
+  have hg := hrun.gap_nonneg hconv.1 i
   have : 0 ≤ etaG g i * fderiv ℝ f (x i) (x i - v i) := mul_nonneg hγ.1 hg
   linarith
 
@@ -103,13 +103,13 @@ theorem weak_big_step {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε : �
     (hbig : (M * g i * etaG g i / (2 * ε)) ^ (1 / (1 - r)) < f (x i) - f xStar) :
     f (x (i + 1)) - f xStar ≤ (1 - (1 - ε / g i) * etaG g i) * (f (x i) - f xStar) := by
   obtain ⟨hr0, hr1⟩ := hr
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1 := f_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hw (x i) (hmem i) (v i) hvC hvmin xStar hxs (etaG g i) hγ
   rw [← hx] at h3
-  have hsg := subopt_le_gap hconv hdiff hxs hrun i
-  have hg0 := gap_nonneg hconv.1 hrun i
+  have hsg := hrun.primal_le_gap hconv hdiff hxs.1 i
+  have hg0 := hrun.gap_nonneg hconv.1 i
   have hgi := hg2 i
   set G := fderiv ℝ f (x i) (x i - v i) with hGdef
   set h := f (x i) - f xStar with hh

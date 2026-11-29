@@ -36,7 +36,7 @@ theorem step_facts {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {C : S
     have := hlmo x hx
     rw [hgdef, map_sub]; linarith
   have hd : ‖v - x‖ ≤ Metric.diam C := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd hv hx
+    exact norm_sub_le_diam hbdd hv hx
   have hd2 : (L : ℝ) * ‖v - x‖ ^ 2 ≤ K :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hd 2) (NNReal.coe_nonneg L)
   refine ⟨hg, ?_, ?_⟩

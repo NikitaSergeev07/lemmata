@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.FrankWolfe.Proof.Calculus
+public import Lemmata.FrankWolfe.Proof.Sequences
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
@@ -59,7 +60,7 @@ theorem step_bound {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} {L
   have hgap : f x - f xStar ≤ fderiv ℝ f x (x - v) := by
     rw [map_sub] at hfo ⊢; linarith
   have hd : ‖v - x‖ ≤ Metric.diam C := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hcpt.isBounded (hlmo _).1 hx
+    exact norm_sub_le_diam hcpt.isBounded (hlmo _).1 hx
   have hd2 : ‖v - x‖ ^ 2 ≤ Metric.diam C ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hd 2
   have hL : (0 : ℝ) ≤ γ ^ 2 * L / 2 := by positivity
   have : fwStep lmo (fderiv ℝ f) x γ = x + γ • (v - x) := rfl
@@ -115,30 +116,21 @@ theorem shortStep_le {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} 
     linarith
 
 /-- The `1/t` recursion: if `h (t+1) ≤ (1 - 2/(t+2)) h t + (2/(t+2))² K/2` for all `t` and
-`K ≥ 0`, then `h t ≤ 2K/(t+2)` for every `t ≥ 1`. -/
+`K ≥ 0`, then `h t ≤ 2K/(t+2)` for every `t ≥ 1`. This is the open-loop recursion of
+`Sequences.lean` for `ℓ = 2`. -/
 theorem rate_of_recursion {h : ℕ → ℝ} {K : ℝ} (hK : 0 ≤ K)
     (hrec : ∀ t : ℕ, h (t + 1) ≤ (1 - 2 / ((t : ℝ) + 2)) * h t + (2 / ((t : ℝ) + 2)) ^ 2 * K / 2) :
     ∀ t : ℕ, 1 ≤ t → h t ≤ 2 * K / ((t : ℝ) + 2) := by
-  intro t ht
-  induction t, ht using Nat.le_induction with
-  | base =>
-    have := hrec 0
+  refine rate_of_openLoop_recursion (a := 2) (ℓ := 2) (B := 2 * K) (M := 2 * K) (S := 1)
+    (by norm_num) (by norm_num) (by positivity) (by linarith) ?_ (fun t _ => ?_)
+  · have := hrec 0
     norm_num at this ⊢
     linarith
-  | succ t ht ih =>
-    have h1 := hrec t
-    have ht1 : (1 : ℝ) ≤ t := by exact_mod_cast ht
-    set s : ℝ := (t : ℝ) + 2 with hs
-    have hspos : 0 < s := by positivity
-    have hc : 0 ≤ 1 - 2 / s := by
-      rw [sub_nonneg, div_le_one hspos]; linarith
-    have h2 := mul_le_mul_of_nonneg_left ih hc
-    have e : (1 - 2 / s) * (2 * K / s) + (2 / s) ^ 2 * K / 2 = 2 * K * (s - 1) / s ^ 2 := by
-      field_simp; ring
-    have hle : 2 * K * (s - 1) / s ^ 2 ≤ 2 * K / (s + 1) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [hK]
-    have hcast : ((t + 1 : ℕ) : ℝ) + 2 = s + 1 := by push_cast; ring
-    rw [hcast]; linarith
+  · have h1 := hrec t
+    have e : (2 / ((t : ℝ) + 2)) ^ 2 * K / 2 = 2 * K / ((t : ℝ) + 2) ^ 2 := by
+      field_simp
+    rw [e] at h1
+    exact h1
 
 /-- The standard rate for a rule that does at least as well as `γ_t = 2/(t + 2)` at every step. -/
 theorem rate_of_dominated {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} {L : NNReal}
@@ -175,7 +167,7 @@ theorem rate_of_dominated {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → 
         have hgap : f x - f xStar ≤ fderiv ℝ f x (x - lmo (fderiv ℝ f x)) := by
           rw [map_sub] at hfo ⊢; linarith
         have hd' : ‖lmo (fderiv ℝ f x) - x‖ ≤ Metric.diam C := by
-          rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hcpt.isBounded (hlmo _).1 hx
+          exact norm_sub_le_diam hcpt.isBounded (hlmo _).1 hx
         have hd2 := pow_le_pow_left₀ (norm_nonneg _) hd' 2
         have hL : (0 : ℝ) ≤ (2 / ((t : ℝ) + 2)) ^ 2 * L / 2 := by positivity
         nlinarith [mul_le_mul_of_nonneg_left hgap hγ0, mul_le_mul_of_nonneg_left hd2 hL]

@@ -228,17 +228,12 @@ theorem local_scaling_rate_bound {C : Set E} {f : E → ℝ} {L : NNReal} {c α 
     have ha0 : a = 0 := by rw [ha, hQ, hq2]; norm_num
     set ρ := max (1 / 2) (1 - 1 / (2 * (L : ℝ) * H ^ 2)) with hρ
     have hρ0 : 0 ≤ ρ := le_trans (by norm_num) (le_max_left _ _)
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => simp
-    | succ t ht ih =>
-      have h1 := hrec t ht
-      rw [ha0] at h1
-      simp only [Real.rpow_zero] at h1
-      rw [show t + 1 - S = (t - S) + 1 by omega, pow_succ]
-      calc h (t + 1) ≤ h t * ρ := h1
-        _ ≤ ρ ^ (t - S) * h S * ρ := mul_le_mul_of_nonneg_right ih hρ0
-        _ = ρ ^ (t - S) * ρ * h S := by ring
+    refine geometric_of_contraction hρ0 (fun t ht => ?_)
+    have h1 := hrec t ht
+    rw [ha0] at h1
+    simp only [Real.rpow_zero] at h1
+    rw [mul_comm]
+    exact h1
   · -- `q > 2`: the contraction lemma on the shifted sequence
     intro K t₀ T hT
     have hapos : 0 < a := by

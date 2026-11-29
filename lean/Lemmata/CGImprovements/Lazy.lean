@@ -89,7 +89,7 @@ theorem lazy_rate : LazyRate.{u} := by
       nlinarith
     have h1 := hq s ⟨hs0, hs1⟩
     have hd : ‖v - x t‖ ≤ D := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd hv (hxC t)
+      exact norm_sub_le_diam hbdd hv (hxC t)
     have hd2 : s ^ 2 * L / 2 * ‖v - x t‖ ^ 2 ≤ s ^ 2 * (L * D ^ 2) / 2 := by
       have := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hd 2)
         (by positivity : (0 : ℝ) ≤ s ^ 2 * L)

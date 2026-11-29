@@ -3,6 +3,7 @@ module
 public import Lemmata.FWOpenLoop.SeqGen
 public import Lemmata.AwayStepFW.SimplexLike
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Sequences
 
 @[expose] public section
 
@@ -98,7 +99,7 @@ theorem dipfw_step {V : Finset (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace
     have hd : x (t + 1) - x t = γ t • (v - a) := by rw [hx']; abel
     rw [hd, map_smul, smul_eq_mul, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at h1
     have h2 : ‖v - a‖ ≤ δ := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hPc.isBounded hvP haP
+      exact norm_sub_le_diam hPc.isBounded hvP haP
     have h3 : fderiv ℝ f (x t) (v - a) = -G := by rw [hG, ← hg, map_sub, map_sub]; ring
     rw [h3] at h1
     have hG0 : 0 ≤ G := le_trans (sub_nonneg.mpr (hxs.2 _ (hfeas t))) hgap
@@ -158,7 +159,7 @@ theorem dipfw_first {V : Finset (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpac
   have h2 : g (x 1) ≤ g xStar := le_apply_of_mem_convexHull g hrun.2.2.1 hxs.1
   have h3 := convexOn_add_fderiv_le hconv (hfeas 0) (hdiff _ (hfeas 0)) hxs.1
   have h4 : ‖x 1 - x 0‖ ≤ Metric.diam P := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hPc.isBounded (hfeas 1) (hfeas 0)
+    exact norm_sub_le_diam hPc.isBounded (hfeas 1) (hfeas 0)
   have h5 : L / 2 * ‖x 1 - x 0‖ ^ 2 ≤ L / 2 * Metric.diam P ^ 2 :=
     mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h4 2) (by positivity)
   have e1 : g (x 1 - x 0) = g (x 1) - g (x 0) := map_sub _ _ _
@@ -180,45 +181,30 @@ theorem dipfw_baseline_bound {V : Finset (EuclideanSpace ℝ (Fin n))}
       32 * L * Metric.diam (convexHull ℝ (↑V : Set (EuclideanSpace ℝ (Fin n)))) ^ 2 / (t + 7) := by
   set δ := Metric.diam (convexHull ℝ (↑V : Set (EuclideanSpace ℝ (Fin n)))) with hδ
   have hK : 0 ≤ L * δ ^ 2 := by positivity
+  -- the open-loop recursion with `a = 4`, `ℓ = 8` gives the sharper bound `(32/3) L δ²/(t + 8)`
+  have hsharp : ∀ t : ℕ, 1 ≤ t → f (x t) - f xStar ≤ 32 * (L * δ ^ 2) / 3 / ((t : ℝ) + 8) := by
+    refine rate_of_openLoop_recursion (a := 4) (ℓ := 8) (B := 32 * (L * δ ^ 2))
+      (M := 32 * (L * δ ^ 2) / 3) (S := 1) (by norm_num) (by norm_num) (by positivity)
+      (by linarith) ?_ (fun t ht => ?_)
+    · have := dipfw_first hV hconv hdiff hsm hL hγ hrun hxs
+      norm_num
+      linarith
+    · obtain ⟨G, hgap, hprog, -⟩ := dipfw_step hV hconv hdiff hsm hL hγ hrun hxs t ht
+      have hη : eta 8 (t : ℤ) = 8 / ((t : ℝ) + 8) := by simp [eta]
+      rw [hη, ← hδ] at hprog
+      have h1 := mul_le_mul_of_nonneg_left hgap
+        (by positivity : (0 : ℝ) ≤ 8 / ((t : ℝ) + 8) / 2)
+      have e1 : 8 / ((t : ℝ) + 8) / 2 = 4 / ((t : ℝ) + 8) := by ring
+      have e2 : (8 / ((t : ℝ) + 8)) ^ 2 * (L * δ ^ 2 / 2) =
+          32 * (L * δ ^ 2) / ((t : ℝ) + 8) ^ 2 := by
+        field_simp; ring
+      rw [e1] at h1 hprog
+      rw [e2] at hprog
+      linarith
   intro t ht
-  induction t, ht using Nat.le_induction with
-  | base =>
-    have := dipfw_first hV hconv hdiff hsm hL hγ hrun hxs
-    push_cast
-    nlinarith
-  | succ t ht ih =>
-    obtain ⟨G, hgap, hprog, -⟩ := dipfw_step hV hconv hdiff hsm hL hγ hrun hxs t ht
-    have hη : eta 8 (t : ℤ) = 8 / ((t : ℝ) + 8) := by simp [eta]
-    rw [hη, ← hδ] at hprog
-    have ht0 : (1 : ℝ) ≤ t := by exact_mod_cast ht
-    have hη0 : 0 ≤ 8 / ((t : ℝ) + 8) := by positivity
-    have h1 : f (x (t + 1)) - f xStar ≤ (1 - 4 / ((t : ℝ) + 8)) * (f (x t) - f xStar) +
-        (8 / ((t : ℝ) + 8)) ^ 2 * (L * δ ^ 2 / 2) := by
-      have := mul_le_mul_of_nonneg_left hgap (by positivity : (0 : ℝ) ≤ 8 / ((t : ℝ) + 8) / 2)
-      have e : 8 / ((t : ℝ) + 8) / 2 = 4 / ((t : ℝ) + 8) := by ring
-      rw [e] at this hprog
-      nlinarith
-    have hcoef : 0 ≤ 1 - 4 / ((t : ℝ) + 8) := by
-      rw [sub_nonneg, div_le_one (by positivity)]; linarith
-    have h2 := mul_le_mul_of_nonneg_left ih hcoef
-    push_cast
-    have ht8 : (0 : ℝ) < t + 8 := by positivity
-    have ht7 : (0 : ℝ) < t + 7 := by positivity
-    have key0 : ((t : ℝ) + 4) / ((t + 8) * (t + 7)) + 1 / (t + 8) ^ 2 ≤ 1 / (t + 8) := by
-      rw [div_add_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity) ht8]
-      have ht0' : (0 : ℝ) ≤ t := by positivity
-      nlinarith [mul_nonneg ht0' (sq_nonneg ((t : ℝ) + 8)), sq_nonneg ((t : ℝ) + 8),
-        mul_nonneg (mul_nonneg ht0' ht0') ht0']
-    have key := mul_le_mul_of_nonneg_left key0 (by positivity : (0 : ℝ) ≤ 32 * (L * δ ^ 2))
-    have e1 : (1 - 4 / ((t : ℝ) + 8)) * (32 * L * δ ^ 2 / (t + 7)) =
-        32 * (L * δ ^ 2) * (((t : ℝ) + 4) / ((t + 8) * (t + 7))) := by
-      field_simp; ring
-    have e2 : (8 / ((t : ℝ) + 8)) ^ 2 * (L * δ ^ 2 / 2) = 32 * (L * δ ^ 2) * (1 / (t + 8) ^ 2) := by
-      field_simp; ring
-    have e3 : 32 * L * δ ^ 2 / ((t : ℝ) + 1 + 7) = 32 * (L * δ ^ 2) * (1 / (t + 8)) := by
-      rw [show (t : ℝ) + 1 + 7 = t + 8 by ring]; ring
-    rw [e3]
-    nlinarith
+  refine (hsharp t ht).trans ?_
+  rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [mul_nonneg hK (Nat.cast_nonneg (α := ℝ) t)]
 
 /-- **Theorem 5.3.** -/
 theorem dipfw_rate_bound {V : Finset (EuclideanSpace ℝ (Fin n))}

@@ -93,11 +93,8 @@ theorem bfw_gap (hC : Convex ℝ C) (hconv : ConvexOn ℝ (C ∩ D) f)
     0 ≤ f (x t) - f xStar ∧ f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) := by
   obtain ⟨hxC, hxD, -⟩ := bfw_invariant hC hrun t
   obtain ⟨-, hvmin, -⟩ := hrun.2.2 t
-  refine ⟨sub_nonneg.mpr (hxs.2 _ ⟨hxC, hxD⟩), ?_⟩
-  have h1 := convexOn_add_fderiv_le hconv ⟨hxC, hxD⟩ (hdiff _ ⟨hxC, hxD⟩) hxs.1
-  have h2 := hvmin xStar hxs.1.1
-  rw [map_sub] at h1 ⊢
-  linarith
+  exact ⟨sub_nonneg.mpr (hxs.2 _ ⟨hxC, hxD⟩),
+    primal_le_fw_gap hconv ⟨hxC, hxD⟩ hxs.1 (hdiff _ ⟨hxC, hxD⟩) (hvmin xStar hxs.1.1)⟩
 
 /-- The scaling inequality at an interior minimizer. -/
 theorem ball_scaling {ψ : StrongDual ℝ E} {x v xStar : E} {r : ℝ} (hr : 0 < r)
@@ -236,12 +233,8 @@ theorem interior_linear_bound (hCc : IsCompact C) (hC : Convex ℝ C)
     have : (1 - 1 / 2 * min 1 a) * h = h - 1 / 2 * min 1 a * h := by ring
     linarith
   intro t
-  induction t with
-  | zero => simp
-  | succ t ih =>
-    calc f (x (t + 1)) - f xStar ≤ ρ * (f (x t) - f xStar) := hstep t
-      _ ≤ ρ * (ρ ^ t * (f (x 0) - f xStar)) := mul_le_mul_of_nonneg_left ih hρ0
-      _ = ρ ^ (t + 1) * (f (x 0) - f xStar) := by ring
+  simpa using geometric_of_contraction (h := fun t => f (x t) - f xStar) (S := 0) hρ0
+    (fun t _ => hstep t) t (Nat.zero_le t)
 
 /-- The progress of a backtracking step over a uniformly convex set, with a lower bound `β` on
 `κ ‖f'(x_t)‖`. -/
@@ -322,12 +315,8 @@ theorem uc_gradient_bound (hC : Convex ℝ C) {κ q c : ℝ}
       rw [hρ, e]
       nlinarith
     intro t
-    induction t with
-    | zero => simp
-    | succ t ih =>
-      calc f (x (t + 1)) - f xStar ≤ ρ * (f (x t) - f xStar) := hstep t
-        _ ≤ ρ * (ρ ^ t * (f (x 0) - f xStar)) := mul_le_mul_of_nonneg_left ih hρ0
-        _ = ρ ^ (t + 1) * (f (x 0) - f xStar) := by ring
+    simpa using geometric_of_contraction (h := fun t => f (x t) - f xStar) (S := 0) hρ0
+      (fun t _ => hstep t) t (Nat.zero_le t)
   · intro τ t₀ t ht
     have hτ0 : 0 ≤ τ := Real.rpow_nonneg (by positivity) _
     have hq0 : 0 < q := by linarith

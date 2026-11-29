@@ -2,7 +2,6 @@ module
 
 public import Lemmata.AltLinMin.Proj
 public import Lemmata.FrankWolfe.Proof.Rate
-public import Lemmata.FrankWolfeIntro.GapRate
 
 @[expose] public section
 
@@ -246,7 +245,7 @@ theorem alm_gap (T : ℕ) (hT : 1 ≤ T) : ∃ τ, 1 ≤ τ ∧ τ ≤ T ∧ ∀
     rw [le_div_iff₀ (by positivity)] at hGk
     rw [show (2 : ℝ) / ((k : ℝ) + 2) = agnostic k from rfl]
     linarith
-  obtain ⟨τ, h1, h2, h3⟩ := Lemmata.FrankWolfeIntro.Proof.gap_rate_abstract_pos
+  obtain ⟨τ, h1, h2, h3⟩ := Lemmata.FrankWolfe.gap_rate_abstract_pos
     (g := fun k => 2 * G k) (h := fun k => ‖x k - y k‖ ^ 2 - m) (K := 2 * C) (by positivity) hA
     (fun k hk => by
       have := hm_ge k hk

@@ -50,7 +50,7 @@ theorem active_set_bound {V F : Finset E} {f : E → ℝ} {L μ θ κ : ℝ} {x 
   have hcpos : 0 < c := by positivity
   have hS : 0 < 8 * L * δ ^ 2 * c ^ (1 / θ) := by positivity
   have ht1 : 1 ≤ t := le_trans (Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hS).ne') ht
-  have hxC : x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun t
+  have hxC : x t ∈ C := hrun.mem hconv.1 t
   have hb := baseline_bound hC hconv hdiff hsm hL.le hrun hxs t ht1
   set h := f (x t) - f xStar with hh
   have hh0 : 0 ≤ h := sub_nonneg.mpr (hxs.2 _ hxC)
@@ -82,7 +82,7 @@ theorem active_set_bound {V F : Finset E} {f : E → ℝ} {L μ θ κ : ℝ} {x 
   have hkey : ∀ p ∈ C, |(fderiv ℝ f (x t) - fderiv ℝ f xStar) (p - x t)| < κ / 2 := by
     intro p hp
     have hpd : ‖p - x t‖ ≤ δ := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hC.isBounded hp hxC
+      exact norm_sub_le_diam hC.isBounded hp hxC
     calc |(fderiv ℝ f (x t) - fderiv ℝ f xStar) (p - x t)|
         ≤ ‖fderiv ℝ f (x t) - fderiv ℝ f xStar‖ * ‖p - x t‖ := by
           rw [← Real.norm_eq_abs]; exact ContinuousLinearMap.le_opNorm _ _

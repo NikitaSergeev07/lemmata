@@ -138,7 +138,7 @@ theorem active_set_ell {V F : Finset E} {f : E → ℝ} {L μ θ κ : ℝ} {ℓ 
   have hcpos : 0 < c := by positivity
   have hS : 0 < (ℓ : ℝ) * L * δ ^ 2 * c ^ (1 / θ) := by positivity
   have ht1 : 1 ≤ t := le_trans (Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hS).ne') ht
-  have hxC : x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun t
+  have hxC : x t ∈ C := hrun.mem hconv.1 t
   have hsg : IsStrongGrowth C f (L * δ ^ 2) 0 :=
     Proof.smooth_strong_growth C f L (convex_convexHull ℝ _) hC.isBounded hL.le hsm
   have hb : f (x t) - f xStar ≤ eta ℓ t * (L * δ ^ 2) :=
@@ -176,7 +176,7 @@ theorem active_set_ell {V F : Finset E} {f : E → ℝ} {L μ θ κ : ℝ} {ℓ 
   have hkey : ∀ p ∈ C, |(fderiv ℝ f (x t) - fderiv ℝ f xStar) (p - x t)| < κ / 2 := by
     intro p hp
     have hpd : ‖p - x t‖ ≤ δ := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hC.isBounded hp hxC
+      exact norm_sub_le_diam hC.isBounded hp hxC
     calc |(fderiv ℝ f (x t) - fderiv ℝ f xStar) (p - x t)|
         ≤ ‖fderiv ℝ f (x t) - fderiv ℝ f xStar‖ * ‖p - x t‖ := by
           rw [← Real.norm_eq_abs]; exact ContinuousLinearMap.le_opNorm _ _
@@ -262,7 +262,7 @@ theorem polytope_gaps_bound {C Cs : Set E} {f : E → ℝ} {L B μ θ ρ : ℝ} 
       (max ((L * Metric.diam C + B) * Metric.diam C / eta ℓ Q) (L * Metric.diam C ^ 2))) :
     IsStrongGrowth C f M 0 ∧
       IsRelaxedGapsGrowth C f x v (fun t => (eta ℓ t * M / m) ^ (1 / (1 - θ))) m θ Q := by
-  have hxC : ∀ t, x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hC hrun
+  have hxC : ∀ t, x t ∈ C := hrun.mem hC
   set D := Metric.diam C with hDdef
   have hD0 : 0 ≤ D := Metric.diam_nonneg
   have hB0 : 0 ≤ B := le_trans (norm_nonneg _) (hB _ (hxC 0))
@@ -337,7 +337,7 @@ theorem polytope_gaps_bound {C Cs : Set E} {f : E → ℝ} {L B μ θ ρ : ℝ} 
     have hE2 : |(fderiv ℝ f (x t) - fderiv ℝ f xb) (x t - vb)| ≤ L * d * D := by
       rw [← Real.norm_eq_abs]
       have hvd : ‖x t - vb‖ ≤ D := by
-        rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hCc.isBounded (hxC t) hvbC
+        exact norm_sub_le_diam hCc.isBounded (hxC t) hvbC
       calc ‖(fderiv ℝ f (x t) - fderiv ℝ f xb) (x t - vb)‖ ≤
             ‖fderiv ℝ f (x t) - fderiv ℝ f xb‖ * ‖x t - vb‖ := ContinuousLinearMap.le_opNorm _ _
         _ ≤ L * d * D := mul_le_mul (hlip _ (hxC t) _ hxbC) hvd (norm_nonneg _) (by positivity)

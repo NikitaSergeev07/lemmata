@@ -137,6 +137,23 @@ The same bound for the algorithm in the language of gradients. It follows from t
 theorem through the Riesz isometry, since the two algorithms produce the same iterates.
 ```
 
+The rate rests on one recursion for real sequences. The entries on open-loop step sizes reuse it
+with other parameters.
+
+```{prf:lemma} The open-loop recursion
+:label: lem-frank-wolfe-core-open-loop-recursion
+:nonumber:
+
+Let $h_{t+1} \le \bigl(1 - \frac{a}{t + \ell}\bigr) h_t + \frac{B}{(t + \ell)^2}$ for all
+$t \ge S$, with $1 \lt a \le S + \ell$, and let $h_S \le M/(S + \ell)$ for some $M \ge 0$ with
+$B \le (a - 1) M$. Then $h_t \le M/(t + \ell)$ for all $t \ge S$.
+```
+
+With the step sizes $\eta_t = \ell/(t + \ell)$, a recursion
+$h_{t+1} \le (1 - \eta_t) h_t + \eta_t^2 K/2$ is the case $a = \ell$ and $B = \ell^2 K/2$. For
+$\ell = 2$ and $M = 2K$ this is the bound $2K/(t+2)$ of the theorem. The induction step is the
+inequality $B(s + 1) \le M((a - 1)s + a)$ for $s = t + \ell$.
+
 ## Runs, error bounds and strong convexity
 
 Many analyses follow a single run of the algorithm, whatever the oracle answers, and assume
@@ -206,6 +223,25 @@ An $L$-smooth function is $L$-smooth over every set.
 In a Frank–Wolfe run on a convex set $C$ for a function that is $L$-smooth over $C$,
 $f(x_{t+1}) \le f(x_t) - \gamma_t f'(x_t)(x_t - v_t) + \gamma_t^2 \tfrac{L}{2} \|v_t - x_t\|^2$.
 ```
+
+```{prf:lemma} One step of a run
+:label: lem-frank-wolfe-core-run-step
+:nonumber:
+
+Let $C$ be compact and convex, and let $f$ be convex over $C$, differentiable at the points of
+$C$ and $L$-smooth over $C$, with a minimizer $x^\star$ over $C$. In every Frank–Wolfe run, with
+the Frank–Wolfe gap $g_t = f'(x_t)(x_t - v_t)$,
+
+$$
+f(x_{t+1}) - f(x^\star) \le f(x_t) - f(x^\star) - \gamma_t g_t
++ \gamma_t^2 \tfrac{L}{2} \|v_t - x_t\|^2 ,
+$$
+
+$f(x_t) - f(x^\star) \le g_t$ and $\|v_t - x_t\| \le \operatorname{diam} C$.
+```
+
+Together these give $h_{t+1} \le (1 - \gamma_t) h_t + \gamma_t^2 L D^2/2$ for the primal gap
+$h_t$, the recursion that the rates for the various step-size rules start from.
 
 ```{prf:lemma} Scaling from a Hölderian error bound
 :label: lem-frank-wolfe-core-heb-scaling

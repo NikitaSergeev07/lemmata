@@ -138,7 +138,7 @@ theorem nonconvex_rate : NonconvexRate.{u} := by
     intro t
     have hprog := hsm.progress (x t) (lmo (fderiv ℝ f (x t))) γ
     have hd : ‖lmo (fderiv ℝ f (x t)) - x t‖ ≤ D := by
-      rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hC.isBounded (hlmo _).1 (hmem t)
+      exact norm_sub_le_diam hC.isBounded (hlmo _).1 (hmem t)
     have hd2 := pow_le_pow_left₀ (norm_nonneg _) hd 2
     have hL : (0 : ℝ) ≤ γ ^ 2 * L / 2 := by positivity
     have hsucc : x (t + 1) = x t + γ • (lmo (fderiv ℝ f (x t)) - x t) := rfl

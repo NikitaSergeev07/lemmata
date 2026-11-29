@@ -225,4 +225,29 @@ def DropStepAccounting : Prop :=
     (∀ t, ∃ k b : ℕ, k + b = t ∧ c t + b ≤ c 0 + k ∧ h t ≤ q ^ k * h 0) ∧
     (q ≤ 1 → 0 ≤ h 0 → (∀ t, c 0 ≤ c t) → ∀ t, h t ≤ q ^ ((t + 1) / 2) * h 0)
 
+/-- **One step of a run.** Let `C` be compact and convex, and let `f` be convex over `C`,
+differentiable at the points of `C` and `L`-smooth over `C`, with a minimizer `x⋆` over `C`. In
+every Frank–Wolfe run, with the Frank–Wolfe gap `g_t = f'(x_t)(x_t - v_t)`,
+`f(x_{t+1}) - f(x⋆) ≤ f(x_t) - f(x⋆) - γ_t g_t + γ_t² L/2 ‖v_t - x_t‖²`, the primal gap is at most
+the Frank–Wolfe gap, `f(x_t) - f(x⋆) ≤ g_t`, and `‖v_t - x_t‖ ≤ diam C`. -/
+def RunStep : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ) (L : ℝ)
+    (x v : ℕ → E) (γ : ℕ → ℝ), IsCompact C → ConvexOn ℝ C f →
+    (∀ y ∈ C, DifferentiableAt ℝ f y) → IsSmoothOn C f L → IsFWRun C (fderiv ℝ f) x v γ →
+    ∀ xStar ∈ minimizers C f, ∀ t : ℕ,
+      f (x (t + 1)) - f xStar ≤ (f (x t) - f xStar) - γ t * fderiv ℝ f (x t) (x t - v t) +
+        γ t ^ 2 * L / 2 * ‖v t - x t‖ ^ 2 ∧
+      f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) ∧ ‖v t - x t‖ ≤ Metric.diam C
+
+/-- **The open-loop recursion.** Let `h (t + 1) ≤ (1 - a/(t + ℓ)) h t + B/(t + ℓ)²` for all
+`t ≥ S`, with `1 < a ≤ S + ℓ`, and let `h S ≤ M/(S + ℓ)` for some `M ≥ 0` with `B ≤ (a - 1) M`.
+Then `h t ≤ M/(t + ℓ)` for all `t ≥ S`. The step sizes `η_t = ℓ/(t + ℓ)` with a recursion
+`h_{t+1} ≤ (1 - η_t) h_t + η_t² K/2` are the case `a = ℓ`, `B = ℓ² K/2`; for `ℓ = 2` and
+`M = 2K` this is the classical `2K/(t + 2)`. -/
+def OpenLoopRecursion : Prop :=
+  ∀ (h : ℕ → ℝ) (a ℓ B M : ℝ) (S : ℕ), 1 < a → a ≤ S + ℓ → 0 ≤ M → B ≤ (a - 1) * M →
+    h S ≤ M / (S + ℓ) →
+    (∀ t : ℕ, S ≤ t → h (t + 1) ≤ (1 - a / (t + ℓ)) * h t + B / (t + ℓ) ^ 2) →
+    ∀ t : ℕ, S ≤ t → h t ≤ M / (t + ℓ)
+
 end Lemmata.FrankWolfe

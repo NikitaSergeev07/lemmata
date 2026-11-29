@@ -89,6 +89,15 @@ theorem weighted_state_pairwise_step : WeightedStatePairwiseStep := fun _ _ _ _ 
 /-- Drop-step accounting: at least half of the steps of an active-set method contract. -/
 theorem drop_step_accounting : DropStepAccounting := fun _ _ _ hq hstep =>
   ⟨drop_step_count hq hstep, fun hq1 h0 hc => drop_step_geometric hq hq1 h0 hc hstep⟩
+
+/-- One step of a run: progress, primal gap ≤ Frank–Wolfe gap, and step length ≤ diameter. -/
+theorem run_step : RunStep := fun _ _ _ _ _ _ hC hconv hdiff hsm hrun _ hxs t =>
+  let h := basic_step hC hconv hdiff hsm hrun hxs t
+  ⟨h.1, h.2.1, h.2.2.1⟩
+
+/-- The open-loop recursion `h_{t+1} ≤ (1 - a/(t + ℓ)) h_t + B/(t + ℓ)²` gives `h_t ≤ M/(t + ℓ)`. -/
+theorem openLoop_recursion : OpenLoopRecursion := fun _ _ _ _ _ _ ha haℓ hM hBM hbase hrec =>
+  rate_of_openLoop_recursion ha haℓ hM hBM hbase hrec
 -- DOCS_END_MAIN
 
 end Lemmata.FrankWolfe
