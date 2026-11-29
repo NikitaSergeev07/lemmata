@@ -99,9 +99,9 @@ theorem fully_corrective_convergence : FullyCorrectiveConvergence.{u} := by
     have hGa : g (a - v) = g (x s - v) := by
       rw [map_sub, map_sub, (Finset.mem_filter.mp ha).2]
     refine ⟨g (x s - v), ?_, ?_, ?_, ?_⟩
-    · rw [map_sub]; linarith [le_of_min_vertex g hv (hxV s)]
+    · rw [map_sub]; linarith [le_apply_of_mem_convexHull g hv (hxV s)]
     · have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x s) xStar
-      have h2 := le_of_min_vertex g hv hxs.1
+      have h2 := le_apply_of_mem_convexHull g hv hxs.1
       rw [map_sub] at h1 ⊢
       linarith
     · rw [hGa] at hgeo

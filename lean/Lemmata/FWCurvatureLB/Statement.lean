@@ -50,16 +50,12 @@ def span12 : Set (EuclideanSpace ℝ (Fin (n + 2))) := {x | ∀ i : Fin (n + 2),
 
 end Model
 
-/-- Exact line search: every step size minimizes `f` on the segment from the iterate to the
-atom. -/
-def IsExactLineSearch {E : Type*} [AddCommGroup E] [Module ℝ E] (f : E → ℝ) (x v : ℕ → E)
-    (γ : ℕ → ℝ) : Prop :=
-  ∀ t, ∀ s ∈ Set.Icc (0 : ℝ) 1, f (x t + γ t • (v t - x t)) ≤ f (x t + s • (v t - x t))
-
-/-- A Frank–Wolfe run with exact line search (Algorithm 1), with any tie-breaking. -/
-def IsELSRun {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ)
+/-- A Frank–Wolfe run with exact line search (Algorithm 1), with any tie-breaking: a Frank–Wolfe
+run in which every step size minimizes `f` on the segment from the iterate to the atom. These are
+the runs with exact line search of the core. -/
+abbrev IsELSRun {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ)
     (x v : ℕ → E) (γ : ℕ → ℝ) : Prop :=
-  IsFWRun C (fderiv ℝ f) x v γ ∧ IsExactLineSearch f x v γ
+  Lemmata.FrankWolfe.IsELSRun C f x v γ
 
 section Dynamics
 

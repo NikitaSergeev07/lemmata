@@ -17,7 +17,7 @@ realized by a point of the ball with cosine `θ = -s²(1+r) - √((1-s²)(1-s²(
 namespace Lemmata.FWStrongConvexLB
 
 open scoped InnerProductSpace
-open Lemmata.FWCurvatureLB Lemmata.FrankWolfe
+open Lemmata.FrankWolfe
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 

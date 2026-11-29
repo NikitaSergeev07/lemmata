@@ -193,12 +193,12 @@ theorem bstep_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (L :
   -- the Frank–Wolfe gap bounds the primal gap
   have hgap : f x - f xStar ≤ g (x - w) := by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 x xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull g hwV hxs.1
+    have h2 := le_apply_of_mem_convexHull g hwV hxs.1
     rw [map_sub] at h1 ⊢
     linarith
-  have hsx : g s ≤ g x := Lemmata.CGBasics.Proof.le_on_hull (V := S) g hsS h.mem_convexHull
+  have hsx : g s ≤ g x := le_apply_of_mem_convexHull (V := S) g hsS h.mem_convexHull
   have hfw0 : 0 ≤ g (x - w) := by
-    rw [map_sub]; linarith [Lemmata.CGBasics.Proof.le_on_hull g hwV hxP]
+    rw [map_sub]; linarith [le_apply_of_mem_convexHull g hwV hxP]
   have hDsq : 0 ≤ (L : ℝ) * D ^ 2 := by positivity
   -- generic progress from `∀ σ ∈ [0, Λ]`-optimality with `Λ ≥ 1` or the full ray
   have hfin : ∀ G : ℝ, 0 ≤ G → ∀ d : E, ‖d‖ ≤ D → g d = G →
@@ -394,7 +394,7 @@ theorem bpcg_linear_rate : LinearRate.{u} := by
     have hG0 : 0 ≤ G := le_trans (hh t) h1
     have hgaw0 : 0 ≤ g (a - w) := by
       have h1' := (inv t).apply_le g haS
-      have h2' := Lemmata.CGBasics.Proof.le_on_hull g hwV (hxP t)
+      have h2' := le_apply_of_mem_convexHull g hwV (hxP t)
       rw [map_sub]; linarith
     have hsq : 2 * μ * δ ^ 2 * h0 ≤ 4 * G ^ 2 := by
       have h4 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * μ * δ ^ 2)).mp hgeo

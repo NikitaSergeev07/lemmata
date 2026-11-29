@@ -43,7 +43,7 @@ theorem first_step_bound {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (
     rw [← dist_eq_norm, ← convexHull_diam]; exact Metric.dist_le_diam_of_mem hbdd hxV hvC
   have hG : f (x 0) - f xStar ≤ g (x 0 - v) := by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x 0) xStar
-    have h2 := le_of_min_vertex g hv hxs.1
+    have h2 := le_apply_of_mem_convexHull g hv hxs.1
     rw [map_sub] at h1 ⊢
     linarith
   unfold IsAFWStep at hstep

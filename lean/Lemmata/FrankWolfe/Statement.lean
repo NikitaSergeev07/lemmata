@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Lemmata.FrankWolfe.Polytope.Defs
 public import Lemmata.FrankWolfe.HilbertDefs
+public import Lemmata.FrankWolfe.Runs
 public import Mathlib.Topology.MetricSpace.Bounded
 public import Mathlib.Analysis.Convex.Strong
 
@@ -146,5 +147,24 @@ def StrongConvexHEB : Prop :=
     StrongConvexOn C μ f → 0 < μ →
       (∀ xStar ∈ minimizers C f, ∀ x ∈ C, μ / 2 * ‖x - xStar‖ ^ 2 ≤ f x - f xStar) ∧
       IsHolderErrorBound C f (Real.sqrt (2 / μ)) (1 / 2)
+
+/-- **Runs with exact line search are short-step runs.** If `C` is convex and `f` is `L`-smooth
+over `C`, then every Frank–Wolfe run with exact line search does at least as well, in every step,
+as each `s ∈ [0, 1]` in the smoothness bound. -/
+def ELSRunIsShortStepRun : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ) (L : NNReal)
+    (x v : ℕ → E) (γ : ℕ → ℝ), Convex ℝ C → IsSmoothOn C f L → IsELSRun C f x v γ →
+      IsShortStepRun C f L x v γ
+
+/-- **Runs with the short step are short-step runs.** If `C` is convex, `f` is `L`-smooth over `C`
+with `L > 0`, and a Frank–Wolfe run uses the step sizes
+`γ_t = min {f'(x_t)(x_t - v_t) / (L ‖v_t - x_t‖²), 1}`, then every step does at least as well as
+each `s ∈ [0, 1]` in the smoothness bound: the short step minimizes that bound over `[0, 1]`. -/
+def ShortStepIsShortStepRun : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ) (L : NNReal)
+    (x v : ℕ → E) (γ : ℕ → ℝ), Convex ℝ C → IsSmoothOn C f L → 0 < L →
+    IsFWRun C (fderiv ℝ f) x v γ →
+    (∀ t, γ t = min (fderiv ℝ f (x t) (x t - v t) / ((L : ℝ) * ‖v t - x t‖ ^ 2)) 1) →
+      IsShortStepRun C f L x v γ
 
 end Lemmata.FrankWolfe

@@ -77,7 +77,7 @@ theorem one_shot_rate : OneShotRate.{u} := by
     have hgy : f (x t) - f y ≤ fderiv ℝ f (x t) (x t - v) := by
       have hc := Lemmata.FrankWolfe.convexOn_add_fderiv_le hconv (Set.mem_univ (x t))
         (hsm.1 (x t)) (Set.mem_univ y)
-      have := Proof.le_of_min_vertex (fderiv ℝ f (x t)) hv hy
+      have := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hv hy
       rw [map_sub] at hc ⊢
       linarith
     have h3 : η * (f (x t) - f y) ≤ η * fderiv ℝ f (x t) (x t - v) :=

@@ -73,7 +73,7 @@ theorem bcg_rate : BCGRate.{u} := by
   have hcertgap : ∀ t, (∀ z ∈ V, fderiv ℝ f (x t) (x t - z) ≤ φ t) → h t ≤ φ t := fun t hc => by
     obtain ⟨w, hwV, hwmin⟩ := V.exists_min_image (fderiv ℝ f (x t)) ⟨x 0, hrun.1⟩
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwmin hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwmin hxs.1
     have h3 := hc w hwV
     simp only [hh]
     rw [map_sub] at h1 h3

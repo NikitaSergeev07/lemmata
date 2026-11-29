@@ -3,6 +3,7 @@ module
 public import Lemmata.AwayStepFW.Invariants
 public import Lemmata.AwayStepFW.Geometry
 public import Lemmata.FrankWolfe.Proof.Calculus
+public import Lemmata.FrankWolfe.Polytope.Faces
 public import Mathlib.Analysis.Normed.Module.Convex
 
 @[expose] public section
@@ -23,11 +24,6 @@ open Lemmata.FrankWolfe
 namespace Proof
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-theorem le_of_min_vertex {V : Finset E} (g : StrongDual ℝ E) {v : E} (hv : ∀ w ∈ V, g v ≤ g w)
-    {y : E} (hy : y ∈ convexHull ℝ (↑V : Set E)) : g v ≤ g y := by
-  have hsub : (↑V : Set E) ⊆ {z | g v ≤ g z} := fun w hw => hv w hw
-  exact convexHull_min hsub (convex_halfSpace_ge g.toLinearMap.isLinear _) hy
 
 theorem step_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} (hL : 0 < (L : ℝ))
     (hμ : 0 < μ) (hδ : 0 < δ) (hsc : IsScaling V δ) (hconv : ConvexOn ℝ Set.univ f)
@@ -63,7 +59,7 @@ theorem step_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} (
   have hsplit : g (a - v) = g (a - x) + g (x - v) := by rw [map_sub, map_sub, map_sub]; ring
   have hFWgap : f x - f xStar ≤ g (x - v) := by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 x xStar
-    have h2 := le_of_min_vertex g hv hxs.1
+    have h2 := le_apply_of_mem_convexHull g hv hxs.1
     rw [map_sub] at h1 ⊢
     linarith
   have hρ1 : ρ ≤ 1 / 2 := min_le_left _ _

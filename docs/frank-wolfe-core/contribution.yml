@@ -13,7 +13,9 @@ abstract: >-
   classical rate $f(x_t) - f(x^\star) \le 2LD^2/(t+2)$ for all three step-size rules. For
   analyses of single runs, it provides Frank–Wolfe runs with arbitrary tie-breaking and step sizes,
   smoothness over the feasible region, Hölderian error bounds and strong convexity, with the
-  progress bound of a run and the scaling inequalities that accelerated rates start from.
+  progress bound of a run and the scaling inequalities that accelerated rates start from. Short-step
+  runs and runs with exact line search fix the step-size rule of a run, and both exact line search
+  and the short step produce short-step runs.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -142,3 +144,19 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-strong-heb
+  - name: Lemmata.FrankWolfe.IsShortStepRun
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-core-short-step-run
+  - name: Lemmata.FrankWolfe.IsELSRun
+    kind: definition
+    page: index.md
+    label: def-frank-wolfe-core-els-run
+  - name: Lemmata.FrankWolfe.els_run_is_short_step_run
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-els-short-step
+  - name: Lemmata.FrankWolfe.short_step_is_short_step_run
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-short-step-run

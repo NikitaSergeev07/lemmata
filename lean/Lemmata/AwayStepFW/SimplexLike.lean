@@ -2,6 +2,7 @@ module
 
 public import Lemmata.AwayStepFW.Statement
 public import Lemmata.FrankWolfe.Proof.Calculus
+public import Lemmata.FrankWolfe.Polytope.Faces
 public import Mathlib.Algebra.Order.Chebyshev
 
 @[expose] public section
@@ -204,18 +205,6 @@ theorem gh_decomposition {V : Finset (EuclideanSpace ℝ (Fin n))}
   rw [hsum'] at hmin
   linarith
 
-/-- A Frank–Wolfe vertex is below every point of the hull. -/
-theorem ge_on_hull {V : Finset (EuclideanSpace ℝ (Fin n))}
-    (ψ : StrongDual ℝ (EuclideanSpace ℝ (Fin n))) {v x : EuclideanSpace ℝ (Fin n)}
-    (hv : ∀ w ∈ V, ψ v ≤ ψ w) (hx : x ∈ convexHull ℝ (↑V : Set (EuclideanSpace ℝ (Fin n)))) :
-    ψ v ≤ ψ x := by
-  obtain ⟨lam, hlam0, hlam1, hxeq⟩ := Finset.mem_convexHull'.mp hx
-  rw [← hxeq, map_sum]
-  calc ψ v = ∑ w ∈ V, lam w * ψ v := by rw [← Finset.sum_mul, hlam1, one_mul]
-    _ ≤ ∑ w ∈ V, ψ (lam w • w) := Finset.sum_le_sum (fun w hw => by
-        rw [map_smul, smul_eq_mul]
-        exact mul_le_mul_of_nonneg_left (hv w hw) (hlam0 w hw))
-
 theorem sparsity_scaling : SparsityScaling := by
   intro n V hV x hx y hy ψ a v haV hasupp ha hvV hv
   classical
@@ -233,7 +222,7 @@ theorem sparsity_scaling : SparsityScaling := by
       exact Finset.sum_congr rfl (fun u _ => sub_smul _ _ _)]
     abel
   have hxa : ψ x ≤ ψ a := le_of_support hVnn ψ ha hx (fun i hi => hi)
-  have hvx : ψ v ≤ ψ x := ge_on_hull ψ hv hx
+  have hvx : ψ v ≤ ψ x := le_apply_of_mem_convexHull ψ hv hx
   have hGa : 0 ≤ ψ (a - v) := by rw [map_sub]; linarith
   have hSz : S * ψ z ≤ S * ψ a := by
     rcases eq_or_lt_of_le hS0 with h0 | hpos

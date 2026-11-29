@@ -120,7 +120,7 @@ theorem primal_le_gap {V : Finset E} {f : E → ℝ} (hconv : ConvexOn ℝ Set.u
     (hy : y ∈ convexHull ℝ (↑V : Set E)) : f x - f y ≤ fderiv ℝ f x (a - v) := by
   have hc := Lemmata.FrankWolfe.convexOn_add_fderiv_le hconv (Set.mem_univ x) (hdiff x)
     (Set.mem_univ y)
-  have h1 := Proof.le_of_min_vertex (fderiv ℝ f x) hv hy
+  have h1 := le_apply_of_mem_convexHull (fderiv ℝ f x) hv hy
   have h2 := h.apply_le (fderiv ℝ f x) haS
   rw [map_sub] at hc ⊢
   linarith

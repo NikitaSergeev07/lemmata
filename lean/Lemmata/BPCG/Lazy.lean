@@ -97,7 +97,7 @@ theorem lazy_convex_rate : LazyConvexRate.{u} := by
   have hgapw : ∀ t (w : E), (∀ u ∈ V, fderiv ℝ f (x t) w ≤ fderiv ℝ f (x t) u) →
       h t ≤ fderiv ℝ f (x t) (x t - w) := fun t w hwV => by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwV hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwV hxs.1
     simp only [hh]
     rw [map_sub] at h1 ⊢
     linarith

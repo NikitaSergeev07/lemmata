@@ -341,12 +341,12 @@ theorem pfw_first_step {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (L 
     rw [← dist_eq_norm, ← convexHull_diam]; exact Metric.dist_le_diam_of_mem hbdd hxV hvC
   have hGh : f (x 0) - f xStar ≤ G := by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x 0) xStar
-    have h2 := le_of_min_vertex g hv hxs.1
+    have h2 := le_apply_of_mem_convexHull g hv hxs.1
     have e : fderiv ℝ f (x 0) (xStar - x 0) = g xStar - g (x 0) := by rw [hg, map_sub]
     rw [e] at h1
     rw [hG, map_sub]
     linarith
-  have hG0 : 0 ≤ G := by rw [hG, map_sub]; linarith [le_of_min_vertex g hv hxV]
+  have hG0 : 0 ≤ G := by rw [hG, map_sub]; linarith [le_apply_of_mem_convexHull g hv hxV]
   rcases eq_or_lt_of_le (norm_nonneg (x 0 - v)) with hd0 | hd
   · have hxv : x 0 - v = 0 := norm_eq_zero.mp hd0.symm
     have hGz : G = 0 := by rw [hG, hxv, map_zero]

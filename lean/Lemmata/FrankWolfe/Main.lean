@@ -4,6 +4,7 @@ public import Lemmata.FrankWolfe.Polytope.Faces
 public import Lemmata.FrankWolfe.Statement
 public import Lemmata.FrankWolfe.Proof.Interfaces
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.StepRules
 
 @[expose] public section
 
@@ -59,6 +60,13 @@ theorem strongConvex_first_order : StrongConvexFirstOrder := Proof.strongConvex_
 
 /-- Strong convexity gives quadratic growth and a `(√(2/μ), 1/2)`-Hölderian error bound. -/
 theorem strongConvex_heb : StrongConvexHEB := Proof.strongConvex_heb
+
+/-- Runs with exact line search are short-step runs. -/
+theorem els_run_is_short_step_run : ELSRunIsShortStepRun := Proof.els_run_is_short_step_run
+
+/-- Runs with the short step are short-step runs. -/
+theorem short_step_is_short_step_run : ShortStepIsShortStepRun :=
+  Proof.short_step_is_short_step_run
 -- DOCS_END_MAIN
 
 end Lemmata.FrankWolfe

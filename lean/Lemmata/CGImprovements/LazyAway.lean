@@ -144,7 +144,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
   have hcertgap : ∀ t, (∀ u ∈ V, fderiv ℝ f (x t) (x t - u) ≤ φ t) → h t ≤ φ t := fun t hc => by
     obtain ⟨w, hwV, hwmin⟩ := V.exists_min_image (fderiv ℝ f (x t)) ⟨x 0, hrun.1⟩
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwmin hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwmin hxs.1
     have h3 := hc w hwV
     simp only [hh]
     rw [map_sub] at h1 h3
@@ -308,7 +308,7 @@ theorem lazy_away_rate : LazyAwayRate.{u} := by
     have h1 := hcS a ha
     have h2 := hcV w hw
     have h3 := (inv t).apply_le (fderiv ℝ f (x t)) haS
-    have h4 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwV (hxP t)
+    have h4 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwV (hxP t)
     have hgaw : fderiv ℝ f (x t) (a - w) ≤ 2 * φ t := by rw [map_sub] at h1 h2 ⊢; linarith
     have hgaw0 : 0 ≤ fderiv ℝ f (x t) (a - w) := by rw [map_sub]; linarith
     have h5 := (le_div_iff₀ (by positivity : (0 : ℝ) < 2 * μ * δ ^ 2)).mp hgeo

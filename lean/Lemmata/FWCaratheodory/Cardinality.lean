@@ -48,12 +48,6 @@ theorem run_sparsity_bound {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ 
       have h2 : v t ∈ convexHull ℝ (↑(insert (v t) S) : Set E) := subset_convexHull ℝ _ (by simp)
       exact (convex_convexHull ℝ _).add_smul_sub_mem h1 h2 hγ
 
-/-- A short-step run is a Frank–Wolfe run. -/
-theorem shortStep_isFWRun {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] {C : Set E}
-    {f : E → ℝ} {L : NNReal} {x v : ℕ → E} {γ : ℕ → ℝ} (h : IsShortStepRun C f L x v γ) :
-    IsFWRun C (fderiv ℝ f) x v γ :=
-  ⟨h.1, fun t => ⟨(h.2 t).1, (h.2 t).2.1, (h.2 t).2.2.1, (h.2 t).2.2.2.1⟩⟩
-
 /-- From a linear rate to an iteration count. -/
 theorem linear_threshold {K A ε h : ℝ} {t : ℕ} (hK : 1 ≤ K) (hA : 0 ≤ A) (hε : 0 < ε)
     (ht1 : 1 ≤ t) (hh : h ≤ (1 - 1 / K) ^ (t - 1) * (A / 2))
@@ -125,7 +119,7 @@ theorem short_step_cardinality : ShortStepCardinality := by
     (convex_convexHull ℝ V) hconv ⟨hdiff, hlip⟩ hrun.1 hrun.2 xStar hxsmin t ht1).1
   rw [hC, convexHull_diam, lpObjective_self, sub_zero,
     Real.coe_toNNReal _ (by linarith : (0 : ℝ) ≤ p.toReal - 1)] at hrate
-  refine ⟨norm_le_of_obj hε ?_, run_sparsity_bound (shortStep_isFWRun hrun) hx0 hv t⟩
+  refine ⟨norm_le_of_obj hε ?_, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
   have ht3 : (0 : ℝ) < (t : ℝ) + 3 := by positivity
   have h1 : 4 * (p.toReal - 1) * Metric.diam V ^ 2 ≤ ε ^ 2 * ((t : ℝ) + 3) := by
     rw [div_le_iff₀ (by positivity)] at htε; linarith
@@ -152,7 +146,7 @@ theorem interior_cardinality : InteriorCardinality := by
     rw [hmin.2 y hy] at hzy
     exact hball z hz hzy
   have hmem : ∀ t, x t ∈ C :=
-    Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hCconv (shortStep_isFWRun hrun)
+    hrun.mem hCconv
   have hbdd : Bornology.IsBounded C := hCc.isBounded
   have hdiam : ∀ y ∈ C, ∀ z ∈ C, ‖y - z‖ ≤ D := by
     intro y hy z hz
@@ -246,7 +240,7 @@ theorem interior_cardinality : InteriorCardinality := by
         _ = (1 - 1 / K) ^ (s + 1 - 1) * (L * D ^ 2 / 2) := by
             rw [show s + 1 - 1 = s - 1 + 1 by omega, pow_succ]; ring
   have h2 := linear_threshold (by linarith) (by positivity) hε ht1 (hrate t ht1) htε
-  exact ⟨norm_le_of_obj hε h2, run_sparsity_bound (shortStep_isFWRun hrun) hx0 hv t⟩
+  exact ⟨norm_le_of_obj hε h2, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
 
 theorem projection_cardinality : ProjectionCardinality := by
   intro n p _ hp2 hpt C V α xStar x v γ hCc hCconv hUC hα hVC hxs hx0 hv hrun ε hε t ht1 htε
@@ -296,7 +290,7 @@ theorem projection_cardinality : ProjectionCardinality := by
   rw [hq, hfy0] at hrate
   have h2 := linear_threshold (le_trans (by norm_num) (le_max_left _ _)) (by positivity) hε ht1
     hrate htε
-  refine ⟨?_, run_sparsity_bound (shortStep_isFWRun hrun) hx0 hv t⟩
+  refine ⟨?_, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
   simp only [hf, lpObjective] at h2
   linarith
 

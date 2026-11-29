@@ -176,7 +176,8 @@ $\mu\delta^2 h_t/(16K^2LD^2)$. Drop steps are at most as many as the other posit
 
 Strong convexity bounds the distance to the minimizer by the square root of the primal gap.
 Sharpness, also called the Hölder error bound, relaxes the exponent $1/2$ to any $\theta \in (0, 1]$
-and allows a set of minimizers $\Omega^*$.
+and allows a set of minimizers $\Omega^*$. It is the Hölderian error bound of
+[the core](../frank-wolfe-core/index.md).
 
 ```{prf:definition} Sharpness
 :label: def-conditional-gradient-improvements-sharp

@@ -66,6 +66,20 @@ theorem step_bound {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} {L
   rw [this]
   nlinarith [mul_le_mul_of_nonneg_left hgap hγ, mul_le_mul_of_nonneg_left hd2 hL]
 
+/-- The short step `min {g/K, 1}` minimizes the quadratic model `γ ↦ -γ g + γ² K/2` over
+`γ ≤ 1`, for `K > 0`. -/
+theorem shortStep_model_le {g K γ : ℝ} (hK : 0 < K) (hγ : γ ≤ 1) :
+    -(min (g / K) 1) * g + (min (g / K) 1) ^ 2 * K / 2 ≤ -γ * g + γ ^ 2 * K / 2 := by
+  rcases le_total (g / K) 1 with hle | hle
+  · rw [min_eq_left hle]
+    obtain ⟨c, hc⟩ : ∃ c, c = g / K := ⟨_, rfl⟩
+    have hg : g = c * K := by rw [hc, div_mul_cancel₀ g hK.ne']
+    rw [← hc, hg]
+    nlinarith [sq_nonneg (γ - c), hK]
+  · rw [min_eq_right hle]
+    have hg1 : K ≤ g := by rwa [le_div_iff₀ hK, one_mul] at hle
+    nlinarith [mul_nonneg (sub_nonneg.2 hγ) (by nlinarith : (0 : ℝ) ≤ g - K * (γ + 1) / 2)]
+
 /-- The short step does at least as well as any `γ ∈ [0, 1]` in the quadratic model. -/
 theorem shortStep_le {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} {L : NNReal}
     (h : StandingAssumptions C lmo f L) {x : E} (hx : x ∈ C) {γ : ℝ}
@@ -96,17 +110,8 @@ theorem shortStep_le {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ} 
       rw [hv]; simp
     rw [hgoal, hgoal']
   · have hLd : 0 < (L : ℝ) * d ^ 2 := by positivity
-    -- `q(γ) - q(γs) = (γ - γs) (L d² (γ + γs) / 2 - g) ≥ 0`
-    have key : -γs * g + γs ^ 2 * L / 2 * d ^ 2 ≤ -γ * g + γ ^ 2 * L / 2 * d ^ 2 := by
-      rcases le_total (g / (L * d ^ 2)) 1 with hle | hle
-      · have hγs' : γs = g / (L * d ^ 2) := min_eq_left hle
-        have hgdef : g = γs * (L * d ^ 2) := by rw [hγs', div_mul_cancel₀ g (ne_of_gt hLd)]
-        rw [hgdef]; nlinarith [sq_nonneg (γ - γs), hLd]
-      · have hγs' : γs = 1 := min_eq_right hle
-        have hg1 : L * d ^ 2 ≤ g := by rwa [le_div_iff₀ hLd, one_mul] at hle
-        have h1 : 0 ≤ (1 - γ) * (g - L * d ^ 2 * (γ + 1) / 2) :=
-          mul_nonneg (by linarith) (by nlinarith [hLd])
-        rw [hγs']; nlinarith [h1]
+    have key := shortStep_model_le (g := g) hLd hγ1
+    rw [← hγs] at key
     linarith
 
 /-- The `1/t` recursion: if `h (t+1) ≤ (1 - 2/(t+2)) h t + (2/(t+2))² K/2` for all `t` and

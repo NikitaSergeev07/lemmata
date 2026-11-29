@@ -61,7 +61,7 @@ theorem uniformly_convex_cardinality : UniformlyConvexCardinality := by
   obtain ⟨-, hlate⟩ := hrate
   have hb := hlate t ht
   rw [lpObjective_self, sub_zero] at hb
-  refine ⟨norm_le_of_obj hε ?_, run_sparsity_bound (shortStep_isFWRun hrun) hx0 hv t⟩
+  refine ⟨norm_le_of_obj hε ?_, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
   have hq1 : 0 < q - 1 := by linarith
   have hK0 : 0 < K := by positivity
   have hs : 0 < q / (q - 1) := by positivity
@@ -107,7 +107,7 @@ theorem uniformly_convex_projection_cardinality : UniformlyConvexProjectionCardi
   obtain ⟨-, hlate⟩ := hrate
   have hb := hlate t ht
   rw [hfxb] at hb
-  refine ⟨?_, run_sparsity_bound (shortStep_isFWRun hrun) hx0 hv t⟩
+  refine ⟨?_, run_sparsity_bound hrun.isFWRun hx0 hv t⟩
   have hq2 : 0 < q - 2 := by linarith
   have hK0 : 0 < K := by positivity
   have hs : 0 < q / (q - 2) := by positivity

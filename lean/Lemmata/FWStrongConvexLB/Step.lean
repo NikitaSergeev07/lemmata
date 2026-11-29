@@ -19,7 +19,7 @@ along `p`.
 namespace Lemmata.FWStrongConvexLB
 
 open scoped InnerProductSpace
-open Lemmata.FWCurvatureLB Lemmata.FrankWolfe
+open Lemmata.FrankWolfe
 
 universe u
 

@@ -137,8 +137,7 @@ theorem run_step {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {C : Set
     x t ∈ C ∧ f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) ∧ f xStar ≤ f (x (t + 1)) ∧
       ∀ s ∈ Set.Icc (0 : ℝ) 1, s * fderiv ℝ f (x t) (x t - v t) - s ^ 2 * L / 2 *
         ‖v t - x t‖ ^ 2 ≤ f (x t) - f (x (t + 1)) := by
-  have hxC := iterates_mem hCc hrun.1 (fun t => ⟨(hrun.2 t).1, (hrun.2 t).2.2.1,
-    (hrun.2 t).2.2.2.1⟩)
+  have hxC := hrun.mem hCc
   refine ⟨hxC t, ?_, hxs.2 _ (hxC (t + 1)), fun s hs => by linarith [(hrun.2 t).2.2.2.2 s hs]⟩
   have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
   have h2 := (hrun.2 t).2.1 xStar hxs.1

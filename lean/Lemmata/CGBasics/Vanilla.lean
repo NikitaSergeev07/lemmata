@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.CGBasics.Approx
+public import Lemmata.FrankWolfe.Proof.StepRules
 
 @[expose] public section
 
@@ -51,18 +52,6 @@ theorem step_facts {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {C : S
       rw [hs]; field_simp; ring
     linarith
 
-/-- The iterates stay in `C`. -/
-theorem iterates_mem {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {C : Set E}
-    (hCc : Convex ℝ C) {x v : ℕ → E} {γ : ℕ → ℝ} (hx0 : x 0 ∈ C)
-    (hrun : ∀ t : ℕ, v t ∈ C ∧ γ t ∈ Set.Icc (0 : ℝ) 1 ∧ x (t + 1) = x t + γ t • (v t - x t)) :
-    ∀ t, x t ∈ C := by
-  intro t
-  induction t with
-  | zero => exact hx0
-  | succ t ih =>
-    rw [(hrun t).2.2]
-    exact hCc.add_smul_sub_mem ih (hrun t).1 (hrun t).2.1
-
 /-- `(t + 3)² ≤ 4 (t₀ + 3)(t - t₀ + 1)` for `t₀ = ⌊(t + 1)/2⌋`. -/
 theorem half_split (t : ℕ) :
     ((t : ℝ) + 3) ^ 2 ≤ 4 * (((t + 1) / 2 : ℕ) + 3) * ((t - (t + 1) / 2 + 1 : ℕ) : ℝ) := by
@@ -88,7 +77,7 @@ theorem vanilla_rate : VanillaRate.{u} := by
     have e : 2 * (L : ℝ) * D ^ 2 * (1 + 0) / ((τ : ℝ) + 3) = 2 * K / ((τ : ℝ) + 3) := by
       rw [hK]; ring
     linarith
-  have hxC := iterates_mem hCc hx0 (fun t => ⟨(hrun t).1, (hrun t).2.2.1, (hrun t).2.2.2.1⟩)
+  have hxC := steps_mem hCc hx0 (fun t => ⟨(hrun t).1, (hrun t).2.2.1, (hrun t).2.2.2.1⟩)
   have hfacts := fun τ => step_facts (L := L) hbdd (hxC τ) (hrun τ).1 (hrun τ).2.1
     (hrun τ).2.2.2.2
   have hmin : ∀ τ, f xStar ≤ f (x τ) := fun τ => hxs.2 _ (hxC τ)
@@ -194,7 +183,7 @@ theorem nonconvex_short_step_rate : NonconvexShortStepRate.{u} := by
   set K : ℝ := L * D ^ 2 with hK
   have hK0 : 0 ≤ K := by positivity
   have hbdd := hC.isBounded
-  have hxC := iterates_mem hCc hx0 (fun t => ⟨(hrun t).1, (hrun t).2.2.1, (hrun t).2.2.2.1⟩)
+  have hxC := steps_mem hCc hx0 (fun t => ⟨(hrun t).1, (hrun t).2.2.1, (hrun t).2.2.2.1⟩)
   have hfacts := fun τ => step_facts (L := L) hbdd (hxC τ) (hrun τ).1 (hrun τ).2.1
     (hrun τ).2.2.2.2
   have hmin : ∀ τ, f xStar ≤ f (x τ) := fun τ => hxs.2 _ (hxC τ)

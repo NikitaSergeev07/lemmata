@@ -99,8 +99,8 @@ theorem isScaling_mono {V : Finset E} {δ δ' : ℝ} (h : IsScaling V δ) (h0 : 
   · calc δ' * ψ (x - y) ≤ δ * ψ (x - y) := mul_le_mul_of_nonneg_right hle hpos
       _ ≤ ψ (a - v) * ‖x - y‖ := key
   · have h1 : δ' * ψ (x - y) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h0 hneg
-    have hxa : ψ x ≤ ψ a := le_on_hull ψ (fun w hw => hamax w hw) x hx
-    have hxv : ψ v ≤ ψ x := ge_on_hull' ψ (fun w hw => hvmin w hw) x
+    have hxa : ψ x ≤ ψ a := apply_le_on_convexHull ψ (fun w hw => hamax w hw) hx
+    have hxv : ψ v ≤ ψ x := le_apply_on_convexHull ψ (fun w hw => hvmin w hw)
       (convexHull_mono (Finset.coe_subset.mpr hS) hx)
     have h2 : 0 ≤ ψ (a - v) * ‖x - y‖ := by
       rw [map_sub]; exact mul_nonneg (by linarith) (norm_nonneg _)

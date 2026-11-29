@@ -16,7 +16,7 @@ the unit ball therefore transfers to every ellipsoid.
 namespace Lemmata.FWStrongConvexLB
 
 open scoped InnerProductSpace
-open Lemmata.FWCurvatureLB Lemmata.FrankWolfe
+open Lemmata.FrankWolfe
 
 section Transfer
 

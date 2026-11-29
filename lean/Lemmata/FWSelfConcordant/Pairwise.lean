@@ -74,7 +74,7 @@ theorem bbpcg_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (
   have haC : a ∈ convexHull ℝ (↑V : Set E) := subset_convexHull ℝ _ (by exact_mod_cast h.sub ha)
   have hsC : s ∈ convexHull ℝ (↑V : Set E) := subset_convexHull ℝ _ (by exact_mod_cast h.sub hs)
   have hgFW : 0 ≤ g (x - w) := by rw [map_sub]; linarith [h.le_apply g hwV]
-  have hsx : g s ≤ g x := Lemmata.CGBasics.Proof.le_on_hull (V := S) g hsS h.mem_convexHull
+  have hsx : g s ≤ g x := le_apply_of_mem_convexHull (V := S) g hsS h.mem_convexHull
   have hax : g (a - x) ≤ g (a - s) := by rw [map_sub, map_sub]; linarith
   have hgeo := geo_pair hμ hδ hsc hxsV h.sub h.mem_convexHull hpair ha haS hw hwV
   have hsplit : g (a - w) = g (a - x) + g (x - w) := by rw [map_sub, map_sub, map_sub]; ring
@@ -105,7 +105,7 @@ theorem bbpcg_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (
     have : d ^ 2 ≤ D ^ 2 := pow_le_pow_left₀ hd.le hdD 2
     nlinarith [mul_le_mul hLm this (by positivity) hLm0.le]
   have hFWgap : f x - f xStar ≤ g (x - w) := by
-    have h2 := le_of_min_vertex g hwV hxsV
+    have h2 := le_apply_of_mem_convexHull g hwV hxsV
     have e2 : g (xStar - x) = g xStar - g x := map_sub _ _ _
     rw [map_sub]
     nlinarith [sq_nonneg ‖xStar - x‖]

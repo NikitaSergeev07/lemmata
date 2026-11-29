@@ -133,10 +133,10 @@ def LazyAwayRate : Prop :=
 
 /-- **Sharpness** (Hölder error bound). A function `f` is `(c, θ)`-sharp over `C` if
 `dist(x, Ω*) ≤ c (f(x) - f(x⋆))^θ` for all `x ∈ C` and minimizers `x⋆`, where `Ω*` is the set of
-minimizers of `f` over `C`. -/
-def IsSharp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ)
+minimizers of `f` over `C`. This is the Hölderian error bound of the core. -/
+abbrev IsSharp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ)
     (c θ : ℝ) : Prop :=
-  ∀ x ∈ C, ∀ xStar ∈ minimizers C f, Metric.infDist x (minimizers C f) ≤ c * (f x - f xStar) ^ θ
+  IsHolderErrorBound C f c θ
 
 /-- **Lemma 3.31** (primal gap bound from sharpness). Let `C` be compact and `f` convex,
 differentiable and `(c, θ)`-sharp over `C`. For every `x ∈ C` with positive primal gap `h` there is

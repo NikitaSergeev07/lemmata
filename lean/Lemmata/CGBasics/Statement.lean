@@ -187,15 +187,6 @@ def IsGradientDominated {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (
     (f : E → ℝ) (c : ℝ) : Prop :=
   ∀ x ∈ C, ∀ y ∈ C, (f x - f y) / c ^ 2 ≤ ‖fderiv ℝ f x‖ ^ 2
 
-/-- A Frank–Wolfe run on `C` with exact linear minimization in which every step does at least as
-well as each `s ∈ [0, 1]` in the smoothness bound, as short steps and line search do. -/
-def IsShortStepRun {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (f : E → ℝ)
-    (L : NNReal) (x v : ℕ → E) (γ : ℕ → ℝ) : Prop :=
-  x 0 ∈ C ∧ ∀ t : ℕ, v t ∈ C ∧ (∀ y ∈ C, fderiv ℝ f (x t) (v t) ≤ fderiv ℝ f (x t) y) ∧
-    γ t ∈ Set.Icc (0 : ℝ) 1 ∧ x (t + 1) = x t + γ t • (v t - x t) ∧
-    ∀ s ∈ Set.Icc (0 : ℝ) 1, f (x (t + 1)) ≤
-      f (x t) - s * fderiv ℝ f (x t) (x t - v t) + s ^ 2 * L / 2 * ‖v t - x t‖ ^ 2
-
 /-- **Proposition 2.19** (scaling condition for uniformly convex sets). If `C` is
 `(α, q)`-uniformly convex and `v ∈ C` minimizes `ψ` over `C`, then `α ‖ψ‖ ‖x - v‖^q ≤ ψ(x - v)`
 for every `x ∈ C`. -/

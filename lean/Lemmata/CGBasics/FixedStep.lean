@@ -21,7 +21,7 @@ namespace Proof
 
 theorem fixed_step_decomposition : FixedStepDecomposition.{u} := by
   intro E _ _ C x v γ hCc hx0 hrun T hT
-  have hxC := iterates_mem hCc hx0 hrun
+  have hxC := steps_mem hCc hx0 hrun
   induction T, hT using Nat.le_induction with
   | base => exact ⟨x 1, hxC 1, by simp⟩
   | succ T hT ih =>
