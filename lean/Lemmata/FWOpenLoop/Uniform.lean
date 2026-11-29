@@ -35,7 +35,7 @@ theorem scaling_unif_bound {C : Set E} {f : E → ℝ} {α q : ℝ} {xStar : E}
   have hq0 : 0 < q := by linarith
   have he1 : 0 < 2 / q := by positivity
   have he2 : 0 ≤ 1 - 2 / q := by rw [sub_nonneg, div_le_one hq0]; exact hq
-  have hUCs := Lemmata.CGBasics.Proof.uniformly_convex_scaling C α q hUC ψ p hp hpmin x hx
+  have hUCs := uniformlyConvex_scaling hUC ψ hp hpmin hx
   have hh0 : 0 ≤ h := sub_nonneg.mpr (hxs.2 x hx)
   have hhg : h ≤ g := by
     have h1 := convexOn_add_fderiv_le hconv hx (hdiff x hx) hxs.1

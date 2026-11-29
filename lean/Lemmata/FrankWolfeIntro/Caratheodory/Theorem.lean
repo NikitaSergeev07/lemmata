@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.FrankWolfeIntro.Caratheodory.Smooth
+public import Lemmata.FrankWolfe.Lp.Dual
 public import Lemmata.FrankWolfeIntro.Statement
 public import Lemmata.FrankWolfe.Proof.Rate
 public import Mathlib.Analysis.Normed.Lp.PiLp
@@ -13,75 +13,18 @@ public import Mathlib.Analysis.Normed.Module.Convex
 
 Frank–Wolfe on `f(z) = ‖z - x*‖_p²` over the convex hull of `V`, with oracle answers in `V`. The
 derivative of `‖·‖_p²` at `u` is the functional `lpDual u`; `‖·‖_p²` is `2(p - 1)`-smooth by
-`lp_sq_smooth_fun`, and `lpDual u u = 2‖u‖²`. The open-loop rate gives
-`‖x_t - x*‖² ≤ 4(p - 1)D²/(t + 2)`,
-and `x_t` lies in the convex hull of `x₀` and the `t` oracle answers.
+`lp_sq_smooth`, and `lpDual u u = 2‖u‖²` (all three from `FrankWolfe/Lp` in the core). The
+open-loop rate gives `‖x_t - x*‖² ≤ 4(p - 1)D²/(t + 2)`, and `x_t` lies in the convex hull of
+`x₀` and the `t` oracle answers.
 -/
 
 namespace Lemmata.FrankWolfeIntro
 
-open Lemmata.FrankWolfe
+open Lemmata.FrankWolfe Lemmata.FrankWolfe.Lp
 
 namespace Proof
 
 variable {n : ℕ} {p : ENNReal}
-
-/-- The derivative of `‖·‖_p²` at `u`, as a continuous linear functional on `ℓ_p^n`. -/
-noncomputable def lpDual (u : PiLp p (fun _ : Fin n => ℝ)) :
-    StrongDual ℝ (PiLp p (fun _ : Fin n => ℝ)) :=
-  ∑ i, (2 * (∑ j, (u j ^ 2) ^ (p.toReal / 2)) ^ (2 / p.toReal - 1) *
-    ((u i ^ 2) ^ (p.toReal / 2 - 1) * u i)) • PiLp.proj p (fun _ : Fin n => ℝ) i
-
-theorem lpDual_apply (u h : PiLp p (fun _ : Fin n => ℝ)) :
-    lpDual u h = lpJ p.toReal (fun i => u i) (fun i => h i) := by
-  simp only [lpDual, lpJ, FunLike.coe_sum, Finset.sum_apply,
-    FunLike.coe_smul, Pi.smul_apply, PiLp.proj_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl (fun i _ => by ring)
-
-theorem lp_norm_sq (hr : 0 < p.toReal) (x : PiLp p (fun _ : Fin n => ℝ)) :
-    ‖x‖ ^ 2 = (∑ i, (x i ^ 2) ^ (p.toReal / 2)) ^ (2 / p.toReal) := by
-  rw [PiLp.norm_eq_sum hr]
-  have e : ∀ y : ℝ, ‖y‖ ^ p.toReal = (y ^ 2) ^ (p.toReal / 2) := by
-    intro y
-    rw [Real.norm_eq_abs, ← sq_abs, ← Real.rpow_natCast, ← Real.rpow_mul (abs_nonneg _)]
-    congr 1; push_cast; ring
-  have key : ∀ S : ℝ, 0 ≤ S → (S ^ (1 / p.toReal)) ^ 2 = S ^ (2 / p.toReal) := by
-    intro S hS
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hS]
-    congr 1; push_cast; ring
-  rw [key _ (Finset.sum_nonneg (fun i _ => Real.rpow_nonneg (norm_nonneg _) _))]
-  simp only [e]
-
-theorem lpDual_self (hr : 0 < p.toReal) (u : PiLp p (fun _ : Fin n => ℝ)) :
-    lpDual u u = 2 * ‖u‖ ^ 2 := by
-  rw [lpDual_apply, lp_norm_sq hr]
-  unfold lpJ
-  set S := ∑ i, (u i ^ 2) ^ (p.toReal / 2) with hS
-  have hterm : ∀ i, (u i ^ 2) ^ (p.toReal / 2 - 1) * u i * u i = (u i ^ 2) ^ (p.toReal / 2) := by
-    intro i
-    by_cases hu : u i = 0
-    · rw [hu]; simp [Real.zero_rpow (by positivity : p.toReal / 2 ≠ 0)]
-    · have hpos : 0 < u i ^ 2 := by positivity
-      rw [mul_assoc, ← sq, ← Real.rpow_add_one hpos.ne']
-      congr 1; ring
-  simp only [hterm]
-  rw [← hS]
-  rcases eq_or_lt_of_le (Finset.sum_nonneg (fun i _ => Real.rpow_nonneg (sq_nonneg (u i))
-    (p.toReal / 2)) : (0 : ℝ) ≤ S) with h0 | hpos
-  · have h0' : S = 0 := by rw [hS]; exact h0.symm
-    rw [h0']; simp [Real.zero_rpow (by positivity : 2 / p.toReal ≠ 0)]
-  · rw [mul_assoc, ← Real.rpow_add_one hpos.ne']
-    congr 2; ring
-
-theorem lp_sq_smooth (hp2 : 2 ≤ p.toReal) (u h : PiLp p (fun _ : Fin n => ℝ)) :
-    ‖u + h‖ ^ 2 ≤ ‖u‖ ^ 2 + lpDual u h + (p.toReal - 1) * ‖h‖ ^ 2 := by
-  have hr : 0 < p.toReal := by linarith
-  rw [lp_norm_sq hr, lp_norm_sq hr, lp_norm_sq hr, lpDual_apply]
-  simp only [PiLp.add_apply]
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · subst hn
-    simp [lpJ, Real.zero_rpow (by positivity : 2 / p.toReal ≠ 0)]
-  · exact lp_sq_smooth_fun hn hp2 (fun i => u i) (fun i => h i)
 
 theorem approximate_caratheodory : ApproximateCaratheodory := by
   intro n p _ hp2 hpt V hV xStar hxs ε hε

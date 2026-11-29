@@ -658,6 +658,8 @@ public import Lemmata.FockCircuits.SymmetricBound
 public import Lemmata.FockCircuits.Wick
 public import Lemmata.FrankWolfe.Defs
 public import Lemmata.FrankWolfe.HilbertDefs
+public import Lemmata.FrankWolfe.Lp.Dual
+public import Lemmata.FrankWolfe.Lp.Smooth
 public import Lemmata.FrankWolfe.Main
 public import Lemmata.FrankWolfe.Polytope.ActiveSet
 public import Lemmata.FrankWolfe.Polytope.Cone
@@ -666,8 +668,10 @@ public import Lemmata.FrankWolfe.Polytope.Faces
 public import Lemmata.FrankWolfe.Proof.Calculus
 public import Lemmata.FrankWolfe.Proof.Hilbert
 public import Lemmata.FrankWolfe.Proof.Interfaces
+public import Lemmata.FrankWolfe.Proof.Quadratic
 public import Lemmata.FrankWolfe.Proof.Rate
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Scaling
 public import Lemmata.FrankWolfe.Proof.Sequences
 public import Lemmata.FrankWolfe.Proof.StepRules
 public import Lemmata.FrankWolfe.Runs
@@ -678,7 +682,6 @@ public import Lemmata.FrankWolfeBSS.Proof
 public import Lemmata.FrankWolfeBSS.Statement
 public import Lemmata.FrankWolfeIntro.Adaptive
 public import Lemmata.FrankWolfeIntro.AdaptiveProgress
-public import Lemmata.FrankWolfeIntro.Caratheodory.Smooth
 public import Lemmata.FrankWolfeIntro.Caratheodory.Theorem
 public import Lemmata.FrankWolfeIntro.Cocoercive
 public import Lemmata.FrankWolfeIntro.GapRate

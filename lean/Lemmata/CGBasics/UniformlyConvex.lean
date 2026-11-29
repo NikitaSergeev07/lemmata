@@ -2,6 +2,7 @@ module
 
 public import Lemmata.CGBasics.FixedStep
 public import Lemmata.CGBasics.Rates
+public import Lemmata.FrankWolfe.Proof.Scaling
 
 @[expose] public section
 
@@ -22,59 +23,8 @@ universe u
 
 namespace Proof
 
-theorem uniformly_convex_scaling : UniformlyConvexScaling.{u} := by
-  intro E _ _ C α q hUC ψ v hv hmin x hx
-  set A := α * ‖x - v‖ ^ q with hA
-  have hgap : 0 ≤ ψ (x - v) := by rw [map_sub]; linarith [hmin x hx]
-  have hre : α * ‖ψ‖ * ‖x - v‖ ^ q = A * ‖ψ‖ := by rw [hA]; ring
-  rcases le_or_gt A 0 with hA0 | hApos
-  · rw [hre]; nlinarith [norm_nonneg ψ]
-  have hkey : ∀ z : E, ‖z‖ = 1 → A * (-ψ z) ≤ ψ (x - v) := by
-    intro z hz
-    by_contra hlt
-    push Not at hlt
-    set K := A * (-ψ z) with hK
-    have hKpos : 0 < K := lt_of_le_of_lt hgap hlt
-    set θ := (ψ (x - v) / K + 1) / 2 with hθ
-    have hr0 : 0 ≤ ψ (x - v) / K := div_nonneg hgap hKpos.le
-    have hr1 : ψ (x - v) / K < 1 := (div_lt_one hKpos).mpr hlt
-    have hθ0 : 0 < θ := by rw [hθ]; linarith
-    have hθ1 : θ < 1 := by rw [hθ]; linarith
-    have hθK : θ * K = (ψ (x - v) + K) / 2 := by
-      rw [hθ]; field_simp
-    have hm := hUC v hv x hx θ ⟨hθ0.le, hθ1.le⟩ z hz
-    have hle := hmin _ hm
-    rw [map_add, map_add, map_smul, map_smul, map_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
-      norm_sub_rev] at hle
-    have e : θ * ψ v + (1 - θ) * ψ x + θ * (1 - θ) * α * ‖x - v‖ ^ q * ψ z - ψ v =
-        (1 - θ) * (ψ x - ψ v - θ * K) := by
-      rw [hK, hA]; ring
-    have h1 : 0 < 1 - θ := by linarith
-    have h2 : 0 ≤ ψ x - ψ v - θ * K := (mul_nonneg_iff_of_pos_left h1).mp (by linarith)
-    rw [map_sub] at hlt hgap hθK
-    linarith
-  have hbound : ‖ψ‖ ≤ ψ (x - v) / A := by
-    refine ContinuousLinearMap.opNorm_le_bound ψ (div_nonneg hgap hApos.le) (fun z => ?_)
-    rcases eq_or_ne z 0 with hz | hz
-    · simp [hz]
-    · set u := (‖z‖⁻¹ : ℝ) • z with hu
-      have hun : ‖u‖ = 1 := norm_smul_inv_norm hz
-      have h1 := hkey u hun
-      have h2 := hkey (-u) (by rw [norm_neg, hun])
-      rw [map_neg, neg_neg] at h2
-      have hψu : |ψ u| ≤ ψ (x - v) / A := by
-        rw [abs_le]
-        constructor
-        · rw [neg_le, le_div_iff₀ hApos]; linarith
-        · rw [le_div_iff₀ hApos]; linarith
-      have hz' : ψ z = ‖z‖ * ψ u := by
-        rw [hu, map_smul, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hz),
-          one_mul]
-      rw [Real.norm_eq_abs, hz', abs_mul, abs_norm, mul_comm]
-      exact mul_le_mul_of_nonneg_right hψu (norm_nonneg z)
-  calc α * ‖ψ‖ * ‖x - v‖ ^ q = A * ‖ψ‖ := hre
-    _ ≤ A * (ψ (x - v) / A) := mul_le_mul_of_nonneg_left hbound hApos.le
-    _ = ψ (x - v) := mul_div_cancel₀ _ hApos.ne'
+theorem uniformly_convex_scaling : UniformlyConvexScaling.{u} :=
+  fun _ _ _ hUC ψ _ hv hmin _ hx => uniformlyConvex_scaling hUC ψ hv hmin hx
 
 /-- Progress of a short step under the scaling inequality `β ‖d‖^q ≤ g` with `h ≤ g`. -/
 theorem uc_progress {L g n h β q Δ : ℝ} (hL : 0 < L) (hq : 2 ≤ q) (hβ : 0 < β) (hhg : h ≤ g)

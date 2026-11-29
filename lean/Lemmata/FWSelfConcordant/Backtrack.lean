@@ -96,41 +96,6 @@ theorem bfw_gap (hC : Convex ℝ C) (hconv : ConvexOn ℝ (C ∩ D) f)
   exact ⟨sub_nonneg.mpr (hxs.2 _ ⟨hxC, hxD⟩),
     primal_le_fw_gap hconv ⟨hxC, hxD⟩ hxs.1 (hdiff _ ⟨hxC, hxD⟩) (hvmin xStar hxs.1.1)⟩
 
-/-- The scaling inequality at an interior minimizer. -/
-theorem ball_scaling {ψ : StrongDual ℝ E} {x v xStar : E} {r : ℝ} (hr : 0 < r)
-    (hball : Metric.closedBall xStar r ⊆ C) (hx : x ∈ C) (hvmin : ∀ y ∈ C, ψ v ≤ ψ y)
-    (hxs : 0 ≤ ψ (x - xStar)) : r * ‖ψ‖ ≤ ψ (x - v) := by
-  have hbound : ∀ z : E, ψ z ≤ ψ (x - v) / r * ‖z‖ := by
-    intro z
-    rcases eq_or_ne z 0 with hz | hz
-    · rw [hz, map_zero, norm_zero, mul_zero]
-    · have hzn : 0 < ‖z‖ := norm_pos_iff.mpr hz
-      set w := (r / ‖z‖) • z with hw
-      have hwn : ‖w‖ = r := by
-        rw [hw, norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]; field_simp
-      have hmem : xStar - w ∈ C := hball (by rw [Metric.mem_closedBall, dist_eq_norm,
-        show xStar - w - xStar = -w by abel, norm_neg, hwn])
-      have h1 := hvmin _ hmem
-      have h2 : ψ (x - v) = ψ (x - xStar) + ψ w + (ψ (xStar - w) - ψ v) := by
-        simp only [map_sub]; ring
-      have h3 : ψ w ≤ ψ (x - v) := by linarith
-      rw [hw, map_smul, smul_eq_mul] at h3
-      rw [div_mul_eq_mul_div, le_div_iff₀ hr]
-      have : r / ‖z‖ * ψ z * ‖z‖ = r * ψ z := by field_simp
-      nlinarith
-  have hM : 0 ≤ ψ (x - v) / r := by
-    have := hvmin x hx
-    apply div_nonneg _ hr.le
-    rw [map_sub]; linarith
-  have hop : ‖ψ‖ ≤ ψ (x - v) / r := by
-    refine ContinuousLinearMap.opNorm_le_bound _ hM fun z => ?_
-    rw [Real.norm_eq_abs, abs_le]
-    constructor
-    · have := hbound (-z); rw [map_neg, norm_neg] at this; linarith
-    · exact hbound z
-  rw [le_div_iff₀ hr] at hop
-  linarith
-
 /-- The PL inequality from strong convexity at the pair `(x, x⋆)`. -/
 theorem pl_of_strong {ψ : StrongDual ℝ E} {fx fs μ : ℝ} {d : E} (hμ : 0 < μ)
     (h : fx + ψ d + μ / 2 * ‖d‖ ^ 2 ≤ fs) : fx - fs ≤ ‖ψ‖ ^ 2 / (2 * μ) := by
@@ -177,7 +142,7 @@ theorem interior_linear_bound (hCc : IsCompact C) (hC : Convex ℝ C)
       have h1 := convexOn_add_fderiv_le hconv ⟨hxC, hxD⟩ (hdiff _ ⟨hxC, hxD⟩) hxs.1
       have h2 := hxs.2 _ ⟨hxC, hxD⟩
       rw [map_sub] at h1 ⊢; linarith
-    have hsc' := ball_scaling hr hball hxC hvmin hxpos
+    have hsc' := interior_scaling hr.le hball hvmin hxpos
     have hpl : h ≤ ‖fderiv ℝ f (x t)‖ ^ 2 / (2 * μ) :=
       pl_of_strong hμ (hsc (x t) ⟨hxC, hxD⟩ hxf xStar hxs.1 hxs0)
     have hprog : 1 / 2 * min 1 a * h ≤ f (x t) - f (x (t + 1)) := by
@@ -249,8 +214,7 @@ theorem uc_bfw_progress (hC : Convex ℝ C) {κ q : ℝ} (hUC : IsUniformlyConve
   obtain ⟨hvC, hvmin, -⟩ := hrun.2.2 t
   obtain ⟨hh0, hhg⟩ := bfw_gap hC hconv hdiff hxs hrun t
   obtain ⟨-, hst⟩ := bfw_step hrun t hxC
-  have hscal := Lemmata.CGBasics.Proof.uniformly_convex_scaling C κ q hUC (fderiv ℝ f (x t)) (v t)
-    hvC hvmin (x t) hxC
+  have hscal := uniformlyConvex_scaling hUC (fderiv ℝ f (x t)) hvC hvmin hxC
   have hscal' : β * ‖v t - x t‖ ^ q ≤ fderiv ℝ f (x t) (x t - v t) := by
     rw [norm_sub_rev]
     calc β * ‖x t - v t‖ ^ q ≤ κ * ‖fderiv ℝ f (x t)‖ * ‖x t - v t‖ ^ q :=

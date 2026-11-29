@@ -95,10 +95,9 @@ convex combination of at most $t + 1$ vertices.
 This follows from the rate $2LD^2/(t + 3)$ of Theorem 2.2 of [Conditional gradient methods:
 smoothness, scaling and linear rates](../conditional-gradient-basics/index.md) with $L = p - 1$. If
 $x^\star$ lies in the relative interior, the iterates converge linearly: the error bound of Lemma
-3.1 and an affine ball of radius $r$ around $x^\star$ give $g_t \ge (r/\sqrt{2})\sqrt{h_t}$ (as in
-[Acceleration of Frank–Wolfe algorithms with open-loop
-step-sizes](../frank-wolfe-open-loop-acceleration/index.md)), and every short step contracts the
-primal gap by $1 - 1/K$.
+3.1 and an affine ball of radius $r$ around $x^\star$ give $g_t \ge (r/\sqrt{2})\sqrt{h_t}$ (the
+scaling at relatively interior minimizers of [the core](../frank-wolfe-core/index.md)), and every
+short step contracts the primal gap by $1 - 1/K$.
 
 ```{prf:corollary} A target in the relative interior
 :label: cor-frank-wolfe-approximate-caratheodory-interior

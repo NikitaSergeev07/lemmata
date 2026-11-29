@@ -18,7 +18,7 @@ computes `ψ'` and `ψ''` exactly and shows `ψ'' ≤ 2 (p - 1) ‖b‖_p²`, us
 exponents `p/(p-2)` and `p/2`.
 -/
 
-namespace Lemmata.FrankWolfeIntro.Proof
+namespace Lemmata.FrankWolfe.Lp
 
 variable {n : ℕ}
 
@@ -300,4 +300,4 @@ theorem lp_sq_smooth_fun (hn : 0 < n) (hp : 2 ≤ p) (a b : Fin n → ℝ) :
   filter_upwards [self_mem_nhdsWithin] with δ hδ
   exact lpψ_taylor hn hp hδ a b
 
-end Lemmata.FrankWolfeIntro.Proof
+end Lemmata.FrankWolfe.Lp

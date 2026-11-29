@@ -70,14 +70,6 @@ theorem ray_opt {f : E → ℝ} (hconv : ConvexOn ℝ Set.univ f) {x d : E} {Λ 
   have h1 := hmin Λ ⟨by linarith, le_rfl⟩
   nlinarith
 
-/-- The smoothness bound along a direction. -/
-theorem quad_along {f : E → ℝ} {L : NNReal} (hsm : IsSmooth f L) (x d : E) (σ : ℝ) :
-    f (x - σ • d) ≤ f x - σ * fderiv ℝ f x d + σ ^ 2 * L / 2 * ‖d‖ ^ 2 := by
-  have hq := hsm.le_quadratic x (x - σ • d)
-  rw [show x - σ • d - x = -(σ • d) by abel, map_neg, map_smul, smul_eq_mul, norm_neg,
-    norm_smul, Real.norm_eq_abs, mul_pow, sq_abs] at hq
-  linarith
-
 open Classical in
 /-- One BPCG step is a drop step (the active set shrinks) or a good step with gap `G`. -/
 theorem bstep_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < (L : ℝ))

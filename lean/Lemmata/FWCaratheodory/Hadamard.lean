@@ -18,7 +18,7 @@ Cauchy–Schwarz.
 
 namespace Lemmata.FWCaratheodory
 
-open Lemmata.FrankWolfe Lemmata.FrankWolfeIntro.Proof
+open Lemmata.FrankWolfe Lemmata.FrankWolfe.Lp
 
 variable {n : ℕ} {p : ENNReal}
 

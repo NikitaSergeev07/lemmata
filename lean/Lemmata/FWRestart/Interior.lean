@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.FWRestart.Holder
-public import Lemmata.FWOpenLoop.Main
+public import Lemmata.FrankWolfe.Proof.Scaling
 
 @[expose] public section
 
@@ -9,8 +9,7 @@ public import Lemmata.FWOpenLoop.Main
 # Fractional Frank–Wolfe with an interior optimum
 
 Near an interior minimizer the Frank–Wolfe gap dominates the norm of the gradient (Lemma 7.1).
-For the restarts, the interior gap bound of the open-loop entries
-(`Lemmata.FWOpenLoop.interior_gap`) gives the primal bound
+For the restarts, the interior gap bound of the core (`interior_gap`) gives the primal bound
 `f(x) - f⋆ ≤ ((c/z) g(x))^{1/(1-θ)}` at every point of `C`. Every step of fractional Frank–Wolfe
 before it stops decreases `f` by at least `ε²/(2 L D²)` with `ε = e^{-γ} G₀`, so a run takes at most
 `K G₀^{r-2}` iterations, and telescoping over the restarts gives Proposition 7.2.
@@ -29,51 +28,12 @@ theorem interior_scaling_bound {C : Set E} {f : E → ℝ} {z : ℝ} {x xStar v 
     (hball : Metric.closedBall xStar z ⊆ C) (hx : ‖x - xStar‖ ≤ z / 2)
     (hvmin : ∀ w ∈ C, fderiv ℝ f x v ≤ fderiv ℝ f x w) :
     z / 2 * ‖fderiv ℝ f x‖ ≤ fderiv ℝ f x (x - v) := by
-  set g := fderiv ℝ f x with hg
-  have hu : ∀ u : E, ‖u‖ ≤ 1 → z / 2 * g u ≤ g (x - v) := by
-    intro u hu
-    have hmem : x - (z / 2) • u ∈ C := by
-      apply hball
-      rw [Metric.mem_closedBall, dist_eq_norm]
-      calc ‖x - (z / 2) • u - xStar‖ = ‖(x - xStar) - (z / 2) • u‖ := by congr 1; abel
-        _ ≤ ‖x - xStar‖ + ‖(z / 2) • u‖ := norm_sub_le _ _
-        _ ≤ z / 2 + z / 2 * 1 := by
-            rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-            gcongr
-        _ = z := by ring
-    have h1 := hvmin _ hmem
-    rw [map_sub, map_smul, smul_eq_mul] at h1
-    rw [map_sub]
-    linarith
-  have hbound : ‖g‖ ≤ 2 / z * g (x - v) := by
-    have hg0 : 0 ≤ g (x - v) := by
-      have := hu 0 (by simp)
-      simpa using this
-    apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-    intro u
-    rcases eq_or_ne u 0 with rfl | hne
-    · simp
-    · have hn : 0 < ‖u‖ := norm_pos_iff.mpr hne
-      have hw : ‖(‖u‖⁻¹ : ℝ) • u‖ ≤ 1 := (norm_smul_inv_norm hne).le
-      have h1 := hu _ hw
-      have h2 := hu (-((‖u‖⁻¹ : ℝ) • u)) (by rw [norm_neg]; exact hw)
-      rw [map_neg, map_smul, smul_eq_mul] at h2
-      rw [map_smul, smul_eq_mul] at h1
-      have k1 : g u ≤ 2 / z * g (x - v) * ‖u‖ := by
-        have := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ 2 / z * ‖u‖)
-        have e : 2 / z * ‖u‖ * (z / 2 * (‖u‖⁻¹ * g u)) = g u := by field_simp
-        rw [e] at this
-        linarith
-      have k2 : -g u ≤ 2 / z * g (x - v) * ‖u‖ := by
-        have := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 2 / z * ‖u‖)
-        have e : 2 / z * ‖u‖ * (z / 2 * -(‖u‖⁻¹ * g u)) = -g u := by field_simp
-        rw [e] at this
-        linarith
-      rw [Real.norm_eq_abs]
-      exact abs_le.mpr ⟨by linarith, k1⟩
-  have := mul_le_mul_of_nonneg_left hbound (by positivity : (0 : ℝ) ≤ z / 2)
-  have e : z / 2 * (2 / z * g (x - v)) = g (x - v) := by field_simp
-  linarith
+  refine ball_scaling (by positivity) (fun y hy => hball ?_) hvmin
+  rw [Metric.mem_closedBall, dist_eq_norm] at hy ⊢
+  calc ‖y - xStar‖ = ‖(y - x) + (x - xStar)‖ := by congr 1; abel
+    _ ≤ ‖y - x‖ + ‖x - xStar‖ := norm_add_le _ _
+    _ ≤ z / 2 + z / 2 := add_le_add hy hx
+    _ = z := by ring
 
 /-- One step of fractional Frank–Wolfe: the iterate stays in `C` and `f` decreases by
 `η ε - η² L D²/2` for every `η ∈ [0, 1]`. -/
@@ -201,7 +161,7 @@ theorem fractional_fw_rate : FractionalFWRate.{u} := by
   have hswp : ∀ k, f (x (τ k)) - f xStar ≤ (c / z) ^ r * G k ^ r := by
     intro k
     obtain ⟨v, -, hvmin, hGv⟩ := (hk k).2.1
-    have hint := Lemmata.FWOpenLoop.interior_gap hCc hconvC hdiff heb hc (by linarith [hθ.2]) hz
+    have hint := interior_gap hCc hconvC hdiff heb hc (by linarith [hθ.2]) hz
       hball hxs (hmemk k) hvmin
     rw [← hGv] at hint
     have hh0 : 0 ≤ f (x (τ k)) - f xStar := sub_nonneg.mpr (hxs.2 _ (hmemk k))
