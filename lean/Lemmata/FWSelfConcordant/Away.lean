@@ -157,7 +157,7 @@ theorem bafw_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (h
             rwa [le_div_iff₀ hc, one_mul] at hle
           have h5 : f x' ≤ f x - G / 2 := by nlinarith [hprog, hcG]
           have hFWgap : f x - f xStar ≤ G := by
-            have h2 := le_of_min_vertex g hv hxsV
+            have h2 := le_apply_of_mem_convexHull g hv hxsV
             have e2 : g (xStar - x) = g xStar - g x := map_sub _ _ _
             rw [hG, map_sub]
             nlinarith [sq_nonneg ‖xStar - x‖]

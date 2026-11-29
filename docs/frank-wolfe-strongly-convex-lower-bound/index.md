@@ -26,7 +26,8 @@ $\Omega(1/\sqrt{\varepsilon})$ iterations.
 ## The model problem
 
 Let $H$ be a real inner product space, $p \in H$ with $\|p\| = 1$, and minimize $f(x) = \|x - p\|^2$
-over $B = \{x : \|x\| \le 1\}$. Runs are Frank–Wolfe runs with exact line search, the setting of the
+over $B = \{x : \|x\| \le 1\}$. Runs are the runs with exact line search of
+[the core](../frank-wolfe-core/index.md), as in the
 [curvature entry](../frank-wolfe-curvature-lower-bounds/index.md); on this quadratic objective exact
 line search and short steps coincide.
 
@@ -351,8 +352,8 @@ points with $s \gt 0$, which is what is formalized; the lower bound only uses su
 **Differences from the paper.**
 
 - The setting is a real inner product space; Lemma 9 needs an orthonormal pair $p, q$, that is,
-  dimension at least two. Runs are the Frank–Wolfe runs with exact line search of the curvature
-  entry, with any oracle answers; the oracle of the ball is unique away from $p$.
+  dimension at least two. Runs are the Frank–Wolfe runs with exact line search of the core, with
+  any oracle answers; the oracle of the ball is unique away from $p$.
 - Lemma 1 is stated for runs with any step sizes until $p$ is reached, where the paper stops the
   algorithm.
 - Proposition 3 is stated as $r_{t+1} \le r_t/(1 + r_t)$ together with the bound

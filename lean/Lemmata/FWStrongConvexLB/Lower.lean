@@ -18,7 +18,7 @@ backward iterates (Lemma 12), and Frank–Wolfe from the reconstructed point (Le
 namespace Lemmata.FWStrongConvexLB
 
 open scoped InnerProductSpace
-open Lemmata.FWCurvatureLB Lemmata.FrankWolfe
+open Lemmata.FrankWolfe
 
 /-- The points of the stable trajectory. -/
 def OnTraj (z : ℝ × ℝ) : Prop :=

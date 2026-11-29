@@ -39,7 +39,7 @@ theorem lazy_linear_rate : LazyLinearRate.{u} := by
   have hgapw : ∀ t (w : E), (∀ u ∈ V, fderiv ℝ f (x t) w ≤ fderiv ℝ f (x t) u) →
       h t ≤ fderiv ℝ f (x t) (x t - w) := fun t w hwV => by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwV hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwV hxs.1
     simp only [hh]
     rw [map_sub] at h1 ⊢
     linarith
@@ -161,10 +161,10 @@ theorem lazy_linear_rate : LazyLinearRate.{u} := by
         push Not at hfw
         have h1 := hgapw t w hwV
         have h2 : Φ t / J ≤ Φ t := div_le_self (hΦb t).1 hJ
-        have hsx := Lemmata.CGBasics.Proof.le_on_hull (V := S t) (fderiv ℝ f (x t)) hsS
+        have hsx := le_apply_of_mem_convexHull (V := S t) (fderiv ℝ f (x t)) hsS
           (inv t).mem_convexHull
         have hax := (inv t).apply_le (fderiv ℝ f (x t)) haS
-        have hwx := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwV (hxP t)
+        have hwx := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwV (hxP t)
         have hsel' : fderiv ℝ f (x t) (a - s) < Φ t := not_le.mp hsel
         have hgaw : fderiv ℝ f (x t) (a - w) ≤ 2 * Φ t := by
           rw [map_sub] at hsel' hfw ⊢; linarith

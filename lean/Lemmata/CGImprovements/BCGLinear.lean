@@ -48,7 +48,7 @@ theorem bcg_linear_rate : BCGLinearRate.{u} := by
   have hcertgap : ∀ t, (∀ z ∈ V, fderiv ℝ f (x t) (x t - z) ≤ φ t) → h t ≤ φ t := fun t hc => by
     obtain ⟨w, hwV, hwmin⟩ := V.exists_min_image (fderiv ℝ f (x t)) ⟨x 0, hrun.1⟩
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull (fderiv ℝ f (x t)) hwmin hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hwmin hxs.1
     have h3 := hc w hwV
     simp only [hh]
     rw [map_sub] at h1 h3
@@ -166,14 +166,14 @@ theorem bcg_linear_rate : BCGLinearRate.{u} := by
       obtain ⟨w, hw, hwV⟩ := V.exists_min_image g ⟨x 0, hrun.1⟩
       have hgeo := Lemmata.AwayStepFW.Proof.geometric_strong_convexity V f μ δ hμ hδ hsc hstrong
         xStar hxs (S t) (hrun.2.2 t).1 (x t) (hrun.2.2 t).2.1 a ha haS w hw hwV
-      have hsx : g s ≤ g (x t) := Lemmata.CGBasics.Proof.le_on_hull (V := S t) g hsS
+      have hsx : g s ≤ g (x t) := le_apply_of_mem_convexHull (V := S t) g hsS
         (hrun.2.2 t).2.1
       have hax : g (x t) ≤ g a := by
-        have := Lemmata.CGBasics.Proof.le_on_hull (V := S t) (-g)
+        have := le_apply_of_mem_convexHull (V := S t) (-g)
           (fun u hu => by simp only [neg_apply, neg_le_neg_iff]; exact haS u hu)
           (hrun.2.2 t).2.1
         simpa using this
-      have hwx : g w ≤ g (x t) := Lemmata.CGBasics.Proof.le_on_hull g hwV (hxP t)
+      have hwx : g w ≤ g (x t) := le_apply_of_mem_convexHull g hwV (hxP t)
       have h1 := hbr a ha s hs
       have h2 := hcV w hw
       have hgaw : g (a - w) ≤ 2 * φ t := by rw [map_sub] at h1 h2 ⊢; linarith

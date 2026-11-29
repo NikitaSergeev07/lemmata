@@ -76,6 +76,8 @@ $f(x_t + \gamma(v_t - x_t))$ over $\gamma \in [0, 1]$, with $x_0 \in C$ and
 $x_{t+1} = x_t + \gamma_t(v_t - x_t)$. Ties may be broken arbitrarily.
 ```
 
+These are the runs with exact line search of [the core](../frank-wolfe-core/index.md).
+
 ```{prf:definition} The vertex of Lemma 6
 :label: def-frank-wolfe-curvature-lower-bounds-lmo-vertex
 :nonumber:

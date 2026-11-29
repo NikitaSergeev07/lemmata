@@ -1,6 +1,8 @@
 module
 
-public import Lemmata.FWCurvatureLB.Statement
+public import Lemmata.FrankWolfe.Statement
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 @[expose] public section
 
@@ -14,13 +16,13 @@ moves in the plane of `p` and the starting point. In polar coordinates around `p
 `r_t = ‖x_t - p‖` and the cosine `θ_t = ⟪x_t - p, p⟫/r_t` evolve in closed form, and the residuals
 and contraction factors `s_t = r_{t+1}/r_t` follow the forward dynamics
 `F(r, s) = (rs, √((1 - (1+r)²s²)/(2 - 2s - (2+r)rs²)))`.
-Runs are the Frank–Wolfe runs with exact line search of the curvature entry.
+Runs are the Frank–Wolfe runs with exact line search of the core (`IsELSRun`).
 -/
 
 namespace Lemmata.FWStrongConvexLB
 
 open scoped InnerProductSpace
-open Lemmata.FWCurvatureLB Lemmata.FrankWolfe
+open Lemmata.FrankWolfe
 
 section Defs
 

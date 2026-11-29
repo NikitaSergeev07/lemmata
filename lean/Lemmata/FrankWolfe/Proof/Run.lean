@@ -22,6 +22,23 @@ open Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- Convex-combination steps stay in a convex set: if `x 0 ∈ C`, every `v t ∈ C`, every
+`γ t ∈ [0, 1]` and `x (t + 1) = x t + γ t • (v t - x t)`, then every `x t ∈ C`. -/
+theorem steps_mem {C : Set E} (hC : Convex ℝ C) {x v : ℕ → E} {γ : ℕ → ℝ} (hx0 : x 0 ∈ C)
+    (hstep : ∀ t : ℕ, v t ∈ C ∧ γ t ∈ Set.Icc (0 : ℝ) 1 ∧ x (t + 1) = x t + γ t • (v t - x t)) :
+    ∀ t, x t ∈ C := by
+  intro t
+  induction t with
+  | zero => exact hx0
+  | succ t ih =>
+    rw [(hstep t).2.2]
+    exact hC.add_smul_sub_mem ih (hstep t).1 (hstep t).2.1
+
+/-- The iterates of a Frank–Wolfe run on a convex set stay in it. -/
+theorem IsFWRun.mem {C : Set E} {f' : E → StrongDual ℝ E} {x v : ℕ → E} {γ : ℕ → ℝ}
+    (h : IsFWRun C f' x v γ) (hC : Convex ℝ C) (t : ℕ) : x t ∈ C :=
+  steps_mem hC h.1 (fun t => ⟨(h.2 t).1, (h.2 t).2.2.1, (h.2 t).2.2.2⟩) t
+
 /-- If `(f(x + s d) - f(x))/s ≤ A - (1 - s) B` for all `s ∈ (0, 1)`, then `f'(x) d ≤ A - B`. -/
 theorem fderiv_le_of_slope_le {f : E → ℝ} {x d : E} (hf : DifferentiableAt ℝ f x) {A B : ℝ}
     (h : ∀ s ∈ Set.Ioo (0 : ℝ) 1, (f (x + s • d) - f x) / s ≤ A - (1 - s) * B) :
@@ -98,14 +115,7 @@ namespace Proof
 
 universe u
 
-theorem fw_run_mem : FWRunMem.{u} := by
-  intro E _ _ C f' x v γ hC hrun t
-  induction t with
-  | zero => exact hrun.1
-  | succ t ih =>
-    obtain ⟨hv, -, hγ, hx⟩ := hrun.2 t
-    rw [hx]
-    exact hC.add_smul_sub_mem ih hv hγ
+theorem fw_run_mem : FWRunMem.{u} := fun _ _ _ _ _ hC hrun t => hrun.mem hC t
 
 theorem fwIterates_isFWRun : FWIteratesIsRun.{u} := by
   intro E _ _ C lmo f' step x₀ hlmo hstep hx₀

@@ -46,7 +46,7 @@ theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < 
   have haP : a ∈ convexHull ℝ (↑V : Set E) := subset_convexHull ℝ _ (by exact_mod_cast h.sub ha)
   have hgap : f x - f xStar ≤ g (x - v) := by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 x xStar
-    have h2 := Lemmata.CGBasics.Proof.le_on_hull g hv hxs.1
+    have h2 := le_apply_of_mem_convexHull g hv hxs.1
     rw [map_sub] at h1 ⊢
     linarith
   have hh0 : 0 ≤ f x - f xStar := by linarith [hxs.2 x hxV]
@@ -58,7 +58,7 @@ theorem afw_step_progress {V : Finset E} {f : E → ℝ} {L : NNReal} (hL : 0 < 
       min ((f x - f xStar) / 2) (g (a - v) ^ 2 / (8 * K)) ≤ min (G / 2) (G ^ 2 / (2 * K)) := by
     intro G hG1 hG2
     have hgav0 : 0 ≤ g (a - v) := by
-      rw [map_sub]; linarith [Lemmata.CGBasics.Proof.le_on_hull g hv hxV]
+      rw [map_sub]; linarith [le_apply_of_mem_convexHull g hv hxV]
     apply le_min
     · exact (min_le_left _ _).trans (by linarith)
     · refine (min_le_right _ _).trans ?_

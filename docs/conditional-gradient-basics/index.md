@@ -371,7 +371,8 @@ over $C$. Then $\alpha \|\psi\| \|x - v\|^q \le \psi(x - v)$ for every $x \in C$
 
 With the gradient as $\psi$, every short step contracts the primal gap, and the contraction lemmas
 above turn this into rates. Below, $C$ is compact and convex, $f$ is convex and $L$-smooth, and
-every step is a short step or a line search step with exact linear minimization.
+every step is a short step or a line search step with exact linear minimization: the runs are the
+short-step runs of [the core](../frank-wolfe-core/index.md).
 
 ```{prf:theorem} Strongly convex sets
 :label: thm-conditional-gradient-basics-uc-linear

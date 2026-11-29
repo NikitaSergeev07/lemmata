@@ -110,7 +110,7 @@ theorem dipfw_rate : DIPFWRate := by
   -- the first step
   have hbase : h 1 ≤ M₂ := by
     have h1 := hsm.le_quadratic (x 0) (x 1)
-    have h2 := ge_on_hull (fderiv ℝ f (x 0)) hrun.2.2.1 hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x 0)) hrun.2.2.1 hxs.1
     have h3 := hstrong (x 0) (hfeas 0) xStar hxs.1
     have h4 := hdist (x 1) (hfeas 1) (x 0) (hfeas 0)
     have h5 : L / 2 * ‖x 1 - x 0‖ ^ 2 ≤ M₂ := by
@@ -165,7 +165,7 @@ theorem dipfw_rate : DIPFWRate := by
       have hsx := hstrong (x t) (hfeas t) xStar hxs.1
       have hG0 : 0 ≤ G := by
         have h1 := le_of_support hVnn g ha (hfeas t) (fun i hi => hi)
-        have h2 := ge_on_hull g hv (hfeas t)
+        have h2 := le_apply_of_mem_convexHull g hv (hfeas t)
         rw [hG, map_sub]
         linarith
       set r := ‖x t - xStar‖ with hr

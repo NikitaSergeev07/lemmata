@@ -42,7 +42,7 @@ theorem strong_wolfe_gap_bound {V S : Finset E} {f : E → ℝ} {lam : E → ℝ
       (fun y hy => subset_convexHull ℝ _ (Finset.mem_coe.mpr hy))
   have hxC : x ∈ C := convexHull_mono (by exact_mod_cast hSV) hxS
   have hax : g x ≤ g a := apply_le_of_mem_convexHull g haS hxS
-  have hvy : ∀ y ∈ C, g v ≤ g y := fun y hy => Proof.le_of_min_vertex g hvV hy
+  have hvy : ∀ y ∈ C, g v ≤ g y := fun y hy => le_apply_of_mem_convexHull g hvV hy
   have hsplit : g (a - v) = g (a - x) + g (x - v) := by simp only [map_sub]; ring
   refine ⟨fun xStar hxs => ?_, ⟨fun h0 => ?_, fun hxmin => ?_⟩⟩
   · have hc := Lemmata.FrankWolfe.convexOn_add_fderiv_le hconv hxC (hdiff x hxC) hxs.1
@@ -104,7 +104,7 @@ theorem heb_strong_wolfe {V S : Finset E} {f : E → ℝ} {c θ δ : ℝ} {x a v
   have h1θ : 0 < 1 - θ := by linarith [hθ.2]
   have hw0 : 0 ≤ w := by
     have h1 := apply_le_of_mem_convexHull g haS hx
-    have h2 := Proof.le_of_min_vertex g hvV hxC
+    have h2 := le_apply_of_mem_convexHull g hvV hxC
     rw [hw, map_sub]; linarith
   set h := f x - f xStar with hh
   have hh0 : 0 ≤ h := sub_nonneg.mpr (hxs.2 x hxC)

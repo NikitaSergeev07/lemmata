@@ -261,7 +261,7 @@ theorem olafw_step {V : Finset E} {f : E → ℝ} {L : ℝ} {x : ℕ → E} {S :
   have hsmooth := hsm (x t) hxP (x (t + 1)) hx'P
   have hhG : f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v) := by
     have h1 := convexOn_add_fderiv_le hconv hxP (hdiff _ hxP) hxs.1
-    have h2 := le_of_min_vertex (fderiv ℝ f (x t)) hv hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) hv hxs.1
     have e1 : fderiv ℝ f (x t) (xStar - x t) = fderiv ℝ f (x t) xStar - fderiv ℝ f (x t) (x t) :=
       map_sub _ _ _
     have e2 : fderiv ℝ f (x t) (x t - v) = fderiv ℝ f (x t) (x t) - fderiv ℝ f (x t) v :=

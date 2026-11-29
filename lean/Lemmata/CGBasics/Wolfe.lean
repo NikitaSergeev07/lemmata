@@ -107,12 +107,6 @@ theorem gap_on_compact {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K
   exact ⟨f y0 - fStar, by linarith [hdisj y0 hy0], fun y hy => by
     linarith [isMinOn_iff.mp hmin y hy]⟩
 
-/-- A linear functional minimized over `V` at `v` is minimized over `conv V` at `v`. -/
-theorem le_on_hull {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {V : Finset E}
-    (g : StrongDual ℝ E) {v : E} (hv : ∀ w ∈ V, g v ≤ g w) {y : E}
-    (hy : y ∈ convexHull ℝ (↑V : Set E)) : g v ≤ g y :=
-  convexHull_min (fun w hw => hv w hw) (convex_halfSpace_ge g.toLinearMap.isLinear (g v)) hy
-
 theorem wolfe_lower_bound : WolfeLowerBound.{u} := by
   intro E _ _ V ψ f L ν x v γ t₀ hL hconv hsm hΩ hx0 hrun hxt₀ hval xStar hxs δ hδ
   classical
@@ -121,15 +115,15 @@ theorem wolfe_lower_bound : WolfeLowerBound.{u} := by
   set F := exposedFace V ψ with hF
   have hPc : IsCompact P := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hfc : Continuous f := hsm.1.continuous
-  have hxP : ∀ t, x t ∈ P := iterates_mem (convex_convexHull ℝ _) hx0 (fun t =>
+  have hxP : ∀ t, x t ∈ P := steps_mem (convex_convexHull ℝ _) hx0 (fun t =>
     ⟨subset_convexHull ℝ _ (by exact_mod_cast (hrun t).1), (hrun t).2.2.1, (hrun t).2.2.2.1⟩)
   have hvP : ∀ t, v t ∈ P := fun t => subset_convexHull ℝ _ (by exact_mod_cast (hrun t).1)
   have hfP : ∀ y ∈ P, f xStar ≤ f y := fun y hy => hxs.2 y hy
   have hg0 : ∀ t, 0 ≤ fderiv ℝ f (x t) (x t - v t) := fun t => by
-    rw [map_sub]; linarith [le_on_hull (fderiv ℝ f (x t)) (hrun t).2.1 (hxP t)]
+    rw [map_sub]; linarith [le_apply_of_mem_convexHull (fderiv ℝ f (x t)) (hrun t).2.1 (hxP t)]
   have hgh : ∀ t, f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) := fun t => by
     have h1 := add_fderiv_le_of_convexOn hconv hsm.1 (x t) xStar
-    have h2 := le_on_hull (fderiv ℝ f (x t)) (hrun t).2.1 hxs.1
+    have h2 := le_apply_of_mem_convexHull (fderiv ℝ f (x t)) (hrun t).2.1 hxs.1
     rw [map_sub] at h1 ⊢
     linarith
   have hdist : ∀ t, ‖x t - v t‖ ≤ D := fun t => by

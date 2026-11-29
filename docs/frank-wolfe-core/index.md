@@ -240,11 +240,60 @@ $x \in C$. So $f$ satisfies a $(\sqrt{2/\mu}, 1/2)$-Hölderian error bound on $C
 ```
 
 Both follow from the definition of strong convexity by letting $\lambda \to 0$; neither needs
-differentiability of $f$ elsewhere. The run of
+differentiability of $f$ elsewhere. The runs of
 [Beyond short steps in Frank–Wolfe algorithms](../frank-wolfe-beyond-short-steps/index.md) and the
 sharpness of
 [Conditional gradient methods: AdaFW, LazyFW, LazyAFW, NEP-FW and BCG](../conditional-gradient-improvements/index.md)
-are the same notions; those entries keep their own definitions.
+are the runs and the Hölderian error bound defined here.
+
+## Runs with a step-size rule
+
+The rates for short steps and for exact line search use one property of the step sizes: every
+step makes at least the progress that the smoothness bound guarantees for each step size in
+$[0, 1]$. A run with this property is a short-step run, whatever rule produced it. Lower bounds
+need a fixed rule instead, and the usual one is exact line search.
+
+```{prf:definition} Short-step run
+:label: def-frank-wolfe-core-short-step-run
+:nonumber:
+
+A *short-step run* on $C$ for $f$ and the constant $L$ is a Frank–Wolfe run on $C$ for the
+derivative of $f$ such that, for every $t$ and every $s \in [0, 1]$,
+
+$$
+f(x_{t+1}) \le f(x_t) - s f'(x_t)(x_t - v_t) + s^2 \tfrac{L}{2} \|v_t - x_t\|^2 .
+$$
+```
+
+```{prf:definition} Run with exact line search
+:label: def-frank-wolfe-core-els-run
+:nonumber:
+
+A *run with exact line search* on $C$ for $f$ is a Frank–Wolfe run on $C$ for the derivative of
+$f$ whose step sizes minimize $f$ on the segments:
+$f(x_t + \gamma_t (v_t - x_t)) \le f(x_t + s (v_t - x_t))$ for every $t$ and every $s \in [0, 1]$.
+```
+
+```{prf:lemma} Line search gives short-step runs
+:label: lem-frank-wolfe-core-els-short-step
+:nonumber:
+
+If $C$ is convex and $f$ is $L$-smooth over $C$, then every run with exact line search on $C$ is
+a short-step run.
+```
+
+```{prf:lemma} The short step gives short-step runs
+:label: lem-frank-wolfe-core-short-step-run
+:nonumber:
+
+If $C$ is convex and $f$ is $L$-smooth over $C$ with $L > 0$, then every Frank–Wolfe run with the
+step sizes $\gamma_t = \min\{f'(x_t)(x_t - v_t) / (L \|v_t - x_t\|^2), 1\}$ is a short-step run.
+```
+
+With $g = f'(x_t)(x_t - v_t)$ and $K = L \|v_t - x_t\|^2$, the smoothness bound along the segment
+is the quadratic $s \mapsto f(x_t) - s g + s^2 K / 2$, and the short step $\min\{g/K, 1\}$ is its
+minimizer over $s \le 1$. Line search does at least as well as every point of the segment, and
+smoothness bounds the value at each of them.
 
 ## Polytopes
 
@@ -301,8 +350,45 @@ $w - y$, $w \in V$.
 
 ## Entries building on the core
 
-- [Frank–Wolfe beyond 1/t under local dual sharpness](../frank-wolfe-local-dual-sharpness/index.md)
-  uses the Hilbert-space objects, and its Proposition 2.2 is the theorem above.
+The Frank–Wolfe entries of the archive import the core.
+
+- **The oracle with a fixed step-size rule.**
+  [Frank–Wolfe beyond 1/t under local dual sharpness](../frank-wolfe-local-dual-sharpness/index.md)
+  uses the Hilbert-space objects, and its Proposition 2.2 is the theorem above. So do
+  [The Frank–Wolfe algorithm: a short introduction](../frank-wolfe-introduction/index.md)
+  and the first results of
+  [Conditional gradient methods: smoothness, scaling and linear rates](../conditional-gradient-basics/index.md).
+- **Runs.** Single runs with arbitrary step sizes are analyzed in
+  [Beyond short steps in Frank–Wolfe algorithms](../frank-wolfe-beyond-short-steps/index.md),
+  [Acceleration of Frank–Wolfe algorithms with open-loop step-sizes](../frank-wolfe-open-loop-acceleration/index.md),
+  [Affine-invariant accelerated rates for Frank–Wolfe with open-loop step-sizes](../frank-wolfe-affine-invariant-open-loop/index.md),
+  [Log-adaptive open-loop step-sizes for Frank–Wolfe](../frank-wolfe-log-adaptive-open-loop/index.md)
+  and
+  [Dual prices for Frank–Wolfe algorithms](../frank-wolfe-dual-prices/index.md).
+  Short-step runs are the setting of
+  [Conditional gradient methods: smoothness, scaling and linear rates](../conditional-gradient-basics/index.md),
+  [The approximate Carathéodory problem via Frank–Wolfe](../frank-wolfe-approximate-caratheodory/index.md),
+  [Frank–Wolfe over uniformly convex sets](../frank-wolfe-uniformly-convex-sets/index.md)
+  and
+  [Restarting Frank–Wolfe under Hölderian error bounds](../frank-wolfe-restarting/index.md).
+  Runs with exact line search are the setting of
+  [Curvature-dependent lower bounds for Frank–Wolfe](../frank-wolfe-curvature-lower-bounds/index.md)
+  and
+  [Lower bounds for Frank–Wolfe on strongly convex sets](../frank-wolfe-strongly-convex-lower-bound/index.md).
+- **Polytopes.** The algorithms with active sets are in
+  [Conditional gradient methods: away-step, fully-corrective and pairwise Frank–Wolfe](../away-step-frank-wolfe/index.md),
+  [Blended pairwise conditional gradients: BPCG and LazyBPCG](../blended-pairwise-conditional-gradients/index.md),
+  [Conditional gradient methods: AdaFW, LazyFW, LazyAFW, NEP-FW and BCG](../conditional-gradient-improvements/index.md),
+  [Lazifying conditional gradient algorithms: LCG, LPCG and parameter-free LCG](../lazifying-conditional-gradients/index.md),
+  [Linear convergence of Frank–Wolfe over product polytopes](../frank-wolfe-product-polytopes/index.md)
+  and
+  [Frank–Wolfe with simple steps for generalized self-concordant functions](../frank-wolfe-generalized-self-concordant/index.md).
+- **Smoothness and the basic recursions.** These are used by
+  [Alternating linear minimization](../alternating-linear-minimization/index.md),
+  [Flexible block-iterative analysis for Frank–Wolfe](../frank-wolfe-block-iterative/index.md),
+  [Splitting the conditional gradient algorithm](../splitting-conditional-gradient/index.md)
+  and
+  [Frank–Wolfe oracle complexity with prescribed set smoothness](../frank-wolfe-prescribed-smoothness/index.md).
 
 ## The formal statements at a glance
 

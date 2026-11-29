@@ -88,7 +88,7 @@ theorem dipfw_step {V : Finset (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace
   -- the primal gap is at most the pairwise gap
   have hxa : g (x t) ≤ g a :=
     Lemmata.AwayStepFW.Proof.le_of_support hVnn g ha (hfeas t) (fun i hi => hi)
-  have hvx : g v ≤ g xStar := Lemmata.AwayStepFW.Proof.ge_on_hull g hv hxs.1
+  have hvx : g v ≤ g xStar := le_apply_of_mem_convexHull g hv hxs.1
   have hcvx := convexOn_add_fderiv_le hconv (hfeas t) (hdiff _ (hfeas t)) hxs.1
   have hlin : g (xStar - x t) = g xStar - g (x t) := map_sub _ _ _
   have hGeq : G = g a - g v := map_sub _ _ _
@@ -155,7 +155,7 @@ theorem dipfw_first {V : Finset (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpac
     (fun t ht => (hγ t ht).1) (dyadic_antitone hγ) hrun
   set g := fderiv ℝ f (x 0) with hg
   have h1 := hsm (x 0) (hfeas 0) (x 1) (hfeas 1)
-  have h2 : g (x 1) ≤ g xStar := Lemmata.AwayStepFW.Proof.ge_on_hull g hrun.2.2.1 hxs.1
+  have h2 : g (x 1) ≤ g xStar := le_apply_of_mem_convexHull g hrun.2.2.1 hxs.1
   have h3 := convexOn_add_fderiv_le hconv (hfeas 0) (hdiff _ (hfeas 0)) hxs.1
   have h4 : ‖x 1 - x 0‖ ≤ Metric.diam P := by
     rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hPc.isBounded (hfeas 1) (hfeas 0)

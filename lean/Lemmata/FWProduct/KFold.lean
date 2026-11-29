@@ -229,7 +229,7 @@ theorem facialDistance_pos {V : Finset E} (hV : 1 < V.card) : 0 < facialDistance
     apply hw₀.2
     unfold exposedFace
     exact Finset.mem_filter.mpr ⟨hw₀.1, fun v hv => ((hfF f₀ hf₀).2 v hv).trans (not_lt.mp hle)⟩
-  have hψq : ψ q ≤ ψ w₀ := le_on_hull ψ hmax q hq
+  have hψq : ψ q ≤ ψ w₀ := apply_le_on_convexHull ψ hmax hq
   have hne : p ≠ q := fun h => by rw [h] at hψp; linarith
   exact norm_pos_iff.mpr (sub_ne_zero.mpr hne)
 

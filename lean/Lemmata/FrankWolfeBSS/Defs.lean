@@ -21,10 +21,10 @@ namespace Lemmata.FrankWolfeBSS
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- A Frank–Wolfe run on `C` for the derivative `f'`: `x₀ ∈ C`, every `v t` minimizes `f'(x t)` over
-`C`, every step size lies in `[0, 1]`, and `x (t + 1) = x t + γ t • (v t - x t)`. -/
-def IsFWRun (C : Set E) (f' : E → StrongDual ℝ E) (x v : ℕ → E) (γ : ℕ → ℝ) : Prop :=
-  x 0 ∈ C ∧ ∀ t, v t ∈ C ∧ (∀ y ∈ C, f' (x t) (v t) ≤ f' (x t) y) ∧ γ t ∈ Set.Icc (0 : ℝ) 1 ∧
-    x (t + 1) = x t + γ t • (v t - x t)
+`C`, every step size lies in `[0, 1]`, and `x (t + 1) = x t + γ t • (v t - x t)`. These are the
+Frank–Wolfe runs of the core. -/
+abbrev IsFWRun (C : Set E) (f' : E → StrongDual ℝ E) (x v : ℕ → E) (γ : ℕ → ℝ) : Prop :=
+  Lemmata.FrankWolfe.IsFWRun C f' x v γ
 
 /-- The lower bounds `L_t` of the primal-dual analysis: `L₀ = f(x₀) - g₀` and
 `L_{t+1} = (1 - γ_{t+1}) L_t + γ_{t+1} (f(x_{t+1}) - g_{t+1})`, with the Frank–Wolfe gaps

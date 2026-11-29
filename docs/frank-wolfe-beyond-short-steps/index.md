@@ -31,6 +31,8 @@ $x_{t+1} = x_t + \gamma_t (v_t - x_t)$. Every tie-breaking rule of the oracle an
 rule gives a run.
 ```
 
+These are the Frank–Wolfe runs of [the core](../frank-wolfe-core/index.md).
+
 Every iterate gives a lower bound on the optimal value: by convexity,
 $f(y) \ge f(x_\ell) + f'(x_\ell)(y - x_\ell) \ge f(x_\ell) - g_\ell$ for all $y \in C$, where
 $g_\ell = f'(x_\ell)(x_\ell - v_\ell)$ is the Frank–Wolfe gap. A weighted average of these bounds

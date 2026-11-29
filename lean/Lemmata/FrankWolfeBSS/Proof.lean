@@ -1,7 +1,7 @@
 module
 
 public import Lemmata.FrankWolfeBSS.Statement
-public import Lemmata.FrankWolfe.Proof.Calculus
+public import Lemmata.FrankWolfe.Proof.Run
 
 @[expose] public section
 
@@ -23,16 +23,6 @@ universe u
 namespace Proof
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-theorem run_mem {C : Set E} {f' : E → StrongDual ℝ E} {x v : ℕ → E} {γ : ℕ → ℝ}
-    (hC : Convex ℝ C) (h : IsFWRun C f' x v γ) : ∀ t, x t ∈ C := by
-  intro t
-  induction t with
-  | zero => exact h.1
-  | succ t ih =>
-    obtain ⟨hv, -, hγ, hx⟩ := h.2 t
-    rw [hx]
-    exact hC.add_smul_sub_mem ih hv hγ
 
 theorem fw_lower_le {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ}
     (hconv : ConvexOn ℝ Set.univ f) (hf : Differentiable ℝ f)
@@ -166,7 +156,7 @@ theorem rate_of_gap_bound {f : E → ℝ} {L : NNReal} (hsm : IsSmooth f L) {x v
 theorem primal_dual_rate : PrimalDualRate.{u} := by
   intro E _ _ C f L x v γ hC hCc hconv hsm h hγ0 hrule
   have hbdd := hC.isBounded
-  have hxC := run_mem hCc h
+  have hxC := h.mem hCc
   have hdist : ∀ t, ‖v t - x t‖ ^ 2 ≤ Metric.diam C ^ 2 := fun t =>
     pow_le_pow_left₀ (norm_nonneg _)
       (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd (h.2 t).1 (hxC t)) 2
@@ -214,22 +204,12 @@ theorem primal_dual_short_step_rate : PrimalDualShortStepRate.{u} := by
   intro E _ _ C f L x v γ hC hCc hconv hsm hL h hγ0 hstep
   refine primal_dual_rate C f L x v γ hC hCc hconv hsm h hγ0 (fun t => Or.inr (Or.inl ?_))
   have hG : 0 ≤ pdGap f (fderiv ℝ f) x v γ t := by
-    have := gap_bounds_primal C f x v γ hconv hsm.1 h (x (t + 1)) (run_mem hCc h (t + 1)) t
+    have := gap_bounds_primal C f x v γ hconv hsm.1 h (x (t + 1)) (h.mem hCc (t + 1)) t
     linarith
   rw [hstep t]
   exact pdShortStep_min hL hG _ _
 
 /-! ### Heavy-ball Frank–Wolfe -/
-
-theorem hb_run_mem {C : Set E} {f' : E → StrongDual ℝ E} {x v : ℕ → E} {γ : ℕ → ℝ}
-    (hC : Convex ℝ C) (h : IsHBRun C f' x v γ) : ∀ t, x t ∈ C := by
-  intro t
-  induction t with
-  | zero => exact h.1
-  | succ t ih =>
-    obtain ⟨hv, -, hγ, hx⟩ := h.2 t
-    rw [hx]
-    exact hC.add_smul_sub_mem ih hv hγ
 
 theorem hbDir_succ_apply (f' : E → StrongDual ℝ E) (x : ℕ → E) (γ : ℕ → ℝ) (t : ℕ) (y : E) :
     hbDir f' x γ (t + 1) y =
@@ -281,7 +261,7 @@ theorem hb_gap_recursion : HeavyBallGapRecursion.{u} := by
 theorem hb_rate : HeavyBallRate.{u} := by
   intro E _ _ C f L x v γ hC hCc hconv hsm h hγ0 hrule
   have hbdd := hC.isBounded
-  have hxC := hb_run_mem hCc h
+  have hxC := steps_mem hCc h.1 (fun t => ⟨(h.2 t).1, (h.2 t).2.2.1, (h.2 t).2.2.2⟩)
   have hdist : ∀ t, ‖v t - x t‖ ^ 2 ≤ Metric.diam C ^ 2 := fun t =>
     pow_le_pow_left₀ (norm_nonneg _)
       (by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd (h.2 t).1 (hxC t)) 2

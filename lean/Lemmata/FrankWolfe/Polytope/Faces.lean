@@ -24,6 +24,22 @@ theorem apply_le_of_mem_convexHull {V : Finset E} (ψ : StrongDual ℝ E) {v : E
   have hsub : (↑V : Set E) ⊆ {z | ψ z ≤ ψ v} := fun u hu => hv u hu
   exact convexHull_min hsub (convex_halfSpace_le ψ.toLinearMap.isLinear _) hy
 
+/-- A linear functional minimized over `V` at `v` is minimized over `conv V` at `v`. -/
+theorem le_apply_of_mem_convexHull {V : Finset E} (ψ : StrongDual ℝ E) {v : E}
+    (hv : ∀ u ∈ V, ψ v ≤ ψ u) {y : E} (hy : y ∈ convexHull ℝ (↑V : Set E)) : ψ v ≤ ψ y := by
+  have hsub : (↑V : Set E) ⊆ {z | ψ v ≤ ψ z} := fun u hu => hv u hu
+  exact convexHull_min hsub (convex_halfSpace_ge ψ.toLinearMap.isLinear _) hy
+
+/-- A linear functional bounded above by `c` on `V` is bounded above by `c` on `conv V`. -/
+theorem apply_le_on_convexHull {V : Finset E} (ψ : StrongDual ℝ E) {c : ℝ}
+    (h : ∀ u ∈ V, ψ u ≤ c) {y : E} (hy : y ∈ convexHull ℝ (↑V : Set E)) : ψ y ≤ c :=
+  convexHull_min (fun u hu => h u hu) (convex_halfSpace_le ψ.toLinearMap.isLinear c) hy
+
+/-- A linear functional bounded below by `c` on `V` is bounded below by `c` on `conv V`. -/
+theorem le_apply_on_convexHull {V : Finset E} (ψ : StrongDual ℝ E) {c : ℝ}
+    (h : ∀ u ∈ V, c ≤ ψ u) {y : E} (hy : y ∈ convexHull ℝ (↑V : Set E)) : c ≤ ψ y :=
+  convexHull_min (fun u hu => h u hu) (convex_halfSpace_ge ψ.toLinearMap.isLinear c) hy
+
 /-- **Pushing away from a vertex of the minimal face.** -/
 theorem push_away [FiniteDimensional ℝ E] {V : Finset E} {y v : E}
     (hy : y ∈ convexHull ℝ (↑V : Set E)) (hv : v ∈ minFace V y) :

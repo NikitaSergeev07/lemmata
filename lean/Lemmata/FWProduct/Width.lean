@@ -78,15 +78,6 @@ theorem affine_le_facial (V : Finset E) : affinePyramidalWidth V ≤ facialDista
     rw [this]
     exact Proof.facialDistance_nonneg V
 
-/-- An affine functional bounded on a finite set is bounded on its convex hull. -/
-theorem le_on_hull {S : Finset E} (g : StrongDual ℝ E) {c : ℝ} (h : ∀ x ∈ S, g x ≤ c) :
-    ∀ x ∈ convexHull ℝ (↑S : Set E), g x ≤ c := fun _ hx =>
-  convexHull_min (fun y hy => h y hy) (convex_halfSpace_le g.toLinearMap.isLinear c) hx
-
-theorem ge_on_hull' {S : Finset E} (g : StrongDual ℝ E) {c : ℝ} (h : ∀ x ∈ S, c ≤ g x) :
-    ∀ x ∈ convexHull ℝ (↑S : Set E), c ≤ g x := fun _ hx =>
-  convexHull_min (fun y hy => h y hy) (convex_halfSpace_ge g.toLinearMap.isLinear c) hx
-
 end Generic
 
 section Factor
@@ -289,8 +280,8 @@ theorem element_bound {V₁ : Finset E₁} {V₂ : Finset E₂} (hV₁ : V₁.No
         · exact h
       rw [hg, sndL_apply, innerSL_apply_apply, WithLp.toLp_snd]
       linarith [hKw b (Finset.mem_sdiff.mpr ⟨hb, hbF⟩)]
-    have hp' := ge_on_hull' g hgF p hp
-    have hq' := le_on_hull g hgK q hq
+    have hp' := le_apply_on_convexHull g hgF hp
+    have hq' := apply_le_on_convexHull g hgK hq
     have hgpq : g (p - q) ≤ ‖p - q‖ := by
       rw [hg, sndL_apply, innerSL_apply_apply]
       calc inner ℝ w (p - q).snd ≤ ‖w‖ * ‖(p - q).snd‖ := real_inner_le_norm _ _
@@ -316,8 +307,8 @@ theorem element_bound {V₁ : Finset E₁} {V₂ : Finset E₂} (hV₁ : V₁.No
         · exact absurd (by rw [h2]; exact hb) h
       rw [hg, fstL_apply, innerSL_apply_apply, WithLp.toLp_fst]
       linarith [hKw a (Finset.mem_sdiff.mpr ⟨ha, haF⟩)]
-    have hp' := ge_on_hull' g hgF p hp
-    have hq' := le_on_hull g hgK q hq
+    have hp' := le_apply_on_convexHull g hgF hp
+    have hq' := apply_le_on_convexHull g hgK hq
     have hgpq : g (p - q) ≤ ‖p - q‖ := by
       rw [hg, fstL_apply, innerSL_apply_apply]
       calc inner ℝ w (p - q).fst ≤ ‖w‖ * ‖(p - q).fst‖ := real_inner_le_norm _ _
@@ -384,8 +375,8 @@ theorem element_bound {V₁ : Finset E₁} {V₂ : Finset E₂} (hV₁ : V₁.No
         have j2 : inner ℝ u₂ b / (γ₂ * N) ≤ β₂ / (γ₂ * N) := div_le_div_of_nonneg_right i2 hd2.le
         have e : (β₁ + γ₁) / (γ₁ * N) = β₁ / (γ₁ * N) + 1 / N := by field_simp
         linarith
-    have hp' := ge_on_hull' g hgF p hp
-    have hq' := le_on_hull g hgK q hq
+    have hp' := le_apply_on_convexHull g hgF hp
+    have hq' := apply_le_on_convexHull g hgK hq
     -- `g(p - q) ≤ ‖p - q‖`
     have hgpq : g (p - q) ≤ ‖p - q‖ := by
       set d := p - q with hd
