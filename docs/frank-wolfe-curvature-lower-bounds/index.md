@@ -336,6 +336,38 @@ where $y^{3/2} \in [3/5, 9/10]$, which contains $C_3$.
 The rate argument of Proposition 14 and Theorems 4 and 5 uses only $u_t \to 0$ and $y_t \to C_p$,
 so it applies unchanged.
 
+## The slow regime in the plane
+
+The widget runs Frank–Wolfe with exact line search on $B_p$ in the plane of $e_1$ and $e_2$. The
+red run starts at the slow start. The green run starts at a point $x_0$ of your choice: click or
+drag in the left panel. The chart "scaled gap" shows $h_t\,t^{p/(p-1)}$ for the primal gap
+$h_t = f(x_t) - f(e_1)$ on log–log axes, with the limit of Theorem 4 as the dashed level. The chart
+"tracking" shows the scaled variable $y_t$ with the level $C_p$ of Proposition 13. The chart
+"primal gap" shows the runs from the slow starts for all exponents together, between the rates
+$1/t$ and $1/t^2$.
+
+```{anywidget} ./widgets/cv.mjs
+:css: ./widgets/cv.css
+{"p": 4, "u0": 0.1, "chart": "scaled", "zoom": "ball", "ux": -0.5, "uy": 0.6}
+```
+
+Things to try:
+
+- **Your own starting point.** For $p \gt 3$ the run from $x_0$ typically reaches the level of
+  Theorem 4 as well; the line below the charts reports it. In the limit $u \to 0$ one step
+  multiplies a deviation of $y$ from $C_p$ by $F'(C_p) = -2/(p-1)$, so the slow regime attracts
+  nearby runs. The theorems claim the rate only from the slow start.
+- **The exponent.** The rate $t^{-p/(p-1)}$ moves from $t^{-3/2}$ at $p = 3$ toward $t^{-1}$ as $p$
+  grows and the ball becomes flatter at $e_1$. The chart "primal gap" shows the slopes.
+- **The boundary case.** For $p = 3$ the multiplier is $-1$. The runs still track the slow regime,
+  but $y_t$ approaches $C_3$ slowly: see the chart "tracking".
+- **Below three.** For $p = 2.5$ the multiplier has modulus $4/3$ and the slow regime repels: the
+  run from the slow start leaves it within a few dozen steps and then converges faster than
+  $t^{-p/(p-1)}$. The tracking argument of Proposition 13 needs $p \ge 3$. For $p = 2$, the
+  Euclidean ball, the multiplier is $-2$ and the formula of Theorem 4 gives $9/16$. Slow runs exist
+  there too, with exactly this level, but they have to be built backward for each horizon: see
+  [Lower bounds for Frank–Wolfe on strongly convex sets](../frank-wolfe-strongly-convex-lower-bound/index.md).
+
 :::{note}
 **Differences from the paper.**
 - The setting is $\mathbb{R}^{n+2}$ with the Euclidean norm, for every $n \ge 0$; the paper works in

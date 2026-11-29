@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-11-29
 
+- **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding a widget for the slow regime on the p-norm balls: the scaled gap against the limit of Theorem 4, the tracking of Proposition 13, and the rates for several exponents.
 - **Updated entry:** [Lower bounds for Frank–Wolfe on strongly convex sets](frank-wolfe-strongly-convex-lower-bound/index.md), adding a widget for the construction of Theorem 6: the slow trajectory between the bounds, and the same run computed forward with a chosen number of bits.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the restart lemma (a sequence that at each step restarts below a threshold or contracts). The affine-invariant and log-adaptive open-loop entries use it, and the step lemmas under growth conditions are now proved once, for arbitrary step sizes.
 - **Updated entry:** [Frank–Wolfe: the core](frank-wolfe-core/index.md), adding the dual-bound accounting for lazy methods (negative answers, drop steps and good steps, with a sublinear and a linear rate). The six lazy rate proofs of the improvements and blended pairwise entries now use it.
