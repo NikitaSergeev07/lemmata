@@ -12,9 +12,10 @@ This entry formalizes results of the paper *The pivoting framework: Frank-Wolfe 
 active set size control* by Elias Wirth, Mathieu Besançon and Sebastian Pokutta
 [@wirth2024pivoting]: the active set cleanup of the pivoting meta algorithm (Proposition 4.1,
 corrected), the invariants of the pivoting meta algorithm (Theorem 4.2, corrected), the bound of the
-active set size by the dimension (Theorem 5.1, Corollary 5.2), and the decomposition of pairwise
-updates (Section 3.1), with counterexamples to the pivot weights printed in Algorithm 5 and to
-Property 4 of Theorem 4.2; numbers refer to the arXiv version.
+active set size by the dimension (Theorem 5.1, Corollary 5.2), the decomposition of pairwise updates
+(Section 3.1), and the active set identification of the blended pairwise algorithm over the simplex
+(Lemmas 9.1 and 9.2, Theorem 9.3), with counterexamples to the pivot weights printed in Algorithm 5
+and to Property 4 of Theorem 4.2; numbers refer to the arXiv version.
 :::
 
 Frank–Wolfe variants such as the away-step and the blended pairwise algorithm write each iterate as
@@ -217,6 +218,96 @@ For $\eta \ne 1$, the pairwise update $x + \eta(v - a)$ is the away update
 $y = x + \frac{\eta}{1 - \eta}(x - a)$ followed by the Frank–Wolfe update $y + \eta(v - y)$.
 ```
 
+## Active set identification for blended pairwise steps
+
+Combined with an active set identification property of the underlying algorithm, Theorem 5.1 bounds
+the active set eventually by the dimension of the optimal face. Appendix C establishes this property
+for the blended pairwise algorithm over the probability simplex, where the vertices are the
+coordinates and the active set is the support. The multiplier of coordinate $i$ at $x$ is
+$\lambda_i(x) = \langle \nabla f(x), e_i - x \rangle$; a stationary point $x^\star$ has all
+multipliers nonnegative, and $J$ collects the coordinates with positive multiplier at $x^\star$ that
+are positive at the current iterate.
+
+```{prf:definition} Multipliers
+:label: def-frank-wolfe-pivoting-multiplier
+:nonumber:
+
+For a gradient $g$ at $x$ in the simplex, the multiplier of coordinate $i$ is
+$\lambda_i = g_i - \langle g, x \rangle$.
+```
+
+```{prf:definition} Blended pairwise step over the simplex
+:label: def-frank-wolfe-pivoting-bpfw
+:nonumber:
+
+The away vertex $a$ and the local Frank–Wolfe vertex $w$ maximize and minimize $g$ over the support
+of $x$, and the Frank–Wolfe vertex $v$ minimizes $g$. If
+$\langle g, v - x \rangle \ge \langle g, w - a \rangle$, the step moves weight $\eta \le x_a$ from
+$a$ to $w$, with $\eta \ge \min(x_a, \langle g, a - w \rangle/(2L))$ (Assumption 1); otherwise it is
+a Frank–Wolfe step towards $v$.
+```
+
+```{prf:definition} The coordinates to be dropped
+:label: def-frank-wolfe-pivoting-ident
+:nonumber:
+
+$J(y)$ is the set of coordinates $i$ with $\lambda_i(x^\star) \gt 0$ and $y_i \gt 0$.
+```
+
+```{prf:lemma} Step multipliers
+:label: lem-frank-wolfe-pivoting-step
+:enumerator: 9.1
+
+The step is pairwise exactly when $\lambda_a - \lambda_w \ge -\lambda_v$, the Frank–Wolfe gap. A
+coordinate outside the support with positive multiplier stays zero.
+```
+
+```{prf:lemma} Perturbation of the multipliers
+:label: lem-frank-wolfe-pivoting-perturbation
+:nonumber:
+
+Let $x^\star$ be stationary, let $\|\nabla f(x) - \nabla f(x^\star)\|_1 \le L \|x - x^\star\|_1$,
+and let $\delta$ bound the multipliers at $x^\star$ of the coordinates outside
+$O = \{i : \lambda_i(x^\star) \gt 0, x_i = 0\}$. Then
+$|\lambda_i(x) - \lambda_i(x^\star)| \le \|x - x^\star\|_1 (L + \delta/2)$ for all $i$ (Lemma 3.1 of
+Bomze, Rinaldi and Zeffiro).
+```
+
+The gradient part is $\langle \nabla f(x) - \nabla f(x^\star), e_i - x \rangle$, at most
+$L\|x - x^\star\|_1$ by Hölder's inequality; the rest is
+$\sum_j \lambda_j(x^\star)(x^\star_j - x_j)$, because the multipliers at $x$ average to zero, and it
+is at most $\delta$ times the positive part $\|x - x^\star\|_1/2$, because complementary slackness
+makes the terms in $O$ vanish.
+
+```{prf:lemma} Bounds on the multipliers
+:label: lem-frank-wolfe-pivoting-bounds
+:enumerator: 9.2
+
+If moreover $\|x - x^\star\|_1 \lt h$, then $\lambda_i(x) \lt h(L + \delta/2)$ whenever
+$\lambda_i(x^\star) = 0$, and $\lambda_j(x) \gt \delta_{\min} - h(L + \delta/2)$ whenever
+$\lambda_j(x^\star) \ge \delta_{\min}$.
+```
+
+```{prf:theorem} Identification by blended pairwise steps
+:label: thm-frank-wolfe-pivoting-identification
+:enumerator: 9.3
+
+Let $x^\star$ be stationary, let the gradient be $L$-Lipschitz in the $\ell^1$ norms, let
+$\delta_{\min} \gt 0$ bound the positive multipliers at $x^\star$ from below and $\delta$ bound the
+multipliers at $x^\star$ outside $O$ from above. If
+$\|x - x^\star\|_1 \lt h^\star = \delta_{\min}/(3L + \max(\delta, \delta_{\min}))$, then one
+iteration of the blended pairwise algorithm from $x$ gives $|J^{+}| \le \max(0, |J| - 1)$.
+```
+
+If $J$ is empty, every coordinate with positive multiplier at $x^\star$ has positive multiplier at
+$x$, because the support of $x$ lies in the coordinates with zero multiplier at $x^\star$, so it
+stays zero. Otherwise the coordinates of $J$ are at most $\|x - x^\star\|_1/2$, so the support also
+contains coordinates with zero multiplier at $x^\star$. Since
+$g_j - g_i \ge \delta_{\min} - L\|x - x^\star\|_1 \gt 0$ for such $i$ and $j \in J$, the away vertex
+lies in $J$ and the local Frank–Wolfe vertex does not. The pairwise step is chosen because
+$g_a - g_w \ge \delta_{\min} - L\|x - x^\star\|_1$ exceeds the Frank–Wolfe gap, which is at most
+$\|x - x^\star\|_1(L + \delta/2)$, and Assumption 1 forces $\eta = x_a$, so $a$ leaves $J$.
+
 :::{note}
 **Differences from the paper.**
 
@@ -230,14 +321,22 @@ $y = x + \frac{\eta}{1 - \eta}(x - a)$ followed by the Frank–Wolfe update $y +
   Assumptions 1–3, which do not survive dropped vertices (see the errata).
 - The convex-combination-agnostic properties, Theorems 3.2–3.4 and the second half of Theorem 4.2,
   are statements about proofs and are not formalized.
+- In Appendix C the gradient is $L$-Lipschitz in the $\ell^1$ norm on both sides, the convention
+  under which Lemma 3.1 of Bomze, Rinaldi and Zeffiro holds, and Assumption 1 is part of the step.
+  $\delta_{\min}$ and $\delta$ are any lower and upper bounds for the respective multipliers.
+- The proof of Theorem 9.3 does not check that the blended pairwise algorithm takes a pairwise step
+  within the radius $h^\star$; a Frank–Wolfe step with $\eta \lt 1$ would leave $J$ unchanged. The
+  formal proof adds this: $g_a - g_w \ge \delta_{\min} - L\|x - x^\star\|_1$, with $a$ and $w$ in
+  one $\ell^1$ norm, against a Frank–Wolfe gap of at most $\|x - x^\star\|_1(L + \delta/2)$.
 :::
 
 ## Coverage
 
 This entry covers Proposition 4.1 (corrected), Theorem 4.2 (corrected), Theorem 5.1, Corollary 5.2,
-and the decomposition of pairwise updates in Section 3.1. Not covered are the
-convex-combination-agnostic properties (Theorems 3.2–3.4), the active set identification results
-(Theorem 5.3, Corollary 5.4, Lemmas 9.1 and 9.2, Theorems 9.3 and 9.4), and the experiments.
+the decomposition of pairwise updates in Section 3.1, Lemmas 9.1 and 9.2, Theorem 9.3 and Lemma 3.1
+of Bomze, Rinaldi and Zeffiro. Not covered are the convex-combination-agnostic properties (Theorems
+3.2–3.4), the finite identification of the optimal face (Theorems 5.3 and 9.4, Corollary 5.4), which
+rest on further results of Bomze, Rinaldi and Zeffiro, and the experiments.
 
 ## The formal statements at a glance
 

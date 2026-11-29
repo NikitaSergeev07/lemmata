@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.FWPivoting.Examples
+public import Lemmata.FWPivoting.Identification
 
 @[expose] public section
 
@@ -10,7 +11,9 @@ public import Lemmata.FWPivoting.Examples
 The pivoting meta algorithm of Wirth, Besançon and Pokutta keeps the active set of
 Frank–Wolfe-type algorithms at most as large as Carathéodory's theorem requires, through one
 simplex pivot per new vertex. Proposition 4.1 and Theorem 4.2 are stated in corrected form, with
-counterexamples to the printed pivot weights and to the inclusion of the active set in the support.
+counterexamples to the printed pivot weights and to the inclusion of the active set in the support;
+the active set identification of the blended pairwise algorithm over the simplex completes the
+picture.
 -/
 
 namespace Lemmata.FWPivoting
@@ -43,6 +46,19 @@ theorem paper_pivot_fails : PaperPivotFails := Proof.paper_pivot_fails
 
 /-- The active set need not stay in the support of the update. -/
 theorem active_set_leaves_support : ActiveSetLeavesSupport := Proof.active_set_leaves_support
+
+/-- Lemma 9.1: the step choice of BPFW in terms of multipliers. -/
+theorem step_multipliers : StepMultipliers := Proof.step_multipliers
+
+/-- Lemma 3.1 of Bomze, Rinaldi and Zeffiro: the multipliers move by at most
+`‖x - x⋆‖₁ (L + δ/2)`. -/
+theorem multiplier_perturbation : MultiplierPerturbation := Proof.multiplier_perturbation
+
+/-- Lemma 9.2: bounds on the multipliers near a stationary point. -/
+theorem multiplier_bounds : MultiplierBounds := Proof.multiplier_bounds
+
+/-- Theorem 9.3: near a stationary point, every BPFW iteration drops a coordinate of `J`. -/
+theorem bpfw_identification : BPFWIdentification := Proof.bpfw_identification
 -- DOCS_END_MAIN
 
 end Lemmata.FWPivoting
