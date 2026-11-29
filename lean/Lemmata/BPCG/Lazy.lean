@@ -50,28 +50,23 @@ theorem potential_step' {h h' Q : ℝ} {P : ℕ} (hQ : 0 < Q) (hstep : h' ≤ h 
 open Classical in
 theorem lazy_bpcg_run_inv {V : Finset E} {f : E → ℝ} {J : ℝ} {x : ℕ → E} {S : ℕ → Finset E}
     {lam : ℕ → E → ℝ} {Φ : ℕ → ℝ} (h : IsLazyBPCGRun V f J x S lam Φ) :
-    ∀ t, Lemmata.AwayStepFW.Proof.Inv V (x t) (S t) (lam t) := by
+    ∀ t, IsWeightedState V (x t) (S t) (lam t) := by
   obtain ⟨hx0, hS0, hlam0, hsteps⟩ := h
   intro t
   induction t with
-  | zero =>
-    refine ⟨by rw [hS0]; simpa using hx0, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-    · rw [hlam0]; dsimp only; split_ifs <;> norm_num
-    · rw [hS0, Finset.mem_singleton] at hw; rw [hlam0]; simp [hw]
-    · rw [hS0, hlam0]; simp
-    · rw [hS0, hlam0]; simp
+  | zero => rw [hS0, hlam0]; exact isWeightedState_singleton hx0
   | succ t ih =>
     obtain ⟨a, ha, -, s, hs, -, hstep⟩ := hsteps t
     unfold IsLazyBPCGStep at hstep
     split_ifs at hstep with hsel
     · obtain ⟨⟨γ, hγ, -, hx', hlam', hS'⟩, -⟩ := hstep
       rw [hx', hlam', hS']
-      exact inv_local_step ih ha hs hγ
+      exact ih.local_step ha hs hγ
     · obtain ⟨w, hw, -, hrest⟩ := hstep
       split_ifs at hrest with hfw
       · obtain ⟨⟨γ, hγ, -, hx', hlam', hS'⟩, -⟩ := hrest
         rw [hx', hlam', hS']
-        exact inv_fw_step ih hw hγ
+        exact ih.fw_step hw hγ
       · obtain ⟨hx', hS', hlam', -⟩ := hrest
         rw [hx', hS', hlam']
         exact ih
@@ -88,7 +83,7 @@ theorem lazy_convex_rate : LazyConvexRate.{u} := by
   have hJ0 : 0 < J := by linarith
   have inv := lazy_bpcg_run_inv hrun
   have hxP : ∀ t, x t ∈ P := fun t =>
-    convexHull_mono (by exact_mod_cast (inv t).sub) (inv t).mem_convexHull
+    (inv t).mem_hull
   have hPc : IsCompact P := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hh0 : ∀ t, 0 ≤ h t := fun t => by simp only [hh]; linarith [hxs.2 _ (hxP t)]
   have hdist : ∀ y ∈ P, ∀ z ∈ P, ‖y - z‖ ≤ D := fun y hy z hz => by
@@ -307,12 +302,7 @@ theorem lazy_convex_rate : LazyConvexRate.{u} := by
           fun hN => (hmono t).trans (hε' hN)⟩
   obtain ⟨n, dr, gd, nfw, hsum, hfw, hcard, hpot, -, hεn⟩ := hstate t
   set P₀ := ⌈Q / ε⌉₊ with hP₀
-  have hS1 : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hS1 : 1 ≤ (S t).card := (inv t).card_pos
   rcases Nat.lt_or_ge gd P₀ with hlt | hge
   · rcases Nat.lt_or_ge n (n₀ + 1) with hn | hn
     · exfalso; omega

@@ -86,6 +86,9 @@ line search over $[0, \lambda_{a_t}/(1 - \lambda_{a_t})]$. The weights and the a
 updated as in away-step Frank–Wolfe, and an away step with the maximal step size drops $a_t$.
 ```
 
+The states $(x_t, S_t, \lambda_t)$ are weighted active sets, and the two updates are the
+Frank–Wolfe step and the away step on weights of [the core](../frank-wolfe-core/index.md).
+
 ```{prf:proposition} Complexity of fractional away-step Frank–Wolfe
 :label: prop-frank-wolfe-restarting-complexity
 :enumerator: 4.1

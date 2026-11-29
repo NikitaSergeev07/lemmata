@@ -93,12 +93,7 @@ theorem pairwise_convergence : PairwiseConvergence.{u} := by
     split_ifs
     · exact (Finset.card_erase_le).trans h0
     · exact h0
-  have hSt : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hSt : 1 ≤ (S t).card := (inv t).card_pos
   have hDr : Dr ≤ G + 1 := by omega
   have hNDr : N * Dr ≤ N * (G + 1) := Nat.mul_le_mul_left N hDr
   have key : t - 1 < (G + 1) * (2 * N + 2) := by

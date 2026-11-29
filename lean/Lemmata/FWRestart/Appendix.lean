@@ -49,8 +49,8 @@ theorem one_shot_rate : OneShotRate.{u} := by
   obtain ⟨hst, hit⟩ := hrun
   set Cf : ℝ := (L : ℝ) * D ^ 2 with hCf
   have hCf0 : 0 ≤ Cf := by positivity
-  have h0 := inv_of_weighted hst
-  have hinv : ∀ t ≤ T, Inv V (x t) (S t) (lam t) := by
+  have h0 := hst
+  have hinv : ∀ t ≤ T, IsWeightedState V (x t) (S t) (lam t) := by
     intro t ht
     have := segment_inv hconv hsm hD (t₀ := 0) (by simpa using h0) t
       (fun i hi => by simpa using hit i (by omega))
@@ -61,7 +61,7 @@ theorem one_shot_rate : OneShotRate.{u} := by
     intro t ht η hη
     obtain ⟨v, hvV, hv, a, ha, haS, hgap, hstep⟩ := hit t ht
     have hinvt := hinv t ht.le
-    have hxC := mem_hull_of_inv hinvt
+    have hxC := hinvt.mem_hull
     have hvC : v ∈ convexHull ℝ (↑V : Set E) := subset_convexHull ℝ _ (Finset.mem_coe.mpr hvV)
     have hFW := hfw t ht v hvV hv
     unfold IsFAFWStep at hstep

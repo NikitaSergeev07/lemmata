@@ -31,7 +31,7 @@ theorem step_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} (
     (hstrong : ∀ x ∈ convexHull ℝ (↑V : Set E), ∀ y ∈ convexHull ℝ (↑V : Set E),
       f x + fderiv ℝ f x (y - x) + μ / 2 * ‖y - x‖ ^ 2 ≤ f y)
     {xStar : E} (hxs : xStar ∈ minimizers (convexHull ℝ (↑V : Set E)) f)
-    {x : E} {S : Finset E} {lam : E → ℝ} (h : Inv V x S lam) {v a : E} (hvV : v ∈ V)
+    {x : E} {S : Finset E} {lam : E → ℝ} (h : IsWeightedState V x S lam) {v a : E} (hvV : v ∈ V)
     (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w) (ha : a ∈ S)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
     (hstep : IsAFWStep L (fderiv ℝ f x) x S lam v a x' S' lam') :
@@ -43,7 +43,7 @@ theorem step_outcome {V : Finset E} {f : E → ℝ} {L : NNReal} {μ δ : ℝ} (
   set D := Metric.diam (↑V : Set E) with hD
   set g := fderiv ℝ f x with hg
   have hxV : x ∈ convexHull ℝ (↑V : Set E) :=
-    convexHull_mono (by exact_mod_cast h.sub) h.mem_convexHull
+    h.mem_hull
   have hbdd : Bornology.IsBounded (convexHull ℝ (↑V : Set E)) :=
     isBounded_convexHull.mpr V.finite_toSet.isBounded
   have hdist : ∀ y ∈ convexHull ℝ (↑V : Set E), ∀ z ∈ convexHull ℝ (↑V : Set E), ‖y - z‖ ≤ D :=

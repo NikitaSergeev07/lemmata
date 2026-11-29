@@ -161,7 +161,8 @@ width is at least the minimum of $\|b_I - A_I v\|_2 / (\sqrt{|I|}\,\|A_I\|)$.
 
 ## Away-step Frank–Wolfe
 
-The algorithm keeps an active set $S_t \subseteq V$ with weights representing $x_t$. It compares the
+The algorithm keeps an active set $S_t \subseteq V$ with weights representing $x_t$, a weighted
+active set in the sense of [the core](../frank-wolfe-core/index.md). It compares the
 Frank–Wolfe gap $f'(x_t)(x_t - v_t)$ with the away gap $f'(x_t)(a_t - x_t)$ and moves toward $v_t$ or
 away from $a_t$, whichever is larger, with the short step clipped at the largest feasible step. An
 away step that reaches this largest step removes $a_t$ from the active set: a *drop step*.

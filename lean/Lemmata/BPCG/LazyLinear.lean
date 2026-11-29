@@ -30,7 +30,7 @@ theorem lazy_linear_rate : LazyLinearRate.{u} := by
   have hJ0 : 0 < J := by linarith
   have inv := lazy_bpcg_run_inv hrun
   have hxP : ∀ t, x t ∈ P := fun t =>
-    convexHull_mono (by exact_mod_cast (inv t).sub) (inv t).mem_convexHull
+    (inv t).mem_hull
   have hPc : IsCompact P := V.finite_toSet.isCompact_convexHull (𝕜 := ℝ)
   have hh0 : ∀ t, 0 ≤ h t := fun t => by simp only [hh]; linarith [hxs.2 _ (hxP t)]
   have hdist : ∀ y ∈ P, ∀ z ∈ P, ‖y - z‖ ≤ D := fun y hy z hz => by
@@ -322,12 +322,7 @@ theorem lazy_linear_rate : LazyLinearRate.{u} := by
       have : (gpre : ℝ) ≤ 4 * J ^ 2 * L * D ^ 2 / Φ 0 := by rw [le_div_iff₀ hφ0pos]; exact h2
       exact this.trans (Nat.le_ceil _)
     exact_mod_cast h4
-  have hS1 : 1 ≤ (S t).card := by
-    rcases Nat.eq_zero_or_pos (S t).card with h0 | h0
-    · have := (inv t).sum
-      rw [Finset.card_eq_zero.mp h0, Finset.sum_empty] at this
-      norm_num at this
-    · exact h0
+  have hS1 : 1 ≤ (S t).card := (inv t).card_pos
   omega
 
 end Proof

@@ -64,7 +64,7 @@ increase `f` and removes a vertex. -/
 theorem bafw_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (hL : 0 < L)
     (hLm : L ≤ Lmax) (hμ : 0 < μ) (hδ : 0 < δ) (hsc : IsScaling V δ) {xStar : E}
     (hxsV : xStar ∈ convexHull ℝ (↑V : Set E)) {x : E} {S : Finset E} {lam : E → ℝ}
-    (h : Inv V x S lam) (hh0 : 0 ≤ f x - f xStar)
+    (h : IsWeightedState V x S lam) (hh0 : 0 ≤ f x - f xStar)
     (hpair : f x + fderiv ℝ f x (xStar - x) + μ / 2 * ‖xStar - x‖ ^ 2 ≤ f xStar)
     {v a : E} (hvV : v ∈ V) (hv : ∀ w ∈ V, fderiv ℝ f x v ≤ fderiv ℝ f x w) (ha : a ∈ S)
     (haS : ∀ w ∈ S, fderiv ℝ f x w ≤ fderiv ℝ f x a) {x' : E} {S' : Finset E} {lam' : E → ℝ}
@@ -79,7 +79,7 @@ theorem bafw_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (h
   set g := fderiv ℝ f x with hg
   have hLm0 : 0 < Lmax := lt_of_lt_of_le hL hLm
   have hxV : x ∈ convexHull ℝ (↑V : Set E) :=
-    convexHull_mono (by exact_mod_cast h.sub) h.mem_convexHull
+    h.mem_hull
   have hbdd : Bornology.IsBounded (convexHull ℝ (↑V : Set E)) :=
     isBounded_convexHull.mpr V.finite_toSet.isBounded
   have hdist : ∀ y ∈ convexHull ℝ (↑V : Set E), ∀ z ∈ convexHull ℝ (↑V : Set E), ‖y - z‖ ≤ D :=
@@ -219,20 +219,15 @@ theorem bafw_step_outcome {V : Finset E} {f : E → ℝ} {L Lmax μ δ : ℝ} (h
 /-- The invariant of the state along a run of away-step Frank–Wolfe with backtracking. -/
 theorem bafw_inv {V : Finset E} {D : Set E} {f : E → ℝ} {Lmax : ℝ} {x : ℕ → E}
     {S : ℕ → Finset E} {lam : ℕ → E → ℝ} (h : IsBAFWRun V D f Lmax x S lam) :
-    ∀ t, Inv V (x t) (S t) (lam t) := by
+    ∀ t, IsWeightedState V (x t) (S t) (lam t) := by
   classical
   obtain ⟨hx0, -, hS0, hlam0, hsteps⟩ := h
   intro t
   induction t with
-  | zero =>
-    refine ⟨by rw [hS0]; simpa using hx0, fun w => ?_, fun w hw => ?_, ?_, ?_⟩
-    · rw [hlam0]; dsimp only; split_ifs <;> norm_num
-    · rw [hS0, Finset.mem_singleton] at hw; rw [hlam0]; simp [hw]
-    · rw [hS0, hlam0]; simp
-    · rw [hS0, hlam0]; simp
+  | zero => rw [hS0, hlam0]; exact isWeightedState_singleton hx0
   | succ t ih =>
     obtain ⟨L, hL, -, v, hvV, hv, a, ha, haS, hstep, -, -⟩ := hsteps t
-    exact ih.step hL.le hvV hv ha haS hstep
+    exact afw_step_inv hL.le ih hvV hv ha haS hstep
 
 /-- Counting good steps: after `t` steps there are `G` good steps with `|S_t| + t ≤ 1 + 2G`, the
 iterate stays in the sublevel set and in `D`, and the primal gap is at most `(1 - ρ)^G h₀`. -/
@@ -253,7 +248,7 @@ theorem bafw_bound {V : Finset E} {D : Set E} {f : E → ℝ} {Lmax μ δ : ℝ}
   have hρ0 : 0 ≤ ρ := le_min (by norm_num) (by positivity)
   have hinv := bafw_inv hrun
   have hxC : ∀ t, x t ∈ convexHull ℝ (↑V : Set E) := fun t =>
-    convexHull_mono (by exact_mod_cast (hinv t).sub) (hinv t).mem_convexHull
+    (hinv t).mem_hull
   have hx0D : x 0 ∈ D := hrun.2.1
   have hs0 : f xStar ≤ f (x 0) := hxs.2 _ ⟨hxC 0, hx0D⟩
   intro t
@@ -294,16 +289,13 @@ theorem away_linear_bound {V : Finset E} {D : Set E} {f : E → ℝ} {Lmax μ δ
   have hρ0 : 0 ≤ ρ := le_min (by norm_num) (by positivity)
   have hρ1 : ρ ≤ 1 / 2 := min_le_left _ _
   obtain ⟨G, hcard, -, -, hb⟩ := bafw_bound hxs hμ hδ hsc hstr hrun hLm t
-  have hS1 : 1 ≤ (S t).card := by
-    have : (S t).Nonempty :=
-      Finset.nonempty_of_sum_ne_zero (by rw [(bafw_inv hrun t).sum]; norm_num)
-    exact Finset.card_pos.mpr this
+  have hS1 : 1 ≤ (S t).card := (bafw_inv hrun t).card_pos
   have hG : ⌈((t : ℝ) - 1) / 2⌉₊ ≤ G := by
     rw [Nat.ceil_le]
     have : (t : ℝ) ≤ 2 * G := by exact_mod_cast (by omega : t ≤ 2 * G)
     linarith
   have hx0 : x 0 ∈ convexHull ℝ (↑V : Set E) :=
-    convexHull_mono (by exact_mod_cast (bafw_inv hrun 0).sub) (bafw_inv hrun 0).mem_convexHull
+    (bafw_inv hrun 0).mem_hull
   have h0 : 0 ≤ f (x 0) - f xStar := sub_nonneg.mpr (hxs.2 _ ⟨hx0, hrun.2.1⟩)
   calc f (x t) - f xStar ≤ (1 - ρ) ^ G * (f (x 0) - f xStar) := hb
     _ ≤ (1 - ρ) ^ ⌈((t : ℝ) - 1) / 2⌉₊ * (f (x 0) - f xStar) :=
