@@ -35,7 +35,7 @@ theorem relaxed_gaps_bound {C : Set E} {f : E → ℝ} {M m r : ℝ} {ℓ S : �
           ((M / m) ^ (1 / (1 - r)) + M / 2)) := by
   obtain ⟨hr0, hr1⟩ := hr
   have hℓ1 : 1 ≤ ℓ := by omega
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have hS1 : 1 ≤ S := le_trans (le_max_left _ _) hS
   have h1r : 0 < 1 - r := by linarith
   set a : ℝ := 1 / (1 - r) with ha
@@ -194,7 +194,7 @@ theorem gaps_relaxed {C : Set E} {f : E → ℝ} {m r : ℝ} {x v : ℕ → E} {
     (δ : ℕ → ℝ) (S : ℕ) : IsRelaxedGapsGrowth C f x v δ m r S := by
   intro t _ xStar hxs
   obtain ⟨hvC, hvmin, -, -⟩ := hrun.2 t
-  exact Or.inr (hgg (x t) (Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hC hrun t) (v t) hvC
+  exact Or.inr (hgg (x t) (hrun.mem hC t) (v t) hvC
     hvmin xStar hxs)
 
 namespace Proof

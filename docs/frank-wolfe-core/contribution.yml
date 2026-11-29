@@ -17,7 +17,8 @@ abstract: >-
   runs and runs with exact line search fix the step-size rule of a run, and both exact line search
   and the short step produce short-step runs. For algorithms with active sets over a polytope, it
   provides weighted active sets with the Frank–Wolfe, away and pairwise updates of the weights, and
-  the accounting of drop steps.
+  the accounting of drop steps. The recursions for real sequences that turn these one-step bounds
+  into rates are stated once, among them the open-loop recursion for general parameters.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -186,3 +187,11 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-drop-steps
+  - name: Lemmata.FrankWolfe.run_step
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-run-step
+  - name: Lemmata.FrankWolfe.openLoop_recursion
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-open-loop-recursion

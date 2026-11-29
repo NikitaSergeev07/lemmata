@@ -21,6 +21,13 @@ namespace Lemmata.FrankWolfe
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+omit [NormedSpace ℝ E] in
+/-- The distance of two points of a bounded set is at most its diameter. -/
+theorem norm_sub_le_diam {C : Set E} (hC : Bornology.IsBounded C) {x y : E} (hx : x ∈ C)
+    (hy : y ∈ C) : ‖x - y‖ ≤ Metric.diam C := by
+  rw [← dist_eq_norm]
+  exact Metric.dist_le_diam_of_mem hC hx hy
+
 /-- The derivative of `t ↦ f (x + t • (y - x))` at `t`. -/
 theorem hasDerivAt_segment {f : E → ℝ} (hf : Differentiable ℝ f) (x y : E) (t : ℝ) :
     HasDerivAt (fun s : ℝ => f (x + s • (y - x))) (fderiv ℝ f (x + t • (y - x)) (y - x)) t := by

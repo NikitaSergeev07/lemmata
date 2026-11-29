@@ -292,17 +292,7 @@ theorem fractional_fw_rate : FractionalFWRate.{u} := by
       have := htel R
       rwa [hsum] at this
     have hGR : G R ≤ Real.exp (-(γ * R)) * G 0 := by
-      have hchain : ∀ j : ℕ, G j ≤ Real.exp (-(γ * j)) * G 0 := by
-        intro j
-        induction j with
-        | zero => simp
-        | succ j ih =>
-          calc G (j + 1) ≤ Real.exp (-γ) * G j := hGstep j
-            _ ≤ Real.exp (-γ) * (Real.exp (-(γ * j)) * G 0) :=
-                mul_le_mul_of_nonneg_left ih (Real.exp_pos _).le
-            _ = Real.exp (-(γ * ↑(j + 1))) * G 0 := by
-                rw [← mul_assoc, ← Real.exp_add]; push_cast; ring_nf
-      exact hchain R
+      simpa using geometric_exp hGstep 0 R
     calc f (x (τ R)) - f xStar ≤ G R := hprim R
       _ ≤ Real.exp (-(γ * R)) * G 0 := hGR
       _ ≤ G 0 * Real.exp (-(γ * τ R / K)) := by

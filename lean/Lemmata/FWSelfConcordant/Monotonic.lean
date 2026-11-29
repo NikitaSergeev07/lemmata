@@ -60,11 +60,8 @@ theorem mfw_gap (hC : Convex ℝ C) (hconv : ConvexOn ℝ (C ∩ D) f)
     0 ≤ f (x t) - f xStar ∧ f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) := by
   obtain ⟨hxC, hxD, -⟩ := mfw_invariant hC hrun t
   obtain ⟨-, hvmin, -, -⟩ := hrun.2.2 t
-  refine ⟨sub_nonneg.mpr (hxs.2 _ ⟨hxC, hxD⟩), ?_⟩
-  have h1 := convexOn_add_fderiv_le hconv ⟨hxC, hxD⟩ (hdiff _ ⟨hxC, hxD⟩) hxs.1
-  have h2 := hvmin xStar hxs.1.1
-  rw [map_sub] at h1 ⊢
-  linarith
+  exact ⟨sub_nonneg.mpr (hxs.2 _ ⟨hxC, hxD⟩),
+    primal_le_fw_gap hconv ⟨hxC, hxD⟩ hxs.1 (hdiff _ ⟨hxC, hxD⟩) (hvmin xStar hxs.1.1)⟩
 
 /-- From `T` on, the candidate satisfies the local descent bound. -/
 theorem mfw_step (hC : Convex ℝ C) {K : ℝ} {T : ℕ} (hrun : IsMFWRun C D f x v)

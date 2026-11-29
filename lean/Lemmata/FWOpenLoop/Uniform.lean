@@ -102,7 +102,7 @@ theorem exterior_bound {C : Set E} {f : E → ℝ} {L α q ν : ℝ} {x v : ℕ 
   set A := (α * ν / 2) ^ (2 / q) with hA
   have hq0 : 0 < q := by linarith
   have hApos : 0 < A := by positivity
-  have hmem : ∀ τ, x τ ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem : ∀ τ, x τ ∈ C := hrun.mem hconv.1
   have hh0 : ∀ τ, 0 ≤ f (x τ) - f xStar := fun τ => sub_nonneg.mpr (hxs.2 _ (hmem τ))
   have hgap : ∀ τ, ‖v τ - x τ‖ ^ 2 * A * (f (x τ) - f xStar) ^ (1 - 2 / q) ≤
       fderiv ℝ f (x τ) (x τ - v τ) := by
@@ -199,7 +199,7 @@ theorem unrestricted_bound {C : Set E} {f : E → ℝ} {L α q μ θ : ℝ} {x v
   have hexp : 0 < 1 - 2 * θ / q := by
     have : 2 * θ / q ≤ 1 / 2 := by rw [div_le_div_iff₀ hq0 (by norm_num)]; nlinarith
     linarith
-  have hmem : ∀ τ, x τ ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem : ∀ τ, x τ ∈ C := hrun.mem hconv.1
   have hh0 : ∀ τ, 0 ≤ f (x τ) - f xStar := fun τ => sub_nonneg.mpr (hxs.2 _ (hmem τ))
   have hgap : ∀ τ, ‖v τ - x τ‖ ^ 2 * A * (f (x τ) - f xStar) ^ (1 - 2 * θ / q) ≤
       fderiv ℝ f (x τ) (x τ - v τ) := by

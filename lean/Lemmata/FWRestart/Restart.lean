@@ -91,16 +91,8 @@ theorem restart_gap_nonneg (hinv : ∀ k, IsWeightedState V (x (τ k)) (S (τ k)
   exact (hinv k).gap_nonneg hv haS
 
 theorem restart_chain (hrun : IsRestartRun V f γ x S lam τ W) (k : ℕ) :
-    ∀ j : ℕ, W (k + j) ≤ Real.exp (-(γ * j)) * W k := by
-  intro j
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    calc W (k + (j + 1)) ≤ Real.exp (-γ) * W (k + j) := (hrun.2.2 (k + j)).2.2.1
-      _ ≤ Real.exp (-γ) * (Real.exp (-(γ * j)) * W k) :=
-          mul_le_mul_of_nonneg_left ih (Real.exp_pos _).le
-      _ = Real.exp (-(γ * ↑(j + 1))) * W k := by
-          rw [← mul_assoc, ← Real.exp_add]; push_cast; ring_nf
+    ∀ j : ℕ, W (k + j) ≤ Real.exp (-(γ * j)) * W k :=
+  geometric_exp (fun k => (hrun.2.2 k).2.2.1) k
 
 /-- A run that starts with gap `0` has no iterations. -/
 theorem restart_zero (hrun : IsRestartRun V f γ x S lam τ W) {k : ℕ} (h0 : W k = 0) :
@@ -241,81 +233,20 @@ theorem restart_rate : RestartRate.{u} := by
     have hr2' : r < 2 := by
       show 1 / (1 - θ) < 2
       rw [div_lt_iff₀ hθ1]; linarith
-    set ρ := Real.exp (γ * (2 - r)) with hρdef
-    have hρ1 : 1 < ρ := Real.one_lt_exp_iff.mpr (mul_pos hγ (by linarith))
-    have hC0 : 0 ≤ (ρ - 1) / (K * W 0 ^ (r - 2)) :=
-      div_nonneg (by linarith) (mul_nonneg hK0 (Real.rpow_nonneg (hWnn 0) _))
-    have hbase : 1 ≤ 1 + T * ((ρ - 1) / (K * W 0 ^ (r - 2))) := by
-      have := mul_nonneg hT0 hC0
-      linarith
-    rcases eq_or_lt_of_le (hWnn R) with hR0 | hRpos
-    · calc f (x (τ R)) - f xStar ≤ W R := hprim R
-        _ = 0 := hR0.symm
-        _ ≤ _ := div_nonneg (hWnn 0) (Real.rpow_nonneg (by linarith) _)
-    have hWpos : ∀ k ≤ R, 0 < W k := by
-      intro k hk
-      have := restart_chain hrun k (R - k)
-      rw [Nat.add_sub_cancel' hk] at this
-      by_contra hneg
-      push Not at hneg
-      have : Real.exp (-(γ * ↑(R - k))) * W k ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hneg
-      linarith
-    -- `u_k = W_k^{r-2}` grows at least by the factor `ρ`
-    have hgrow : ∀ k < R, ρ * W k ^ (r - 2) ≤ W (k + 1) ^ (r - 2) := by
-      intro k hk
-      have h1 : (Real.exp (-γ) * W k) ^ (r - 2) ≤ W (k + 1) ^ (r - 2) :=
-        Real.rpow_le_rpow_of_nonpos (hWpos (k + 1) hk) (hWstep k) (by linarith)
-      rw [Real.mul_rpow (Real.exp_pos _).le (hWnn k), ← Real.exp_mul] at h1
-      have e : -γ * (r - 2) = γ * (2 - r) := by ring
-      rwa [e] at h1
-    have htel2 : ∀ R' ≤ R, (ρ - 1) * ∑ k ∈ Finset.range R', W k ^ (r - 2) ≤
-        W R' ^ (r - 2) - W 0 ^ (r - 2) := by
-      intro R' hR'
-      induction R' with
-      | zero => simp
-      | succ R' ih =>
-        rw [Finset.sum_range_succ, mul_add]
-        have h1 := ih (by omega)
-        have h2 := hgrow R' (by omega)
+    have hKpos : 0 < W 0 → 0 < K := fun hW0pos => by
+      have hCpos : 0 < (L : ℝ) * D ^ 2 := by
+        have := mul_pos (Real.exp_pos (-γ)) hW0pos
         linarith
-    have hsum0 : 0 ≤ ∑ k ∈ Finset.range R, W k ^ (r - 2) :=
-      Finset.sum_nonneg fun k _ => Real.rpow_nonneg (hWnn k) _
-    have hW0pos : 0 < W 0 := hWpos 0 (Nat.zero_le _)
-    have hCpos : 0 < (L : ℝ) * D ^ 2 := by
-      have := mul_pos (Real.exp_pos (-γ)) hW0pos
-      linarith
-    have hKpos : 0 < K := by
       show 0 < 16 * Real.exp (2 * γ) * ((L : ℝ) * D ^ 2) * (c / δ) ^ r
       have := Real.exp_pos (2 * γ)
       exact mul_pos (mul_pos (by positivity) hCpos) hμpos
-    have hu0 : 0 < W 0 ^ (r - 2) := Real.rpow_pos_of_pos hW0pos _
-    have hkey : W 0 ^ (r - 2) * (1 + T * ((ρ - 1) / (K * W 0 ^ (r - 2)))) ≤ W R ^ (r - 2) := by
-      have e : W 0 ^ (r - 2) * (1 + T * ((ρ - 1) / (K * W 0 ^ (r - 2)))) =
-          W 0 ^ (r - 2) + (ρ - 1) * T / K := by
-        field_simp
-      rw [e]
-      have h2 := htel2 R le_rfl
-      have h3 : (ρ - 1) * T / K ≤ (ρ - 1) * ∑ k ∈ Finset.range R, W k ^ (r - 2) := by
-        rw [div_le_iff₀ hKpos]
-        have hTle : T ≤ K * ∑ k ∈ Finset.range R, W k ^ (r - 2) :=
-          max_le (mul_nonneg hK0 hsum0) (htel R)
-        have := mul_le_mul_of_nonneg_left hTle (by linarith : (0 : ℝ) ≤ ρ - 1)
-        linarith
-      linarith
-    -- invert with the negative exponent `1/(r - 2)`
-    have hne : r - 2 ≠ 0 := by linarith
-    have hneg : (r - 2)⁻¹ ≤ 0 := inv_nonpos.mpr (by linarith)
-    have hlhs : 0 < W 0 ^ (r - 2) * (1 + T * ((ρ - 1) / (K * W 0 ^ (r - 2)))) :=
-      mul_pos hu0 (by linarith)
-    have hfin := Real.rpow_le_rpow_of_nonpos hlhs hkey hneg
-    rw [Real.rpow_rpow_inv (hWnn R) hne, Real.mul_rpow hu0.le (by linarith),
-      Real.rpow_rpow_inv (hWnn 0) hne] at hfin
-    have e2 : (r - 2)⁻¹ = -(1 / (2 - r)) := by
-      field_simp
-      ring_nf
-    rw [e2, Real.rpow_neg (by linarith), ← div_eq_mul_inv] at hfin
-    exact (hprim R).trans hfin
+    have hT : (τ R : ℝ) - ((S 0).card - (S (τ R)).card) ≤
+        K * ∑ k ∈ Finset.range R, W k ^ (-(2 - r)) := by
+      simp only [neg_sub]
+      exact htel R
+    have hrate := rate_of_telescope R hγ (by linarith : 0 < 2 - r) hWnn hWstep hK0 hKpos hT
+    rw [neg_sub] at hrate
+    exact (hprim R).trans hrate
   · -- `θ = 1/2`, so `r = 2`
     have hr : r = 2 := by
       show 1 / (1 - θ) = 2

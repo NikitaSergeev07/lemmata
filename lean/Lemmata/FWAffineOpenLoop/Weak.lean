@@ -21,25 +21,17 @@ universe u
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The primal gap is at most the Frank–Wolfe gap. -/
-theorem subopt_le_gap {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} {xStar : E}
-    (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
-    (hxs : xStar ∈ minimizers C f) (hrun : IsFWRun C (fderiv ℝ f) x v γ) (t : ℕ) :
-    f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) := by
-  have h := pd_ge_subopt hconv hdiff hxs hrun t
-  exact le_trans h (pd_le_gap f x v t)
-
 /-- A step below the threshold, under strong `(M, 0)`-growth. -/
 theorem weak_small_step {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v : ℕ → E} {xStar : E}
     (hconv : ConvexOn ℝ C f) (hg0 : IsStrongGrowth C f M 0)
     (hrun : IsFWRun C (fderiv ℝ f) x v (fun t => eta ℓ t)) (i : ℕ) :
     f (x (i + 1)) - f xStar ≤ (f (x i) - f xStar) + eta ℓ i ^ 2 * M / 2 := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1 := f_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hg0 (x i) (hmem i) (v i) hvC hvmin (eta ℓ i) hγ
   rw [Real.rpow_zero, mul_one, ← hx] at h3
-  have hg := gap_nonneg hconv.1 hrun i
+  have hg := hrun.gap_nonneg hconv.1 i
   have : 0 ≤ eta ℓ i * fderiv ℝ f (x i) (x i - v i) := mul_nonneg hγ.1 hg
   linarith
 
@@ -53,13 +45,13 @@ theorem weak_big_step {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x 
     f (x (i + 1)) - f xStar ≤ (1 - (1 - ε / ℓ) * eta ℓ i) * (f (x i) - f xStar) := by
   obtain ⟨hr0, hr1⟩ := hr
   obtain ⟨hε0, hεℓ⟩ := hε
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1 := f_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hw (x i) (hmem i) (v i) hvC hvmin xStar hxs (eta ℓ i) hγ
   rw [← hx] at h3
-  have hsg := subopt_le_gap hconv hdiff hxs hrun i
-  have hg0 := gap_nonneg hconv.1 hrun i
+  have hsg := hrun.primal_le_gap hconv hdiff hxs.1 i
+  have hg0 := hrun.gap_nonneg hconv.1 i
   set g := fderiv ℝ f (x i) (x i - v i) with hgdef
   set h := f (x i) - f xStar with hh
   set D := bregman f (x (i + 1)) (x i) with hD
@@ -97,7 +89,7 @@ theorem subopt_one_le {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v : �
     (hxs : xStar ∈ minimizers C f) (hℓ : 1 ≤ ℓ) (hg0 : IsStrongGrowth C f M 0)
     (hrun : IsFWRun C (fderiv ℝ f) x v (fun t => eta ℓ t)) :
     f (x 1) - f xStar ≤ M / 2 := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1 := f_step hrun 0
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 0
   have h3 := hg0 (x 0) (hmem 0) (v 0) hvC hvmin (eta ℓ ((0 : ℕ) : ℤ)) hγ
@@ -108,7 +100,7 @@ theorem subopt_one_le {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v : �
     rw [eta_nat]; have : (ℓ : ℝ) ≠ 0 := by positivity
     field_simp; ring
   rw [h0] at h1 h3
-  have hsg := subopt_le_gap hconv hdiff hxs hrun 0
+  have hsg := hrun.primal_le_gap hconv hdiff hxs.1 0
   linarith
 
 /-- Contraction over a stretch of big steps: `h_s ≤ h_R ∏_{i ∈ [R, s)} c_i`. -/
@@ -167,7 +159,7 @@ theorem weak_rate_bound {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {
           ((ℓ * M / (2 * ε)) ^ (1 / (1 - r)) + M / 2)) := by
   obtain ⟨hr0, hr1⟩ := hr
   obtain ⟨hε0, hεℓ⟩ := hε
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1r : 0 < 1 - r := by linarith
   set a : ℝ := 1 / (1 - r) with ha
   have ha0 : 0 < a := by positivity
@@ -274,7 +266,7 @@ theorem weak_dichotomy {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x
   right
   push Not at h
   obtain ⟨T, hT⟩ := h
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   refine ⟨max T 1, le_max_right _ _, fun t ht => ?_⟩
   set R := max T 1 with hRdef
   have hR1 : 1 ≤ R := le_max_right _ _
@@ -302,7 +294,7 @@ theorem weak_restart_bound {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ
   intro R hR
   obtain ⟨hr0, hr1⟩ := hr
   obtain ⟨hε0, hεa⟩ := hε
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1r : 0 < 1 - r := by linarith
   set a : ℝ := 1 / (1 - r) with ha
   have ha0 : 0 < a := by positivity

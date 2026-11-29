@@ -150,7 +150,7 @@ theorem weak_rate_bound {C : Set E} {f : E → ℝ} {g : ℕ → ℝ} {M r ε : 
   have hg' := hg
   obtain ⟨hg2, hmono, -⟩ := hg
   obtain ⟨hr0, hr1⟩ := hr
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h1r : 0 < 1 - r := by linarith
   set a : ℝ := 1 / (1 - r) with ha
   have ha0 : 0 < a := by positivity
@@ -321,7 +321,7 @@ theorem log_weak_rate : LogWeakRate.{u} := by
   set b : ℝ := min a 2 with hbdef
   have hb0 : 0 < b := lt_min ha0 (by norm_num)
   have hba : b ≤ logStep S - 1 := le_trans (min_le_left _ _) ha
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have h := weak_rate_bound hconv hdiff hxs logStep_isAdmissible hM hr hgr0 hw hS1 one_pos hε
     hrun t ht
   rw [min_eq_right hba] at h

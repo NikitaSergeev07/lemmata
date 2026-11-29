@@ -51,13 +51,13 @@ theorem strong_r_step {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} {x 
         pdGap f x v i - (1 - ε / ℓ) * (eta ℓ i * fderiv ℝ f (x i) (x i - v i))) := by
   obtain ⟨hr0, hr1⟩ := hr
   obtain ⟨hε0, hεℓ⟩ := hε
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hC hrun
+  have hmem := hrun.mem hC
   have h1 := pd_step hrun i
   obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
   have h3 := hg (x i) (hmem i) (v i) hvC hvmin (eta ℓ i) hγ
   rw [← hx] at h3
   have hpg := pd_le_gap f x v i
-  have hg0 := gap_nonneg hC hrun i
+  have hg0 := hrun.gap_nonneg hC i
   set g := fderiv ℝ f (x i) (x i - v i) with hgdef
   set η := eta ℓ i with hη
   have hηpos : 0 < η := by rw [hη, eta_nat]; positivity
@@ -306,7 +306,7 @@ theorem gap_rate_r_bound {C : Set E} {f : E → ℝ} {M r ε : ℝ} {ℓ : ℕ} 
           nlinarith
       have hm0 : 0 ≤ m := by
         rw [hm]; unfold minGap
-        exact Finset.le_inf' _ _ (fun k _ => gap_nonneg hconv.1 hrun k)
+        exact Finset.le_inf' _ _ (fun k _ => hrun.gap_nonneg hconv.1 k)
       have hsig : m * ∑ j ∈ Finset.Icc R t, eta ℓ j ≤
           ∑ j ∈ Finset.Icc R t, eta ℓ j * fderiv ℝ f (x j) (x j - v j) := by
         rw [Finset.mul_sum]

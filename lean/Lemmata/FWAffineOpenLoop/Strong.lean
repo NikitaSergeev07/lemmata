@@ -2,6 +2,7 @@ module
 
 public import Lemmata.FWAffineOpenLoop.Products
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Sequences
 
 @[expose] public section
 
@@ -66,18 +67,12 @@ theorem pd_step {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ}
   have h2 := f_step hrun t
   linarith
 
-theorem gap_nonneg {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} (hC : Convex ℝ C)
-    (hrun : IsFWRun C (fderiv ℝ f) x v γ) (t : ℕ) : 0 ≤ fderiv ℝ f (x t) (x t - v t) := by
-  obtain ⟨-, hvmin, -, -⟩ := hrun.2 t
-  have := hvmin (x t) (Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hC hrun t)
-  rw [map_sub]; linarith
-
 /-- The primal gap is at most the best duality gap, which is therefore nonnegative. -/
 theorem pd_ge_subopt {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} {xStar : E}
     (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
     (hxs : xStar ∈ minimizers C f) (hrun : IsFWRun C (fderiv ℝ f) x v γ) (t : ℕ) :
     f (x t) - f xStar ≤ pdGap f x v t := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   unfold pdGap
   apply Finset.le_inf'
   intro k _
@@ -95,7 +90,7 @@ theorem pd_nonneg {C : Set E} {f : E → ℝ} {x v : ℕ → E} {γ : ℕ → �
     (hxs : xStar ∈ minimizers C f) (hrun : IsFWRun C (fderiv ℝ f) x v γ) (t : ℕ) :
     0 ≤ pdGap f x v t := by
   have := pd_ge_subopt hconv hdiff hxs hrun t
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hconv.1 hrun t
+  have hmem := hrun.mem hconv.1 t
   linarith [hxs.2 _ hmem]
 
 theorem minGap_le (f : E → ℝ) (x v : ℕ → E) {t i : ℕ} (hi : i ≤ t) :
@@ -114,7 +109,7 @@ theorem pd_rate_zero_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x 
     (hC : Convex ℝ C) (hM : 0 ≤ M) (hℓ : 2 ≤ ℓ) (hg : IsStrongGrowth C f M 0)
     (hrun : IsFWRun C (fderiv ℝ f) x v (fun t => eta ℓ t)) :
     ∀ t : ℕ, 1 ≤ t → pdGap f x v t ≤ eta ℓ t * M := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hC hrun
+  have hmem := hrun.mem hC
   have hrec : ∀ t, pdGap f x v (t + 1) ≤ (1 - eta ℓ t) * pdGap f x v t + eta ℓ t ^ 2 * M / 2 := by
     intro t
     have h1 := pd_step hrun t
@@ -126,41 +121,31 @@ theorem pd_rate_zero_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x 
       mul_le_mul_of_nonneg_left h4 hγ.1
     nlinarith
   have hℓr : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
+  -- the open-loop recursion with `a = ℓ`, `B = ℓ² M/2` and the constant `ℓ M`
+  have key : ∀ t : ℕ, 1 ≤ t → pdGap f x v t ≤ (ℓ : ℝ) * M / ((t : ℝ) + ℓ) := by
+    have hBM : (ℓ : ℝ) ^ 2 * M / 2 ≤ ((ℓ : ℝ) - 1) * ((ℓ : ℝ) * M) := by
+      have := mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ ℓ) hM) (by linarith : (0 : ℝ) ≤ ℓ - 2)
+      nlinarith
+    refine rate_of_openLoop_recursion (a := ℓ) (ℓ := ℓ) (B := (ℓ : ℝ) ^ 2 * M / 2)
+      (M := (ℓ : ℝ) * M) (S := 1) (by linarith) (by push_cast; linarith) (by positivity) hBM ?_
+      (fun t _ => ?_)
+    · have h := hrec 0
+      have h0 : eta ℓ ((0 : ℕ) : ℤ) = 1 := by
+        rw [eta_nat]; simp only [Nat.cast_zero, zero_add]; field_simp
+      rw [h0] at h
+      rw [le_div_iff₀ (by positivity)]
+      norm_num at h ⊢
+      nlinarith
+    · have h := hrec t
+      rw [eta_nat] at h
+      have e : ((ℓ : ℝ) / ((t : ℝ) + ℓ)) ^ 2 * M / 2 =
+          (ℓ : ℝ) ^ 2 * M / 2 / ((t : ℝ) + ℓ) ^ 2 := by
+        field_simp
+      rw [e] at h
+      exact h
   intro t ht
-  induction t, ht using Nat.le_induction with
-  | base =>
-    have h := hrec 0
-    have h0 : eta ℓ ((0 : ℕ) : ℤ) = 1 := by
-      rw [eta_nat]; simp only [Nat.cast_zero, zero_add]; field_simp
-    rw [h0] at h
-    have h1 : eta ℓ ((1 : ℕ) : ℤ) = ℓ / (1 + ℓ) := by rw [eta_nat]; push_cast; ring
-    rw [h1]
-    have : (1 : ℝ) / 2 ≤ ℓ / (1 + ℓ) := by
-      rw [div_le_div_iff₀ (by norm_num) (by positivity)]; linarith
-    nlinarith
-  | succ t ht ih =>
-    have h := hrec t
-    have hη := eta_mem ℓ (by omega) t
-    have h2 := mul_le_mul_of_nonneg_left ih (by linarith [hη.2] : (0 : ℝ) ≤ 1 - eta ℓ t)
-    have key : eta ℓ t - eta ℓ t ^ 2 / 2 ≤ eta ℓ ((t + 1 : ℕ) : ℤ) := by
-      rw [eta_nat, eta_nat]
-      have ht0 : (0 : ℝ) ≤ t := by positivity
-      have ha : (0 : ℝ) < (t : ℝ) + ℓ := by positivity
-      have e : ((t + 1 : ℕ) : ℝ) + ℓ = ((t : ℝ) + ℓ) + 1 := by push_cast; ring
-      rw [e]
-      have hdiff : (ℓ : ℝ) / ((t : ℝ) + ℓ) - ((ℓ : ℝ) / ((t : ℝ) + ℓ)) ^ 2 / 2 -
-          (ℓ : ℝ) / (((t : ℝ) + ℓ) + 1) = ((ℓ : ℝ) * ((t : ℝ) + ℓ) * (2 - ℓ) - (ℓ : ℝ) ^ 2) /
-            (2 * ((t : ℝ) + ℓ) ^ 2 * (((t : ℝ) + ℓ) + 1)) := by
-        field_simp; ring
-      have hnum : (ℓ : ℝ) * ((t : ℝ) + ℓ) * (2 - ℓ) - (ℓ : ℝ) ^ 2 ≤ 0 := by
-        have := mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ ℓ) ha.le)
-          (by linarith : (0 : ℝ) ≤ ℓ - 2)
-        nlinarith [sq_nonneg (ℓ : ℝ)]
-      have := div_nonpos_of_nonpos_of_nonneg hnum (by positivity :
-        (0 : ℝ) ≤ 2 * ((t : ℝ) + ℓ) ^ 2 * (((t : ℝ) + ℓ) + 1))
-      linarith
-    have := mul_le_mul_of_nonneg_right key hM
-    nlinarith
+  rw [eta_nat, div_mul_eq_mul_div]
+  exact key t ht
 
 /-- `η_i M/2 ≤ c` once `i ≥ ℓM/(2c) - ℓ`. -/
 theorem eta_mul_le {ℓ : ℕ} {M c : ℝ} (hℓ : 1 ≤ ℓ) (hc : 0 < c) {i : ℕ}
@@ -194,7 +179,7 @@ theorem pd_rate_one_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x v
     (hS : S = max 1 ⌈(ℓ : ℝ) * M / 2 - ℓ⌉₊) :
     ∀ t : ℕ, S ≤ t → pdGap f x v t ≤ pdGap f x v S *
       (eta ℓ ((t : ℤ) - 1) / eta ℓ ((S : ℤ) - 1)) ^ ℓ * Real.exp (M * ℓ ^ 2 / (2 * S)) := by
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have hS1 : 1 ≤ S := by rw [hS]; exact le_max_left _ _
   have hℓr : (1 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
   have hSr : (1 : ℝ) ≤ S := by exact_mod_cast hS1
@@ -365,7 +350,7 @@ theorem gap_rate_one_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x 
         Real.exp (3 + M * ℓ ^ 2 / (2 * S)) / ε := by
   intro ε hε t ht
   obtain ⟨hε0, hε1⟩ := hε
-  have hmem := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun
+  have hmem := hrun.mem hconv.1
   have hℓr : (1 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
   have hS1 : 1 ≤ S := by rw [hS]; exact le_max_left _ _
   set c := Real.exp (1 / ℓ) with hc
@@ -388,7 +373,7 @@ theorem gap_rate_one_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x 
     obtain ⟨hvC, hvmin, hγ, hx⟩ := hrun.2 i
     have h3 := hg (x i) (hmem i) (v i) hvC hvmin (eta ℓ i) hγ
     rw [Real.rpow_one, ← hx] at h3
-    have hg0 := gap_nonneg hconv.1 hrun i
+    have hg0 := hrun.gap_nonneg hconv.1 i
     have h4 : eta ℓ i * fderiv ℝ f (x i) (x i - v i) * (eta ℓ i * M / 2) ≤
         eta ℓ i * fderiv ℝ f (x i) (x i - v i) * (1 - ε) :=
       mul_le_mul_of_nonneg_left (hηM i hi) (mul_nonneg hγ.1 hg0)
@@ -406,7 +391,7 @@ theorem gap_rate_one_bound {C : Set E} {f : E → ℝ} {M : ℝ} {ℓ : ℕ} {x 
   set m := minGap f x v t with hm
   have hm0 : 0 ≤ m := by
     rw [hm]; unfold minGap
-    exact Finset.le_inf' _ _ (fun k _ => gap_nonneg hconv.1 hrun k)
+    exact Finset.le_inf' _ _ (fun k _ => hrun.gap_nonneg hconv.1 k)
   have hsig : m * ∑ j ∈ Finset.Icc R t, eta ℓ j ≤
       ∑ j ∈ Finset.Icc R t, eta ℓ j * fderiv ℝ f (x j) (x j - v j) := by
     rw [Finset.mul_sum]

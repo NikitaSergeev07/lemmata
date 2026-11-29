@@ -87,9 +87,9 @@ theorem interior_step {C : Set E} {lmo : StrongDual ℝ E → E} {f : E → ℝ}
   have hvmin : ∀ y ∈ C, φ v ≤ φ y := (h.isLMO φ).2
   set g := φ (x - v) with hg
   have hg0 : 0 ≤ g := by rw [hg, map_sub]; linarith [hvmin x hx]
-  have hdv : ‖v - x‖ ≤ D := by rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd hvC hx
+  have hdv : ‖v - x‖ ≤ D := by exact norm_sub_le_diam hbdd hvC hx
   have hdx : ‖x - xStar‖ ≤ D := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hbdd hx hxs.1
+    exact norm_sub_le_diam hbdd hx hxs.1
   have hx'x : f x' ≤ f x := by have := hbound 0 ⟨le_rfl, zero_le_one⟩; simpa using this
   refine ⟨?_, hx'x⟩
   have hh0 : 0 ≤ f x - f xStar := sub_nonneg.mpr (hxs.2 x hx)

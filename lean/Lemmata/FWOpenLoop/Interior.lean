@@ -2,6 +2,7 @@ module
 
 public import Lemmata.FWOpenLoop.Sequence
 public import Lemmata.FrankWolfe.Proof.Run
+public import Lemmata.FrankWolfe.Proof.Sequences
 
 @[expose] public section
 
@@ -22,30 +23,6 @@ open Lemmata.FrankWolfe
 universe u
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- One step of a run: the progress bound, primal gap ≤ Frank–Wolfe gap, and `‖v - x‖ ≤ δ`. -/
-theorem basic_step {C : Set E} {f : E → ℝ} {L : ℝ} {x v : ℕ → E} {γ : ℕ → ℝ} {xStar : E}
-    (hC : IsCompact C) (hconv : ConvexOn ℝ C f) (hdiff : ∀ y ∈ C, DifferentiableAt ℝ f y)
-    (hsm : IsSmoothOn C f L) (hrun : IsFWRun C (fderiv ℝ f) x v γ)
-    (hxs : xStar ∈ minimizers C f) (t : ℕ) :
-    f (x (t + 1)) - f xStar ≤ (f (x t) - f xStar) - γ t * fderiv ℝ f (x t) (x t - v t) +
-        γ t ^ 2 * L / 2 * ‖v t - x t‖ ^ 2 ∧
-      f (x t) - f xStar ≤ fderiv ℝ f (x t) (x t - v t) ∧
-      ‖v t - x t‖ ≤ Metric.diam C ∧ x t ∈ C ∧ v t ∈ C := by
-  have hxC : x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v γ hconv.1 hrun t
-  obtain ⟨hvC, hvmin, -, -⟩ := hrun.2 t
-  refine ⟨?_, ?_, ?_, hxC, hvC⟩
-  · have := Lemmata.FrankWolfe.Proof.run_progress C f L x v γ hconv.1 hsm hrun t
-    linarith
-  · have h1 := convexOn_add_fderiv_le hconv hxC (hdiff _ hxC) hxs.1
-    have h2 := hvmin xStar hxs.1
-    have e1 : fderiv ℝ f (x t) (xStar - x t) = fderiv ℝ f (x t) xStar - fderiv ℝ f (x t) (x t) :=
-      map_sub _ _ _
-    have e2 : fderiv ℝ f (x t) (x t - v t) = fderiv ℝ f (x t) (x t) - fderiv ℝ f (x t) (v t) :=
-      map_sub _ _ _
-    linarith
-  · rw [← dist_eq_norm]
-    exact Metric.dist_le_diam_of_mem hC.isBounded hvC hxC
 
 theorem eta4_nat (t : ℕ) : eta 4 (t : ℤ) = 4 / ((t : ℝ) + 4) := by
   simp [eta]
@@ -71,46 +48,26 @@ theorem baseline_bound {C : Set E} {f : E → ℝ} {L : ℝ} {x v : ℕ → E}
       have := mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ eta 4 t ^ 2 * L / 2)
       linarith
     nlinarith
-  intro t ht
-  induction t, ht using Nat.le_induction with
-  | base =>
-    have h := hrec 0
-    have h0 : eta 4 ((0 : ℕ) : ℤ) = 1 := by simp [eta]
-    rw [h0] at h
-    push_cast at h ⊢
-    nlinarith
-  | succ t ht ih =>
-    have h := hrec t
-    rw [eta4_nat] at h
-    have ht0 : (1 : ℝ) ≤ t := by exact_mod_cast ht
-    have hcoef : 0 ≤ 1 - 4 / ((t : ℝ) + 4) := by
-      rw [sub_nonneg, div_le_one (by positivity)]; linarith
-    have h2 := mul_le_mul_of_nonneg_left ih hcoef
-    push_cast
-    have key : (1 - 4 / ((t : ℝ) + 4)) * (8 * L * δ ^ 2 / (t + 3)) +
-        (4 / ((t : ℝ) + 4)) ^ 2 * (L * δ ^ 2) / 2 ≤ 8 * L * δ ^ 2 / ((t : ℝ) + 1 + 3) := by
-      have ht4 : (0 : ℝ) < t + 4 := by positivity
-      have ht3 : (0 : ℝ) < t + 3 := by positivity
-      have e1 : (1 - 4 / ((t : ℝ) + 4)) * (8 * L * δ ^ 2 / (t + 3)) =
-          8 * (L * δ ^ 2) * t / ((t + 4) * (t + 3)) := by
-        field_simp; ring
-      have e2 : (4 / ((t : ℝ) + 4)) ^ 2 * (L * δ ^ 2) / 2 = 8 * (L * δ ^ 2) / (t + 4) ^ 2 := by
-        field_simp; ring
-      have e3 : 8 * L * δ ^ 2 / ((t : ℝ) + 1 + 3) = 8 * (L * δ ^ 2) / (t + 4) := by
-        rw [show (t : ℝ) + 1 + 3 = t + 4 by ring]; ring
-      rw [e1, e2, e3]
-      have key0 : (t : ℝ) / ((t + 4) * (t + 3)) + 1 / (t + 4) ^ 2 ≤ 1 / (t + 4) := by
-        rw [div_add_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity) ht4]
-        have ht0' : (0 : ℝ) ≤ t := by positivity
-        nlinarith [mul_nonneg ht0' (sq_nonneg ((t : ℝ) + 4)), sq_nonneg ((t : ℝ) + 4),
-          mul_nonneg (mul_nonneg ht0' ht0') ht0']
-      have := mul_le_mul_of_nonneg_left key0 (by positivity : (0 : ℝ) ≤ 8 * (L * δ ^ 2))
-      have r1 : 8 * (L * δ ^ 2) * ((t : ℝ) / ((t + 4) * (t + 3)) + 1 / (t + 4) ^ 2) =
-          8 * (L * δ ^ 2) * t / ((t + 4) * (t + 3)) + 8 * (L * δ ^ 2) / (t + 4) ^ 2 := by ring
-      have r2 : 8 * (L * δ ^ 2) * (1 / ((t : ℝ) + 4)) = 8 * (L * δ ^ 2) / (t + 4) := by ring
-      rw [r1, r2] at this
+  -- the open-loop recursion with `a = ℓ = 4` gives the sharper bound `(8/3) L δ²/(t + 4)`
+  have hsharp : ∀ t : ℕ, 1 ≤ t → f (x t) - f xStar ≤ 8 * (L * δ ^ 2) / 3 / ((t : ℝ) + 4) := by
+    refine rate_of_openLoop_recursion (a := 4) (ℓ := 4) (B := 8 * (L * δ ^ 2))
+      (M := 8 * (L * δ ^ 2) / 3) (S := 1) (by norm_num) (by norm_num) (by positivity)
+      (by linarith) ?_ (fun t _ => ?_)
+    · have h := hrec 0
+      have h0 : eta 4 ((0 : ℕ) : ℤ) = 1 := by simp [eta]
+      rw [h0] at h
+      norm_num at h ⊢
       linarith
-    linarith
+    · have h := hrec t
+      rw [eta4_nat] at h
+      have e : (4 / ((t : ℝ) + 4)) ^ 2 * (L * δ ^ 2) / 2 = 8 * (L * δ ^ 2) / ((t : ℝ) + 4) ^ 2 := by
+        field_simp; ring
+      rw [e] at h
+      exact h
+  intro t ht
+  refine (hsharp t ht).trans ?_
+  rw [div_div, div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [mul_nonneg hK (Nat.cast_nonneg (α := ℝ) t)]
 
 /-- **Lemma 3.2**, corrected: the gradient is tested only against directions `u` of `aff(C)`. -/
 theorem gm_scaling_bound {C : Set E} {f : E → ℝ} {β : ℝ} {xStar : E}
@@ -140,7 +97,7 @@ theorem gm_scaling_bound {C : Set E} {f : E → ℝ} {β : ℝ} {xStar : E}
   have hcore : β * fderiv ℝ f x u ≤ fderiv ℝ f x (x - p) := by linarith
   have hgap : 0 ≤ fderiv ℝ f x (x - p) := by have := hpmin x hx; linarith
   have hd : ‖x - p‖ ≤ Metric.diam C := by
-    rw [← dist_eq_norm]; exact Metric.dist_le_diam_of_mem hC.isBounded hx hp
+    exact norm_sub_le_diam hC.isBounded hx hp
   by_cases hu0 : fderiv ℝ f x u ≤ 0
   · have : β * ‖x - p‖ * fderiv ℝ f x u ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity) hu0
@@ -261,7 +218,7 @@ theorem near_optimum_bound {C : Set E} {f : E → ℝ} {L μ θ β : ℝ} {x v :
   have hS : 0 < K * (μ / β) ^ (1 / θ) := by positivity
   have ht1 : 1 ≤ t := le_trans (Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr hS).ne') ht
   have hb := baseline_bound hC hconv hdiff hsm hL.le hrun hxs t ht1
-  have hxt : x t ∈ C := Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun t
+  have hxt : x t ∈ C := hrun.mem hconv.1 t
   have hh0 : 0 ≤ f (x t) - f xStar := sub_nonneg.mpr (hxs.2 _ hxt)
   have hP : 0 < (β / μ) ^ (1 / θ) := by positivity
   have hle : K / (t + 3) ≤ (β / μ) ^ (1 / θ) := by
@@ -383,7 +340,7 @@ theorem interior_bound {C : Set E} {f : E → ℝ} {L μ θ β : ℝ} {x v : ℕ
   have hseq := sequence_bound θ A B 1 S t (fun _ => 1) (fun τ => f (x τ) - f xStar) hθ hS hApos
     hBpos one_pos (fun _ _ _ => ⟨zero_le_one, le_rfl⟩)
     (fun τ _ _ => sub_nonneg.mpr
-      (hxs.2 _ (Lemmata.FrankWolfe.Proof.fw_run_mem C _ x v _ hconv.1 hrun τ)))
+      (hxs.2 _ (hrun.mem hconv.1 τ)))
     hrec t hSt le_rfl
   have e1 : eta 4 ((t : ℤ) - 2) * B / A = eta 4 ((t : ℤ) - 2) * (2 * μ * L * δ ^ 3 / β ^ 2) := by
     rw [hA, hB]; field_simp; ring
