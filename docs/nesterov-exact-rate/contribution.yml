@@ -1,0 +1,30 @@
+schema_version: 1
+id: nesterov-exact-rate
+lean_namespace: Lemmata.NesterovExactRate
+subject: math.OC
+arxiv: "2610.15125v1"
+note: >-
+  Formalizes Proposition 3.2 and Theorem 4.1 of @pokutta2026exact.
+abstract: >-
+  For standard constant-parameter Nesterov acceleration on smooth strongly convex
+  objectives, the exact worst-case asymptotic squared-distance factor is the optimum
+  of a linear problem over probability measures on a disk. Every maximizing measure
+  has one radius. A single finite-dimensional objective attains the factor from
+  standard initialization, and allowing the objective and dimension to depend on
+  the iteration horizon does not increase it.
+contributors:
+  - Sebastian Pokutta
+  - Bartolomeo Stellato
+ai_use: >-
+  AI assistants helped develop and port the Lean formalization and draft the
+  exposition and widgets. The widgets are illustrations, not proof certificates.
+related:
+  - {kind: other, title: "Interactive Nesterov trajectory and rate explorer", url: "https://nagsc.iol.berlin/"}
+pages: [index.md]
+exports:
+  - {name: Lemmata.NesterovExactRate.diskOptimum, kind: definition, page: index.md, label: def-nesterov-exact-rate-disk}
+  - {name: Lemmata.NesterovExactRate.common_circle_reduction, kind: theorem, page: index.md, label: prop-nesterov-exact-rate-circle}
+  - {name: Lemmata.NesterovExactRate.exact_asymptotic_rate, kind: theorem, page: index.md, label: thm-nesterov-exact-rate-main}
+  - {name: Lemmata.NesterovExactRate.rate_tendsto_at_one, kind: theorem, page: index.md, label: cor-nesterov-exact-rate-one}
+  - {name: Lemmata.NesterovExactRate.rate_tendsto_at_infinity, kind: theorem, page: index.md, label: cor-nesterov-exact-rate-infinity}
+  - {name: Lemmata.NesterovExactRate.uniform_error_bound, kind: theorem, page: index.md, label: prop-nesterov-exact-rate-strict}

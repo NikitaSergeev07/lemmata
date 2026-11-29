@@ -1,0 +1,96 @@
+.nag-widget {
+  --nag-blue: #3b7cba;
+  --nag-orange: #cc763e;
+  --nag-line: color-mix(in srgb, currentColor 19%, transparent);
+  --nag-paper: color-mix(in srgb, currentColor 4%, transparent);
+  --nag-muted: color-mix(in srgb, currentColor 82%, transparent);
+  border: 1px solid var(--nag-line);
+  background: var(--nag-paper);
+  border-radius: 1rem;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+  margin-block: 1.3rem;
+  min-width: 0;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+.nag-widget * { box-sizing: border-box; }
+.nag-widget .nag-kicker {
+  margin: 0;
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--nag-muted);
+}
+.nag-widget .nag-title { margin: .15rem 0 .85rem; line-height: 1.2; }
+.nag-widget .nag-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .65rem 1.15rem;
+}
+.nag-widget .nag-control {
+  min-width: 0;
+  display: grid;
+  gap: .2rem;
+  font-size: .87rem;
+  font-weight: 600;
+}
+.nag-widget .nag-control-select, .nag-widget .nag-control-range { flex: 1 1 9rem; }
+.nag-widget .nag-control > :is(select, input[type=range]) { width: 100%; }
+.nag-widget .nag-control-checkbox {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: .45rem;
+}
+.nag-widget :is(input, select, button) { accent-color: var(--nag-blue); font: inherit; }
+.nag-widget :is(select, button) {
+  padding: .32rem .6rem;
+  color: inherit;
+  background-color: Canvas;
+  border: 1px solid var(--nag-line);
+  border-radius: .45rem;
+}
+.nag-widget button { cursor: pointer; font-weight: 600; }
+.nag-widget button:disabled { opacity: .58; cursor: default; }
+.nag-widget :is(input, select, button):focus-visible { outline: 2px solid var(--nag-blue); outline-offset: 3px; }
+.nag-widget .nag-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .7rem;
+}
+.nag-widget :is(.nag-plots, .nag-tilt-grid, .nag-values) { margin-top: .9rem; }
+.nag-widget .nag-plot { margin: 0; min-width: 0; text-align: center; }
+.nag-widget .nag-plot > svg { display: block; margin-inline: auto; width: 100%; max-width: 19rem; height: auto; }
+.nag-widget figcaption, .nag-widget .nag-foot { color: var(--nag-muted); font-size: .83rem; }
+.nag-widget .nag-axis { fill: none; stroke: var(--nag-line); stroke-width: 1; }
+.nag-widget .nag-disc { fill: var(--nag-paper); stroke: currentColor; stroke-opacity: .55; stroke-width: 1.5; }
+.nag-widget .nag-guide { fill: none; opacity: .5; stroke-dasharray: 3 4; }
+.nag-widget .nag-trail { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nag-widget .nag-start { fill: Canvas; stroke-width: 1.6; }
+.nag-widget .nag-point, .nag-widget .nag-atom { stroke: Canvas; stroke-width: 1.4; }
+.nag-widget .nag-tilt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .85rem 1.25rem;
+  align-items: center;
+}
+.nag-widget .nag-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  border-block: 1px solid var(--nag-line);
+  padding-block: .5rem;
+  gap: .45rem .8rem;
+}
+.nag-widget .nag-value { display: flex; flex-direction: column; gap: .1rem; font-size: .82rem; }
+.nag-widget .nag-value strong { font-size: 1.04rem; font-variant-numeric: tabular-nums; }
+.nag-widget .nag-mass-rows { display: grid; gap: .85rem; }
+.nag-widget .nag-mass-row { display: grid; gap: .3rem; font-size: .82rem; }
+.nag-widget .nag-mass { height: .66rem; display: flex; overflow: hidden; border-radius: .4rem; }
+.nag-widget .nag-mass-low { background: var(--nag-blue); }
+.nag-widget .nag-mass-high { background: var(--nag-orange); }
+.nag-widget .nag-status { margin: .65rem 0 .2rem; font-size: .91rem; }
+.nag-widget .nag-foot { margin: .45rem 0 0; }
