@@ -1010,6 +1010,26 @@ function loadProvenance(manifests, commit) {
       last: { commit: commits[0].hash, date: commits[0].date },
     };
   }
+  // Each entry's basis (2026-11-29): the last commit that changed it or anything its Lean
+  // depends on -- the entries it imports, transitively (with lean/Lemmata/Shared), the Lake
+  // configuration and the toolchain. One `git log -1` over all those paths, merges included:
+  // when a merge combined changes to them, only the merge has them all as they are now. The
+  // controller computes the same from git (controller/provenance.mjs in lemmata-code).
+  const deps = new Map();
+  for (const { dir, imports } of libraryModules().values()) {
+    if (!dir) continue;
+    if (!deps.has(dir)) deps.set(dir, new Set());
+    for (const i of imports) { const d = i.startsWith(`${LIB}.`) ? i.split(".")[1] : null; if (d && d !== dir) deps.get(dir).add(d); }
+  }
+  for (const m of manifests) {
+    const e = out.entries[m.id];
+    if (!e) continue;
+    const dirs = new Set([m.leanDir]), todo = [m.leanDir];
+    while (todo.length) for (const d of deps.get(todo.pop()) ?? []) if (!dirs.has(d)) { dirs.add(d); todo.push(d); }
+    const line = git("log", "-1", "--format=%H%x1f%aI", "HEAD", "--", `docs/${m.dir}`, ...[...dirs].map((d) => `lean/${LIB}/${d}`),
+      "lean/lakefile.toml", "lean/lake-manifest.json", "lean/lean-toolchain").trim();
+    if (line) { const [hash, date] = line.split("\x1f"); e.basis = { commit: hash, date }; }
+  }
   return out;
 }
 
@@ -1185,7 +1205,14 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
   // was not checked in that run and is shown as a preview.
   const checkedHere = (m) => !!report && (!Array.isArray(report.scope) || report.scope.includes(m.id));
   const byName = new Map((report?.exports ?? []).map((e) => [e.name, e]));
-  const link = (file) => forge && commit ? forge.blob(commit, file) : null;
+  // The commit an entry's page names as the version checked, and links its sources at
+  // (2026-11-29): its basis, the last commit that changed the entry or anything its Lean
+  // depends on (provenance), so the page stays byte for byte the same while nothing of it
+  // changes -- until then every release changed every page. The release's commit where the
+  // provenance has no basis (an entry not committed yet, or provenance from before).
+  const prov = loadProvenance(manifests, commit);
+  const basisOf = (m) => prov?.entries?.[m.id]?.basis?.commit ?? commit;
+  const link = (file, m) => { const at = basisOf(m); return forge && at ? forge.blob(at, file) : null; };
   // Frozen entries (admin decision, see lemmata-code/frozen.json) were not built: they keep
   // their last successful check, shown with its Lean version and date.
   const idents = loadIdentifiers(commit);
@@ -1265,7 +1292,7 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
     for (const e of m.exports) {
       const r = byName.get(e.name);
       const file = r?.source_file;
-      const at = fz ? fz.commit : commit;
+      const at = fz ? fz.commit : basisOf(m);
       const ok = fz ? old.get(e.name)?.status === "checked" : passed && r?.status === "checked";
       const cs = compOf(m, e).status;
       const badge = !checkedHere(m) && !fz ? "○ not verified (preview)" : !ok ? "✗ not checked"
@@ -1350,7 +1377,7 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
         : c.status === "own" ? `**⚙ checked by computation${lean}**`
         : `**◐ kernel-checked${lean}, modulo computation**`;
       const detail = reliesOn(m, c, ok);
-      const src = r && link(r.source_file);
+      const src = r && link(r.source_file, m);
       // The standard axioms a result uses are not listed here: every published result is
       // held to the same policy (see the "checked" page), and lemmata.json carries them per
       // result. Computations are listed, below.
@@ -1361,10 +1388,10 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
     // kernel stores it (the verifier reads compiled files without notation).
     if (!fz && report && passed) {
       const used = new Set(m.exports.flatMap((e) => (byName.get(e.name)?.computations ?? []).map((u) => u.name)));
-      lines.push(...claimList(m, comp.claims.filter((x) => comp.entryOfModule(x.module)?.id === m.id), link, used));
+      lines.push(...claimList(m, comp.claims.filter((x) => comp.entryOfModule(x.module)?.id === m.id), (f) => link(f, m), used));
     }
     if (!fz) lines.push("",
-      checkedHere(m) ? `Checked${commit ? ` at commit \`${commit.slice(0, 12)}\`` : ""}. The formal statement is ` +
+      checkedHere(m) ? `Checked${basisOf(m) ? ` at commit \`${basisOf(m).slice(0, 12)}\`` : ""}. The formal statement is ` +
         "machine-checked" + (compN ? ", modulo the computations named above" : "") + "; that it matches the prose is checked by review. " +
         `[What "checked" means](${CHECKED_PAGE_LINK}).`
       : "This is a local preview: nothing on this page has been verified.",
@@ -1396,7 +1423,6 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
   // same is computed from this checkout's git log. Names only -- never email addresses.
   // Public address of the site (SITE_URL, set by the build Job; locally the production site).
   const siteUrl = (process.env.SITE_URL ?? "https://lemmata.iol.berlin").replace(/\/$/, "");
-  const prov = loadProvenance(manifests, commit);
   fs.mkdirSync(path.join(gen, "provenance"), { recursive: true });
   // The identifier line's "copy" control: a tiny anywidget module written by the tools,
   // not taken from the content repo, so contributors cannot change what it does.
@@ -1408,7 +1434,7 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
     // docs/_static/lemmata.css, class lemmata-header): identifier with copy controls, the
     // authors (linked to their author pages), versions, and the abstract.
     const ident = idents[m.id];
-    const bib = bibtex(m, titleOf(m), p, { siteUrl, commit, checked: ["checked", "computation"].includes(statusOf(m)), computation: statusOf(m) === "computation", ident });
+    const bib = bibtex(m, titleOf(m), p, { siteUrl, commit: basisOf(m), checked: ["checked", "computation"].includes(statusOf(m)), computation: statusOf(m) === "computation", ident });
     const lines = [...withdrawnNotice(m), ":::::{div}", ":class: lemmata-header", ""];
     // The stable identifier and its permanent URL, the address to cite and link to: its own
     // row above the text lines (an empty block before it once added a stray gap).
@@ -1625,7 +1651,7 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
     const who = people(m, p).map((c) => authorName(c, "../../")).join(", ");
     const last = p && (forge ? `[${day(p.last.date)}](${forge.commit(p.last.commit)})` : day(p.last.date));
     const dates = p ? (p.first.commit === p.last.commit ? `v1 ${day(p.first.date)}` : `v1 ${day(p.first.date)} · last ${last}`) : "";
-    const bib = bibtex(m, titleOf(m), p, { siteUrl, commit, checked: ["checked", "computation"].includes(statusOf(m)), computation: statusOf(m) === "computation", ident });
+    const bib = bibtex(m, titleOf(m), p, { siteUrl, commit: basisOf(m), checked: ["checked", "computation"].includes(statusOf(m)), computation: statusOf(m) === "computation", ident });
     const L = ["---", "numbering:", "  headings: false", `title: ${JSON.stringify(titleOf(m))}`, "---", "", ...withdrawnNotice(m),
       ":::::{div}", ":class: lemmata-header", "",
       "```{anywidget} ../../_generated/provenance/ident.mjs",
@@ -2243,6 +2269,8 @@ function siteIndex(manifests, tax, report, outDir, { commit, sourceUrl }) {
   fs.copyFileSync(new URL("./lemmata.png", import.meta.url), path.join(outDir, "lemmata.png"));
   const imageUrl = `${siteUrl}/lemmata.png`;
   const prov = loadProvenance(manifests, commit), idents = loadIdentifiers(commit);
+  // The version an entry's BibTeX names: its basis, as on its page (prepare).
+  const basisOf = (m) => prov?.entries?.[m.id]?.basis?.commit ?? commit;
   const passed = report?.result === "passed";
   const byName = new Map((report?.exports ?? []).map((e) => [e.name, e]));
   const topicTitle = new Map(tax.topics.map((t) => [t.id, t.title]));
@@ -2295,7 +2323,7 @@ function siteIndex(manifests, tax, report, outDir, { commit, sourceUrl }) {
       note: m.notes?.note ?? null,
       note_references: citedKeys(m.notes?.note).map((key) => ({ key, doi: bibs.get(key)?.doi || null })),
       license: m.license, license_url: LICENSES[m.license].url, ai_use: m.notes?.ai_use ?? null, acknowledgements: m.notes?.acknowledgements ?? null,
-      bibtex: bibtex(m, titleOf(m), p, { siteUrl, commit, checked: !fz && allOk, computation: anyComp, ident }),
+      bibtex: bibtex(m, titleOf(m), p, { siteUrl, commit: basisOf(m), checked: !fz && allOk, computation: anyComp, ident }),
     };
   }).sort((a, b) => (a.identifier ?? "~").localeCompare(b.identifier ?? "~") || a.title.localeCompare(b.title));
 
