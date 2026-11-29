@@ -173,8 +173,10 @@ $b = \min\{1/(1 - r), 2\}$, every run satisfies, for all $t \ge S$,
 $$
 h_t \le \max\left\{ \frac{h_S}{\eta_{S-1}^{b}},\
 \left(\frac{M (2 + \log t)}{2}\right)^{1/(1-r)} + \frac{M}{2} \right\}
-\left(\frac{2 + \log t}{t}\right)^{b} = \tilde O\!\left(t^{-1/(1-r)} + t^{-2}\right).
+\left(\frac{2 + \log t}{t}\right)^{b} ,
 $$
+
+which is $\tilde O\!\left(t^{-1/(1-r)} + t^{-2}\right)$.
 ```
 
 Under weak growth the rate is capped at $\tilde O(t^{-2})$ for every choice of $g$, as for the fixed
