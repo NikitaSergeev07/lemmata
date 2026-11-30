@@ -1946,8 +1946,8 @@ function catalogFilter({ model, el }) {
     }
   };
 
-  // Two rows: how to look (the search, the order, the abstracts); what to show (the filters,
-  // with the count and Clear). Below them the list and the pager, once the index is there.
+  // Two rows: how to look (the search, the order, the abstracts, and Clear); what to show (the
+  // filters, with the count). Below them the list and the pager, once the index is there.
   const wrap = doc.createElement("div"); wrap.className = "wrap"; wrap.setAttribute("role", "search");
   const row1 = doc.createElement("div"), row2 = doc.createElement("div"); row1.className = row2.className = "row";
   const search = doc.createElement("input");
@@ -1965,21 +1965,31 @@ function catalogFilter({ model, el }) {
   const toggle = doc.createElement("label"); toggle.className = "toggle";
   const abstracts = doc.createElement("input"); abstracts.type = "checkbox"; abstracts.checked = state.abstracts;
   toggle.append(abstracts, "Abstracts");
-  row1.append(toggle);
+  row1.append(toggle, clear);                          // Clear resets the search too: beside it
   const subject = facets.find((f) => f.key === "subject");
   for (const f of facets) if (f.values.length > 1)      // a single value filters nothing
     f.select = select(row2, f.label, [["", f.all], ...f.values.map((v) => [v.value, v.text])], state[f.key]);
-  row2.append(count, clear);
+  row2.append(count);
   const list = doc.createElement("div"); list.className = "list"; list.hidden = true;
   const pager = doc.createElement("nav"); pager.className = "pager"; pager.setAttribute("aria-label", "Pages"); pager.hidden = true;
   const empty = doc.createElement("p"); empty.className = "empty"; empty.textContent = "No entry matches."; empty.hidden = true;
+  // The chevron of the lists, an SVG in a data URL (used in the style below).
+  const chevron = (color) => `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'>" +
+    `<path d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='${color}' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>`)}")`;
   const style = doc.createElement("style");
   style.textContent = ".wrap{margin:.5rem 0 1.5rem;font-size:.875rem;line-height:1.4}" +
     ".row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}.row+.row{margin-top:.5rem}" +
-    "input[type=search]{flex:1 1 16rem;min-width:10rem}select{flex:1 1 0;min-width:7rem}select.order{flex:0 0 auto}" +
+    "input[type=search]{flex:1 1 16rem;min-width:10rem}select{flex:1 1 0;min-width:8.5rem}select.order{flex:0 0 auto}" +
     "input[type=search],select{font:inherit;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);" +
-    "border-radius:.375rem;padding:.35rem .5rem;margin:0}" +
-    "select{max-width:13rem;cursor:pointer;text-overflow:ellipsis}" +
+    "border-radius:.375rem;padding:.35rem .6rem;margin:0}" +
+    // The lists' chevron, drawn here (2026-11-30): browsers put their own right against the box's
+    // edge (and macOS Safari a double arrow). The text's colour, three quarters strong, in light
+    // and dark mode.
+    "select{max-width:13rem;cursor:pointer;text-overflow:ellipsis;-webkit-appearance:none;appearance:none;" +
+    "padding:.35rem 2rem .35rem .6rem;background-repeat:no-repeat;background-position:right .65rem center;" +
+    "background-size:.75rem .75rem;background-image:" + chevron("rgba(68,64,60,.75)") + "}" +
+    ".wrap.dark select{background-image:" + chevron("rgba(214,211,209,.75)") + "}" +
+    "select:hover{border-color:color-mix(in srgb,currentColor 45%,transparent)}" +
     "input[type=search]:focus-visible,select:focus-visible,button:focus-visible,.toggle input:focus-visible{outline:2px solid color-mix(in srgb,currentColor 45%,transparent);outline-offset:1px}" +
     ".toggle{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer;user-select:none;white-space:nowrap}" +
     ".toggle input{margin:0}" +
@@ -2008,7 +2018,7 @@ function catalogFilter({ model, el }) {
   const theme = () => {
     const dark = doc.documentElement.classList.contains("dark");
     wrap.style.colorScheme = dark ? "dark" : "light";
-    for (const x of [list, pager]) x.classList.toggle("dark", dark);
+    for (const x of [wrap, list, pager]) x.classList.toggle("dark", dark);
   };
   const themes = new MutationObserver(theme);
   themes.observe(doc.documentElement, { attributes: true, attributeFilter: ["class"] });
