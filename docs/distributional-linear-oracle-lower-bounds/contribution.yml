@@ -8,7 +8,7 @@ arxiv: "2610.13590"
 note: >-
   Formalizes Theorems 2.7 and 2.9, their fixed-instance consequences and Corollary 2.10 of
   @pokutta2026lower, with Lemmas 2.2, 2.3 and 2.6 and Remark 2.4 on the hard family of
-  @grimmer2026lower.
+  @grimmer2026lower, and the remark that Frank–Wolfe is a method of the model.
 abstract: >-
   A uniform prior over a permuted family of strongly convex feasible sets gives
   an expected objective-error lower bound of order $L D^2/(T+1)^2$ after at most $T$
@@ -19,6 +19,8 @@ abstract: >-
   and seed. Fixed-instance and first-return stopping-time consequences are included. The feasible
   sets are compact, convex and uniformly convex, the objective is smooth and strongly convex, and the
   oracle is a linear minimization oracle, all in the sense of the shared Frank–Wolfe core.
+  Frank–Wolfe with any measurable step-size rule is a method of the model, so the bound holds for
+  its iterates on some instance.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -77,3 +79,7 @@ exports:
     kind: theorem
     page: index.md
     label: cor-distributional-linear-oracle-lower-bounds-stopping
+  - name: Lemmata.DistributionalLowerBounds.frank_wolfe_lower_bound
+    kind: theorem
+    page: index.md
+    label: cor-distributional-linear-oracle-lower-bounds-frank-wolfe

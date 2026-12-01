@@ -328,6 +328,7 @@ public import Lemmata.DistributionalLowerBounds.Proof.FiniteSeed
 public import Lemmata.DistributionalLowerBounds.Proof.FiniteStrategy
 public import Lemmata.DistributionalLowerBounds.Proof.FiniteUniformFibers
 public import Lemmata.DistributionalLowerBounds.Proof.FiniteVariance
+public import Lemmata.DistributionalLowerBounds.Proof.FrankWolfe
 public import Lemmata.DistributionalLowerBounds.Proof.FullHistory
 public import Lemmata.DistributionalLowerBounds.Proof.HardFamily
 public import Lemmata.DistributionalLowerBounds.Proof.LinearAdaptive

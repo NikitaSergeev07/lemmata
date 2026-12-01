@@ -193,6 +193,36 @@ The Lean statement allows any real $\eta$; the range above is the meaningful
 probability regime, not an additional formal proof assumption.
 ```
 
+## Frank–Wolfe
+
+The model contains Frank–Wolfe. The objective is known, so the method computes
+$\nabla\widetilde f(x_t)$ itself and asks the paired query $(x_t,\nabla\widetilde f(x_t))$, one call
+per iteration.
+
+```{prf:corollary} Frank–Wolfe
+:label: cor-distributional-linear-oracle-lower-bounds-frank-wolfe
+
+Let $\Gamma_t(x,v)\in[0,1]$ be a step-size rule that is measurable in $(x,v)$ for every $t$, as
+the open-loop rule $2/(t+2)$, short steps and exact line search for $\widetilde f$ are.
+Frank–Wolfe started at $0$, with $v_t$ the answer of the linear minimization oracle of
+$\widetilde S_\pi$ for $\nabla\widetilde f(x_t)$ and $x_{t+1}=x_t+\Gamma_t(x_t,v_t)(v_t-x_t)$,
+makes a Frank–Wolfe run ([](#def-frank-wolfe-core-run)) on every instance, and some instance
+$\pi$ has $\widetilde f(x_T)-\widetilde f(x^\star_\pi)\ge b_T$.
+```
+
+```{prf:proof} of [](#cor-distributional-linear-oracle-lower-bounds-frank-wolfe)
+:nonumber:
+
+The iterates are convex combinations of feasible points, so they are feasible. The method reads its
+current iterate off the last query and answer, measurably, and stops after exactly $T$ calls; with
+a one-point seed space the fixed-instance part of
+[](#cor-distributional-linear-oracle-lower-bounds-fixed) gives the instance. The answer $v_t$
+minimizes $\langle\nabla\widetilde f(x_t),\cdot\rangle=\widetilde f'(x_t)$ over
+$\widetilde S_\pi$, so the iterates are a Frank–Wolfe run in the sense of the core.
+```
+
+This is the remark of the paper that ordinary Frank–Wolfe meets the requirements of the model.
+
 ## Scope
 
 The dimension grows with $T$. Moreover, $\alpha D=2C(2-\sqrt2)$ couples

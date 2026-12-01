@@ -2,6 +2,7 @@ module
 
 public import Lemmata.DistributionalLowerBounds.Statement
 public import Lemmata.DistributionalLowerBounds.Proof.Bounds
+public import Lemmata.DistributionalLowerBounds.Proof.FrankWolfe
 
 @[expose] public section
 
@@ -27,6 +28,10 @@ theorem fixed_instance_lower_bounds : FixedInstanceBounds := Proof.fixed_bounds
 
 /-- First-return stopping-time tail (Corollary 2.10); nontermination is included in the tail. -/
 theorem stopping_time_lower_bound : StoppingTailBound := Proof.stopping_bound
+
+/-- Frank–Wolfe with any measurable step-size rule is a method of the model, so on some instance
+its iterate after `T` steps has gap at least `b_T`. -/
+theorem frank_wolfe_lower_bound : FrankWolfeLowerBound := Proof.frank_wolfe_bound
 -- DOCS_END_MAIN
 
 end Lemmata.DistributionalLowerBounds
