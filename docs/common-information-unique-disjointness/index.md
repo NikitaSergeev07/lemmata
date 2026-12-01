@@ -13,8 +13,10 @@ Braun and Sebastian Pokutta [@braun2013common; @braun2016common]: the bound on t
 bit by the Hellinger distance (Lemma 2.4), the cut-and-paste property of nonnegative
 factorizations (Lemma 3.5), the lower bound on the common information of the matrices with the
 pattern of unique disjointness (Theorem 4.1), the nonnegative rank of the shifts of the unique
-disjointness matrix (Theorem 4.4), and the resulting bound for approximations of the correlation
-polytope (Theorem 4.5). Numbers refer to revision 5 of the full version, ECCC report TR13-056.
+disjointness matrix (Theorem 4.4), the resulting bound for approximations of the correlation
+polytope (Theorem 4.5), and the information-theoretic fooling set method with its application to
+shifts and to the cube (Lemma 2.5, Corollaries 6.1, 6.3 and 6.4). Numbers refer to revision 5 of
+the full version, ECCC report TR13-056.
 :::
 
 The unique disjointness matrix has a row and a column for every subset of
@@ -45,6 +47,8 @@ with the calculus of entropy and mutual information for finite probability space
 adds what is special to unique disjointness: the condition, the reduction to one element of the
 ground set by the direct sum property, and the bound for one element through the Hellinger
 distance. The result is the bound $\operatorname{rank}_+ M \ge 2^{n/(8\rho)}$ for the shifts.
+The same two tools, the entropy bound through the Hellinger distance and cut and paste, also
+give a quantitative form of the fooling set method, which survives small shifts of the matrix.
 
 Entropies and mutual informations are in nats here, as in the core, and $\ln$ is the natural
 logarithm. The paper works in bits, so its bounds appear with a factor $\ln 2$.
@@ -313,6 +317,128 @@ the bound is $2^{n^{\epsilon}/8} - 1$. In @braun2015approximation this pair is t
 bounds for linear programs that approximate the maximum clique problem; the encoding of that
 problem is not part of this entry.
 
+## Approximate fooling sets
+
+A fooling set of a nonnegative matrix $M$ is a set of entries $(a_i, b_i)$ with positive values
+such that for two different entries one of the crossed entries $M_{a_i b_j}$ and $M_{a_j b_i}$
+vanishes. A rank-one term of a nonnegative factorization cannot be positive at two entries of a
+fooling set, so the nonnegative rank is at least the size of the fooling set; this bound is in
+the core. Cut and paste makes it quantitative: the crossed entries only need to be small. The
+first step extends the entropy bound from a bit to a random variable with finitely many values.
+
+```{prf:lemma} Entropy and square roots
+:label: lem-common-information-unique-disjointness-entropy-sqrt
+:enumerator: 2.5
+
+For a distribution $p$ on a finite set,
+
+$$
+H[p] \le \ln 2 \sum_{i \ne j} \sqrt{p_i\, p_j},
+$$
+
+where the sum is over the ordered pairs of distinct points.
+```
+
+This is inequality (2) in the proof of Lemma 2.5 of the paper, $H[p] \le 2 \sum_{i \lt j}
+\sqrt{p_i p_j}$ in bits. It is proved by induction on the number of points, for nonnegative
+numbers $q_i$ in place of a distribution: adding a point $a$ to a set $s$ of total mass $Q$
+increases the left side by the left side of Lin's inequality for $q_a$ and $Q$, which is at most
+$2 \ln 2 \sqrt{q_a Q} \le 2 \ln 2 \sum_{i \in s} \sqrt{q_a q_i}$. The paper splits the points
+into two groups and uses the chain rule.
+
+```{prf:lemma} Mutual information of a uniform random variable
+:label: lem-common-information-unique-disjointness-mutual-info-uniform
+:enumerator: 2.5
+
+Let $Z$ be a uniform random variable with $m$ values and $Y$ a random variable with finitely
+many values, and let $Y_i$ be the distribution of $Y$ given $Z = i$. Then
+
+$$
+I[Z; Y] \ge \ln m - \frac{\ln 2}{m} \sum_{i \ne j} \bigl(1 - h^2(Y_i; Y_j)\bigr) .
+$$
+```
+
+Applied to the distribution of $Z$ given $Y = k$ and averaged over $k$, the previous lemma gives
+$H[Z \mid Y] \le \ln 2 \sum_{i \ne j} \sum_k \sqrt{P[Z = i, Y = k]\, P[Z = j, Y = k]}$, and for
+a uniform $Z$ the inner sum is $(1 - h^2(Y_i; Y_j))/m$.
+
+```{prf:corollary} The information-theoretic fooling set method
+:label: cor-common-information-unique-disjointness-fooling-info
+:enumerator: 6.1
+
+Let $M$ be a nonnegative matrix and let $(a_1, b_1), \dots, (a_m, b_m)$ be entries with
+$M_{a_i b_i} > 0$. Then
+
+$$
+\ln \operatorname{rank}_+ M \ge \ln m - \frac{\ln 2}{m} \sum_{i \ne j}
+  \sqrt{\frac{M_{a_i b_j}\, M_{a_j b_i}}{M_{a_i b_i}\, M_{a_j b_j}}} .
+$$
+```
+
+In bits this is $\log_2 \operatorname{rank}_+ M \ge \log_2 m - \frac{1}{m} \sum_{i \ne j}
+\sqrt{\cdots}$, as in the paper. For the proof take a nonnegative factorization $M = TU$ with
+$r$ terms, choose one of the $m$ entries uniformly at random, and then a term $k$ with
+probability $T_{a_i k} U_{k b_i} / M_{a_i b_i}$. The mutual information of the entry and the
+term is at most $\ln r$. By the previous lemma and cut and paste it is at least the right side,
+since $1 - h^2(\Pi_{a_i b_i}; \Pi_{a_j b_j})$ is at most the square root in the sum. For a
+fooling set all square roots vanish and the bound is $\operatorname{rank}_+ M \ge m$.
+
+```{prf:corollary} Fooling sets and shifts
+:label: cor-common-information-unique-disjointness-fooling-shift
+:enumerator: 6.3
+
+Let $(a_1, b_1), \dots, (a_m, b_m)$ with $m \ge 2$ be a fooling set of the matrix $M$, with
+$M_{a_i b_i} \ge \delta_- > 0$ for all $i$ and $M_{a_i b_j} \le \delta_+$ for all $i \ne j$,
+where $\delta_- \le 2 \delta_+$. Let $0 \lt \alpha \lt m$ and
+
+$$
+0 \le \rho - 1 \le \frac{\delta_-^2}{\delta_+}
+  \Bigl(\frac{\log_2 (m / \alpha)}{m - 1}\Bigr)^2 .
+$$
+
+Then the matrix with the entries $M_{ab} + \rho - 1$ has nonnegative rank at least $\alpha$.
+```
+
+For the shifted matrix one of the two crossed entries is $\rho - 1$ and the other is at most
+$\rho - 1 + \delta_+$, so with $x = \rho - 1$ every square root in Corollary 6.1 is at most
+$\sqrt{x (x + \delta_+)} / (x + \delta_-)$. The identity
+
+$$
+\frac{(x + \delta_-)^2}{x (x + \delta_+)}
+  = 1 + \frac{\delta_-^2}{x\, \delta_+} - \frac{(\delta_+ - \delta_-)^2}{\delta_+ (x + \delta_+)}
+$$
+
+and $|\delta_+ - \delta_-| \le \delta_+$ show that this is at most
+$\log_2 (m/\alpha) / (m - 1)$. There are $m(m - 1)$ ordered pairs, so Corollary 6.1 gives
+$\ln \operatorname{rank}_+ \ge \ln m - \ln 2 \cdot \log_2(m/\alpha) = \ln \alpha$.
+
+```{prf:definition} The cube
+:label: def-common-information-unique-disjointness-cube
+:nonumber:
+
+The cube is $[-1, 1]^n = \{x \in \mathbb{R}^n : |x_i| \le 1 \text{ for all } i\}$.
+```
+
+```{prf:corollary} Approximations of the cube
+:label: cor-common-information-unique-disjointness-cube
+:enumerator: 6.4
+
+For $n \ge 1$ and $1 \le \rho \le 1 + \frac{1}{2 (2n - 1)^2}$,
+
+$$
+\operatorname{xc}\bigl([-1, 1]^n, \rho\, [-1, 1]^n\bigr) \ge \sqrt{2}\, n - 1 .
+$$
+```
+
+The slack matrix of the cube has a row for each of the $2n$ inequalities $x_i \le 1$ and
+$-x_i \le 1$ and a column for each vertex, with entries $0$ and $2$; the slack matrix of the
+cube in its dilate by $\rho$ is its shift by $\rho - 1$. Pair the inequality $x_i \le 1$ with the
+vertex whose coordinates are $1$ before position $i$ and $-1$ from $i$ on, and the inequality
+$-x_i \le 1$ with the negative of this vertex. These $2n$ entries are a fooling set with
+$\delta_- = \delta_+ = 2$. For $\alpha = \sqrt{2}\, n$ one has $\log_2 (2n/\alpha) = 1/2$, and
+the condition of Corollary 6.3 becomes $\rho - 1 \le 1 / (2 (2n - 1)^2)$. The value
+$\rho - 1 = (4n)^{-2}$ of the paper is in this range.
+
 :::{note}
 **Differences from the paper.**
 - Entropies are in nats, so the bounds of Lemma 2.4 and Theorem 4.1 carry the factor $\ln 2$.
@@ -332,18 +458,29 @@ problem is not part of this entry.
   argument gives, and what is formalized, is the lower bound $2^{n/(8\rho)} - 1$; the loss of one
   comes from Theorem 2.7 of the paper, which bounds the extension complexity of a pair by the
   nonnegative rank of the slack matrix minus one.
+- In Corollaries 6.1 and 6.3 the entries are a family indexed by a finite set; repetitions are
+  allowed. In Corollary 6.3 the number $\delta_+$ bounds the crossed entries $M_{a_i b_j}$ with
+  $i \ne j$. The paper writes it as a maximum over all pairs of entries of the fooling set, which
+  would include the entries of the fooling set themselves.
+- Corollary 6.4 is stated in the paper for a combinatorial $n$-cube, with $\rho - 1 = (4n)^{-2}$
+  and the bound $\sqrt{2}\, n$. A dilate depends on the position of the origin. Here the cube is
+  $[-1, 1]^n$, where all right-hand sides are equal and the slack matrix of the pair is the shift
+  of the slack matrix of the cube; for $[0, 1]^n$ only the rows of the inequalities $x_i \le 1$
+  are shifted. The bound is $\sqrt{2}\, n - 1$, again by the loss of one in the factorization
+  theorem for pairs.
 :::
 
 ## Coverage
 
-This entry covers Lemma 2.4, Lemma 3.5, Theorem 4.1, the first claim of Theorem 4.4 and Theorem
-4.5. The framework is in the core: Facts 2.1 and 2.2 (entropy and mutual information),
-Definitions 3.1 and 3.3 (common information, induced distribution), Lemma 3.4 (the bound by the
-nonnegative rank) and Theorem 2.7 (the factorization theorem for pairs). Not covered so far are
-Lemma 2.5, the upper bounds of Proposition 4.3 with the second claim of Theorem 4.4 (the case
-$\rho = 1$, where the entry on exponential lower bounds has the stronger bound $(3/2)^n$ for the
-matrix $(1 - |a \cap b|)^2$), the robustness results of Section 5 and the approximate fooling
-sets of Section 6.
+This entry covers Lemmas 2.4, 2.5 and 3.5, Theorem 4.1, the first claim of Theorem 4.4, Theorem
+4.5 and Corollaries 6.1, 6.3 and 6.4. The framework is in the core: Facts 2.1 and 2.2 (entropy
+and mutual information), Definitions 3.1 and 3.3 (common information, induced distribution),
+Lemma 3.4 (the bound by the nonnegative rank) and Theorem 2.7 (the factorization theorem for
+pairs). Not covered so far are the upper bounds of Proposition 4.3 with the second claim of
+Theorem 4.4 (the case $\rho = 1$, where the entry on exponential lower bounds has the stronger
+bound $(3/2)^n$ for the matrix $(1 - |a \cap b|)^2$), the robustness results of Section 5,
+Corollary 6.6 on the bipartite matching polytope, which the paper states without proof, and
+Examples 6.7 and 6.8.
 
 ## The formal statements at a glance
 
