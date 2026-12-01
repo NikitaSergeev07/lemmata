@@ -1381,6 +1381,7 @@ public import Lemmata.XCLowerBounds.Proof.Formula
 public import Lemmata.XCLowerBounds.Proof.Gadget
 public import Lemmata.XCLowerBounds.Proof.GadgetTour
 public import Lemmata.XCLowerBounds.Proof.PSD
+public import Lemmata.XCLowerBounds.Proof.Quantum
 public import Lemmata.XCLowerBounds.Proof.Stable
 public import Lemmata.XCLowerBounds.Proof.TSP
 public import Lemmata.XCLowerBounds.Proof.TSPFace

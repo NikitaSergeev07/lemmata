@@ -15,8 +15,8 @@ public import Mathlib.Data.Nat.Sqrt
 # Statements
 
 The claims of the entry, stated as propositions about the matrix `udisjMatrix`, the polytopes
-`corPolytope`, `cutPolytope`, `stabPolytope` and `tspPolytope` (`Defs.lean`) and the ranks and
-extension complexities of the
+`corPolytope`, `cutPolytope`, `stabPolytope` and `tspPolytope`, quantum protocols (`Defs.lean`)
+and the ranks and extension complexities of the
 entry `extended-formulations-core`. A lower bound `b` on a quantity `q` with values in `ℕ∞` is
 stated as: every natural number below `b` is below `q`. The proofs are in `Main.lean`.
 -/
@@ -25,7 +25,7 @@ namespace Lemmata.XCLowerBounds
 
 open Lemmata.ExtendedFormulations
 
-universe u v w
+universe u v w x y
 
 /-! ### The matrix and its rectangle covers -/
 
@@ -188,5 +188,66 @@ def CorSandwich : Prop :=
     (∀ k : ℕ, (k : ℝ) + 1 < (3 / 2) ^ Fintype.card α →
       (k : ℕ∞) < xcPair (corPolytope α) (corRelaxation α)) ∧
     xcPSDPair (corPolytope α) (corRelaxation α) ≤ Fintype.card α + 1
+
+/-! ### One-way quantum protocols -/
+
+/-- **From a protocol to a factorization.** A one-way quantum protocol with messages of dimension
+`r` that computes `M` in expectation gives a PSD factorization of `M` of size `r`: the states and
+the expected outputs of the measurements. -/
+def QuantumProtocolFactorization : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} {Θ : Type x} [Fintype κ] [DecidableEq κ] [Fintype Θ]
+    (M : Matrix I J ℝ) (ρ : I → Matrix κ κ ℝ) (E : J → Θ → Matrix κ κ ℝ) (val : J → Θ → ℝ),
+    IsQuantumProtocol ρ E val → ComputesInExpectation M ρ E val →
+      IsPSDFactorization M ρ fun j => ∑ θ, val j θ • E j θ
+
+/-- **From a factorization to a protocol.** A PSD factorization of size `r` of a matrix with
+finitely many rows gives a one-way quantum protocol with messages of dimension `r + 1` and two
+outcomes that computes the matrix in expectation. -/
+def FactorizationQuantumProtocol : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Finite I] [Fintype κ] [DecidableEq κ]
+    (M : Matrix I J ℝ) (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ),
+    IsPSDFactorization M A B →
+      ∃ (ρ : I → Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ)
+        (E : J → Bool → Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ) (val : J → Bool → ℝ),
+        IsQuantumProtocol ρ E val ∧ ComputesInExpectation M ρ E val
+
+/-- **Protocols and semidefinite extensions.** Let the convex hull of finitely many points
+`v j`, two of them distinct, be the set `{x | ∀ i, 0 ≤ h i x}` for finitely many affine functions
+`h i`. A one-way quantum protocol with messages of dimension `r` that computes the slack matrix
+in expectation bounds the semidefinite extension complexity by `r`, and if the semidefinite
+extension complexity is at most `r`, there is such a protocol with messages of dimension
+`r + 1`. -/
+def QuantumProtocolExtension : Prop :=
+  ∀ {F : Type u} {I : Type v} {J : Type w} [AddCommGroup F] [Module ℝ F]
+    [FiniteDimensional ℝ F] [Finite I] [Finite J] (h : I → F →ᵃ[ℝ] ℝ) (v : J → F),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} → (∃ j₁ j₂, v j₁ ≠ v j₂) →
+      (∀ {κ : Type x} {Θ : Type y} [Fintype κ] [DecidableEq κ] [Fintype Θ]
+        (ρ : I → Matrix κ κ ℝ) (E : J → Θ → Matrix κ κ ℝ) (val : J → Θ → ℝ),
+        IsQuantumProtocol ρ E val → ComputesInExpectation (slackMatrix h v) ρ E val →
+          xcPSD (convexHull ℝ (Set.range v)) ≤ Fintype.card κ) ∧
+      ∀ r : ℕ, xcPSD (convexHull ℝ (Set.range v)) ≤ r →
+        ∃ (ρ : I → Matrix (Fin r ⊕ Unit) (Fin r ⊕ Unit) ℝ)
+          (E : J → Bool → Matrix (Fin r ⊕ Unit) (Fin r ⊕ Unit) ℝ) (val : J → Bool → ℝ),
+          IsQuantumProtocol ρ E val ∧ ComputesInExpectation (slackMatrix h v) ρ E val
+
+/-- **Entrywise squares, as a protocol.** If the entries of a matrix `M` with finitely many rows
+are the squares of the entries of a matrix with a factorization of size `r`, a one-way quantum
+protocol with messages of dimension `r + 1` computes `M` in expectation. -/
+def QuantumProtocolSquare : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Finite I] [Fintype κ] [DecidableEq κ]
+    (M : Matrix I J ℝ) (t : I → κ → ℝ) (u : J → κ → ℝ),
+    (∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) →
+      ∃ (ρ : I → Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ)
+        (E : J → Bool → Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ) (val : J → Bool → ℝ),
+        IsQuantumProtocol ρ E val ∧ ComputesInExpectation M ρ E val
+
+/-- **A protocol for the matrix `M`.** For an `n`-element set, a one-way quantum protocol with
+messages of dimension `n + 2` computes the matrix `M` in expectation. -/
+def QuantumProtocolUDISJ : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    ∃ (ρ : Finset α → Matrix (Option α ⊕ Unit) (Option α ⊕ Unit) ℝ)
+      (E : Finset α → Bool → Matrix (Option α ⊕ Unit) (Option α ⊕ Unit) ℝ)
+      (val : Finset α → Bool → ℝ),
+      IsQuantumProtocol ρ E val ∧ ComputesInExpectation (udisjMatrix α) ρ E val
 
 end Lemmata.XCLowerBounds

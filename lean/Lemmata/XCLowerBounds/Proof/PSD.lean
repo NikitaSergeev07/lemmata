@@ -43,21 +43,48 @@ theorem exists_rank_factorization {I J : Type*} [Fintype J] (N : Matrix I J ℝ)
   choose c hc using key
   exact ⟨fun i k => (b k : I → ℝ) i, c, fun i j => hc j i⟩
 
+/-- The PSD factorization of an entrywise square: the matrices `t i (t i)ᵀ` and
+`u j (u j)ᵀ`. -/
+theorem isPSDFactorization_square {I J κ : Type*} [Fintype κ] (M : Matrix I J ℝ)
+    (t : I → κ → ℝ) (u : J → κ → ℝ) (h : ∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) :
+    IsPSDFactorization M (fun i => Matrix.vecMulVec (t i) (t i))
+      (fun j => Matrix.vecMulVec (u j) (u j)) := by
+  classical
+  refine ⟨fun i => ?_, fun j => ?_, fun i j => ?_⟩
+  · simpa using Matrix.posSemidef_vecMulVec_self_star (t i)
+  · simpa using Matrix.posSemidef_vecMulVec_self_star (u j)
+  · rw [h, Matrix.vecMulVec_mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_smul, smul_eq_mul,
+      sq]
+    rfl
+
+/-- The entries of the matrix `M` are the squares of the products of the vectors `(1, -a)` and
+`(1, b)`. -/
+theorem udisjMatrix_eq_sq {α : Type*} [DecidableEq α] [Fintype α] (a b : Finset α) :
+    udisjMatrix α a b =
+      (∑ k : Option α, (k.elim (1 : ℝ) fun i => if i ∈ a then -1 else 0) *
+        k.elim (1 : ℝ) fun i => if i ∈ b then 1 else 0) ^ 2 := by
+  rw [Fintype.sum_option]
+  simp only [Option.elim_none, Option.elim_some, mul_one]
+  have e : ∑ i : α, (if i ∈ a then (-1 : ℝ) else 0) * (if i ∈ b then 1 else 0) =
+      -((a ∩ b).card : ℝ) := by
+    rw [← sum_ite_mem_eq_card_inter, ← Finset.sum_neg_distrib,
+      ← Finset.sum_subset (Finset.subset_univ a)]
+    · refine Finset.sum_congr rfl fun i hi => ?_
+      by_cases hb : i ∈ b <;> simp [hi, hb]
+    · intro i _ hi
+      simp [hi]
+  rw [e]
+  unfold udisjMatrix
+  ring
+
 namespace Proof
 
 /-- **Entrywise squares.** If the entries of `M` are the squares of the entries of a matrix with
 a factorization of size `r`, then the PSD rank of `M` is at most `r`. -/
 theorem psdRank_square {I J κ : Type*} [Fintype κ] (M : Matrix I J ℝ) (t : I → κ → ℝ)
     (u : J → κ → ℝ) (h : ∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) :
-    psdRank M ≤ Fintype.card κ := by
-  classical
-  refine (psdRank_spec M).2 (fun i => Matrix.vecMulVec (t i) (t i))
-    (fun j => Matrix.vecMulVec (u j) (u j)) ⟨fun i => ?_, fun j => ?_, fun i j => ?_⟩
-  · simpa using Matrix.posSemidef_vecMulVec_self_star (t i)
-  · simpa using Matrix.posSemidef_vecMulVec_self_star (u j)
-  · rw [h, Matrix.vecMulVec_mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_smul, smul_eq_mul,
-      sq]
-    rfl
+    psdRank M ≤ Fintype.card κ :=
+  (psdRank_spec M).2 _ _ (isPSDFactorization_square M t u h)
 
 /-- **Entrywise squares of a matrix of low rank.** -/
 theorem psdRank_square_rank {I J : Type*} [Fintype J] (M N : Matrix I J ℝ)
@@ -70,23 +97,7 @@ variable {α : Type*} [DecidableEq α] [Fintype α]
 
 /-- **The PSD rank of the matrix `M`** is at most `n + 1`. -/
 theorem psdRank_udisj : psdRank (udisjMatrix α) ≤ Fintype.card α + 1 := by
-  have h := psdRank_square (udisjMatrix α)
-    (fun (a : Finset α) (k : Option α) => k.elim (1 : ℝ) fun i => if i ∈ a then -1 else 0)
-    (fun (b : Finset α) (k : Option α) => k.elim (1 : ℝ) fun i => if i ∈ b then 1 else 0)
-    (fun a b => by
-      rw [Fintype.sum_option]
-      simp only [Option.elim_none, Option.elim_some, mul_one]
-      have e : ∑ i : α, (if i ∈ a then (-1 : ℝ) else 0) * (if i ∈ b then 1 else 0) =
-          -((a ∩ b).card : ℝ) := by
-        rw [← sum_ite_mem_eq_card_inter, ← Finset.sum_neg_distrib,
-          ← Finset.sum_subset (Finset.subset_univ a)]
-        · refine Finset.sum_congr rfl fun i hi => ?_
-          by_cases hb : i ∈ b <;> simp [hi, hb]
-        · intro i _ hi
-          simp [hi]
-      rw [e]
-      unfold udisjMatrix
-      ring)
+  have h := psdRank_square (udisjMatrix α) _ _ (udisjMatrix_eq_sq (α := α))
   rw [Fintype.card_option] at h
   exact_mod_cast h
 
