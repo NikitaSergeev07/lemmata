@@ -7,6 +7,7 @@ public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.StepRules
 public import Lemmata.FrankWolfe.Proof.Sequences
 public import Lemmata.FrankWolfe.Proof.Scaling
+public import Lemmata.FrankWolfe.Proof.UniformlyConvex
 public import Lemmata.FrankWolfe.Proof.DualBound
 public import Lemmata.FrankWolfe.Proof.Quadratic
 public import Lemmata.FrankWolfe.Lp.Dual
@@ -113,6 +114,18 @@ theorem ball_scaling_bound : BallScaling := fun _ _ _ _ _ hr hball hv =>
 /-- Scaling over a uniformly convex set. -/
 theorem uniformlyConvexSet_scaling : UniformlyConvexSetScaling :=
   fun _ _ _ hUC ψ _ hv hmin _ hx => uniformlyConvex_scaling hUC ψ hv hmin hx
+
+/-- Rules for uniformly convex sets: intersections and scaling. -/
+theorem uniformlyConvexSet_rules : UniformlyConvexSetRules :=
+  fun _ _ => ⟨fun _ h => isUniformlyConvexSet_sInter h, fun _ _ h hc => h.smul hc⟩
+
+/-- Closed balls of inner product spaces are uniformly convex. -/
+theorem innerProduct_ball_uniformlyConvex : InnerProductBallUniformlyConvex :=
+  fun c _ hr => uniformlyConvex_closedBall c hr
+
+/-- For convex sets, uniform convexity of order two is strong convexity. -/
+theorem uniformlyConvex_ball_inclusion : UniformlyConvexBallInclusion :=
+  fun _ _ hC hα => isUniformlyConvexSet_two_iff hC hα
 
 /-- Scaling at relatively interior minimizers under a Hölderian error bound. -/
 theorem interior_errorBound_scaling : InteriorErrorBoundScaling :=

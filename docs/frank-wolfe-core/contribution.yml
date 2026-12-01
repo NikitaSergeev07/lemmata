@@ -21,6 +21,9 @@ abstract: >-
   into rates are stated once, among them the open-loop recursion for general parameters. The
   scaling inequalities that linear rates start from are proved for a ball inside the feasible
   region, for uniformly convex sets and for relatively interior minimizers under an error bound.
+  Uniformly convex sets are closed under intersections and scaling, closed balls of inner product
+  spaces are uniformly convex, and for convex sets uniform convexity of order two is strong
+  convexity in the sense of Garber and Hazan.
   For lazy methods, which keep a halving estimate of the Frank–Wolfe gap, the accounting of
   negative answers, drop steps and good steps is stated once, with a sublinear and a linear rate.
 contributors:
@@ -211,6 +214,18 @@ exports:
     kind: theorem
     page: index.md
     label: lem-frank-wolfe-core-uc-scaling
+  - name: Lemmata.FrankWolfe.uniformlyConvexSet_rules
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-uc-rules
+  - name: Lemmata.FrankWolfe.innerProduct_ball_uniformlyConvex
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-uc-ball
+  - name: Lemmata.FrankWolfe.uniformlyConvex_ball_inclusion
+    kind: theorem
+    page: index.md
+    label: lem-frank-wolfe-core-uc-strongly-convex
   - name: Lemmata.FrankWolfe.interior_errorBound_scaling
     kind: theorem
     page: index.md

@@ -25,7 +25,7 @@ theorem optimal_order (T : ℕ) (T2 : 2≤T) (a : ι) (size : Fintype.card ι=25
   have hd := (div_lt_iff₀ hb).mp hD
   constructor
   · let e : Ambient ι := EuclideanSpace.single none (1:ℝ)
-    have ep : e≠0 := by intro eq; have h := congrArg (fun x : Ambient ι => x none) eq; simpa [e] using h
+    have ep : e≠0 := by intro eq; have h := congrArg (fun x : Ambient ι => x none) eq; simp [e] at h
     obtain ⟨upper,spec⟩ := quadratic_upper_bound_proof T T2 hL hb (hardCenter (1/β)) e ep
     refine ⟨upper,?_⟩; intro C hC O
     obtain ⟨hc,hv,_,diam,normals,_,stmem⟩ := hC

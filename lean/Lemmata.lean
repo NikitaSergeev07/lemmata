@@ -714,6 +714,7 @@ public import Lemmata.FrankWolfe.Proof.Run
 public import Lemmata.FrankWolfe.Proof.Scaling
 public import Lemmata.FrankWolfe.Proof.Sequences
 public import Lemmata.FrankWolfe.Proof.StepRules
+public import Lemmata.FrankWolfe.Proof.UniformlyConvex
 public import Lemmata.FrankWolfe.Runs
 public import Lemmata.FrankWolfe.Statement
 public import Lemmata.FrankWolfeBSS.Defs

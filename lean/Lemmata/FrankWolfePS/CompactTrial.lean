@@ -9,7 +9,7 @@ open Filter Finset
 open scoped Topology RealInnerProductSpace NNReal Gradient
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private theorem compact_exposure {C : Set E} (hc : IsCompact C) {star g : E} (hs : star∈C)
+private theorem compact_exposure {C : Set E} (hc : IsCompact C) {star g : E} (_hs : star∈C)
     (hm : ∀ y∈C,⟪g,star⟫≤⟪g,y⟫) (hu : ∀ y∈C,⟪g,y⟫=⟪g,star⟫ → y=star)
     (x : ℕ → E) (mem : ∀ t,x t∈C) (tends : Tendsto (fun t => ⟪g,x t-star⟫) atTop (𝓝 0)) :
     Tendsto x atTop (𝓝 star) := by

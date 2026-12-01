@@ -72,7 +72,9 @@ $y \in C$.
 ```
 
 When several points minimize $\langle q, \cdot\rangle$, an LMO selects one of them; a fixed
-selection is a *tie-breaking rule*. For $q = 0$ every point of $C$ is a minimizer.
+selection is a *tie-breaking rule*. For $q = 0$ every point of $C$ is a minimizer. This is the
+oracle of [](#def-frank-wolfe-core-lmo) in the language of gradients, the formal definition of
+[Frank–Wolfe: the core](../frank-wolfe-core/index.md) for Hilbert spaces.
 
 ```{prf:definition} Methods requiring no more than $T$ oracle calls
 :label: def-frank-wolfe-prescribed-smoothness-method
