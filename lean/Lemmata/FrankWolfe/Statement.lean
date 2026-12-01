@@ -24,6 +24,8 @@ namespace Lemmata.FrankWolfe
 
 universe u
 
+open scoped Pointwise
+
 /-- **The gap inequalities.** For a convex differentiable `f`, a minimizer `x⋆` over a compact
 set `C` and `x ∈ C`, the primal gap is at most the dual gap, which is at most the Frank–Wolfe gap:
 `f x - f x⋆ ≤ f'(x)(x - x⋆) ≤ max_{v ∈ C} f'(x)(x - v)`. -/
@@ -274,6 +276,30 @@ def UniformlyConvexSetScaling : Prop :=
   ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (α q : ℝ),
     IsUniformlyConvexSet C α q → ∀ (ψ : StrongDual ℝ E) (v : E), v ∈ C → (∀ y ∈ C, ψ v ≤ ψ y) →
     ∀ x ∈ C, α * ‖ψ‖ * ‖x - v‖ ^ q ≤ ψ (x - v)
+
+/-- **Rules for uniformly convex sets.** The intersection of any family of `(α, q)`-uniformly
+convex sets is `(α, q)`-uniformly convex, and for `c > 0` the set `c • C` is
+`(α c^{1-q}, q)`-uniformly convex if `C` is `(α, q)`-uniformly convex. -/
+def UniformlyConvexSetRules : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (α q : ℝ),
+    (∀ 𝒞 : Set (Set E), (∀ C ∈ 𝒞, IsUniformlyConvexSet C α q) →
+      IsUniformlyConvexSet (⋂₀ 𝒞) α q) ∧
+    ∀ (C : Set E) (c : ℝ), IsUniformlyConvexSet C α q → 0 < c →
+      IsUniformlyConvexSet (c • C) (α * c ^ (1 - q)) q
+
+/-- **Balls of inner product spaces.** In a real inner product space, the closed ball of radius
+`r > 0` is `(1/(2r), 2)`-uniformly convex. -/
+def InnerProductBallUniformlyConvex : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (c : E) (r : ℝ), 0 < r →
+    IsUniformlyConvexSet (Metric.closedBall c r) (1 / (2 * r)) 2
+
+/-- **Strongly convex sets.** For `α ≥ 0`, a convex set `C` is `(α, 2)`-uniformly convex if and
+only if it contains the closed ball of radius `θ(1-θ) α ‖x - y‖²` around `θ x + (1-θ) y` for all
+`x, y ∈ C` and `θ ∈ [0, 1]`: these are the `2α`-strongly convex sets of Garber and Hazan. -/
+def UniformlyConvexBallInclusion : Prop :=
+  ∀ {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] (C : Set E) (α : ℝ), Convex ℝ C →
+    0 ≤ α → (IsUniformlyConvexSet C α 2 ↔ ∀ x ∈ C, ∀ y ∈ C, ∀ θ ∈ Set.Icc (0 : ℝ) 1,
+      Metric.closedBall (θ • x + (1 - θ) • y) (θ * (1 - θ) * α * ‖x - y‖ ^ 2) ⊆ C)
 
 /-- **Scaling at relatively interior minimizers under an error bound.** Let `C` be compact, and
 let `f` be convex over `C`, differentiable at the points of `C` and `(μ, θ)`-sharp over `C` with

@@ -88,6 +88,7 @@ noncomputable def liftVec (u : ι → ℝ) : EuclideanSpace ℝ ι := WithLp.toL
 omit [DecidableEq ι] in
 theorem lift_sq (u : ι → ℝ) : ‖liftVec u‖^2=sq u := by
   simp [EuclideanSpace.real_norm_sq_eq,sq,liftVec]
+omit [DecidableEq ι] in
 theorem lift_norm {I : Finset ι} {u : ι → ℝ} (hu : Base I u) : ‖liftVec u‖≤1 := by
   nlinarith [lift_sq u,sq_base_le_one hu,norm_nonneg (liftVec u)]
 omit [DecidableEq ι] in

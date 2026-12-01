@@ -2,6 +2,7 @@ module
 
 public import Lemmata.FrankWolfePS.Unique.Prescribed
 public import Lemmata.FrankWolfePS.Lower.Family
+public import Lemmata.FrankWolfe.Proof.UniformlyConvex
 
 @[expose] public section
 
@@ -255,24 +256,6 @@ theorem body_uniformlyConvex (v : ι → E) {s : ℝ} (hs : 0 ≤ s) (hs4 : s �
   exact combo_bound h0 hθ.2 hs hs4 hα hα5 hαs (sq_nonneg _) (by positivity) (norm_nonneg _)
     (hrs u hu).1 (hrs u hu).2 (hrs w hw).1 (hrs w hw).2 hN hE' hR hX
 
-omit [Fintype ι] [DecidableEq ι] in
-/-- Uniform convexity of order two under scaling: the modulus is divided by the factor. -/
-theorem uniformlyConvex_smul {C : Set E} {α : ℝ}
-    (h : Lemmata.FrankWolfe.IsUniformlyConvexSet C α 2) {c : ℝ} (hc : 0 < c) :
-    Lemmata.FrankWolfe.IsUniformlyConvexSet (c • C) (α / c) 2 := by
-  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ θ hθ z hz
-  have key := Set.smul_mem_smul_set (a := c) (h x hx y hy θ hθ z hz)
-  have e : θ • c • x + (1 - θ) • c • y + (θ * (1 - θ) * (α / c) * ‖c • x - c • y‖ ^ (2 : ℝ)) • z =
-      c • (θ • x + (1 - θ) • y + (θ * (1 - θ) * α * ‖x - y‖ ^ (2 : ℝ)) • z) := by
-    have e1 : θ * (1 - θ) * (α / c) * ‖c • x - c • y‖ ^ (2 : ℝ) =
-        c * (θ * (1 - θ) * α * ‖x - y‖ ^ (2 : ℝ)) := by
-      rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_pos hc, Real.rpow_two, Real.rpow_two,
-        mul_pow]
-      field_simp
-    rw [e1, smul_add, smul_add, smul_smul, smul_smul, smul_smul, smul_smul, smul_smul,
-      mul_comm θ c, mul_comm (1 - θ) c]
-  rw [e]; exact key
-
 end General
 
 section Heights
@@ -421,7 +404,7 @@ theorem scaled_instance_convexity {β D : ℝ} (hβ : 0 < β) (hD : 2 < β * D) 
     have hα0 : 0 < min (1 / 5) (smooth (unitScale β D) ι T / (4 * (Sv + 1))) :=
       lt_min (by norm_num) hpos
     refine ⟨min (1 / 5) (smooth (unitScale β D) ι T / (4 * (Sv + 1))) / (1 / β),
-      div_pos hα0 hc, uniformlyConvex_smul
+      div_pos hα0 hc, Lemmata.FrankWolfe.IsUniformlyConvexSet.smul_two
         (body_uniformlyConvex _ hs0.le hs4 _ hα0.le (min_le_left _ _) ?_) hc⟩
     have h2 := min_le_right (1 / 5 : ℝ) (smooth (unitScale β D) ι T / (4 * (Sv + 1)))
     rw [le_div_iff₀ (by positivity)] at h2
@@ -430,7 +413,7 @@ theorem scaled_instance_convexity {β D : ℝ} (hβ : 0 < β) (hD : 2 < β * D) 
   · -- every modulus is small
     intro α hα
     have hC : Lemmata.FrankWolfe.IsUniformlyConvexSet C (α / β) 2 := by
-      have h := uniformlyConvex_smul hα hβ
+      have h := Lemmata.FrankWolfe.IsUniformlyConvexSet.smul_two hα hβ
       rwa [smul_smul, mul_one_div_cancel hβ.ne', one_smul] at h
     obtain ⟨-, hcard⟩ := shell_info hJ
     have size : 1 < (insert a J).card := by rw [hcard]; omega
