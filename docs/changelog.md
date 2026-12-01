@@ -10,6 +10,10 @@ entry shows its own last change and links to the exact commit.
 
 Newest first. Add an item in the same pull request as the change it describes.
 
+## 2026-12-01
+
+- **New entry:** [Extended formulations: the core](extended-formulations-core/index.md), the shared foundation for the entries on extended formulations: Farkas' lemma and linear programming duality, nonnegative rank and LP rank, LP formulations and extensions, and the factorization theorem for matrices, for pairs and for polytopes (Yannakakis' theorem).
+
 ## 2026-11-29
 
 - **Updated entry:** [Curvature-dependent lower bounds for Frank–Wolfe](frank-wolfe-curvature-lower-bounds/index.md), adding a widget for the slow regime on the p-norm balls: the scaled gap against the limit of Theorem 4, the tracking of Proposition 13, and the rates for several exponents.
