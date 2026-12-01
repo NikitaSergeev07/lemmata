@@ -66,6 +66,30 @@ traceable through the entry's history.
 Material can only be removed outright in exceptional cases, such as legal reasons or
 copyright violations. Requests for removal or withdrawal go to the maintainers.
 
+(privacy)=
+## Privacy
+
+Apart from the comments, pages load nothing from other sites: fonts, math typesetting and
+scripts come from this site, and page views are counted with Plausible on ZIB's own servers,
+without cookies. Otherwise ZIB's [legal notice and privacy policy](https://www.zib.de/impressum)
+apply.
+
+The comments under each entry are external content: GitHub Discussions, shown with
+[giscus](https://giscus.app). They load only after you click "Load comments"; before that,
+nothing is sent to giscus or GitHub. Loading them sends technical request data, including your
+IP address and browser information, and the address of the page to giscus and to the GitHub
+services that show the discussion and profile pictures. To comment, you sign in with GitHub
+and authorize giscus. Your GitHub username, avatar and profile link and your comments are
+public on GitHub and shown here; this site never receives your GitHub password. After you sign
+in, giscus keeps a sign-in token in your browser's local storage until you sign out or remove
+it. The recipients are the independent giscus project, GitHub B.V. and GitHub, Inc.; see the
+[GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+for GitHub's processing, which may take place outside the EU/EEA. The legal basis for loading
+the comments on your request is Art. 6(1)(f) GDPR (legitimate interest in enabling discussion
+of the entries); loading and signing in are initiated by you. Comments stay in the
+repository's Discussions until you or the maintainers delete them; this site keeps no comment
+database of its own.
+
 ## Support
 
 We gratefully acknowledge the support of:

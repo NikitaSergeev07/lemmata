@@ -257,10 +257,23 @@ html.dark.lemmata-outline .myst-outline-item.lemmata-current > a { color: #e6edf
 
 .s26-file-links a.link .link-icon { display: none !important; }
 
-/* Comments (giscus) at the end of an entry. */
+/* Comments (giscus) at the end of an entry. They load on request (2026-12-01): the page
+   script puts a button and a note into the box, and only a click loads giscus. Without
+   JavaScript, a note says why there is nothing (.lemmata-giscus-nojs). */
 .lemmata-giscus { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--myst-color-border, #e5e7eb); }
 .lemmata-giscus > p { margin: 0 0 0.75rem; font-size: 1.05rem; }
 .dark .lemmata-giscus { border-top-color: #30363d; }
+.lemmata-giscus-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.lemmata-giscus-load {
+  font: inherit; font-size: 0.9rem; color: inherit; background: transparent; cursor: pointer;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent); border-radius: 0.375rem; padding: 0.35rem 0.9rem;
+}
+.lemmata-giscus-load:hover, .lemmata-giscus-load:focus-visible { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.lemmata-giscus-note { font-size: 0.8rem; opacity: 0.75; }
+.lemmata-giscus-note a { color: inherit; }
+.lemmata-giscus-nojs { display: none; font-size: 0.9rem; opacity: 0.75; }
+.lemmata-giscus-nojs p { margin: 0; }
+@media (scripting: none) { .lemmata-giscus-nojs { display: block; } }
 
 /* One chevron for every collapsible: the theme's own (its dropdowns draw this SVG), as a
    mask in the text colour, pointing right when closed and down when open. Proof headers,

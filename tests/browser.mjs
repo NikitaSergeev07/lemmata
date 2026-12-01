@@ -60,6 +60,14 @@ page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
 // Its widget's own requests are cut off when the crawl below leaves a page while it loads.
 page.on("requestfailed", (r) => { if (!/^https:\/\/giscus\.app\//.test(r.url())) errors.push(`requestfailed: ${r.url()}`); });
 page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(origin)) errors.push(`HTTP ${r.status()} ${r.url()}`); });
+// Requests to other hosts, for the check at the end (pages load nothing from other sites).
+const outside = [];
+page.on("request", (r) => { if (/^https?:/.test(r.url()) && !r.url().startsWith(origin)) outside.push(r.url()); });
+// giscus, stubbed: the test needs no network and checks only what the page asks for. The stub
+// adds giscus's frame where giscus would.
+await page.route("https://giscus.app/**", (r) => r.fulfill({ status: 200, contentType: "text/javascript",
+  headers: { "access-control-allow-origin": "*" },
+  body: "document.currentScript.insertAdjacentHTML('afterend','<div class=\"giscus\"><iframe class=\"giscus-frame\" title=\"giscus\" src=\"about:blank\"></iframe></div>');" }));
 
 await page.goto(`${origin}${base}/`, { waitUntil: "networkidle" });
 check(await page.locator("h1", { hasText: "Lemmata" }).count() > 0, "landing page renders");
@@ -147,6 +155,32 @@ if (await widget.count()) {
   check((await widget.locator("p").textContent()).includes("R follows"), "widget initial state");
   await widget.locator("input").nth(2).uncheck();
   check((await widget.locator("p").textContent()).includes("cannot reach R"), "widget reacts to input");
+}
+// Comments load on request (2026-12-01): a button and a note; nothing goes to giscus.app or
+// GitHub before a click.
+const box = page.locator(".lemmata-giscus");
+await page.locator(".lemmata-giscus-gate").waitFor({ timeout: 5000 }).catch(() => {});
+check(await box.locator(".lemmata-giscus-gate button", { hasText: "Load comments" }).count() === 1 &&
+  await box.locator(`.lemmata-giscus-note a[href="${base}/about#privacy"]`).count() === 1, "comments: a button to load them, and a link to Privacy");
+check(await box.locator(".lemmata-giscus-nojs").isHidden(), "comments: the note for readers without JavaScript is hidden");
+check(!outside.some((u) => /giscus|github/.test(new URL(u).host)), "comments: nothing from giscus.app or GitHub before a click");
+await box.locator(".lemmata-giscus-load").click();
+await box.locator("iframe.giscus-frame").waitFor({ timeout: 5000 }).catch(() => {});
+check(await box.locator('script[src="https://giscus.app/client.js"][data-term="implication-composition"]').count() === 1 &&
+  await box.locator(".lemmata-giscus-gate").count() === 0, "comments: a click loads giscus, for this entry");
+// The router may reuse the box for another entry: that one gets its own button again.
+await box.evaluate((b) => { b.className = "lemmata-giscus lemmata-giscus-other-entry"; b.append(document.createElement("span")); });
+await page.waitForTimeout(400);
+check(await box.locator(".lemmata-giscus-gate").count() === 1 && await box.locator("script[data-repo], .giscus").count() === 0,
+  "comments: another entry in the same box gets its own button");
+// Without JavaScript, a note says why there are no comments.
+{
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const nojs = await ctx.newPage();
+  await nojs.goto(`${origin}${base}/implication-composition/`, { waitUntil: "load" });
+  const note = nojs.locator(".lemmata-giscus-nojs");
+  check(await note.isVisible() && /need JavaScript/.test(await note.innerText()), "comments: without JavaScript, a note says they need it");
+  await ctx.close();
 }
 // Cross-page navigation: from a subject page to an entry, client-side, staying inside
 // the release, and landing on the entry's theorem anchor.
@@ -244,6 +278,14 @@ for (const [target, ids] of anchors) {
 }
 check(broken.length === 0, `all ${seen.size} internal pages, links and ${[...anchors.values()].reduce((n, x) => n + x.size, 0)} anchors resolve${broken.length ? ":\n  " + broken.join("\n  ") : ""}`);
 
+// Nothing from other sites (2026-12-01), when the theme is patched as in the cluster
+// (lemmata-code job/patch-theme.mjs: KaTeX from the site, two unused stylesheets dropped):
+// only the statistics (Plausible, at ZIB) and giscus, which the test loaded with a click.
+const hosts = [...new Set(outside.map((u) => new URL(u).host))].sort();
+if (fs.existsSync(path.join(root, "build/_vendor/katex-0.15.2/katex.min.css"))) {
+  const other = hosts.filter((h) => !["plausible.iol.zib.de", "giscus.app"].includes(h));
+  check(other.length === 0, `pages load nothing from other sites (requested: ${hosts.join(", ") || "none"})`);
+} else console.log(`skip pages load nothing from other sites: the theme is not patched (requested: ${hosts.join(", ") || "none"})`);
 check(errors.length === 0, `no console errors or failed requests${errors.length ? ":\n  " + errors.join("\n  ") : ""}`);
 await browser.close(); server.close();
 process.exit(failures.length ? 1 : 0);
