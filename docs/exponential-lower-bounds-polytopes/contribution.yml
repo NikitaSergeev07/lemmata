@@ -6,8 +6,9 @@ cross_lists: [cs.CC, quant-ph]
 topics: [extended-formulations, nonnegative-rank]
 arxiv: "1111.0837"
 note: >-
-  Formalizes Theorems 1, 5, 7, 10, 12 and 16, Lemmas 6, 8, 9 and 11 and Corollaries 17 and 19 of
-  @fiorini2015exponential, with the constant of @kaibel2015short in the lower bounds.
+  Formalizes Theorems 1, 5, 7, 10, 12, 14 and 16, Lemmas 6, 8, 9 and 11, Corollaries 15, 17 and 19
+  and the quantum half of Theorem 18 of @fiorini2015exponential, with the constant of
+  @kaibel2015short in the lower bounds.
 abstract: >-
   The extension complexity of a polytope is the least number of inequalities of a polyhedron that
   projects onto it. Following Fiorini, Massar, Pokutta, Tiwary and de Wolf, this entry proves
@@ -28,7 +29,8 @@ abstract: >-
   is formalized. On the semidefinite side, the entrywise square of a matrix has PSD rank at most the
   rank of the matrix. So $M$ has PSD rank at most $n + 1$, which separates the nonnegative rank from
   the PSD rank, and a polytope with a 0/1 slack matrix has semidefinite extension complexity at most
-  its dimension plus one.
+  its dimension plus one. One-way quantum protocols that compute a matrix in expectation correspond
+  to its PSD factorizations, up to one dimension.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -81,6 +83,14 @@ exports:
     kind: definition
     page: index.md
     label: def-exponential-lower-bounds-polytopes-tsp
+  - name: Lemmata.XCLowerBounds.IsQuantumProtocol
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-quantum-protocol
+  - name: Lemmata.XCLowerBounds.ComputesInExpectation
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-computes
   - name: Lemmata.XCLowerBounds.disjoint_pairs_bound
     kind: theorem
     page: index.md
@@ -161,3 +171,23 @@ exports:
     kind: theorem
     page: index.md
     label: prop-exponential-lower-bounds-polytopes-sandwich
+  - name: Lemmata.XCLowerBounds.quantumProtocol_factorization
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-protocol-factorization
+  - name: Lemmata.XCLowerBounds.factorization_quantumProtocol
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-factorization-protocol
+  - name: Lemmata.XCLowerBounds.quantumProtocol_extension
+    kind: theorem
+    page: index.md
+    label: cor-exponential-lower-bounds-polytopes-protocol-extension
+  - name: Lemmata.XCLowerBounds.quantumProtocol_square
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-protocol-square
+  - name: Lemmata.XCLowerBounds.quantumProtocol_udisj
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-protocol-matrix

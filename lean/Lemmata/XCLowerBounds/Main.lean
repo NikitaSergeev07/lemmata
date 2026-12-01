@@ -5,6 +5,7 @@ public import Lemmata.XCLowerBounds.Proof.Cut
 public import Lemmata.XCLowerBounds.Proof.PSD
 public import Lemmata.XCLowerBounds.Proof.Stable
 public import Lemmata.XCLowerBounds.Proof.TSP
+public import Lemmata.XCLowerBounds.Proof.Quantum
 
 @[expose] public section
 
@@ -105,6 +106,26 @@ semidefinite extension is small. -/
 theorem cor_sandwich : CorSandwich :=
   ⟨fun k hk => not_le.mp fun hx => absurd (Proof.xcPair_cor k hx) (not_le.mpr hk),
     Proof.xcPSDPair_cor⟩
+/-- A one-way quantum protocol that computes a matrix in expectation is a PSD factorization. -/
+theorem quantumProtocol_factorization : QuantumProtocolFactorization :=
+  fun M ρ E val hp hM => Proof.quantumProtocol_factorization M ρ E val hp hM
+
+/-- A PSD factorization of size `r` gives a one-way quantum protocol with messages of dimension
+`r + 1`. -/
+theorem factorization_quantumProtocol : FactorizationQuantumProtocol :=
+  fun M A B h => Proof.factorization_quantumProtocol M A B h
+
+/-- One-way quantum protocols for a slack matrix and semidefinite extensions of the polytope. -/
+theorem quantumProtocol_extension : QuantumProtocolExtension :=
+  fun h v hP hne => Proof.quantumProtocol_extension h v hP hne
+
+/-- The entrywise square of a matrix with a factorization of size `r` is computed by a protocol
+with messages of dimension `r + 1`. -/
+theorem quantumProtocol_square : QuantumProtocolSquare :=
+  fun M t u h => Proof.quantumProtocol_square M t u h
+
+/-- The matrix `M` is computed by a protocol with messages of dimension `n + 2`. -/
+theorem quantumProtocol_udisj : QuantumProtocolUDISJ := Proof.quantumProtocol_udisj
 -- DOCS_END_MAIN
 
 end Lemmata.XCLowerBounds

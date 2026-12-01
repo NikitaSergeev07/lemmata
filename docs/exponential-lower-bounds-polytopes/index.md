@@ -15,10 +15,11 @@ and Ronald de Wolf [@fiorini2015exponential]: the rectangle covering bound for t
 and of the cut polytope (Theorems 5 and 7 with Lemma 6), the lower bounds for stable set
 polytopes (Lemmas 8 and 9 and Theorem 10) and for the traveling salesman polytope (Lemma 11 and
 Theorem 12), and the semidefinite side: PSD factorizations of entrywise squares (Theorem 16),
-semidefinite extensions of polytopes with a 0/1 slack matrix (Corollary 17) and the separation of
-the nonnegative rank from the PSD rank (Corollary 19). Numbers refer to the arXiv version.
-Theorem 1 is proved by the argument of Kaibel and Weltge [@kaibel2015short], which gives the
-constant $3/2$.
+semidefinite extensions of polytopes with a 0/1 slack matrix (Corollary 17), the separation of
+the nonnegative rank from the PSD rank (Corollary 19), and the correspondence between PSD
+factorizations and one-way quantum protocols (Theorem 14, Corollary 15 and Theorem 18). Numbers
+refer to the arXiv version. Theorem 1 is proved by the argument of Kaibel and Weltge
+[@kaibel2015short], which gives the constant $3/2$.
 :::
 
 A polytope with many facets can be the projection of a polyhedron with few. Such a polyhedron is
@@ -541,6 +542,103 @@ semidefinite extension complexity is the SDP rank of $M$, which is at most its P
 loss of one cannot be avoided: for $n = 1$ the half-line $Q(1) = (-\infty, 1]$ contains
 $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than $3/2$.
 
+## One-way quantum protocols
+
+The PSD rank has an interpretation in terms of communication, which is where the matrix $M$ came
+from. A quantum state of dimension $r$ is a positive semidefinite $r \times r$ matrix of trace
+one. A measurement is a finite family of positive semidefinite matrices $E_\theta$ that sum to
+the identity; on the state $\rho$, the outcome $\theta$ has probability
+$\operatorname{tr}(E_\theta \rho)$. As in the paper, all matrices are real.
+
+```{prf:definition} One-way quantum protocols
+:label: def-exponential-lower-bounds-polytopes-quantum-protocol
+:nonumber:
+
+In a one-way quantum protocol with messages of dimension $r$, the first party sends, on input
+$i$, a state $\rho_i$ of dimension $r$. The second party, on input $j$, measures it with a
+measurement $(E^j_\theta)_\theta$ and outputs a value $c_j(\theta) \ge 0$ that depends on the
+outcome.
+```
+
+```{prf:definition} Computing a matrix in expectation
+:label: def-exponential-lower-bounds-polytopes-computes
+:nonumber:
+
+The protocol computes the matrix $M$ in expectation if the expected output on the inputs $i$ and
+$j$ is the entry of $M$,
+
+$$
+M_{ij} = \sum_\theta c_j(\theta) \operatorname{tr}(E^j_\theta \rho_i) .
+$$
+```
+
+```{prf:theorem} From a protocol to a factorization
+:label: thm-exponential-lower-bounds-polytopes-protocol-factorization
+:enumerator: 14
+
+A one-way quantum protocol with messages of dimension $r$ that computes $M$ in expectation gives
+a PSD factorization of $M$ of size $r$, with $T_i = \rho_i$ and
+$U_j = \sum_\theta c_j(\theta) E^j_\theta$.
+```
+
+```{prf:theorem} From a factorization to a protocol
+:label: thm-exponential-lower-bounds-polytopes-factorization-protocol
+:enumerator: 14
+
+Let $M$ have finitely many rows. A PSD factorization of $M$ of size $r$ gives a one-way quantum
+protocol with messages of dimension $r + 1$ and two outcomes that computes $M$ in expectation.
+```
+
+Let $\tau = 1 + \sum_i \operatorname{tr}(T_i)$ and $\lambda_j = 1 + \operatorname{tr}(U_j)$. The
+state $\rho_i$ is the block diagonal matrix with the blocks $T_i / \tau$ and
+$1 - \operatorname{tr}(T_i) / \tau$. The measurement of $j$ has the outcome $E^j_1$, the block
+diagonal matrix with the blocks $U_j / \lambda_j$ and $0$, with the value $\tau \lambda_j$, and
+the outcome $E^j_0 = I - E^j_1$ with the value $0$. The expected output is
+$\tau \lambda_j \operatorname{tr}(U_j T_i) / (\lambda_j \tau) = M_{ij}$. That $E^j_0$ is positive
+semidefinite follows from $z^\top U z \le \operatorname{tr}(U)\, |z|^2$ for positive semidefinite
+$U$, which holds because $|z|^2 I - z z^\top$ is positive semidefinite by the Cauchy–Schwarz
+inequality and the trace of a product of two positive semidefinite matrices is nonnegative. The
+paper normalizes by the largest trace of the $T_i$ and the largest eigenvalue of $U_j$; the sums
+above avoid eigenvalues and the case of a zero matrix.
+
+```{prf:corollary} Protocols and semidefinite extensions
+:label: cor-exponential-lower-bounds-polytopes-protocol-extension
+:enumerator: 15
+
+Let $P = \operatorname{conv}\{v_j\} = \{x : h_i(x) \ge 0 \text{ for all } i\}$ for finitely many
+points $v_j$, two of them distinct, and finitely many affine functions $h_i$ on a
+finite-dimensional space, and let $S$ be the slack matrix. If a one-way quantum protocol with
+messages of dimension $r$ computes $S$ in expectation, then
+$\operatorname{xc}_{\mathrm{SDP}}(P) \le r$. If $\operatorname{xc}_{\mathrm{SDP}}(P) \le r$, then
+a one-way quantum protocol with messages of dimension $r + 1$ computes $S$ in expectation.
+```
+
+This combines Theorem 14 with the semidefinite form of the factorization theorem, Theorem 13 of
+the paper, which is in the core.
+
+```{prf:theorem} Entrywise squares, as a protocol
+:label: thm-exponential-lower-bounds-polytopes-protocol-square
+:enumerator: 16
+
+Let $M$ and $N$ be real matrices with finitely many rows and $M_{ij} = N_{ij}^2$ for all $i$ and
+$j$. If $N_{ij} = t_i^\top u_j$ for vectors $t_i, u_j \in \mathbb{R}^r$, a one-way quantum
+protocol with messages of dimension $r + 1$ computes $M$ in expectation.
+```
+
+```{prf:theorem} A protocol for the matrix $M$
+:label: thm-exponential-lower-bounds-polytopes-protocol-matrix
+:enumerator: 18
+
+For every $n$, a one-way quantum protocol with messages of dimension $n + 2$ computes $M(n)$ in
+expectation.
+```
+
+Messages of dimension $n + 2$ are $\log_2 n + O(1)$ qubits. The second half of Theorem 18 in the
+paper says that a classical randomized protocol needs $\Omega(n)$ bits to compute $M$ in
+expectation. It rests on the correspondence between such protocols and nonnegative
+factorizations of @faenza2015extended, which is not formalized here; in terms of ranks, the
+separation is Corollary 19 above.
+
 :::{note}
 **Differences from the paper.**
 - Theorem 1 and Theorem 7 are proved with the explicit base $3/2$ of @kaibel2015short in place
@@ -568,15 +666,25 @@ $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than 
   size of an extension is the number of its inequalities, as in the core.
 - Corollary 17 is proved with the bound $\dim(P) + 1$ in place of $\dim(P) + 2$, for any
   description of the polytope by inequalities with 0/1 slacks.
-- Theorem 16 and Corollary 19 are stated for the PSD rank, not for quantum protocols.
+- Theorem 16 is stated for the PSD rank and for protocols. The paper adds that the messages can
+  be pure states; this is not part of the formal statement.
+- In Theorem 14 the matrix has finitely many rows, and the outcomes of a measurement form a
+  finite set; the values of the outcomes are a separate function, so two outcomes may have the
+  same value. In Corollary 15 the polytope has two distinct points and is given by finitely
+  many points and inequalities.
+- Classical randomized protocols are not formalized, so the classical half of Theorem 18 is
+  present only in the form of Corollary 19.
 :::
 
 ## Coverage
 
-This entry covers Theorem 1 with the base $3/2$, Theorem 5, Lemma 6, Theorem 7, Lemmas 8 and 9,
-Theorem 10, Lemma 11, Theorem 12, Theorem 16 in terms of the PSD rank, Corollaries 17 and 19 and
-the observation of the concluding remarks. Lemma 2 and Theorems 3, 4 and 13 are in the core. Not
-covered so far are one-way quantum protocols (Theorem 14, Corollary 15 and Theorem 18).
+Together with the core, this entry covers every numbered result of the paper except one half of
+Theorem 18. Proved here are Theorem 1 with the base $3/2$, Theorem 5, Lemma 6, Theorem 7, Lemmas
+8 and 9, Theorem 10, Lemma 11, Theorem 12, Theorem 14, Corollary 15, Theorem 16, Corollary 17,
+the quantum half of Theorem 18, Corollary 19 and the observation of the concluding remarks.
+Lemma 2 and Theorems 3, 4 and 13 are in the core. Not covered are the classical half of
+Theorem 18, which needs classical randomized protocols, and the purity of the messages in
+Theorem 16.
 
 ## The formal statements at a glance
 
