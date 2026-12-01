@@ -610,12 +610,17 @@ function myStDirectives(text) {
     const m = lines[i].match(/^\s*(`{3,}|~{3,}|:{3,})\{([^}\s]+)\}\s*(.*?)\s*$/);
     if (!m) continue;
     const opts = {};
-    for (let j = i + 1; j < lines.length; j++) {
+    let j = i + 1;
+    for (; j < lines.length; j++) {
       const o = lines[j].match(/^\s*:([\w-]+):\s*(.*?)\s*$/);
       if (!o) break;
       opts[o[1]] = o[2];
     }
-    out.push({ name: m[2].toLowerCase(), arg: m[3], opts, line: i + 1 });
+    // The body, up to the closing fence: the same character, at least as many.
+    const close = new RegExp(`^\\s*\\${m[1][0]}{${m[1].length},}\\s*$`);
+    let k = j;
+    while (k < lines.length && !close.test(lines[k])) k++;
+    out.push({ name: m[2].toLowerCase(), arg: m[3], opts, line: i + 1, body: lines.slice(j, k).join("\n"), bodyLine: j + 1 });
   }
   return out;
 }
@@ -632,6 +637,80 @@ const FILE_DIRECTIVES = {
 };
 // Directives that may not be used at all in content: raw output and execution.
 const FORBIDDEN_DIRECTIVES = new Set(["raw", "raw:latex", "raw:typst", "code-cell", "eval", "jupyter-execute"]);
+// Pages load nothing from other sites (2026-12-01): a reader's browser would send its IP
+// address there (About, "Privacy"). The theme's own files come from the site (lemmata-code
+// job/patch-theme.mjs), and the comments load only on a click. So nothing in a page may load
+// from a web address: not a file directive, an image option, a Markdown image, an HTML
+// attribute that loads, the image of a page's frontmatter, or a widget's module, style or
+// model. Links stay fine; so do the XML namespaces that SVG and MathML code names. Widgets are
+// reviewed as code all the same: an address a widget assembles at run time is no text to find.
+const ELSEWHERE = "is on another site, and pages load nothing from other sites: a reader's browser would " +
+  "send its IP address there (see Privacy on the About page). Put a copy into the entry's directory and use it " +
+  "by a relative path, if you have the right to redistribute it (e.g. its license allows copies); otherwise link to it instead";
+const isWeb = (ref) => /^(?:[a-z][\w+.-]*:)?\/\//i.test(String(ref).trim());
+// Web addresses in text: with a scheme, or protocol-relative (//host.tld/...) after a quote,
+// parenthesis, = or comma.
+const WEB_RE = /\b(?:https?|wss?|ftp):\/\/[^\s"'`<>()\\]+|(?<=["'`(=,]\s*)\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#:][^\s"'`<>()\\]*)?/gi;
+const XML_NAMESPACE = /^http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink|1999\/xhtml|1998\/Math\/MathML|2000\/xmlns\/?|XML\/1998\/namespace)$/;
+const webAddresses = (text) => [...text.matchAll(WEB_RE)].filter((m) => !XML_NAMESPACE.test(m[0]))
+  .map((m) => ({ url: m[0], line: text.slice(0, m.index).split("\n").length }));
+// Directive options that name something to show (MyST's cards and grids, and the like).
+const LOADING_OPTIONS = /^(?:img(?:-top|-bottom|-background)?|image|src|poster|thumbnail|background|banner|icon)$/;
+// HTML attributes that load; href too, except on a link (<a>, <area>).
+const LOADING_ATTRIBUTES = new Set(["src", "srcset", "imagesrcset", "data", "poster", "background", "lowsrc", "dynsrc", "codebase", "archive", "manifest"]);
+const checkedWidgetFiles = new Set();
+// A widget's module or style: an address in its code, outside comment lines.
+function checkWidgetFile(abs) {
+  if (checkedWidgetFiles.has(abs) || !fs.existsSync(abs) || !fs.statSync(abs).isFile()) return;
+  checkedWidgetFiles.add(abs);
+  const rel = path.relative(ROOT, abs);
+  fs.readFileSync(abs, "utf8").split("\n").forEach((l, i) => {
+    if (/^\s*(?:\/\/|\/\*|\*)/.test(l)) return;
+    for (const w of webAddresses(l)) fail(`${rel}:${i + 1}: ${w.url} ${ELSEWHERE}`);
+  });
+}
+// A page's Markdown: images, inline or by reference; HTML attributes that load; the images
+// of its frontmatter. Code is not shown: code blocks, {code} and inline code are blanked
+// first (keeping line numbers), and so are widget models, which checkFileDirectives checks.
+function checkPageLoads(text, at) {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const f = lines[i].match(/^\s*(`{3,}|~{3,})\s*(\{[^}\s]+\})?/);
+    if (!f) continue;
+    const name = (f[2] ?? "").slice(1, -1).toLowerCase();
+    const code = !f[2] || ["code", "code-block", "sourcecode", "anywidget"].includes(name);
+    const close = new RegExp(`^\\s*\\${f[1][0]}{${f[1].length},}\\s*$`);
+    let k = i + 1;
+    while (k < lines.length && !close.test(lines[k])) k++;
+    if (code) for (let j = i + 1; j < k; j++) lines[j] = "";
+    i = k;
+  }
+  const md = lines.join("\n").replace(/`[^`\n]*`/g, (c) => " ".repeat(c.length));
+  const lineOf = (index) => md.slice(0, index).split("\n").length;
+  const refuse = (index, what) => fail(`${at}:${lineOf(index)}: ${what} ${ELSEWHERE}`);
+  const label = (l) => l.trim().replace(/\s+/g, " ").toLowerCase();
+  for (const m of md.matchAll(/!\[(?:[^\]\\\n]|\\.)*\]\(\s*<?([^\s)>]+)/g)) if (isWeb(m[1])) refuse(m.index, `image ${m[1]}`);
+  const defs = new Map();
+  for (const m of md.matchAll(/^ {0,3}\[((?:[^\]\\\n]|\\.)+)\]:\s*<?([^\s>]+)>?/gm)) defs.set(label(m[1]), m[2]);
+  for (const m of md.matchAll(/!\[((?:[^\]\\\n]|\\.)*)\](?!\()(?:\[((?:[^\]\\\n]|\\.)*)\])?/g)) {
+    const url = defs.get(label(m[2] || m[1]));
+    if (url && isWeb(url)) refuse(m.index, `image [${m[2] || m[1]}] ${url}`);
+  }
+  for (const t of md.matchAll(/<([a-z][\w:-]*)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi)) {
+    const tag = t[1].toLowerCase();
+    for (const a of t[2].matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
+      const name = a[1].toLowerCase(), value = a[2] ?? a[3] ?? a[4];
+      const loads = LOADING_ATTRIBUTES.has(name) || name === "style" ||
+        ((name === "href" || name === "xlink:href") && tag !== "a" && tag !== "area");
+      if (!loads) continue;
+      const urls = isWeb(value) ? [value] : webAddresses(value).map((w) => w.url);
+      for (const u of urls) refuse(t.index, `<${tag} ${name}=…> ${u}`);
+    }
+  }
+  const front = md.match(/^---\n([\s\S]*?)\n---/);
+  if (front) for (const m of front[1].matchAll(/^(banner|thumbnail|image|logo|favicon|icon):\s*["']?([^\s"']+)/gm))
+    if (isWeb(m[2])) refuse(m.index + 4, `${m[1]}: ${m[2]}`);
+}
 function checkFileDirectives(page, roots) {
   const text = fs.readFileSync(page, "utf8"), at = path.relative(ROOT, page);
   for (const d of myStDirectives(text)) {
@@ -641,15 +720,21 @@ function checkFileDirectives(page, roots) {
     const refs = keys.map((k) => k === "arg" ? d.arg : d.opts[k]).filter((v) => v);
     // {include} with :literal: is a literalinclude in disguise; same rule either way.
     for (const ref of refs) {
-      // Web addresses are fine for figures, iframes and anywidget's front-end module.
-      if (/^https?:\/\//i.test(ref) && ["figure", "image", "iframe", "anywidget"].includes(d.name)) continue;
+      if (isWeb(ref)) { fail(`${where}: ${ref} ${ELSEWHERE}`); continue; }
       if (/^[a-z][\w+.-]*:/i.test(ref)) { fail(`${where}: ${ref} is not a relative file path`); continue; }
       const abs = safeRel(path.dirname(page), ref, where);
       if (!abs) continue;
-      if (!roots.some((r) => abs === r || abs.startsWith(r + path.sep)))
+      if (!roots.some((r) => abs === r || abs.startsWith(r + path.sep))) {
         fail(`${where}: ${ref} is outside this page's files (${roots.map((r) => path.relative(ROOT, r) + "/").join(", ")})`);
+        continue;
+      }
+      if (d.name === "anywidget") checkWidgetFile(abs);
     }
+    for (const [k, v] of Object.entries(d.opts)) if (LOADING_OPTIONS.test(k) && isWeb(v)) fail(`${where}: :${k}: ${v} ${ELSEWHERE}`);
+    if (d.name === "anywidget")
+      for (const w of webAddresses(d.body)) fail(`${at}:${d.bodyLine + w.line - 1}: {anywidget} model: ${w.url} ${ELSEWHERE}`);
   }
+  checkPageLoads(text, at);
 }
 
 function checkSnippets(manifests) {

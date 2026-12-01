@@ -78,8 +78,40 @@ expect("figure from a file outside",
 expect("raw html", (d) => append(d, page, "\n```{raw} html\n<script>alert(1)</script>\n```\n"), { match: /not allowed/ });
 expect("positive control: the entry's own Lean file is allowed",
   (d) => append(d, page, "\n```{literalinclude} ../../lean/Lemmata/ImplicationComposition/Main.lean\n```\n"), { refused: false });
-expect("positive control: a web figure is allowed",
-  (d) => append(d, page, "\n```{figure} https://example.org/a.png\n```\n"), { refused: false });
+
+// Pages load nothing from other sites (2026-12-01): a web address is refused wherever a
+// reader's browser would load it, with what to do instead; links, code and the SVG namespace
+// stay fine.
+const ELSEWHERE = /is on another site, and pages load nothing from other sites.*right to redistribute/;
+const widget = `docs/${entry}/widgets/chain.mjs`;
+expect("a web figure", (d) => append(d, page, "\n```{figure} https://example.org/a.png\n```\n"), { match: ELSEWHERE });
+expect("a protocol-relative image", (d) => append(d, page, "\n```{image} //example.org/a.png\n```\n"), { match: ELSEWHERE });
+expect("an iframe of another site", (d) => append(d, page, "\n:::{iframe} https://www.youtube.com/embed/x\n:::\n"), { match: ELSEWHERE });
+expect("a widget module from another site", (d) => append(d, page, "\n```{anywidget} https://esm.sh/x.mjs\n{}\n```\n"), { match: ELSEWHERE });
+expect("a widget style from another site",
+  (d) => append(d, page, "\n```{anywidget} ./widgets/chain.mjs\n:css: https://cdn.jsdelivr.net/npm/x/x.css\n{}\n```\n"), { match: ELSEWHERE });
+expect("a widget that loads a library from a CDN",
+  (d) => append(d, widget, '\nconst lib = "https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js";\n'),
+  { match: /chain\.mjs:\d+: https:\/\/cdn\.jsdelivr\.net\/npm\/d3@7\/dist\/d3\.min\.js is on another site/ });
+expect("a widget that imports a protocol-relative module", (d) => append(d, widget, '\nconst m = await import("//esm.sh/x");\n'), { match: ELSEWHERE });
+expect("a widget model that names another site",
+  (d) => append(d, page, '\n```{anywidget} ./widgets/chain.mjs\n{"data": "https://example.org/data.json"}\n```\n'),
+  { match: /\{anywidget\} model: https:\/\/example\.org\/data\.json is on another site/ });
+expect("a Markdown image from another site", (d) => append(d, page, "\n![A plot](https://example.org/a.png)\n"), { match: ELSEWHERE });
+expect("an image reference to another site", (d) => append(d, page, "\n![A plot][plot]\n\n[plot]: https://example.org/a.png\n"), { match: ELSEWHERE });
+expect("an HTML image from another site", (d) => append(d, page, '\n<img src="https://example.org/a.png" alt="x">\n'), { match: ELSEWHERE });
+expect("an HTML iframe of another site", (d) => append(d, page, "\n<iframe src='//example.org/embed'></iframe>\n"), { match: ELSEWHERE });
+expect("a style that loads from another site",
+  (d) => append(d, page, '\n<span style="background: url(https://example.org/a.png)">x</span>\n'), { match: ELSEWHERE });
+expect("a page banner from another site", (d) => {
+  const f = path.join(d, page);
+  fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/^---\n/, "---\nbanner: https://example.org/b.png\n"));
+}, { match: ELSEWHERE });
+expect("positive control: links, code, a comment and the SVG namespace", (d) => {
+  append(d, page, '\nSee [the project](https://example.org/p) and <a href="https://example.org">this</a>; `<img src="https://example.org/x.png">` is code.\n\n' +
+    '```js\nfetch("https://example.org/data.json");\n```\n');
+  append(d, widget, '\n// Drawn as in https://example.org/figure\nconst SVG = "http://www.w3.org/2000/svg";\n');
+}, { refused: false });
 
 // Finding 3: an entry id that names an Object.prototype property.
 // A complete, consistent entry under that id: only the id itself may be the problem.
