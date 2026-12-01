@@ -5,6 +5,10 @@ subject: math.OC
 cross_lists: [cs.LG]
 topics: [frank-wolfe]
 arxiv: "2610.13590"
+note: >-
+  Formalizes Theorems 2.7 and 2.9, their fixed-instance consequences and Corollary 2.10 of
+  @pokutta2026lower, with Lemmas 2.2, 2.3 and 2.6 and Remark 2.4 on the hard family of
+  @grimmer2026lower.
 abstract: >-
   A uniform prior over a permuted family of strongly convex feasible sets gives
   an expected objective-error lower bound of order $L D^2/(T+1)^2$ after at most $T$
@@ -12,13 +16,24 @@ abstract: >-
   directions. The gap is at least the same threshold with probability at least
   $3/4$. The dimension grows with
   the query budget, and every returned output must be feasible on every instance
-  and seed. Fixed-instance and first-return stopping-time consequences are included.
+  and seed. Fixed-instance and first-return stopping-time consequences are included. The feasible
+  sets are compact, convex and uniformly convex, the objective is smooth and strongly convex, and the
+  oracle is a linear minimization oracle, all in the sense of the shared Frank–Wolfe core.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
 license: CC-BY-4.0
+ai_use: >-
+  Generative AI tools assisted throughout the research process with formulation and revision of
+  mathematical arguments, implementation of verification and plotting scripts, formalization, and
+  manuscript editing. The associated checks include symbolic calculations, numerical and adversarial
+  tests, and machine-checked proofs for the results covered by the formalization. All claims have
+  been independently verified by the author, who takes responsibility for the final content,
+  including text, claims or artifacts produced with the aid of generative AI. The restatement on top
+  of the shared entry Frank–Wolfe: the core was carried out with Claude (Anthropic) under the
+  author's direction and review.
 acknowledgements: >-
-  This research was conducted in the context of the Agentic AI for Mathematics
+  This research was conducted in the context of the Agentic AI in Mathematics
   (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
   (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
   (DFG, German Research Foundation) under Germany's Excellence Strategy.
@@ -26,6 +41,30 @@ acknowledgements: >-
 pages:
   - index.md
 exports:
+  - name: Lemmata.DistributionalLowerBounds.hardSet
+    kind: definition
+    page: index.md
+    label: def-distributional-linear-oracle-lower-bounds-sets
+  - name: Lemmata.DistributionalLowerBounds.hard_sets
+    kind: theorem
+    page: index.md
+    label: lem-distributional-linear-oracle-lower-bounds-sets
+  - name: Lemmata.DistributionalLowerBounds.hardObjective
+    kind: definition
+    page: index.md
+    label: def-distributional-linear-oracle-lower-bounds-objective
+  - name: Lemmata.DistributionalLowerBounds.hard_optimum
+    kind: theorem
+    page: index.md
+    label: lem-distributional-linear-oracle-lower-bounds-optimum
+  - name: Lemmata.DistributionalLowerBounds.hardOracle
+    kind: definition
+    page: index.md
+    label: def-distributional-linear-oracle-lower-bounds-oracle
+  - name: Lemmata.DistributionalLowerBounds.hard_oracle
+    kind: theorem
+    page: index.md
+    label: lem-distributional-linear-oracle-lower-bounds-oracle
   - name: Lemmata.DistributionalLowerBounds.distributional_lower_bounds
     kind: theorem
     page: index.md

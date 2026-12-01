@@ -9,9 +9,9 @@ public import Mathlib.Tactic
 /-!
 # Positive rescaling
 
-This module formalizes Lemma `lem:rescaling-paper`: set curvature, diameter,
-first-order quadratic models, objective gaps, and linear minimizers under the
-map `x ↦ α x`.
+The set `{x | α x ∈ S}` of the rescaling (Lemma 2.6 of the paper) and its diameter.
+The other parts of Lemma 2.6, uniform convexity, the objective and the oracle, are
+stated with the notions of the core in `Model.lean`.
 -/
 
 open Set InnerProductSpace
@@ -84,106 +84,5 @@ theorem diam_scaledSet {S : Set E} {alpha : ℝ}
   have hupper' : Metric.diam (scaledSet S alpha) ≤ Metric.diam S / alpha := by
     simpa [div_eq_inv_mul] using hupper
   exact le_antisymm hupper' hlower
-
-/-- A paired first-order lower and upper quadratic model. -/
-def HasQuadraticModel (f : E → ℝ) (grad : E → E) (mu L : ℝ) : Prop :=
-  (∀ x y, f x + inner (grad x) (y - x) + (mu / 2) * ‖y - x‖ ^ 2 ≤ f y) ∧
-  (∀ x y, f y ≤ f x + inner (grad x) (y - x) + (L / 2) * ‖y - x‖ ^ 2)
-
-/-- Objective and gradient after the paper's positive rescaling. -/
-noncomputable def scaledObjective (f : E → ℝ) (L alpha : ℝ) (x : E) : ℝ :=
-  (L / alpha ^ 2) * f (alpha • x)
-
-noncomputable def scaledGradient (grad : E → E) (L alpha : ℝ) (x : E) : E :=
-  (L / alpha) • grad (alpha • x)
-
-/-- A base `(1,1)` quadratic model becomes an `(L,L)` model. -/
-theorem hasQuadraticModel_scaled
-    {f : E → ℝ} {grad : E → E} {L alpha : ℝ}
-    (hmodel : HasQuadraticModel f grad 1 1)
-    (hL : 0 < L) (ha : 0 < alpha) :
-    HasQuadraticModel (scaledObjective f L alpha)
-      (scaledGradient grad L alpha) L L := by
-  constructor
-  · intro x y
-    have hbase := hmodel.1 (alpha • x) (alpha • y)
-    have hscale : 0 < L / alpha ^ 2 := by positivity
-    have hscaled := mul_le_mul_of_nonneg_left hbase hscale.le
-    unfold scaledObjective scaledGradient
-    have hsub : alpha • y - alpha • x = alpha • (y - x) := by module
-    calc
-      L / alpha ^ 2 * f (alpha • x) +
-          inner ((L / alpha) • grad (alpha • x)) (y - x) +
-          L / 2 * ‖y - x‖ ^ 2 =
-          (L / alpha ^ 2) *
-            (f (alpha • x) + inner (grad (alpha • x))
-              (alpha • y - alpha • x) +
-              (1 / 2 : ℝ) * ‖alpha • y - alpha • x‖ ^ 2) := by
-                rw [hsub, inner_smul_left, inner_smul_right, norm_smul,
-                  Real.norm_eq_abs, abs_of_pos ha]
-                simp only [starRingEnd_apply, star_trivial]
-                field_simp [ha.ne']
-      _ ≤ (L / alpha ^ 2) * f (alpha • y) := hscaled
-  · intro x y
-    have hbase := hmodel.2 (alpha • x) (alpha • y)
-    have hscale : 0 < L / alpha ^ 2 := by positivity
-    have hscaled := mul_le_mul_of_nonneg_left hbase hscale.le
-    unfold scaledObjective scaledGradient
-    have hsub : alpha • y - alpha • x = alpha • (y - x) := by module
-    calc
-      (L / alpha ^ 2) * f (alpha • y) ≤
-          (L / alpha ^ 2) *
-            (f (alpha • x) + inner (grad (alpha • x))
-              (alpha • y - alpha • x) +
-              (1 / 2 : ℝ) * ‖alpha • y - alpha • x‖ ^ 2) := hscaled
-      _ = L / alpha ^ 2 * f (alpha • x) +
-          inner ((L / alpha) • grad (alpha • x)) (y - x) +
-          L / 2 * ‖y - x‖ ^ 2 := by
-                rw [hsub, inner_smul_left, inner_smul_right, norm_smul,
-                  Real.norm_eq_abs, abs_of_pos ha]
-                simp only [starRingEnd_apply, star_trivial]
-                field_simp [ha.ne']
-
-/-- Objective gaps scale by `L/alpha²`. -/
-lemma scaledObjective_gap (f : E → ℝ) {L alpha : ℝ} (x xstar : E) :
-    scaledObjective f L alpha x - scaledObjective f L alpha xstar =
-      (L / alpha ^ 2) * (f (alpha • x) - f (alpha • xstar)) := by
-  simp [scaledObjective]
-  ring
-
-/-- Predicate saying that `z` minimizes a linear functional over `S`. -/
-def IsLinearMinimizer (S : Set E) (p z : E) : Prop :=
-  z ∈ S ∧ ∀ y ∈ S, inner p z ≤ inner p y
-
-/-- Linear minimizers correspond under positive spatial scaling. -/
-theorem isLinearMinimizer_scaled {S : Set E} {p z : E} {alpha : ℝ}
-    (ha : 0 < alpha) (hz : IsLinearMinimizer S p z) :
-    IsLinearMinimizer (scaledSet S alpha) p (alpha⁻¹ • z) := by
-  constructor
-  · change alpha • (alpha⁻¹ • z) ∈ S
-    rw [← mul_smul, mul_inv_cancel₀ ha.ne', one_smul]
-    exact hz.1
-  · intro y hy
-    have hmin := hz.2 (alpha • y) hy
-    rw [inner_smul_right]
-    have halpha : inner p y = alpha⁻¹ * inner p (alpha • y) := by
-      rw [inner_smul_right]
-      field_simp [ha.ne']
-    rw [halpha]
-    exact mul_le_mul_of_nonneg_left hmin (inv_nonneg.mpr ha.le)
-
-/-- Paper-facing bundled rescaling endpoint. -/
-theorem rescaling_bundle {S : Set E} {f : E → ℝ} {grad : E → E}
-    {L alpha : ℝ}
-    (ha : 0 < alpha) (hL : 0 < L)
-    (hS : Bornology.IsBounded S)
-    (hSC : IsStronglyConvexBall S 1)
-    (hmodel : HasQuadraticModel f grad 1 1) :
-    IsStronglyConvexBall (scaledSet S alpha) alpha ∧
-    Metric.diam (scaledSet S alpha) = Metric.diam S / alpha ∧
-    HasQuadraticModel (scaledObjective f L alpha)
-      (scaledGradient grad L alpha) L L := by
-  refine ⟨?_, diam_scaledSet ha hS, hasQuadraticModel_scaled hmodel hL ha⟩
-  simpa [scaledSet] using hSC.preimage_smul ha
 
 end Lemmata.DistributionalLowerBounds.Proof
