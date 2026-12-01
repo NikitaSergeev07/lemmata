@@ -1,6 +1,7 @@
 module
 
-public import Lemmata.DistributionalLowerBounds.Proof.Geometry
+public import Lemmata.FrankWolfe.Proof.UniformlyConvex
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -8,10 +9,10 @@ public import Mathlib.Tactic
 /-!
 # The Grimmer--Liu weighted hard set
 
-This module formalizes the completion-of-squares representation used in
-`tex/sc-lmo-distributional.tex`: the weighted Euclidean/ℓ₁ sublevel set is an
-intersection of unit balls.  Consequently it is `1`-strongly convex in the
-paper's ball-inclusion convention.
+This module formalizes the completion-of-squares representation of the paper:
+the weighted Euclidean/ℓ₁ sublevel set is an intersection of closed unit balls.
+Consequently it is `(1/2, 2)`-uniformly convex in the sense of the core, which is
+`1`-strong convexity in the paper's ball-inclusion convention.
 
 No algorithmic or probabilistic assumption occurs in this file.
 -/
@@ -215,21 +216,27 @@ lemma hardWeight_normalization (d : ℕ) :
   have hden : (d : ℝ) ^ 2 + d + 2 ≠ 0 := by positivity
   field_simp
 
-/-- The normalized weighted hard set is `1`-strongly convex. -/
-theorem weightedHardSet_isStronglyConvexBall {d : ℕ}
+/-- The normalized weighted hard set is an intersection of closed unit balls. -/
+theorem weightedHardSet_eq_sInter {d : ℕ}
     (C : ℝ) (w : Fin d → ℝ)
     (hw : ∀ i, 0 ≤ w i)
     (hnormalize : (∑ i, w i ^ 2) + 2 * C ^ 2 = 1) :
-    IsStronglyConvexBall (weightedHardSet C w) 1 := by
+    weightedHardSet C w =
+      ⋂₀ Set.range (fun s : Fin d → Bool => Metric.closedBall (-signedWeight w s) 1) := by
   rw [weightedHardSet_eq_hardBallIntersection C w hw hnormalize]
-  rw [show hardBallIntersection w =
-      ⋂₀ Set.range (fun s : Fin d → Bool =>
-        Metric.closedBall (-signedWeight w s) 1) by
-    simp [hardBallIntersection]]
-  apply isStronglyConvexBall_sInter (by norm_num)
-  intro B hB
-  rcases hB with ⟨s, rfl⟩
-  exact isStronglyConvexBall_closedBall_one _
+  simp [hardBallIntersection]
+
+/-- The normalized weighted hard set is `(1/2, 2)`-uniformly convex. -/
+theorem weightedHardSet_uniformlyConvex {d : ℕ}
+    (C : ℝ) (w : Fin d → ℝ)
+    (hw : ∀ i, 0 ≤ w i)
+    (hnormalize : (∑ i, w i ^ 2) + 2 * C ^ 2 = 1) :
+    Lemmata.FrankWolfe.IsUniformlyConvexSet (weightedHardSet C w) (1 / 2) 2 := by
+  rw [weightedHardSet_eq_sInter C w hw hnormalize]
+  apply Lemmata.FrankWolfe.isUniformlyConvexSet_sInter
+  rintro B ⟨s, rfl⟩
+  have h := Lemmata.FrankWolfe.uniformlyConvex_closedBall (-signedWeight w s) one_pos
+  rwa [mul_one] at h
 
 /-- Coordinate weights after hiding their order by a permutation. -/
 noncomputable def permutedHardWeight
@@ -243,13 +250,19 @@ lemma permutedHardWeight_normalization (d : ℕ) (π : Equiv.Perm (Fin d)) :
     exact Equiv.sum_comp π (fun i => hardWeight d i ^ 2)]
   exact hardWeight_normalization d
 
-/-- Paper-facing endpoint: every permuted Grimmer--Liu set is `1`-strongly
-convex. -/
-theorem concreteHardSet_isStronglyConvexBall
-    (d : ℕ) (π : Equiv.Perm (Fin d)) :
-    IsStronglyConvexBall
-      (weightedHardSet (hardC d) (permutedHardWeight d π)) 1 :=
-  weightedHardSet_isStronglyConvexBall (hardC d) (permutedHardWeight d π)
+/-- Every permuted Grimmer--Liu set is an intersection of closed unit balls. -/
+theorem concreteHardSet_eq_sInter (d : ℕ) (π : Equiv.Perm (Fin d)) :
+    weightedHardSet (hardC d) (permutedHardWeight d π) =
+      ⋂₀ Set.range (fun s : Fin d → Bool =>
+        Metric.closedBall (-signedWeight (permutedHardWeight d π) s) 1) :=
+  weightedHardSet_eq_sInter (hardC d) (permutedHardWeight d π)
+    (fun i => hardWeight_nonneg d (π i)) (permutedHardWeight_normalization d π)
+
+/-- Every permuted Grimmer--Liu set is `(1/2, 2)`-uniformly convex. -/
+theorem concreteHardSet_uniformlyConvex (d : ℕ) (π : Equiv.Perm (Fin d)) :
+    Lemmata.FrankWolfe.IsUniformlyConvexSet
+      (weightedHardSet (hardC d) (permutedHardWeight d π)) (1 / 2) 2 :=
+  weightedHardSet_uniformlyConvex (hardC d) (permutedHardWeight d π)
     (fun i => hardWeight_nonneg d (π i)) (permutedHardWeight_normalization d π)
 
 end Lemmata.DistributionalLowerBounds.Proof

@@ -669,6 +669,13 @@ The Frank–Wolfe entries of the archive import the core.
   The states of
   [The pivoting framework: Frank–Wolfe with active set size control](../frank-wolfe-pivoting/index.md)
   are weighted active sets with at most $n + 1$ points in $\mathbb{R}^n$.
+- **Oracles and uniformly convex sets.** The lower bounds for arbitrary methods with a linear
+  minimization oracle in
+  [Distributional lower bounds for randomized linear-oracle optimization](../distributional-linear-oracle-lower-bounds/index.md)
+  and
+  [Frank–Wolfe oracle complexity with prescribed set smoothness](../frank-wolfe-prescribed-smoothness/index.md)
+  state their instances with the oracle, the uniformly convex sets, smoothness and minimizers
+  defined here.
 - **Smoothness and the basic recursions.** These are used by
   [Alternating linear minimization](../alternating-linear-minimization/index.md),
   [Flexible block-iterative analysis for Frank–Wolfe](../frank-wolfe-block-iterative/index.md),

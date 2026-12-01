@@ -311,6 +311,7 @@ public import Lemmata.CompleteGraphTensorRank.Statement
 public import Lemmata.DistributionalLowerBounds.Main
 public import Lemmata.DistributionalLowerBounds.Proof.ActualCertificate
 public import Lemmata.DistributionalLowerBounds.Proof.AdaptiveEndToEnd
+public import Lemmata.DistributionalLowerBounds.Proof.Bounds
 public import Lemmata.DistributionalLowerBounds.Proof.ConcreteController
 public import Lemmata.DistributionalLowerBounds.Proof.ControllerTransport
 public import Lemmata.DistributionalLowerBounds.Proof.CoordinateSymmetry
@@ -328,7 +329,6 @@ public import Lemmata.DistributionalLowerBounds.Proof.FiniteStrategy
 public import Lemmata.DistributionalLowerBounds.Proof.FiniteUniformFibers
 public import Lemmata.DistributionalLowerBounds.Proof.FiniteVariance
 public import Lemmata.DistributionalLowerBounds.Proof.FullHistory
-public import Lemmata.DistributionalLowerBounds.Proof.Geometry
 public import Lemmata.DistributionalLowerBounds.Proof.HardFamily
 public import Lemmata.DistributionalLowerBounds.Proof.LinearAdaptive
 public import Lemmata.DistributionalLowerBounds.Proof.LinearDrift
@@ -336,6 +336,7 @@ public import Lemmata.DistributionalLowerBounds.Proof.MainLowerBound
 public import Lemmata.DistributionalLowerBounds.Proof.MeasurableLMO
 public import Lemmata.DistributionalLowerBounds.Proof.MeasurableSeed
 public import Lemmata.DistributionalLowerBounds.Proof.MeasurableStrategy
+public import Lemmata.DistributionalLowerBounds.Proof.Model
 public import Lemmata.DistributionalLowerBounds.Proof.NumericalDisclosure
 public import Lemmata.DistributionalLowerBounds.Proof.NumericalTranscript
 public import Lemmata.DistributionalLowerBounds.Proof.Optimizer

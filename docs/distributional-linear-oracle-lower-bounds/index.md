@@ -5,10 +5,12 @@ title: Distributional lower bounds for randomized linear-oracle optimization
 ```{include} ../_generated/provenance/distributional-linear-oracle-lower-bounds.md
 ```
 
-This entry formalizes Theorems 2.7 and 2.9, their fixed-instance consequences,
-and Corollary 2.10 of *Lower Bounds for Randomized Linear-Oracle Optimization
-over Strongly Convex Sets*. The paper linked above contains the proofs.
-The two main bounds are combined in one formal statement. 
+This entry formalizes Theorems 2.7 and 2.9, their fixed-instance consequences, and Corollary 2.10
+of @pokutta2026lower, together with the facts about the hard family behind them: Lemmas 2.2, 2.3
+and 2.6 and Remark 2.4. The paper linked above contains the proofs. The two main bounds are
+combined in one formal statement. Feasible sets, objective, minimizers and oracle are stated with
+the notions of [Frank–Wolfe: the core](../frank-wolfe-core/index.md), as in the other lower bounds
+for linear-oracle methods in the archive.
 
 ## Family and oracle
 
@@ -26,27 +28,81 @@ family of @grimmer2026lower
 
 $$
 S_\pi=\left\{x\in\mathbb R^d:
-\frac12\|x\|_2^2+\sum_{i=1}^d w_{\pi(i)}|x_i|\le C^2\right\},
-\qquad \widetilde S_\pi=\alpha^{-1}S_\pi.
+\frac12\|x\|_2^2+\sum_{i=1}^d w_{\pi(i)}|x_i|\le C^2\right\}.
 $$
+
+```{prf:definition} The feasible sets
+:label: def-distributional-linear-oracle-lower-bounds-sets
+:nonumber:
+
+The feasible set of the instance $\pi$ is $\widetilde S_\pi=\alpha^{-1}S_\pi$, a subset of
+$\mathbb R^d$ with the Euclidean norm.
+```
+
+```{prf:lemma} Geometry of the feasible sets
+:label: lem-distributional-linear-oracle-lower-bounds-sets
+:nonumber:
+
+Every $\widetilde S_\pi$ is compact, convex and $(\alpha/2, 2)$-uniformly convex
+([](#def-frank-wolfe-core-uc)), and its diameter is $D=2C(2-\sqrt2)/\alpha$.
+```
+
+For convex sets, $(\alpha/2, 2)$-uniform convexity is $\alpha$-strong convexity in the convention
+of the paper (Definition 2.1): the ball of radius $\frac\alpha2\theta(1-\theta)\|x-y\|_2^2$
+centered at $\theta x+(1-\theta)y$ lies in the set for feasible $x,y$ and $0\le\theta\le1$
+([](#lem-frank-wolfe-core-uc-strongly-convex)). Completing squares writes $S_\pi$ as an
+intersection of closed unit balls, which is $(1/2, 2)$-uniformly convex by
+[](#lem-frank-wolfe-core-uc-ball) and [](#lem-frank-wolfe-core-uc-rules), and scaling by
+$\alpha^{-1}$ multiplies the modulus by $\alpha$. These are Lemma 2.2 and the first part of
+Lemma 2.6 of the paper.
 
 Choose $\rho\in(0,1)$ as the unique solution of
 
 $$
 \sum_{k=1}^d\left[\frac12\rho^2(w_d-w_k)^2+
-\rho w_k(w_d-w_k)\right]=C^2.
+\rho w_k(w_d-w_k)\right]=C^2,
 $$
 
-Set $M=\rho w_d/(1-\rho)$ and use the common known objective
+and set $M=\rho w_d/(1-\rho)$.
 
-$$
-\widetilde f(x)=\frac{L}{2\alpha^2}\|\alpha x-M\mathbf 1\|_2^2.
-$$
+```{prf:definition} The objective
+:label: def-distributional-linear-oracle-lower-bounds-objective
+:nonumber:
 
-The feasible sets are $\alpha$-strongly convex in the convention that the ball
-of radius $\frac\alpha2\theta(1-\theta)\|x-y\|_2^2$, centered at
-$\theta x+(1-\theta)y$, lies in the set for feasible $x,y$ and $0\le\theta\le1$.
-The objective is both $L$-smooth and $L$-strongly convex. Write
+The common known objective of all instances is
+$\widetilde f(x)=\frac{L}{2}\|x-(M/\alpha)\mathbf 1\|_2^2=\frac{L}{2\alpha^2}\|\alpha x-M\mathbf 1\|_2^2$.
+```
+
+```{prf:lemma} The objective and its minimizers
+:label: lem-distributional-linear-oracle-lower-bounds-optimum
+:nonumber:
+
+The objective $\widetilde f$ is $L$-smooth ([](#def-frank-wolfe-core-smooth)) and $L$-strongly
+convex. Over $\widetilde S_\pi$ it has the unique minimizer $x^\star_\pi$ with coordinates
+$\rho(w_d-w_{\pi(i)})/\alpha$, and the minimum value is the same for every permutation.
+```
+
+These are Lemma 2.3, Remark 2.4 and the second part of Lemma 2.6 of the paper.
+
+```{prf:definition} The oracle
+:label: def-distributional-linear-oracle-lower-bounds-oracle
+:nonumber:
+
+A paired query $(x,p)\in\mathbb R^d\times\mathbb R^d$ to the instance $\pi$ returns
+$\widetilde f(x)$, $\nabla\widetilde f(x)$ and a point of $\widetilde S_\pi$ that minimizes
+$\langle p,\cdot\rangle$ over $\widetilde S_\pi$; the direction $0$ is answered with $0$.
+```
+
+```{prf:lemma} The answers of the oracle
+:label: lem-distributional-linear-oracle-lower-bounds-oracle
+:nonumber:
+
+The third answer is given by a linear minimization oracle of $\widetilde S_\pi$, the oracle of
+[](#def-frank-wolfe-core-lmo) in the language of gradients, and the first two are the value and the
+gradient of $\widetilde f$.
+```
+
+Write
 
 $$
 \begin{gathered}
@@ -58,19 +114,17 @@ $$
 
 Only the permutation is hidden. It is sampled once from the uniform prior,
 independently of the method's seed $U$, whose law may be any probability measure
-on a measurable space. A paired query $(x,p)\in\mathbb R^d\times\mathbb R^d$
-returns the objective value, gradient, and an exact minimizer of
-$\langle p,z\rangle$ over $\widetilde S_\pi$; the zero-direction answer is $0$.
-Directions are unrestricted, with no span or convex-hull constraint on the method.
-Queries, stopping decisions and outputs are measurable functions of the seed and
+on a measurable space. Directions are unrestricted, with no span or convex-hull constraint on the
+method. Queries, stopping decisions and outputs are measurable functions of the seed and
 full query/answer history. Every returned output must be feasible on **every
 instance and every seed**, not only almost surely.
 
 Let $N_\pi(U)$ count paired calls up to the first return, with $N_\pi(U)=\infty$
-on nontermination. Let $G_\pi(U)$ denote the objective gap of the returned point.
+on nontermination. Let $G_\pi(U)=\widetilde f(x)-\widetilde f(x^\star_\pi)$ be the gap of the
+returned point $x$. The formal statements take any selection of minimizers in place of
+$x^\star_\pi$, which is $x^\star_\pi$ by [](#lem-distributional-linear-oracle-lower-bounds-optimum).
 The formal model makes the output total by assigning $0$ on nontermination;
 this point is feasible in every set and does not change returned-output events.
-The minimum objective value is the same for every permutation.
 
 ## Distributional bounds
 
@@ -112,9 +166,6 @@ neither depends on its realized seed. These are the fixed-instance conclusions
 of Theorems 2.7 and 2.9.
 ```
 
-The formal fixed-instance and stopping statements use the equivalent threshold
-$(L/\alpha^2)C^2/(768d^2)$, named `scaledThreshold` in the source.
-
 ## First-return stopping time
 
 ```{prf:corollary} Stopping-time tail
@@ -151,7 +202,20 @@ in a fixed dimension or a lower bound on practical running time. The constructio
 of @grimmer2026lower is reused; the contribution covered here is the fixed-prior result
 for unrestricted randomized methods and its consequences, from @pokutta2026lower.
 Related lower bounds for Frank–Wolfe on strongly convex sets are in
-@halbey2026lower and @halbey2026curvature.
+@halbey2026lower and @halbey2026curvature, formalized in
+[Lower bounds for Frank–Wolfe on strongly convex sets](../frank-wolfe-strongly-convex-lower-bound/index.md)
+and
+[Curvature-dependent lower bounds for Frank–Wolfe](../frank-wolfe-curvature-lower-bounds/index.md);
+for sets that are smooth rather than strongly convex, see
+[Frank–Wolfe oracle complexity with prescribed set smoothness](../frank-wolfe-prescribed-smoothness/index.md).
+
+## The formal statements at a glance
+
+```{literalinclude} ../../lean/Lemmata/DistributionalLowerBounds/Main.lean
+:language: lean
+:start-after: -- DOCS_BEGIN_MAIN
+:end-before: -- DOCS_END_MAIN
+```
 
 ```{include} ../_generated/verification/distributional-linear-oracle-lower-bounds.md
 ```
