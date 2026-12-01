@@ -291,6 +291,16 @@ public import Lemmata.CocubicCovering.Proof.SystemSemantics
 public import Lemmata.CocubicCovering.Proof.Witness
 public import Lemmata.CocubicCovering.Proof.Word
 public import Lemmata.CocubicCovering.Proof.ZeroKernel
+public import Lemmata.CommonInfoUDISJ.Defs
+public import Lemmata.CommonInfoUDISJ.Main
+public import Lemmata.CommonInfoUDISJ.Proof.CutPaste
+public import Lemmata.CommonInfoUDISJ.Proof.Hellinger
+public import Lemmata.CommonInfoUDISJ.Proof.Lin
+public import Lemmata.CommonInfoUDISJ.Proof.Rank
+public import Lemmata.CommonInfoUDISJ.Proof.Reindex
+public import Lemmata.CommonInfoUDISJ.Proof.Seed
+public import Lemmata.CommonInfoUDISJ.Proof.Split
+public import Lemmata.CommonInfoUDISJ.Statement
 public import Lemmata.CommonInformationHsb.Blocks
 public import Lemmata.CommonInformationHsb.CIProperties
 public import Lemmata.CommonInformationHsb.CommonInformation
