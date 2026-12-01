@@ -354,6 +354,14 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-convex-hull-face
+  - name: Lemmata.ExtendedFormulations.xc_convexHull_union
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-xc-convex-hull-union
+  - name: Lemmata.ExtendedFormulations.convexHull_no_halfLine
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-convex-hull-no-half-line
   - name: Lemmata.ExtendedFormulations.rank_le_nonnegRank
     kind: theorem
     page: index.md
@@ -474,6 +482,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-psd-hadamard
+  - name: Lemmata.ExtendedFormulations.rank_le_psdRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rank-le-psd-rank
   - name: Lemmata.ExtendedFormulations.sdp_formulation_factorization
     kind: theorem
     page: index.md

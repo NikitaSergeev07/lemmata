@@ -15,6 +15,7 @@ public import Mathlib.Algebra.GroupWithZero.Indicator
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Nat.Choose.Basic
 
 @[expose] public section
 
@@ -282,6 +283,21 @@ def ConvexHullFace : Prop :=
     (∀ j, 0 ≤ g (v j)) →
       convexHull ℝ (Set.range v) ∩ {x | g x = 0} = convexHull ℝ (v '' {j | g (v j) = 0})
 
+/-- **The convex hull of a union.** For two sets that contain no half-line, the extension
+complexity of the convex hull of their union is at most the sum of their extension complexities
+plus two. -/
+def XcConvexHullUnion : Prop :=
+  ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (P₁ P₂ : Set E),
+    (∀ x ∈ P₁, ∀ d : E, (∀ t : ℝ, 0 ≤ t → x + t • d ∈ P₁) → d = 0) →
+    (∀ x ∈ P₂, ∀ d : E, (∀ t : ℝ, 0 ≤ t → x + t • d ∈ P₂) → d = 0) →
+      xc (convexHull ℝ (P₁ ∪ P₂)) ≤ xc P₁ + xc P₂ + 2
+
+/-- **Polytopes contain no half-line.** If `x + t • d` lies in the convex hull of finitely many
+points for all `t ≥ 0`, then `d = 0`. -/
+def ConvexHullNoHalfLine : Prop :=
+  ∀ {E : Type u} {J : Type v} [AddCommGroup E] [Module ℝ E] [Fintype J] (v : J → E) (x d : E),
+    (∀ t : ℝ, 0 ≤ t → x + t • d ∈ convexHull ℝ (Set.range v)) → d = 0
+
 /-! ### The algebra of the nonnegative rank -/
 
 /-- **Rank.** The rank of a real matrix is at most its nonnegative rank. -/
@@ -505,6 +521,12 @@ def PSDRankKronecker : Prop :=
 /-- **Hadamard products.** The PSD rank is submultiplicative under the entrywise product. -/
 def PSDRankHadamard : Prop :=
   ∀ {I : Type u} {J : Type v} (M N : Matrix I J ℝ), psdRank (M ⊙ N) ≤ psdRank M * psdRank N
+
+/-- **Rank and PSD rank.** A matrix of PSD rank at most `r` has rank at most `r (r + 1) / 2`,
+the dimension of the space of symmetric matrices of size `r`. -/
+def RankLePSDRank : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype J] (M : Matrix I J ℝ) (r : ℕ),
+    psdRank M ≤ r → M.rank ≤ (r + 1).choose 2
 
 /-! ### SDP formulations of a matrix -/
 
