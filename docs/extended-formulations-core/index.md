@@ -593,6 +593,38 @@ $$
 So a face of a convex hull is the convex hull of the given points on it, whether or not they are
 vertices.
 
+```{prf:theorem} The convex hull of a union
+:label: thm-extended-formulations-core-xc-convex-hull-union
+:nonumber:
+
+Let $P_1$ and $P_2$ be sets in a real vector space that contain no half-line: if
+$x + t d \in P_i$ for all $t \ge 0$, then $d = 0$. Then
+
+$$
+\operatorname{xc}\bigl(\operatorname{conv}(P_1 \cup P_2)\bigr)
+\le \operatorname{xc}(P_1) + \operatorname{xc}(P_2) + 2 .
+$$
+```
+
+This is the extension of @balas1998disjunctive. Replace each extension
+$\{y \in L_i : s_k(y) \ge 0\}$ by the cone over it, the set of all $(y, \lambda)$ with
+$\lambda \ge 0$ that satisfy the homogenized equations and inequalities, and ask that
+$\lambda_1 + \lambda_2 = 1$. A point of the cone with $\lambda > 0$ is $\lambda$ times a point
+of the extension. A point with $\lambda = 0$ is a direction along which the extension is
+unbounded; it projects to zero because $P_i$ contains no half-line. So the new polyhedron
+projects onto the points $\lambda_1 x_1 + \lambda_2 x_2$ with $x_i \in P_i$, and it has one
+inequality $\lambda_i \ge 0$ more for each of the two sets. Without the hypothesis the image
+can be larger than the convex hull, which need not be closed.
+
+```{prf:proposition} Polytopes contain no half-line
+:label: prop-extended-formulations-core-convex-hull-no-half-line
+:nonumber:
+
+If $x + t d \in \operatorname{conv}\{v_1, \dots, v_n\}$ for all $t \ge 0$, then $d = 0$.
+```
+
+So the theorem applies to polytopes.
+
 ## Lower bounds on the nonnegative rank
 
 A lower bound on the extension complexity of a polytope is a lower bound on the nonnegative rank
@@ -917,6 +949,18 @@ $\operatorname{rank}_{\mathrm{psd}} (M \circ N) \le \operatorname{rank}_{\mathrm
 Both products use the Kronecker products of the matrices of the two factorizations, and
 $\operatorname{tr}\bigl((A \otimes A')(B \otimes B')\bigr) = \operatorname{tr}(AB)
 \operatorname{tr}(A'B')$.
+
+```{prf:proposition} Rank and PSD rank
+:label: prop-extended-formulations-core-rank-le-psd-rank
+:nonumber:
+
+If $\operatorname{rank}_{\mathrm{psd}} M \le r$ for a matrix $M$ with finitely many columns, then
+$\operatorname{rank} M \le \binom{r+1}{2}$.
+```
+
+The entries $\operatorname{tr}(A_i B_j)$ are inner products of symmetric matrices of size $r$,
+which form a space of dimension $\binom{r+1}{2}$ [@gouveia2013lifts]. So the PSD rank is at
+least of the order of the square root of the rank.
 
 ## SDP formulations of a matrix
 

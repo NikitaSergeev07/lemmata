@@ -11,6 +11,8 @@ public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.Problem
 public import Lemmata.ExtendedFormulations.Proof.SeedLaw
 public import Lemmata.ExtendedFormulations.Proof.Symmetric
+public import Lemmata.ExtendedFormulations.Proof.Union
+public import Lemmata.ExtendedFormulations.Proof.PSDRankBound
 
 @[expose] public section
 
@@ -125,6 +127,14 @@ theorem xc_convexHull : XcConvexHull := fun v => Proof.xc_convexHull_le v
 /-- The faces of a convex hull are the convex hulls of the points on them. -/
 theorem convexHull_face : ConvexHullFace := fun v g hg => Proof.convexHull_inter_zero v g hg
 
+/-- Balas' bound for the convex hull of a union. -/
+theorem xc_convexHull_union : XcConvexHullUnion := fun P₁ P₂ h₁ h₂ =>
+  Proof.xc_convexHull_union_le P₁ P₂ h₁ h₂
+
+/-- The convex hull of finitely many points contains no half-line. -/
+theorem convexHull_no_halfLine : ConvexHullNoHalfLine := fun v x d h =>
+  Proof.convexHull_no_halfLine v x d h
+
 /-- The rank is at most the nonnegative rank. -/
 theorem rank_le_nonnegRank : RankLeNonnegRank := fun M => Proof.rank_le_nonnegRank M
 
@@ -237,6 +247,9 @@ theorem psdRank_kronecker : PSDRankKronecker := fun M N => Proof.psdRank_kroneck
 
 /-- The PSD rank is submultiplicative under the entrywise product. -/
 theorem psdRank_hadamard : PSDRankHadamard := fun M N => Proof.psdRank_hadamard_le M N
+
+/-- The rank is at most the dimension of the symmetric matrices of the size of the PSD rank. -/
+theorem rank_le_psdRank : RankLePSDRank := fun M r h => Proof.rank_le_choose_of_psdRank_le M r h
 
 /-- An SDP formulation of a matrix gives an SDP factorization of the same size. -/
 theorem sdp_formulation_factorization : SDPFormulationFactorization := fun M L G p w h =>
