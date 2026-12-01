@@ -6,28 +6,29 @@ cross_lists: [cs.CC, quant-ph]
 topics: [extended-formulations, nonnegative-rank]
 arxiv: "1111.0837"
 note: >-
-  Formalizes Theorems 1, 5, 7, 10 and 16, Lemmas 6, 8 and 9 and Corollaries 17 and 19 of
-  @fiorini2015exponential, with the constant of @kaibel2015short in Theorems 1, 7 and 10.
+  Formalizes Theorems 1, 5, 7, 10, 12 and 16, Lemmas 6, 8, 9 and 11 and Corollaries 17 and 19 of
+  @fiorini2015exponential, with the constant of @kaibel2015short in the lower bounds.
 abstract: >-
   The extension complexity of a polytope is the least number of inequalities of a polyhedron that
-  projects onto it. Following Fiorini, Massar, Pokutta, Tiwary and de Wolf, this entry proves that
-  the correlation polytope $\operatorname{COR}(n)$ and the cut polytope $\operatorname{CUT}(n + 1)$,
-  which are linearly isomorphic by the covariance map, have extension complexity at least $(3/2)^n$.
-  The proof goes through the matrix $M$ with rows and columns indexed by the subsets of an
-  $n$-element set and entries $M_{ab} = (1 - |a \cap b|)^2$. It is the slack matrix of the vertices
-  $bb^\top$ of the correlation polytope with respect to the valid inequalities $\langle
-  2\operatorname{diag}(a) - aa^\top, x\rangle \le 1$, so its nonnegative rank is a lower bound on
-  the extension complexity. Every cover of the support of $M$ by rectangles has at least $(3/2)^n$
-  rectangles, by the counting argument of Kaibel and Weltge: there are $3^n$ pairs of disjoint sets,
-  and a rectangle inside the support contains at most $2^n$ of them. The stable set polytope of an
-  explicit graph with $2n^2$ vertices has a face that projects onto $\operatorname{COR}(n)$, so for
-  every $n \ge 2$ some graph with $n$ vertices has a stable set polytope of extension complexity at
-  least $(3/2)^{\lfloor\sqrt{n/2}\rfloor}$. On the semidefinite side, the entrywise square of a
-  matrix has PSD rank at most the rank of the matrix. So $M$ has PSD rank at most $n + 1$, which
-  separates the nonnegative rank from the PSD rank exponentially, and a polytope with a 0/1 slack
-  matrix has semidefinite extension complexity at most its dimension plus one. Between the
-  correlation polytope and the polyhedron defined by the inequalities above, every set has extension
-  complexity at least $(3/2)^n - 1$, while some set has a semidefinite extension of size $n + 1$.
+  projects onto it. Following Fiorini, Massar, Pokutta, Tiwary and de Wolf, this entry proves
+  exponential lower bounds for three families of polytopes. The correlation polytope
+  $\operatorname{COR}(n)$ and the cut polytope $\operatorname{CUT}(n + 1)$, which are linearly
+  isomorphic by the covariance map, have extension complexity at least $(3/2)^n$. For every $n \ge
+  2$ some graph with $n$ vertices has a stable set polytope of extension complexity at least
+  $(3/2)^{\lfloor\sqrt{n/2}\rfloor}$, and the traveling salesman polytope on $n \ge 39$ vertices has
+  extension complexity at least $(3/2)^{\lfloor\sqrt{n/39}\rfloor}$. The proof goes through the
+  matrix $M$ with rows and columns indexed by the subsets of an $n$-element set and entries $M_{ab}
+  = (1 - |a \cap b|)^2$. It is the slack matrix of the vertices $bb^\top$ of the correlation
+  polytope with respect to the valid inequalities $\langle 2\operatorname{diag}(a) - aa^\top,
+  x\rangle \le 1$, so its nonnegative rank is a lower bound on the extension complexity. Every cover
+  of the support of $M$ by rectangles has at least $(3/2)^n$ rectangles, by the counting argument of
+  Kaibel and Weltge. The other two bounds follow because a stable set polytope on $2n^2$ vertices
+  and the traveling salesman polytope on $39n^2 - 15n$ vertices have faces that project onto
+  $\operatorname{COR}(n)$; for the latter, the reduction from satisfiability to Hamiltonian cycles
+  is formalized. On the semidefinite side, the entrywise square of a matrix has PSD rank at most the
+  rank of the matrix. So $M$ has PSD rank at most $n + 1$, which separates the nonnegative rank from
+  the PSD rank, and a polytope with a 0/1 slack matrix has semidefinite extension complexity at most
+  its dimension plus one.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -72,6 +73,14 @@ exports:
     kind: definition
     page: index.md
     label: def-exponential-lower-bounds-polytopes-stab
+  - name: Lemmata.XCLowerBounds.tourVector
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-tour-vector
+  - name: Lemmata.XCLowerBounds.tspPolytope
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-tsp
   - name: Lemmata.XCLowerBounds.disjoint_pairs_bound
     kind: theorem
     page: index.md
@@ -120,6 +129,18 @@ exports:
     kind: theorem
     page: index.md
     label: thm-exponential-lower-bounds-polytopes-stab
+  - name: Lemmata.XCLowerBounds.xc_tsp_mono
+    kind: theorem
+    page: index.md
+    label: prop-exponential-lower-bounds-polytopes-tsp-mono
+  - name: Lemmata.XCLowerBounds.tsp_face_cor
+    kind: theorem
+    page: index.md
+    label: lem-exponential-lower-bounds-polytopes-tsp-face
+  - name: Lemmata.XCLowerBounds.xc_tspPolytope
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-tsp
   - name: Lemmata.XCLowerBounds.psdRank_square
     kind: theorem
     page: index.md

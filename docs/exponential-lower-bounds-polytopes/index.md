@@ -12,12 +12,13 @@ This entry formalizes results of the paper *Exponential Lower Bounds for Polytop
 Combinatorial Optimization* by Samuel Fiorini, Serge Massar, Sebastian Pokutta, Hans Raj Tiwary
 and Ronald de Wolf [@fiorini2015exponential]: the rectangle covering bound for the matrix $M$
 (Theorem 1), the exponential lower bounds on the extension complexity of the correlation polytope
-and of the cut polytope (Theorems 5 and 7 with Lemma 6), the lower bound for stable set
-polytopes (Lemmas 8 and 9 and Theorem 10), and the semidefinite side: PSD factorizations of
-entrywise squares (Theorem 16), semidefinite extensions of polytopes with a 0/1 slack matrix
-(Corollary 17) and the separation of the nonnegative rank from the PSD rank (Corollary 19).
-Numbers refer to the arXiv version. Theorem 1 is proved by the argument of Kaibel and Weltge
-[@kaibel2015short], which gives the constant $3/2$.
+and of the cut polytope (Theorems 5 and 7 with Lemma 6), the lower bounds for stable set
+polytopes (Lemmas 8 and 9 and Theorem 10) and for the traveling salesman polytope (Lemma 11 and
+Theorem 12), and the semidefinite side: PSD factorizations of entrywise squares (Theorem 16),
+semidefinite extensions of polytopes with a 0/1 slack matrix (Corollary 17) and the separation of
+the nonnegative rank from the PSD rank (Corollary 19). Numbers refer to the arXiv version.
+Theorem 1 is proved by the argument of Kaibel and Weltge [@kaibel2015short], which gives the
+constant $3/2$.
 :::
 
 A polytope with many facets can be the projection of a polyhedron with few. Such a polyhedron is
@@ -345,6 +346,127 @@ $\operatorname{xc}(\operatorname{STAB}(G_n)) \ge \operatorname{xc}(\operatorname
 \operatorname{xc}(\operatorname{COR}(p)) \ge (3/2)^p$. The paper states the bound as
 $2^{\Omega(\sqrt{n})}$.
 
+## The traveling salesman polytope
+
+```{prf:definition} Tours
+:label: def-exponential-lower-bounds-polytopes-tour-vector
+:nonumber:
+
+A tour of the complete graph on a finite vertex set $V$ is given by a cyclic permutation $\sigma$
+of $V$, which maps every vertex to the next vertex of the tour. Its characteristic vector
+$\chi^\sigma$ is the function on the edges that is $1$ on the edges $\{v, \sigma(v)\}$ and $0$ on
+all others.
+```
+
+```{prf:definition} The traveling salesman polytope
+:label: def-exponential-lower-bounds-polytopes-tsp
+:nonumber:
+
+The traveling salesman polytope $\operatorname{TSP}(V)$ is the convex hull of the characteristic
+vectors of all tours. For $|V| = n$ it is written $\operatorname{TSP}(n)$.
+```
+
+A permutation and its inverse give the same characteristic vector. For at least three vertices
+the edge sets $\{\{v, \sigma(v)\} : v \in V\}$ of the cyclic permutations are the Hamiltonian
+cycles of the complete graph; the formal definition uses the permutations.
+
+```{prf:lemma} A face of the traveling salesman polytope
+:label: lem-exponential-lower-bounds-polytopes-tsp-face
+:enumerator: 11
+
+For every $n \ge 1$ and $q = 39n^2 - 15n$ there are an affine function $g$ that is nonnegative
+on $\operatorname{TSP}(q)$ and a linear map $\pi$ with
+
+$$
+\pi\bigl(\operatorname{TSP}(q) \cap \{x : g(x) = 0\}\bigr) = \operatorname{COR}(n) .
+$$
+```
+
+The proof has the three steps of the paper: a formula whose satisfying assignments are the
+vertices of the correlation polytope, the reduction from satisfiability to directed Hamiltonian
+cycles, and the passage from directed to undirected graphs.
+
+*The formula.* It has a variable $b_i$ for every $i \in [n]$ and a variable $y_{ij}$ for every
+pair $i \lt j$, and for every pair the three clauses
+
+$$
+\neg y_{ij} \vee b_i, \qquad \neg y_{ij} \vee b_j, \qquad y_{ij} \vee \neg b_i \vee \neg b_j ,
+$$
+
+which hold exactly when $y_{ij} = b_i \wedge b_j$. So the satisfying assignments are the vectors
+$b \in \{0, 1\}^n$ together with their products, that is, the matrices $b b^\top$.
+
+*The directed graph.* Every variable $k$ has a junction node $s_k$ and a chain of nodes
+$v_{k,0}, \dots, v_{k,3m_k}$ with arcs in both directions between consecutive nodes. There are
+arcs from $s_k$ to both ends of the chain and from both ends to the junction of the next
+variable, in a fixed cyclic order of the variables. A tour enters the chain at one end; running
+through it from left to right means that the variable is false, from right to left that it is
+true. The nodes $v_{k,3\ell+1}$ and $v_{k,3\ell+2}$ form position $\ell$ of the chain, and the
+nodes $v_{k,3\ell}$ separate the positions. Every clause $c$ has a node $w_c$, attached to one
+position for each of its literals: for a negated occurrence of $k$ by the arcs
+$v_{k,3\ell+1} \to w_c \to v_{k,3\ell+2}$, which allow a detour through $w_c$ when the chain is
+traversed from left to right, and for a positive occurrence by the arcs
+$v_{k,3\ell+2} \to w_c \to v_{k,3\ell+1}$. Here $y_{ij}$ has $m = 3$ positions, and $b_i$ has
+$m = 2n$ positions, two for every $j$.
+
+A tour of this graph that enters a chain at its left end $v_0$ runs through the whole chain from
+left to right, and it leaves the chain only for clause nodes of negated occurrences, to which it
+returns at once. By induction, every separator is entered from the left and left to the right.
+From $a_1 = v_{3\ell+1}$ the tour then goes on to $a_2 = v_{3\ell+2}$ or to a clause node $w$.
+In both cases $a_2$ is left to the next separator $z$. Otherwise $z$ is entered from its right
+neighbor and cannot return there, so it goes on to $a_2$. In the first case this is impossible
+because $a_2$ already has the predecessor $a_1$. In the second case $a_2$ would have no node
+left to go to: not $z$, not $a_1$, whose predecessor is a separator, and no clause node, since
+the position carries only $w$. In the second case $w$ then returns to $a_2$, because the only
+other possible predecessor of $a_2$ is $z$, to which $a_2$ leads. The only global property of
+the tour used here is that it never returns to a node after two steps. The same holds from right
+to left. So the direction of the chain is well
+defined, every clause node is visited from an occurrence that the directions make true, and the
+arc $v_{k,1} \to v_{k,0}$ is used exactly when $k$ is true. Conversely, for a satisfying
+assignment, traverse every chain in the direction of its variable and visit every clause node
+by a detour from one of its true occurrences; this is a single tour through all nodes.
+
+*The undirected graph.* Every node $v$ is replaced by a path $(v, 0), (v, 1), (v, 2)$ and every
+arc $v \to u$ by the edge between $(v, 2)$ and $(u, 0)$. The middle vertices have degree two, so
+a tour of this graph runs through every path, and through all of them in the same direction.
+Hence the tours of the undirected graph are the directed tours and their reversals. The graph
+has $q = 3\,(13n^2 - 5n)$ vertices. Let $g$ be the sum of the coordinates of the edges of the
+complete graph on these vertices that are not edges of the graph. Then $g \ge 0$ on
+$\operatorname{TSP}(q)$, and the face $\{g = 0\}$ is the convex hull of the tours of the graph.
+The map $\pi$ reads off the entry $(i, j)$ from the coordinate of the edge between
+$(v_{k,1}, 2)$ and $(v_{k,0}, 0)$, for the variable $k = b_i$ if $i = j$ and $k = y_{ij}$
+otherwise.
+
+```{prf:proposition} More vertices
+:label: prop-exponential-lower-bounds-polytopes-tsp-mono
+:nonumber:
+
+For $3 \le m \le n$,
+$\operatorname{xc}(\operatorname{TSP}(m)) \le \operatorname{xc}(\operatorname{TSP}(n))$.
+```
+
+It suffices to add one vertex $*$. Fix a vertex $v_0$. The tours through the edge $\{*, v_0\}$
+form a face of the larger polytope, where the inequality $x_{\{*, v_0\}} \le 1$ is tight.
+Contracting this edge, that is, the linear map that keeps the coordinates of the old edges and
+adds $x_{\{*, u\}}$ to the coordinate of $\{v_0, u\}$, sends such a tour to the tour that skips
+$*$, and every tour of the smaller graph arises in this way. So Lemma 9 applies.
+
+```{prf:theorem} The traveling salesman polytope
+:label: thm-exponential-lower-bounds-polytopes-tsp
+:enumerator: 12
+
+For every $n \ge 39$,
+
+$$
+\operatorname{xc}(\operatorname{TSP}(n)) \ge (3/2)^{\lfloor \sqrt{n/39} \rfloor} .
+$$
+```
+
+For $p = \lfloor \sqrt{n/39} \rfloor$ the number $q = 39p^2 - 15p$ of Lemma 11 is at most $n$, so
+$\operatorname{xc}(\operatorname{TSP}(n)) \ge \operatorname{xc}(\operatorname{TSP}(q)) \ge
+\operatorname{xc}(\operatorname{COR}(p)) \ge (3/2)^p$. The paper states the bound as
+$2^{\Omega(\sqrt{n})}$.
+
 ## Semidefinite factorizations
 
 A PSD factorization of a matrix $M$ consists of positive semidefinite matrices $T_i$ and $U_j$ of
@@ -422,10 +544,24 @@ $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than 
 :::{note}
 **Differences from the paper.**
 - Theorem 1 and Theorem 7 are proved with the explicit base $3/2$ of @kaibel2015short in place
-  of $2^{\Omega(n)}$ and $2^{Cn}$, and Theorem 10 with the explicit bound
-  $(3/2)^{\lfloor \sqrt{n/2} \rfloor}$ for all $n \ge 2$ in place of $2^{\Omega(\sqrt{n})}$.
+  of $2^{\Omega(n)}$ and $2^{Cn}$, and Theorems 10 and 12 with the explicit bounds
+  $(3/2)^{\lfloor \sqrt{n/2} \rfloor}$ for all $n \ge 2$ and
+  $(3/2)^{\lfloor \sqrt{n/39} \rfloor}$ for all $n \ge 39$ in place of $2^{\Omega(\sqrt{n})}$.
 - Lemma 9 is stated for arbitrary sets and affine slices; the set need not be a polytope and
   the slice need not be a face.
+- A tour is a cyclic permutation of the vertices; a permutation and its inverse are the same
+  tour.
+- In Lemma 11 the formula has the variables $y_{ij}$ only for $i \lt j$ and three clauses for
+  every pair, where the paper has a variable $C_{ij}$ for every ordered pair and four clauses
+  with three literals each. The junctions of the variables are arranged in a cycle. The graph
+  then has $q = 39n^2 - 15n$ vertices, and the lemma is stated for $n \ge 1$.
+- The paper gives $q = 3\,(13n(n-1) + n(3n-2) + n^2 + 4n(n-1))$ for its own graph. This count
+  takes chains of $3n - 2$ nodes for the variables $C_{ii}$. Since $C_{ii}$ occurs in
+  $8(n - 1)$ clauses, these chains have $24n - 23$ nodes, and the graph of the paper has
+  $3\,(42n^2 - 40n + 1)$ vertices. The bound $q = O(n^2)$ and Theorem 12 are not affected.
+- The paper derives Theorem 12 by an argument similar to that of Theorem 10. Here the step from
+  $q$ vertices to every larger number of vertices is the monotonicity of the extension
+  complexity of $\operatorname{TSP}(n)$ in $n$, which is proved by contracting an edge.
 - Theorem 7 is stated for $n \ge 1$. For $n = 0$ the correlation polytope is a point, and its
   extension complexity is $0$, not at least $2^0$.
 - Equations are free: a polyhedron is cut out of an affine subspace by inequalities, and the
@@ -438,10 +574,9 @@ $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than 
 ## Coverage
 
 This entry covers Theorem 1 with the base $3/2$, Theorem 5, Lemma 6, Theorem 7, Lemmas 8 and 9,
-Theorem 10, Theorem 16 in terms of the PSD rank, Corollaries 17 and 19 and the observation of the
-concluding remarks. Lemma 2 and Theorems 3, 4 and 13 are in the core. Not covered so far are the
-traveling salesman polytope (Lemma 11 and Theorem 12) and one-way quantum protocols (Theorem 14,
-Corollary 15 and Theorem 18).
+Theorem 10, Lemma 11, Theorem 12, Theorem 16 in terms of the PSD rank, Corollaries 17 and 19 and
+the observation of the concluding remarks. Lemma 2 and Theorems 3, 4 and 13 are in the core. Not
+covered so far are one-way quantum protocols (Theorem 14, Corollary 15 and Theorem 18).
 
 ## The formal statements at a glance
 

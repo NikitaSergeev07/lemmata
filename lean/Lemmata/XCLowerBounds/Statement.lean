@@ -15,8 +15,8 @@ public import Mathlib.Data.Nat.Sqrt
 # Statements
 
 The claims of the entry, stated as propositions about the matrix `udisjMatrix`, the polytopes
-`corPolytope`, `cutPolytope` and `stabPolytope` (`Defs.lean`) and the ranks and extension
-complexities of the
+`corPolytope`, `cutPolytope`, `stabPolytope` and `tspPolytope` (`Defs.lean`) and the ranks and
+extension complexities of the
 entry `extended-formulations-core`. A lower bound `b` on a quantity `q` with values in `ℕ∞` is
 stated as: every natural number below `b` is below `q`. The proofs are in `Main.lean`.
 -/
@@ -124,6 +124,31 @@ set polytope has extension complexity at least `(3/2) ^ ⌊√(n/2)⌋`. -/
 def XcStabPolytope : Prop :=
   ∀ n : ℕ, 2 ≤ n → ∃ G : SimpleGraph (Fin n), ∀ k : ℕ,
     (k : ℝ) < (3 / 2) ^ Nat.sqrt (n / 2) → (k : ℕ∞) < xc (stabPolytope G)
+
+/-! ### Traveling salesman polytopes -/
+
+/-- **More vertices.** From three vertices on, the extension complexity of the traveling salesman
+polytope does not decrease when vertices are added. -/
+def XcTSPMono : Prop :=
+  ∀ {V : Type u} {W : Type v} [Fintype V] [Fintype W], 3 ≤ Fintype.card V →
+    Fintype.card V ≤ Fintype.card W → xc (tspPolytope V) ≤ xc (tspPolytope W)
+
+/-- **A face of a traveling salesman polytope that projects onto the correlation polytope.** For
+every `n ≥ 1` there are a vertex set `V` with `39 n ^ 2 - 15 n` elements, an affine function `g`
+that is nonnegative on the traveling salesman polytope on `V`, and a linear map `π` that maps the
+face `g = 0` of this polytope onto the correlation polytope of an `n`-element set. -/
+def TSPFaceCor : Prop :=
+  ∀ n : ℕ, 1 ≤ n → ∃ (V : Type) (_ : Fintype V)
+    (g : ({e : Sym2 V // ¬e.IsDiag} → ℝ) →ᵃ[ℝ] ℝ)
+    (π : ({e : Sym2 V // ¬e.IsDiag} → ℝ) →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ),
+    Fintype.card V + 15 * n = 39 * n ^ 2 ∧ (∀ x ∈ tspPolytope V, 0 ≤ g x) ∧
+      π '' (tspPolytope V ∩ {x | g x = 0}) = corPolytope (Fin n)
+
+/-- **Traveling salesman polytopes.** For `n ≥ 39` vertices, the extension complexity of the
+traveling salesman polytope is at least `(3/2) ^ ⌊√(n/39)⌋`. -/
+def XcTSPPolytope : Prop :=
+  ∀ {V : Type u} [Fintype V], 39 ≤ Fintype.card V → ∀ k : ℕ,
+    (k : ℝ) < (3 / 2) ^ Nat.sqrt (Fintype.card V / 39) → (k : ℕ∞) < xc (tspPolytope V)
 
 /-! ### Semidefinite factorizations -/
 
