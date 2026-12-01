@@ -1,0 +1,104 @@
+schema_version: 1
+id: approximation-limits-linear-programs
+lean_namespace: Lemmata.ApproxLimitsLP
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations, nonnegative-rank]
+arxiv: "1204.0957"
+note: >-
+  Formalizes Theorems 1 and 2 (in the form of the slack matrix of a pair and its dilates),
+  Proposition 3, Lemmas 7 and 9 and Theorems 8 and 10 of @braun2015approximation. The lower bound on
+  the nonnegative rank comes from the entry on common information and unique disjointness in place
+  of Lemma 4 of the paper.
+abstract: >-
+  A linear program approximates a maximization problem within a factor $\rho$ if its feasible region
+  $K$ lies between the convex hull $P$ of the feasible solutions and the dilate $\rho Q$ of the
+  polyhedron $Q$ cut out by the inequalities $\langle w, x \rangle \le \max_P w$ for the admissible
+  objective functions $w$. Following Braun, Fiorini, Pokutta and Steurer, this entry proves that the
+  least number of inequalities of such a program, the extension complexity of the pair $(P, \rho
+  Q)$, is the LP rank of the slack matrix of the pair with $(\rho - 1) b_i$ added to row $i$, and
+  lies within one of its nonnegative rank. Three consequences follow. If all objective functions are
+  admissible no factor helps: every polyhedron between the cut polytope of $n$ vertices and any of
+  its dilates has extension complexity at least $(3/2)^{n-2} - 1$. For the maximum clique problem,
+  encoded by the vertices $bb^\top$ of the correlation polytope and one objective function for every
+  graph, whose maximum is the clique number, the unit box is an approximation within the factor $n$
+  with $2n^2$ inequalities, while every approximation within $\rho$ has extension complexity at
+  least $2^{n/(8\rho)} - 1$, which is exponential for $\rho = n^{1-\epsilon}$. Finally there is a
+  set with a semidefinite extension of size $n + 1$ such that every polyhedron between it and its
+  neighbourhood of radius $\rho - 1$ in the entrywise $\ell_1$-norm has extension complexity at
+  least $2^{n/(8\rho)} - 1$. The bound $2^{n/(8\rho)}$ on the nonnegative rank of the shifted unique
+  disjointness matrix is taken from the entry on common information.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the entries
+  Exponential lower bounds for polytopes in combinatorial optimization and Common information and
+  unique disjointness.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.ApproxLimitsLP.cliqueValue
+    kind: definition
+    page: index.md
+    label: def-approximation-limits-linear-programs-clique-value
+  - name: Lemmata.ApproxLimitsLP.cliqueNumOn
+    kind: definition
+    page: index.md
+    label: def-approximation-limits-linear-programs-clique-number
+  - name: Lemmata.ApproxLimitsLP.cliqueOuter
+    kind: definition
+    page: index.md
+    label: def-approximation-limits-linear-programs-clique-outer
+  - name: Lemmata.ApproxLimitsLP.unitBox
+    kind: definition
+    page: index.md
+    label: def-approximation-limits-linear-programs-unit-box
+  - name: Lemmata.ApproxLimitsLP.l1Neighbourhood
+    kind: definition
+    page: index.md
+    label: def-approximation-limits-linear-programs-neighbourhood
+  - name: Lemmata.ApproxLimitsLP.dilate_slack
+    kind: theorem
+    page: index.md
+    label: thm-approximation-limits-linear-programs-dilate-slack
+  - name: Lemmata.ApproxLimitsLP.xc_cor_self_dilate
+    kind: theorem
+    page: index.md
+    label: prop-approximation-limits-linear-programs-cor-self
+  - name: Lemmata.ApproxLimitsLP.xc_cut_dilate
+    kind: theorem
+    page: index.md
+    label: prop-approximation-limits-linear-programs-cut
+  - name: Lemmata.ApproxLimitsLP.clique_encoding
+    kind: theorem
+    page: index.md
+    label: lem-approximation-limits-linear-programs-clique-encoding
+  - name: Lemmata.ApproxLimitsLP.cliqueOuter_subset
+    kind: theorem
+    page: index.md
+    label: lem-approximation-limits-linear-programs-clique-outer
+  - name: Lemmata.ApproxLimitsLP.clique_trivial_ef
+    kind: theorem
+    page: index.md
+    label: thm-approximation-limits-linear-programs-clique-trivial
+  - name: Lemmata.ApproxLimitsLP.clique_inapprox
+    kind: theorem
+    page: index.md
+    label: thm-approximation-limits-linear-programs-clique
+  - name: Lemmata.ApproxLimitsLP.spectrahedron_sandwich
+    kind: theorem
+    page: index.md
+    label: lem-approximation-limits-linear-programs-spectrahedron
+  - name: Lemmata.ApproxLimitsLP.sdp_inapprox
+    kind: theorem
+    page: index.md
+    label: thm-approximation-limits-linear-programs-sdp
