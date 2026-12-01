@@ -5,6 +5,8 @@ public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.CommonInformation
+public import Lemmata.ExtendedFormulations.Defs.Symmetric
+public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
@@ -28,7 +30,7 @@ namespace Lemmata.ExtendedFormulations
 open scoped Kronecker
 open Matrix
 
-universe u v w x y
+universe u v w x y z
 
 /-! ### Linear inequalities -/
 
@@ -1053,5 +1055,125 @@ def CommonInfoBounds : Prop :=
 def CommonInfoIdentity : Prop :=
   ∀ {I : Type u} [Fintype I] [DecidableEq I] [Nonempty I],
     commonInfo (1 : Matrix I I ℝ) = Real.log (Fintype.card I)
+
+/-! ### Symmetric formulations -/
+
+/-- **Averaging.** If a matrix and the right factor of one of its LP factorizations are invariant
+under a finite group, then the left factor and the shift can be chosen invariant as well: there
+is a symmetric LP factorization with the same right factor. -/
+def SymmetricAverage : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} [Group G] [Fintype G] [MulAction G I]
+    [MulAction G J] [MulAction G κ] [Fintype κ] (M : Matrix I J ℝ) (T : Matrix I κ ℝ)
+    (U : Matrix κ J ℝ) (μ : I → ℝ),
+    IsLPFactorization M T U μ → IsInvariantMatrix G M → IsInvariantMatrix G U →
+      ∃ (T' : Matrix I κ ℝ) (μ' : I → ℝ), IsSymmetricLPFactorization G M T' U μ'
+
+/-- **From a symmetric formulation to a symmetric factorization.** A symmetric LP formulation of
+`M` for a finite group gives a symmetric LP factorization of `M` whose right factor consists of
+the slacks `s k (p j)` of the points. -/
+def SymmetricFormulationFactorization : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {F : Type y} [Group G] [Fintype G]
+    [MulAction G I] [MulAction G J] [MulAction G κ] [Fintype κ] [AddCommGroup F] [Module ℝ F]
+    (M : Matrix I J ℝ) (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ) (p : J → F)
+    (w : I → F →ᵃ[ℝ] ℝ) (ρ : G →* (F ≃ᵃ[ℝ] F)),
+    IsSymmetricLPFormulation G M L s p w ρ →
+      ∃ (T : Matrix I κ ℝ) (μ : I → ℝ),
+        IsSymmetricLPFactorization G M T (fun k j => s k (p j)) μ
+
+/-- **From a symmetric factorization to a symmetric formulation.** A symmetric LP factorization
+`M = T U + μ 𝟙ᵀ` is a symmetric LP formulation of `M` over the nonnegative orthant of `κ → ℝ`,
+on which the group acts by permuting the coordinates. -/
+def SymmetricFactorizationFormulation : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} [Group G] [MulAction G I]
+    [MulAction G J] [MulAction G κ] [Fintype κ] (M : Matrix I J ℝ) (T : Matrix I κ ℝ)
+    (U : Matrix κ J ℝ) (μ : I → ℝ),
+    IsSymmetricLPFactorization G M T U μ →
+      IsSymmetricLPFormulation G M ⊤ coord (fun j k => U k j)
+        (fun i => affineForm (T i) (μ i)) (coordAction G κ)
+
+/-- **Equivariant sections.** Let a finite group act by affine maps on two spaces, let `Q` be a
+convex set that is mapped into itself, and let `π` be an affine map that is compatible with the
+actions on `Q`. Then every family of points that is permuted by the group and has preimages in
+`Q` has a family of preimages in `Q` that is permuted in the same way. -/
+def EquivariantSection : Prop :=
+  ∀ {G : Type u} {J : Type v} {E : Type w} {F : Type x} [Group G] [Fintype G] [MulAction G J]
+    [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F] (Q : Set F),
+    Convex ℝ Q → ∀ (ρ : G →* (F ≃ᵃ[ℝ] F)) (η : G →* (E ≃ᵃ[ℝ] E)) (π : F →ᵃ[ℝ] E) (v : J → E),
+      (∀ g, ∀ x ∈ Q, ρ g x ∈ Q) → (∀ g, ∀ x ∈ Q, π (ρ g x) = η g (π x)) →
+      (∀ (g : G) (j : J), v (g • j) = η g (v j)) → (∀ j, ∃ x ∈ Q, π x = v j) →
+        ∃ p : J → F, (∀ j, p j ∈ Q) ∧ (∀ j, π (p j) = v j) ∧
+          ∀ (g : G) (j : J), p (g • j) = ρ g (p j)
+
+/-- **From a symmetric extension to a symmetric factorization.** Let the set `P` have a symmetric
+extension for a finite group. For points `v j` of `P` and affine functions `h i` that are
+nonnegative on `P`, both compatible with the action of the group, the slack matrix has a
+symmetric LP factorization indexed by the inequalities of the extension. -/
+def SymmetricExtensionFactorization : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {E : Type y} {F : Type z} [Group G]
+    [Fintype G] [MulAction G I] [MulAction G J] [MulAction G κ] [Fintype κ] [AddCommGroup E]
+    [Module ℝ E] [AddCommGroup F] [Module ℝ F] (P : Set E) (L : AffineSubspace ℝ F)
+    (s : κ → F →ᵃ[ℝ] ℝ) (π : F →ᵃ[ℝ] E) (ρ : G →* (F ≃ᵃ[ℝ] F)) (η : G →* (E ≃ᵃ[ℝ] E))
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    IsSymmetricExtension G P L s π ρ η → (∀ j, v j ∈ P) → (∀ i, ∀ x ∈ P, 0 ≤ h i x) →
+    (∀ (g : G) (j : J), v (g • j) = η g (v j)) →
+    (∀ (g : G) (i : I), ∀ x ∈ P, h (g • i) (η g x) = h i x) →
+      ∃ (T : Matrix I κ ℝ) (U : Matrix κ J ℝ) (μ : I → ℝ),
+        IsSymmetricLPFactorization G (slackMatrix h v) T U μ
+
+/-- **From a symmetric factorization to a symmetric extension.** A symmetric LP factorization
+`(T, U, μ)` of the slack matrix of points `v j` and affine functions `h i`, where the functions
+are compatible with the action of the group, makes the extension of `factorRelaxation h T μ`
+symmetric: the group acts on the lifted space by its action on the space of the points and by
+permuting the coordinates. -/
+def SymmetricFactorizationExtension : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {E : Type y} [Group G] [MulAction G I]
+    [MulAction G J] [MulAction G κ] [Fintype κ] [AddCommGroup E] [Module ℝ E]
+    (η : G →* (E ≃ᵃ[ℝ] E)) (h : I → E →ᵃ[ℝ] ℝ) (v : J → E) (T : Matrix I κ ℝ)
+    (U : Matrix κ J ℝ) (μ : I → ℝ),
+    IsSymmetricLPFactorization G (slackMatrix h v) T U μ →
+    (∀ (g : G) (i : I) (x : E), h (g • i) (η g x) = h i x) →
+      IsSymmetricExtension G (factorRelaxation h T μ) (zeroLocus (liftEq h T μ))
+        (fun k => (coord k).comp (AffineMap.snd : (E × (κ → ℝ)) →ᵃ[ℝ] (κ → ℝ)))
+        (AffineMap.fst : (E × (κ → ℝ)) →ᵃ[ℝ] E) (prodAction η (coordAction G κ)) η
+
+/-- **Stabilizers.** The row of an index `k` of an invariant matrix is invariant under the
+stabilizer of `k`, and in an action on a finite set the stabilizer of `k` has index at most the
+number of elements. -/
+def StabilizerRows : Prop :=
+  ∀ {G : Type u} {J : Type v} {κ : Type w} [Group G] [MulAction G J] [MulAction G κ]
+    [Fintype κ] (U : Matrix κ J ℝ) (k : κ),
+    (IsInvariantMatrix G U → ∀ g ∈ MulAction.stabilizer G k, ∀ j, U k (g • j) = U k j) ∧
+      (MulAction.stabilizer G k).index ≤ Fintype.card κ
+
+/-- **The certificate against symmetric factorizations.** Let `M = T U + μ 𝟙ᵀ` be an LP
+factorization whose right factor is invariant under a group. Let `c` be a function on the
+columns with sum one, and for every index `k` of the factorization let the columns be partitioned
+into blocks that lie in orbits of the stabilizer of `k`, such that the sum of `c` over every
+block is nonnegative. Then `M c` is entrywise nonnegative. -/
+def SymmetricCertificateMatrix : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {β : Type y} [Group G] [MulAction G J]
+    [MulAction G κ] [Fintype κ] [Fintype J] (M : Matrix I J ℝ) (T : Matrix I κ ℝ)
+    (U : Matrix κ J ℝ) (μ : I → ℝ) (c : J → ℝ) (blocks : κ → J → β),
+    IsLPFactorization M T U μ → IsInvariantMatrix G U → ∑ j, c j = 1 →
+    (∀ k j j', blocks k j = blocks k j' → ∃ g ∈ MulAction.stabilizer G k, g • j = j') →
+    (∀ k b, 0 ≤ ∑ j, (blocks k ⁻¹' {b}).indicator c j) →
+      ∀ i, 0 ≤ ∑ j, M i j * c j
+
+/-- **The certificate against symmetric extensions.** Let the set `P` have a symmetric extension
+for a finite group, and let `v j` be finitely many points of `P` that are permuted by the group.
+Let `c` be a function on these points with sum one, and for every inequality `k` of the
+extension let the points be partitioned into blocks that lie in orbits of the stabilizer of `k`,
+such that the sum of `c` over every block is nonnegative. Then `∑ j, c j • v j` lies in `P`. -/
+def SymmetricCertificate : Prop :=
+  ∀ {G : Type u} {J : Type v} {κ : Type w} {E : Type x} {F : Type y} {β : Type z} [Group G]
+    [Fintype G] [MulAction G J] [MulAction G κ] [Fintype J] [AddCommGroup E] [Module ℝ E]
+    [AddCommGroup F] [Module ℝ F] (P : Set E) (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
+    (π : F →ᵃ[ℝ] E) (ρ : G →* (F ≃ᵃ[ℝ] F)) (η : G →* (E ≃ᵃ[ℝ] E)) (v : J → E) (c : J → ℝ)
+    (blocks : κ → J → β),
+    IsSymmetricExtension G P L s π ρ η → (∀ j, v j ∈ P) →
+    (∀ (g : G) (j : J), v (g • j) = η g (v j)) → ∑ j, c j = 1 →
+    (∀ k j j', blocks k j = blocks k j' → ∃ g ∈ MulAction.stabilizer G k, g • j = j') →
+    (∀ k b, 0 ≤ ∑ j, (blocks k ⁻¹' {b}).indicator c j) →
+      ∑ j, c j • v j ∈ P
 
 end Lemmata.ExtendedFormulations

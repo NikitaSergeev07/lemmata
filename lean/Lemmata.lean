@@ -370,6 +370,7 @@ public import Lemmata.ExtendedFormulations.Defs.Information
 public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.Rank
+public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.ExtendedFormulations.Proof.Calculus
 public import Lemmata.ExtendedFormulations.Proof.CommonInformation
@@ -394,6 +395,7 @@ public import Lemmata.ExtendedFormulations.Proof.SDPFarkas
 public import Lemmata.ExtendedFormulations.Proof.SDPFormulation
 public import Lemmata.ExtendedFormulations.Proof.Sandwich
 public import Lemmata.ExtendedFormulations.Proof.SeedLaw
+public import Lemmata.ExtendedFormulations.Proof.Symmetric
 public import Lemmata.ExtendedFormulations.Statement
 public import Lemmata.FWAffineOpenLoop.Gaps
 public import Lemmata.FWAffineOpenLoop.Main
