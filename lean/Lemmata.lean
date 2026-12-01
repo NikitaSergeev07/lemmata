@@ -880,6 +880,15 @@ public import Lemmata.GrothendieckLowerBounds.Witness3Orbit
 public import Lemmata.GrothendieckLowerBounds.Witness3Split
 public import Lemmata.GrothendieckLowerBounds.Witness5
 public import Lemmata.ImplicationComposition.Main
+public import Lemmata.InfoNonnegRank.Defs
+public import Lemmata.InfoNonnegRank.Main
+public import Lemmata.InfoNonnegRank.Proof.Disjoint
+public import Lemmata.InfoNonnegRank.Proof.Internal
+public import Lemmata.InfoNonnegRank.Proof.Kronecker
+public import Lemmata.InfoNonnegRank.Proof.Marginal
+public import Lemmata.InfoNonnegRank.Proof.Product
+public import Lemmata.InfoNonnegRank.Proof.UDISJ
+public import Lemmata.InfoNonnegRank.Statement
 public import Lemmata.KnapsackXC.Defs
 public import Lemmata.KnapsackXC.Main
 public import Lemmata.KnapsackXC.Proof.Face

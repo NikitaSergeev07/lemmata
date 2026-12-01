@@ -1,0 +1,69 @@
+schema_version: 1
+id: information-theoretic-nonnegative-rank
+lean_namespace: Lemmata.InfoNonnegRank
+subject: math.CO
+cross_lists: [cs.CC, cs.IT]
+topics: [nonnegative-rank, common-information]
+note: >-
+  Formalizes Lemma 3.3, Lemma 5.5 (for two factors), Lemma 6.1 and Theorem 6.2 of
+  @braun2017information, on top of the framework of common information in the shared entry on
+  extended formulations. Numbers refer to revision 3 of the full version, ECCC report TR13-158.
+abstract: >-
+  The common information $C[M]$ of a nonnegative matrix $M$ is the least information $I[A, B; \Pi]$
+  that a seed $\Pi$, a random variable given which the random row $A$ and the random column $B$ of
+  $M$ are independent, has about the row and the column; it is at most the logarithm of the
+  nonnegative rank. Following Braun, Jain, Lee and Pokutta, this entry proves that common
+  information is additive under tensoring: $C[M \otimes N] = C[M] + C[N]$ for nonnegative matrices
+  that are not zero. The product of two factorizations has the product of the two seed
+  distributions, which gives one inequality; for the other, every seed of $M \otimes N$ is a seed of
+  $M$ and of $N$ after adding up rows and columns, and the two blocks of the row and column are
+  independent, so the direct sum property applies. The entry also proves that $I[A, B; \Pi] = I[A;
+  \Pi \mid B] + I[B; \Pi \mid A] + I[A; B]$ whenever $A$ and $B$ are independent given $\Pi$, and it
+  bounds the common information of the unique disjointness matrix: for every nonnegative matrix on
+  the subsets of an $n$-element set with entry $1$ at disjoint pairs and $0$ at pairs with exactly
+  one common element, the common information given that row and column are disjoint is at least $n
+  \ln(3/2)$. The reason is the counting lemma of Kaibel and Weltge: a rank-one term is positive on a
+  rectangle without uniquely intersecting pairs, which contains at most $2^n$ of the $3^n$ disjoint
+  pairs. Consequently every such matrix has nonnegative rank at least $(3/2)^n$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the entries
+  Exponential lower bounds for polytopes in combinatorial optimization and Common information and
+  unique disjointness.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.InfoNonnegRank.disjointCondition
+    kind: definition
+    page: index.md
+    label: def-information-theoretic-nonnegative-rank-disjoint-condition
+  - name: Lemmata.InfoNonnegRank.external_internal
+    kind: theorem
+    page: index.md
+    label: lem-information-theoretic-nonnegative-rank-external-internal
+  - name: Lemmata.InfoNonnegRank.commonInfo_kronecker
+    kind: theorem
+    page: index.md
+    label: lem-information-theoretic-nonnegative-rank-kronecker
+  - name: Lemmata.InfoNonnegRank.recoding_disjoint
+    kind: theorem
+    page: index.md
+    label: lem-information-theoretic-nonnegative-rank-recoding
+  - name: Lemmata.InfoNonnegRank.commonInfoGiven_disjoint
+    kind: theorem
+    page: index.md
+    label: thm-information-theoretic-nonnegative-rank-disjoint
+  - name: Lemmata.InfoNonnegRank.nonnegRank_completion
+    kind: theorem
+    page: index.md
+    label: cor-information-theoretic-nonnegative-rank-completion
