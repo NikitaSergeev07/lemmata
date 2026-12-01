@@ -1259,7 +1259,7 @@ functions with $w_f(p_s) = \operatorname{val}_f(s)$ for all solutions $s$ and al
 that satisfy the soundness guarantee. Let $P$ be the convex hull of the points $p_s$, and let
 $Q$ be the set of all $x$ with $\tau\, w_f(x) \le \tau\, C(f)$ for all these $f$. Then
 $\operatorname{fc}_{\mathrm{LP}} = \operatorname{xc}(P, Q)$ and
-$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{PSD}}(P, Q)$.
+$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{SDP}}(P, Q)$.
 ```
 
 The slack matrix of the problem is the slack matrix of the pair, so this is the factorization
@@ -1272,7 +1272,7 @@ of a problem.
 
 In the setting of the previous theorem let $P = Q$. Then
 $\operatorname{fc}_{\mathrm{LP}} = \operatorname{xc}(P)$ and
-$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{PSD}}(P)$.
+$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{SDP}}(P)$.
 ```
 
 The hypothesis $P = Q$ says that the completeness guarantees describe the convex hull of the
