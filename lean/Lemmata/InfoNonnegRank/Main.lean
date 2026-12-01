@@ -4,6 +4,7 @@ public import Lemmata.InfoNonnegRank.Statement
 public import Lemmata.InfoNonnegRank.Proof.Internal
 public import Lemmata.InfoNonnegRank.Proof.Marginal
 public import Lemmata.InfoNonnegRank.Proof.UDISJ
+public import Lemmata.InfoNonnegRank.Proof.Power
 
 public section
 
@@ -26,6 +27,15 @@ theorem commonInfoGiven_disjoint : CommonInfoGivenDisjoint := fun M hM0 h0 h1 =>
 
 theorem nonnegRank_completion : NonnegRankCompletion := fun M hM0 h0 h1 =>
   lt_of_forall_le_imp fun r hr => Proof.nonnegRank_completion M hM0 h0 h1 r hr
+
+theorem seedInfo_formula : SeedInfoFormula := fun _ _ _ h hW => seedInfo_trivial_eq h hW
+
+theorem dual_bound : DualBound := fun M L β hM0 hW hβ => Proof.dual_bound M L β hM0 hW hβ
+
+theorem commonInfo_tensorPower : CommonInfoTensorPower := fun M hM0 hM n =>
+  Proof.commonInfo_tensorPower M hM0 hM n
+
+theorem commonInfo_disjMatrix : CommonInfoDisjointness := Proof.commonInfo_disjMatrix
 -- DOCS_END_MAIN
 
 end Lemmata.InfoNonnegRank

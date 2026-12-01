@@ -5,9 +5,10 @@ subject: math.CO
 cross_lists: [cs.CC, cs.IT]
 topics: [nonnegative-rank, common-information]
 note: >-
-  Formalizes Lemma 3.3, Lemma 5.5 (for two factors), Lemma 6.1 and Theorem 6.2 of
-  @braun2017information, on top of the framework of common information in the shared entry on
-  extended formulations. Numbers refer to revision 3 of the full version, ECCC report TR13-158.
+  Formalizes Lemma 3.3, Lemma 5.5, the inequality of Proposition 5.2 for full matrices, the second
+  statement of Lemma 3.2 with Example 5.3, Lemma 6.1 and Theorem 6.2 of @braun2017information, on
+  top of the framework of common information in the shared entry on extended formulations. Numbers
+  refer to revision 3 of the full version, ECCC report TR13-158.
 abstract: >-
   The common information $C[M]$ of a nonnegative matrix $M$ is the least information $I[A, B; \Pi]$
   that a seed $\Pi$, a random variable given which the random row $A$ and the random column $B$ of
@@ -24,7 +25,10 @@ abstract: >-
   one common element, the common information given that row and column are disjoint is at least $n
   \ln(3/2)$. The reason is the counting lemma of Kaibel and Weltge: a rank-one term is positive on a
   rectangle without uniquely intersecting pairs, which contains at most $2^n$ of the $3^n$ disjoint
-  pairs. Consequently every such matrix has nonnegative rank at least $(3/2)^n$.
+  pairs. Consequently every such matrix has nonnegative rank at least $(3/2)^n$. Finally the entry
+  proves the lower bound of the dual characterization of Witsenhausen and uses it, with tensoring,
+  to compute the common information of the disjointness matrix of an $n$-element set: $\frac{2}{3} n
+  \ln 2$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -47,6 +51,18 @@ exports:
     kind: definition
     page: index.md
     label: def-information-theoretic-nonnegative-rank-disjoint-condition
+  - name: Lemmata.InfoNonnegRank.disjMatrix
+    kind: definition
+    page: index.md
+    label: def-information-theoretic-nonnegative-rank-disjointness
+  - name: Lemmata.InfoNonnegRank.tensorPower
+    kind: definition
+    page: index.md
+    label: def-information-theoretic-nonnegative-rank-tensor-power
+  - name: Lemmata.InfoNonnegRank.entropyMass
+    kind: definition
+    page: index.md
+    label: def-information-theoretic-nonnegative-rank-entropy-mass
   - name: Lemmata.InfoNonnegRank.external_internal
     kind: theorem
     page: index.md
@@ -67,3 +83,19 @@ exports:
     kind: theorem
     page: index.md
     label: cor-information-theoretic-nonnegative-rank-completion
+  - name: Lemmata.InfoNonnegRank.seedInfo_formula
+    kind: theorem
+    page: index.md
+    label: prop-information-theoretic-nonnegative-rank-seed-formula
+  - name: Lemmata.InfoNonnegRank.dual_bound
+    kind: theorem
+    page: index.md
+    label: prop-information-theoretic-nonnegative-rank-dual-bound
+  - name: Lemmata.InfoNonnegRank.commonInfo_tensorPower
+    kind: theorem
+    page: index.md
+    label: lem-information-theoretic-nonnegative-rank-tensor-power
+  - name: Lemmata.InfoNonnegRank.commonInfo_disjMatrix
+    kind: theorem
+    page: index.md
+    label: thm-information-theoretic-nonnegative-rank-disjointness
