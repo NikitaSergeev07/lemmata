@@ -113,4 +113,14 @@ def XcPerfectMatchingPolytope : Prop :=
     Even (Fintype.card V) → n₀ ≤ Fintype.card V →
       ∀ k : ℕ, (k : ℝ) < 2 ^ (c * Fintype.card V) → (k : ℕ∞) < xc (perfectMatchingPolytope V)
 
+/-- **The common information of the slack matrix.** Let `q ≥ 4` be even and `0 ≤ ε` with
+`(1 - ε) (q + 3) > 4`. Then there is a constant `c > 0` such that for every `m` the common
+information of the slack matrix `S^{+ε}` of the canonical instance with `m` blocks of `q`
+positions, given the frame, the coins and the event that the pair is allowed, is at least
+`c m`. -/
+def MatchingCommonInfo : Prop :=
+  ∀ (q : ℕ) (ε : ℝ), Even q → 3 ≤ q → 0 ≤ ε → 4 < (1 - ε) * ((q : ℝ) + 3) →
+    ∃ c : ℝ, 0 < c ∧ ∀ m : ℕ,
+      c * m ≤ commonInfoGiven (matchingSlack (Pos m q × Bool) ε) (matchingCondition m q)
+
 end Lemmata.MatchingSchemes

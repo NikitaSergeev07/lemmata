@@ -58,20 +58,28 @@ def blockMarginal [DecidableEq A] [DecidableEq B] (f : Z → ι → A → ℝ) (
 def blockMass (f : Z → ι → A → ℝ) (g : Z → ι → B → ℝ) (z : Z) : ℝ :=
   ∏ j, (∑ x, f z j x) * ∑ y, g z j y
 
+/-- The distribution on the product space proportional to the weights. -/
+noncomputable def blockLaw (f : Z → ι → A → ℝ) (g : Z → ι → B → ℝ) (a : Z → (ι → A) → K → ℝ)
+    (b : Z → K → (ι → B) → ℝ) (ω : Z × K × (ι → A × B)) : ℝ :=
+  blockWeight f g a b ω / ∑ ω', blockWeight f g a b ω'
+
 variable [DecidableEq A] [DecidableEq B]
 
-/-- **Independent blocks.** The logarithm of the number of seeds is at least the average, over
-the conditions, of the sum over the blocks of the mutual information of the block and the
+/-- **Independent blocks.** Under the distribution proportional to the weights, the information
+that the seed has about the tuple of all blocks, given the condition, is at least the average,
+over the conditions, of the sum over the blocks of the mutual information of the block and the
 seed. -/
-theorem sum_blockInfo_le [Nonempty Z] (f : Z → ι → A → ℝ) (g : Z → ι → B → ℝ)
+theorem sum_blockInfo_le_info [Nonempty Z] (f : Z → ι → A → ℝ) (g : Z → ι → B → ℝ)
     (a : Z → (ι → A) → K → ℝ) (b : Z → K → (ι → B) → ℝ) {lam : ℝ} (hf : ∀ z i x, 0 ≤ f z i x)
     (hg : ∀ z i y, 0 ≤ g z i y) (ha : ∀ z t k, 0 ≤ a z t k) (hb : ∀ z k t, 0 ≤ b z k t)
     (hlam : 0 < lam)
     (hsum : ∀ z (t : ι → A) (t' : ι → B), (∏ i, f z i (t i)) * (∏ i, g z i (t' i)) ≠ 0 →
       ∑ k, a z t k * b z k t' = lam)
     (hF : ∀ z j, 0 < (∑ x, f z j x) * ∑ y, g z j y) :
-    ∑ i, ∑ z, blockMass f g z * weightInfo (blockMarginal f g a b i z) ≤
-      (∑ z, blockMass f g z) * Real.log (Fintype.card K) := by
+    IsDistribution (blockLaw f g a b) ∧
+      ∑ i, ∑ z, blockMass f g z * weightInfo (blockMarginal f g a b i z) ≤
+        (∑ z, blockMass f g z) *
+          condMutualInfo (blockLaw f g a b) (fun ω => ω.2.2) (fun ω => ω.2.1) fun ω => ω.1 := by
   classical
   set w := blockWeight f g a b with hw
   have hw0 : ∀ ω, 0 ≤ w ω := fun ω =>
@@ -180,12 +188,7 @@ theorem sum_blockInfo_le [Nonempty Z] (f : Z → ι → A → ℝ) (g : Z → ι
     (fun ω => ω.2.1) (fun ω => ω.1)
     (fun i (p : A × B) (z : Z) => f z i p.1 * g z i p.2 / ((∑ x, f z i x) * ∑ y, g z i y))
     hprodform
-  have hlog : condMutualInfo Pr (fun ω => ω.2.2) (fun ω => ω.2.1) (fun ω => ω.1) ≤
-      Real.log (Fintype.card K) := by
-    rw [condMutualInfo_comm hPr.1]
-    exact condMutualInfo_le_log_card hPr _ _ _
-  have hfin := hds.trans hlog
-  simp only [hblock] at hfin
+  simp only [hblock] at hds
   have e : ∑ i, ∑ z, blockMass f g z * weightInfo (blockMarginal f g a b i z) =
       D * ∑ i, ∑ z, blockMass f g z / D * weightInfo (blockMarginal f g a b i z) := by
     rw [Finset.mul_sum]
@@ -193,7 +196,28 @@ theorem sum_blockInfo_le [Nonempty Z] (f : Z → ι → A → ℝ) (g : Z → ι
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun z _ => ?_
     field_simp
-  rw [e]
-  exact mul_le_mul_of_nonneg_left hfin hD0.le
+  have hPrEq : blockLaw f g a b = Pr := by
+    funext ω
+    rw [blockLaw, hWtot]
+  rw [hPrEq, e]
+  exact ⟨hPr, mul_le_mul_of_nonneg_left hds hD0.le⟩
+
+/-- **Independent blocks and the number of seeds.** The logarithm of the number of seeds is at
+least the average, over the conditions, of the sum over the blocks of the mutual information of
+the block and the seed. -/
+theorem sum_blockInfo_le [Nonempty Z] (f : Z → ι → A → ℝ) (g : Z → ι → B → ℝ)
+    (a : Z → (ι → A) → K → ℝ) (b : Z → K → (ι → B) → ℝ) {lam : ℝ} (hf : ∀ z i x, 0 ≤ f z i x)
+    (hg : ∀ z i y, 0 ≤ g z i y) (ha : ∀ z t k, 0 ≤ a z t k) (hb : ∀ z k t, 0 ≤ b z k t)
+    (hlam : 0 < lam)
+    (hsum : ∀ z (t : ι → A) (t' : ι → B), (∏ i, f z i (t i)) * (∏ i, g z i (t' i)) ≠ 0 →
+      ∑ k, a z t k * b z k t' = lam)
+    (hF : ∀ z j, 0 < (∑ x, f z j x) * ∑ y, g z j y) :
+    ∑ i, ∑ z, blockMass f g z * weightInfo (blockMarginal f g a b i z) ≤
+      (∑ z, blockMass f g z) * Real.log (Fintype.card K) := by
+  obtain ⟨hP, h⟩ := sum_blockInfo_le_info f g a b hf hg ha hb hlam hsum hF
+  refine h.trans (mul_le_mul_of_nonneg_left ?_
+    (Finset.sum_nonneg fun z _ => Finset.prod_nonneg fun j _ => (hF z j).le))
+  rw [condMutualInfo_comm hP.1]
+  exact condMutualInfo_le_log_card hP _ _ _
 
 end Lemmata.MatchingSchemes

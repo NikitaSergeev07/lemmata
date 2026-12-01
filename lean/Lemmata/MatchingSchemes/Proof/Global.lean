@@ -49,6 +49,20 @@ theorem extU_nonneg {U : Matrix K {S : Finset V // Odd S.card} ℝ} (hU : ∀ k 
   · exact hU _ _
   · exact le_rfl
 
+omit [DecidableEq V] in
+theorem extT_apply (T : Matrix {μ : V → V // IsPerfectMatching μ} K ℝ) {μ : V → V}
+    (hμ : IsPerfectMatching μ) (k : K) : extT T μ k = T ⟨μ, hμ⟩ k := by
+  unfold extT
+  split_ifs
+  rfl
+
+omit [DecidableEq V] in
+theorem extU_apply (U : Matrix K {S : Finset V // Odd S.card} ℝ) (k : K) {S : Finset V}
+    (hS : Odd S.card) : extU U k S = U k ⟨S, hS⟩ := by
+  unfold extU
+  split_ifs
+  rfl
+
 variable [Fintype K]
 
 theorem sum_extT_mul_extU {ε : ℝ} {T : Matrix {μ : V → V // IsPerfectMatching μ} K ℝ}
@@ -565,23 +579,31 @@ theorem sum_frames_ge (hq : Even q) (hq3 : 3 ≤ q) {ε δ θ : ℝ} (hε : 0 �
     ring
   exact le_of_mul_le_mul_left h3 hch
 
-/-- **The canonical instance.** A nonnegative factorization of the slack matrix of the canonical
-instance with `m` blocks has at least `exp (c m)` terms, for a positive constant `c` that depends
-only on the size of the blocks and on `ε`. -/
-theorem canonical_bound (hq : Even q) (hq3 : 3 ≤ q) {ε δ θ : ℝ} (hε : 0 ≤ ε) (hδ0 : 0 < δ)
-    (hδ1 : δ < 1)
+/-- The distribution of the frame, the coins, the seed and the pairs of the blocks that a
+factorization defines. -/
+noncomputable def frameLaw
+    (T : Matrix {μ : Pos m q × Bool → Pos m q × Bool // IsPerfectMatching μ} K ℝ)
+    (U : Matrix K {S : Finset (Pos m q × Bool) // Odd S.card} ℝ) :
+    (Equiv.Perm (Pos m q) × (Fin m → Bool)) × K × (Fin m → BMatch q × Bool) → ℝ :=
+  blockLaw (fun (z : Equiv.Perm (Pos m q) × (Fin m → Bool)) j x => coinM (z.2 j) x)
+    (fun z j y => coinU (z.2 j) y) (gA T) (gB U)
+
+/-- **The information of the seed in the canonical instance.** For a nonnegative factorization
+of the slack matrix of the canonical instance with `m ≥ 1` blocks, the information that the seed
+has about the pairs of the blocks, given the frame and the coins, is at least `c m`, for a
+positive constant `c` that depends only on the size of the blocks and on `ε`. -/
+theorem canonical_info_bound (hq : Even q) (hq3 : 3 ≤ q) (hm : 0 < m) {ε δ θ : ℝ} (hε : 0 ≤ ε)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
     (hkey : (1 + δ) ^ 2 * (((q : ℝ) + 1) * ((q : ℝ) + 2 + ε) + 3 * ε * (q + 3).choose 3) ≤
       (1 - δ) ^ 2 * ((2 + ε - θ) * (q + 3).choose 3))
     {T : Matrix {μ : Pos m q × Bool → Pos m q × Bool // IsPerfectMatching μ} K ℝ}
     {U : Matrix K {S : Finset (Pos m q × Bool) // Odd S.card} ℝ}
     (hf : IsNonnegFactorization (matchingSlack (Pos m q × Bool) ε) T U) :
-    m * (δ ^ 2 * (sideMatchings q).card * θ / (18 * Fintype.card (BMatch q) * (2 + ε)) /
-        (Fintype.card (BMatch q) + 2 * (sideMatchings q).card)) ≤
-      Real.log (Fintype.card K) := by
+    IsDistribution (frameLaw T U) ∧
+      m * (δ ^ 2 * (sideMatchings q).card * θ / (18 * Fintype.card (BMatch q) * (2 + ε)) /
+          (Fintype.card (BMatch q) + 2 * (sideMatchings q).card)) ≤
+        condMutualInfo (frameLaw T U) (fun ω => ω.2.2) (fun ω => ω.2.1) fun ω => ω.1 := by
   classical
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · rw [Nat.cast_zero, zero_mul]
-    exact Real.log_natCast_nonneg _
   have i₀ : Fin m := ⟨0, hm⟩
   set r : ℝ := ((Fintype.card (BMatch q) : ℕ) : ℝ) with hr
   set r₁ : ℝ := (((sideMatchings q).card : ℕ) : ℝ) with hr₁
@@ -592,7 +614,7 @@ theorem canonical_bound (hq : Even q) (hq3 : 3 ≤ q) {ε δ θ : ℝ} (hε : 0 
     fun z j x => coinM (z.2 j) x with hgf
   set gg : Equiv.Perm (Pos m q) × (Fin m → Bool) → Fin m → Bool → ℝ :=
     fun z j y => coinU (z.2 j) y with hgg
-  have hagl := sum_blockInfo_le gf gg (gA T) (gB U) (lam := (2 + ε) / 2)
+  obtain ⟨hdist, hagl⟩ := sum_blockInfo_le_info gf gg (gA T) (gB U) (lam := (2 + ε) / 2)
     (fun z i x => coinM_nonneg _ _) (fun z i y => coinU_nonneg _ _)
     (fun z t k => extT_nonneg hf.1 _ _) (fun z k t' => extU_nonneg hf.2.1 _ _) (by positivity)
     (fun z t t' h0 => sum_gA_mul_gB hf hq z t t' i₀ h0) (fun z j => coinMass_pos hq (z.2 j))
@@ -656,10 +678,33 @@ theorem canonical_bound (hq : Even q) (hq3 : 3 ≤ q) {ε δ θ : ℝ} (hε : 0 
   have hfin := hsum.trans hagl
   rw [htotal] at hfin
   have hGD : 0 < G * DN := mul_pos hG0 hDN0
-  have h7 : G * DN * ((m : ℝ) * (Cloc / (r + 2 * r₁))) ≤ G * DN * Real.log (Fintype.card K) := by
+  have h7 : G * DN * ((m : ℝ) * (Cloc / (r + 2 * r₁))) ≤ G * DN *
+      condMutualInfo (blockLaw gf gg (gA T) (gB U)) (fun ω => ω.2.2) (fun ω => ω.2.1)
+        fun ω => ω.1 := by
     refine le_trans (le_of_eq ?_) hfin
     ring
-  exact le_of_mul_le_mul_left h7 hGD
+  exact ⟨hdist, le_of_mul_le_mul_left h7 hGD⟩
+
+/-- **The canonical instance.** A nonnegative factorization of the slack matrix of the canonical
+instance with `m` blocks has at least `exp (c m)` terms, for a positive constant `c` that depends
+only on the size of the blocks and on `ε`. -/
+theorem canonical_bound (hq : Even q) (hq3 : 3 ≤ q) {ε δ θ : ℝ} (hε : 0 ≤ ε) (hδ0 : 0 < δ)
+    (hδ1 : δ < 1)
+    (hkey : (1 + δ) ^ 2 * (((q : ℝ) + 1) * ((q : ℝ) + 2 + ε) + 3 * ε * (q + 3).choose 3) ≤
+      (1 - δ) ^ 2 * ((2 + ε - θ) * (q + 3).choose 3))
+    {T : Matrix {μ : Pos m q × Bool → Pos m q × Bool // IsPerfectMatching μ} K ℝ}
+    {U : Matrix K {S : Finset (Pos m q × Bool) // Odd S.card} ℝ}
+    (hf : IsNonnegFactorization (matchingSlack (Pos m q × Bool) ε) T U) :
+    m * (δ ^ 2 * (sideMatchings q).card * θ / (18 * Fintype.card (BMatch q) * (2 + ε)) /
+        (Fintype.card (BMatch q) + 2 * (sideMatchings q).card)) ≤
+      Real.log (Fintype.card K) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · rw [Nat.cast_zero, zero_mul]
+    exact Real.log_natCast_nonneg _
+  obtain ⟨hP, h⟩ := canonical_info_bound hq hq3 hm hε hδ0 hδ1 hkey hf
+  refine h.trans ?_
+  rw [condMutualInfo_comm hP.1]
+  exact condMutualInfo_le_log_card hP _ _ _
 
 end Canonical
 

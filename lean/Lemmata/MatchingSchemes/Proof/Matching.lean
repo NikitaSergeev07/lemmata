@@ -23,10 +23,6 @@ namespace Lemmata.MatchingSchemes
 
 variable {V W : Type*}
 
-instance [Fintype V] [DecidableEq V] : DecidablePred (IsPerfectMatching (V := V)) := fun μ => by
-  unfold IsPerfectMatching
-  infer_instance
-
 /-- A map on `V` transported along a bijection `e : V ≃ W`. -/
 def conj (e : V ≃ W) (μ : V → V) : W → W := fun w => e (μ (e.symm w))
 

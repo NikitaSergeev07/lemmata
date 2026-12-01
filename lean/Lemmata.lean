@@ -939,6 +939,7 @@ public import Lemmata.MatchingSchemes.Defs
 public import Lemmata.MatchingSchemes.Main
 public import Lemmata.MatchingSchemes.Proof.Blocks
 public import Lemmata.MatchingSchemes.Proof.Canon
+public import Lemmata.MatchingSchemes.Proof.CommonInfo
 public import Lemmata.MatchingSchemes.Proof.Family
 public import Lemmata.MatchingSchemes.Proof.Formulation
 public import Lemmata.MatchingSchemes.Proof.Global

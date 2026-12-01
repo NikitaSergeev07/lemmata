@@ -6,10 +6,11 @@ cross_lists: [cs.CC, cs.IT]
 topics: [extended-formulations, nonnegative-rank, common-information]
 arxiv: "1403.6710"
 note: >-
-  Formalizes Theorem 3.1 of @braun2014matching and the lower bound on the nonnegative rank of the
-  slack matrix of the matching problem behind it, which is the content of Proposition 3.2, and
-  derives the theorem of Rothvoß on the perfect matching polytope, on top of the framework of the
-  shared entry on extended formulations. Numbers refer to the arXiv version.
+  Formalizes Theorem 3.1 and Proposition 3.2 of @braun2014matching, the lower bounds on the
+  nonnegative rank and on the common information of the slack matrix of the matching problem and
+  their consequences for linear programming formulations, and derives the theorem of Rothvoß on the
+  perfect matching polytope, on top of the framework of the shared entry on extended formulations.
+  Numbers refer to the arXiv version.
 abstract: >-
   A perfect matching $M$ of the complete graph on $n$ vertices has at most $(|U| - 1)/2$ edges
   inside a set $U$ of odd size, and the slack is $(|\delta(U) \cap M| - 1)/2$, where $\delta(U) \cap
@@ -23,14 +24,14 @@ abstract: >-
   relaxation scheme: for all $C$ and $d$ some approximation factor $1 - \varepsilon$ needs more than
   $C (n + 1/\varepsilon)^d$ inequalities. For $\varepsilon = 0$ the bound gives the theorem of
   Rothvoß that the perfect matching polytope has extension complexity $2^{\Omega(n)}$. The proof is
-  information-theoretic. A nonnegative factorization with $r$ terms defines a seed with $r$ values,
-  and $\ln r$ is at least the information that the seed has about a random pair of a matching and a
-  set, given a random partition of the vertices into blocks of constant size and one coin per block.
-  The blocks are independent, so the information adds up, and each block is a copy of the problem of
-  constant size. There, pairs of a seed value and a choice of three matching edges are good if the
-  conditional distributions of the matching and of the set are almost uniform. A counting argument
-  with a case of the Erdős–Ko–Rado theorem shows that the good pairs carry a fraction of the
-  probability bounded away from one, and every bad pair contributes to the mutual information.
+  information-theoretic: the common information of $S^{+\varepsilon}$, given a random partition of
+  the vertices into blocks of constant size and one coin per block, grows linearly in the number of
+  blocks. A nonnegative factorization defines a seed, the blocks are independent, so the information
+  of the seed adds up, and each block is a copy of the problem of constant size. There, pairs of a
+  seed value and a choice of three matching edges are good if the conditional distributions of the
+  matching and of the set are almost uniform. A counting argument with a case of the Erdős–Ko–Rado
+  theorem shows that the good pairs carry a fraction of the probability bounded away from one, and
+  every bad pair contributes to the mutual information.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -91,6 +92,22 @@ exports:
     kind: definition
     page: index.md
     label: def-matching-relaxation-schemes-polytope
+  - name: Lemmata.MatchingSchemes.Pos
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-positions
+  - name: Lemmata.MatchingSchemes.frameMatching
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-frame-matching
+  - name: Lemmata.MatchingSchemes.frameSet
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-frame-set
+  - name: Lemmata.MatchingSchemes.matchingCondition
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-condition
   - name: Lemmata.MatchingSchemes.mutualInfo_sqrt
     kind: theorem
     page: index.md
@@ -139,3 +156,7 @@ exports:
     kind: theorem
     page: index.md
     label: thm-matching-relaxation-schemes-polytope
+  - name: Lemmata.MatchingSchemes.matching_commonInfo
+    kind: theorem
+    page: index.md
+    label: prop-matching-relaxation-schemes-common-info

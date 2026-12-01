@@ -3,6 +3,7 @@ module
 public import Lemmata.MatchingSchemes.Statement
 public import Lemmata.MatchingSchemes.Proof.Problem
 public import Lemmata.MatchingSchemes.Proof.Polytope
+public import Lemmata.MatchingSchemes.Proof.CommonInfo
 
 public section
 
@@ -55,6 +56,9 @@ theorem matching_noFPSRS : MatchingNoFPSRS := fun C d => by
 theorem xc_perfectMatchingPolytope : XcPerfectMatchingPolytope := by
   obtain ⟨c, hc, n₀, h⟩ := xc_perfectMatchingPolytope_ge
   exact ⟨c, hc, n₀, fun V _ _ hV hn => natCast_lt_of_forall_le fun r hr => h V hV hn r hr⟩
+
+theorem matching_commonInfo : MatchingCommonInfo := fun _ _ hq hq3 hε hqε =>
+  commonInfoGiven_matching_ge hq hq3 hε hqε
 -- DOCS_END_MAIN
 
 end Lemmata.MatchingSchemes
