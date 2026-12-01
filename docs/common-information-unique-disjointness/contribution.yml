@@ -1,0 +1,81 @@
+schema_version: 1
+id: common-information-unique-disjointness
+lean_namespace: Lemmata.CommonInfoUDISJ
+subject: math.CO
+cross_lists: [cs.CC, cs.IT]
+topics: [extended-formulations, nonnegative-rank, common-information]
+note: >-
+  Formalizes Lemmas 2.4 and 3.5 and Theorems 4.1, 4.4 (first claim) and 4.5 of @braun2013common, on
+  top of the framework of common information in the shared entry on extended formulations. Numbers
+  refer to revision 5 of the full version, ECCC report TR13-056.
+abstract: >-
+  Common information gives a short proof that the shifts of the unique disjointness matrix have
+  exponential nonnegative rank. Following Braun and Pokutta, let $M$ be a nonnegative matrix whose
+  rows and columns are the subsets of an $n$-element set, with entry $1$ at disjoint pairs and $1 -
+  \varepsilon$ at pairs with exactly one common element. A nonnegative factorization of $M$ defines
+  a seed $\Pi$, the index of the term, given which the random row $A$ and the random column $B$ are
+  independent. This entry proves that for every seed $I[A, B; \Pi \mid D = 0, C] \ge \ln 2 \cdot
+  \varepsilon n / 8$, where $C$ consists of $n$ fair coins and $D = 0$ is the event that no element
+  lies in $A$ when its coin shows heads and none lies in $B$ when its coin shows tails. Under this
+  condition the elements of the ground set are independent, so the information adds up over the
+  elements, and for one element it is bounded through the Hellinger distance: Lin's inequality $h(p)
+  \le 2 \ln 2 \sqrt{p(1-p)}$ for the entropy of a bit, and the cut-and-paste property, which says
+  that a rank-one term cannot tell the pairs $(a_1, b_1)$, $(a_2, b_2)$ from the pairs $(a_1, b_2)$,
+  $(a_2, b_1)$. Since a seed with $r$ values has information at most $\ln r$, every nonnegative
+  matrix with entries $\rho$ at disjoint pairs and $\rho - 1$ at pairs with one common element has
+  nonnegative rank at least $2^{n/(8\rho)}$. By the factorization theorem for pairs, every
+  polyhedron between the correlation polytope $\operatorname{COR}(n)$ and the dilate by $\rho \ge 1$
+  of its relaxation $Q(n)$ has extension complexity at least $2^{n/(8\rho)} - 1$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the entry
+  Exponential lower bounds for polytopes in combinatorial optimization.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.CommonInfoUDISJ.hellingerSq
+    kind: definition
+    page: index.md
+    label: def-common-information-unique-disjointness-hellinger
+  - name: Lemmata.CommonInfoUDISJ.udisjCondition
+    kind: definition
+    page: index.md
+    label: def-common-information-unique-disjointness-condition
+  - name: Lemmata.CommonInfoUDISJ.lin_inequality
+    kind: theorem
+    page: index.md
+    label: thm-common-information-unique-disjointness-lin
+  - name: Lemmata.CommonInfoUDISJ.entropy_hellinger
+    kind: theorem
+    page: index.md
+    label: lem-common-information-unique-disjointness-entropy-hellinger
+  - name: Lemmata.CommonInfoUDISJ.mutualInfo_hellinger
+    kind: theorem
+    page: index.md
+    label: lem-common-information-unique-disjointness-mutual-info-hellinger
+  - name: Lemmata.CommonInfoUDISJ.cut_and_paste
+    kind: theorem
+    page: index.md
+    label: lem-common-information-unique-disjointness-cut-and-paste
+  - name: Lemmata.CommonInfoUDISJ.commonInfoGiven_udisj
+    kind: theorem
+    page: index.md
+    label: thm-common-information-unique-disjointness-common-info
+  - name: Lemmata.CommonInfoUDISJ.nonnegRank_shifted_udisj
+    kind: theorem
+    page: index.md
+    label: thm-common-information-unique-disjointness-nonneg-rank
+  - name: Lemmata.CommonInfoUDISJ.xc_cor_dilate
+    kind: theorem
+    page: index.md
+    label: thm-common-information-unique-disjointness-cor-dilate

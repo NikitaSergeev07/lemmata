@@ -1,0 +1,36 @@
+module
+
+public import Lemmata.CommonInfoUDISJ.Statement
+public import Lemmata.CommonInfoUDISJ.Proof.CutPaste
+public import Lemmata.CommonInfoUDISJ.Proof.Rank
+
+public section
+
+namespace Lemmata.CommonInfoUDISJ
+
+open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+
+-- DOCS_BEGIN_MAIN
+theorem lin_inequality : LinInequality := fun _ h0 h1 => binEntropy_le_sqrt h0 h1
+
+theorem entropy_hellinger : EntropyHellinger := fun P S Y hP => Proof.entropy_hellinger P S Y hP
+
+theorem mutualInfo_hellinger : MutualInfoHellinger := fun P S Y hP hS =>
+  Proof.mutualInfo_hellinger P S Y hP hS
+
+theorem cut_and_paste : CutAndPaste := fun _ _ _ h a₁ a₂ b₁ b₂ =>
+  ⟨(Proof.cut_and_paste h a₁ a₂ b₁ b₂).1, (Proof.cut_and_paste h a₁ a₂ b₁ b₂).2,
+    Proof.cut_and_paste_hellinger h a₁ a₂ b₁ b₂⟩
+
+theorem commonInfoGiven_udisj : CommonInfoGivenUDISJ := fun M ε hM0 h0 h1 =>
+  Proof.commonInfo_udisj M ε hM0 h0 h1
+
+theorem nonnegRank_shifted_udisj : NonnegRankShiftedUDISJ := fun M ρ hρ hM0 h0 h1 =>
+  lt_of_forall_le_imp fun r hr => Proof.nonnegRank_shifted_udisj M ρ hρ hM0 h0 h1 r hr
+
+theorem xc_cor_dilate : XcCorDilate := fun ρ hρ k hk =>
+  lt_of_forall_le_imp (fun r hr => sub_le_iff_le_add.mpr (Proof.xcPair_cor_dilate ρ hρ r hr)) k
+    (lt_sub_iff_add_lt.mpr hk)
+-- DOCS_END_MAIN
+
+end Lemmata.CommonInfoUDISJ
