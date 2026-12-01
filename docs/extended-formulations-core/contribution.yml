@@ -1,0 +1,201 @@
+schema_version: 1
+id: extended-formulations-core
+lean_namespace: Lemmata.ExtendedFormulations
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations, nonnegative-rank]
+abstract: >-
+  The shared foundation of the archive's entries on extended formulations. It defines nonnegative
+  factorizations and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations
+  of a matrix, extensions of a set and the extension complexity, also for pairs of nested sets. Rows
+  and columns are indexed by arbitrary sets, equations are free, and sizes count inequalities. It
+  proves Farkas' lemma for finitely many linear functionals on a vector space over an ordered field,
+  its affine form, the certificate of infeasible systems and linear programming duality with
+  attainment. From these it derives the factorization theorem in three forms. The LP rank of a
+  matrix is the least size of an LP formulation. The extension complexity of a pair, a convex hull
+  inside a polyhedron, is the LP rank of the slack matrix. For a polytope with two distinct points,
+  the extension complexity is the nonnegative rank of any of its slack matrices, which is
+  Yannakakis' theorem. The nonnegative rank of the slack matrix of any valid inequalities is a lower
+  bound on the extension complexity of a polytope. The extension complexity does not increase under
+  affine maps and slices by affine subspaces, is subadditive for products and intersections, and is
+  at most the number of points of a convex hull and the number of inequalities of a polyhedron.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of Mathlib.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.ExtendedFormulations.IsNonnegFactorization
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-nonneg-factorization
+  - name: Lemmata.ExtendedFormulations.IsLPFactorization
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-lp-factorization
+  - name: Lemmata.ExtendedFormulations.nonnegRank
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-nonneg-rank
+  - name: Lemmata.ExtendedFormulations.lpRank
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-lp-rank
+  - name: Lemmata.ExtendedFormulations.polyhedron
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-polyhedron
+  - name: Lemmata.ExtendedFormulations.IsLPFormulation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-lp-formulation
+  - name: Lemmata.ExtendedFormulations.slackMatrix
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-slack-matrix
+  - name: Lemmata.ExtendedFormulations.IsExtension
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-extension
+  - name: Lemmata.ExtendedFormulations.HasExtension
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-has-extension
+  - name: Lemmata.ExtendedFormulations.xc
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-xc
+  - name: Lemmata.ExtendedFormulations.xcPair
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-xc-pair
+  - name: Lemmata.ExtendedFormulations.factorRelaxation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-factor-relaxation
+  - name: Lemmata.ExtendedFormulations.farkas_lemma
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-farkas
+  - name: Lemmata.ExtendedFormulations.affine_farkas
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-affine-farkas
+  - name: Lemmata.ExtendedFormulations.affine_farkas_on
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-affine-farkas-on
+  - name: Lemmata.ExtendedFormulations.farkas_infeasible
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-infeasible
+  - name: Lemmata.ExtendedFormulations.lp_duality
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-duality
+  - name: Lemmata.ExtendedFormulations.nonnegRank_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-nonneg-rank-spec
+  - name: Lemmata.ExtendedFormulations.lpRank_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-lp-rank-spec
+  - name: Lemmata.ExtendedFormulations.lpRank_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-lp-rank-bounds
+  - name: Lemmata.ExtendedFormulations.rank_submatrix
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-submatrix
+  - name: Lemmata.ExtendedFormulations.absorb_shift
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-absorb
+  - name: Lemmata.ExtendedFormulations.formulation_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-formulation-factorization
+  - name: Lemmata.ExtendedFormulations.factorization_formulation
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-factorization-formulation
+  - name: Lemmata.ExtendedFormulations.formulation_complexity
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-formulation-complexity
+  - name: Lemmata.ExtendedFormulations.xc_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-spec
+  - name: Lemmata.ExtendedFormulations.extension_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-extension-factorization
+  - name: Lemmata.ExtendedFormulations.factorization_extension
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-factorization-extension
+  - name: Lemmata.ExtendedFormulations.sandwich_theorem
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sandwich
+  - name: Lemmata.ExtendedFormulations.slack_lower_bound_lp
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-slack-lower-bound-lp
+  - name: Lemmata.ExtendedFormulations.slack_lower_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-slack-lower-bound
+  - name: Lemmata.ExtendedFormulations.yannakakis_lp
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-yannakakis-lp
+  - name: Lemmata.ExtendedFormulations.yannakakis_polytope
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-yannakakis
+  - name: Lemmata.ExtendedFormulations.xc_image
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-image
+  - name: Lemmata.ExtendedFormulations.xc_slice
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-slice
+  - name: Lemmata.ExtendedFormulations.xc_halfspace
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-halfspace
+  - name: Lemmata.ExtendedFormulations.xc_product
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-product
+  - name: Lemmata.ExtendedFormulations.xc_intersection
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-intersection
+  - name: Lemmata.ExtendedFormulations.xc_polyhedron
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-polyhedron
+  - name: Lemmata.ExtendedFormulations.xc_convexHull
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-convex-hull
+  - name: Lemmata.ExtendedFormulations.convexHull_face
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-convex-hull-face
