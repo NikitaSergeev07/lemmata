@@ -4,16 +4,18 @@ public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 @[expose] public section
 
 /-!
-# The matrix of Fiorini et al., the correlation polytope and the cut polytope
+# The matrix of Fiorini et al. and the polytopes of the entry
 
 Rows and columns of the matrix are the subsets of a finite set `α`; a subset stands for its
 indicator vector, a 0/1 vector indexed by `α`. The correlation polytope is the convex hull of
 the matrices `b bᵀ` over all 0/1 vectors `b`. The cut polytope lives in the space of functions
-on the edges of a complete graph, which are the unordered pairs of distinct vertices.
+on the edges of a complete graph, which are the unordered pairs of distinct vertices, and the
+stable set polytope of a graph in the space of functions on its vertices.
 -/
 
 namespace Lemmata.XCLowerBounds
@@ -53,5 +55,11 @@ def cutVector {V : Type*} [DecidableEq V] (X : Finset V) : {e : Sym2 V // ¬e.Is
 convex hull of the cut vectors of all sets of vertices. -/
 def cutPolytope (V : Type*) [DecidableEq V] : Set ({e : Sym2 V // ¬e.IsDiag} → ℝ) :=
   convexHull ℝ (Set.range (cutVector (V := V)))
+
+/-- The **stable set polytope** `STAB(G)` of a graph `G`: the convex hull of the characteristic
+vectors of the stable sets of `G`, the finite sets of pairwise nonadjacent vertices. -/
+def stabPolytope {V : Type*} [DecidableEq V] (G : SimpleGraph V) : Set (V → ℝ) :=
+  convexHull ℝ
+    {x | ∃ S : Finset V, G.IsIndepSet (S : Set V) ∧ x = fun v => if v ∈ S then 1 else 0}
 
 end Lemmata.XCLowerBounds
