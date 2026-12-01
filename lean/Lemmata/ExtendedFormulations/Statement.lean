@@ -4,6 +4,7 @@ public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
+public import Lemmata.ExtendedFormulations.Defs.CommonInformation
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
@@ -819,5 +820,238 @@ def MapReduction : Prop :=
         ρ f * (τ₂ * (C₂ (inst f) - val₂ (inst f) (sol s))) + σ f) →
       fcLP τ₁ val₁ C₁ Sd₁ ≤ fcLP τ₂ val₂ C₂ Sd₂ ∧
         fcSDP τ₁ val₁ C₁ Sd₁ ≤ fcSDP τ₂ val₂ C₂ Sd₂
+
+/-! ### Finite probability and information -/
+
+/-- **Entropy.** The entropy of a distribution on a finite type lies between zero and the
+logarithm of the number of points. -/
+def EntropyBounds : Prop :=
+  ∀ {α : Type u} [Fintype α] (p : α → ℝ), IsDistribution p →
+    0 ≤ entropy p ∧ entropy p ≤ Real.log (Fintype.card α)
+
+/-- **Laws.** The law of a random variable under a distribution is a distribution; a sum against
+the law is a sum against the distribution; and the law of a function of a random variable is the
+law of the function under the law of the random variable. -/
+def LawSpec : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} [Fintype Ω] [Fintype α] (P : Ω → ℝ) (X : Ω → α),
+    (IsDistribution P → IsDistribution (law P X)) ∧
+    (∀ g : α → ℝ, ∑ a, law P X a * g a = ∑ ω, P ω * g (X ω)) ∧
+    ∀ f : α → β, law P (f ∘ X) = law (law P X) f
+
+/-- **Gibbs' inequality.** For nonnegative functions `q` and `r` on a finite type, with `q`
+vanishing where `r` does, `∑ q * (log r - log q) ≤ ∑ r - ∑ q`, with equality only for `q = r`. -/
+def GibbsInequality : Prop :=
+  ∀ {S : Type u} [Fintype S] (q r : S → ℝ), (∀ s, 0 ≤ q s) → (∀ s, 0 ≤ r s) →
+    (∀ s, r s = 0 → q s = 0) →
+      ∑ s, q s * (Real.log (r s) - Real.log (q s)) ≤ ∑ s, r s - ∑ s, q s ∧
+      (∑ s, r s - ∑ s, q s ≤ ∑ s, q s * (Real.log (r s) - Real.log (q s)) → q = r)
+
+/-- **The entropy of a function of a random variable.** The entropy of `f ∘ X` is at most the
+entropy of `X`, with equality if `X` is a function of `f ∘ X`. -/
+def EntropyOfFunction : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} [Fintype Ω] [Fintype α] [Fintype β] (P : Ω → ℝ),
+    (∀ ω, 0 ≤ P ω) → ∀ (X : Ω → α) (f : α → β),
+      entropy (law P (f ∘ X)) ≤ entropy (law P X) ∧
+      ∀ g : β → α, (∀ ω, g (f (X ω)) = X ω) → entropy (law P (f ∘ X)) = entropy (law P X)
+
+/-- **Strong subadditivity.** Conditional mutual information is nonnegative, that is,
+`H[X, Y, Z] + H[Z] ≤ H[X, Z] + H[Y, Z]`. -/
+def StrongSubadditivity : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} [Fintype Ω] [Fintype α] [Fintype β]
+    [Fintype γ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) → ∀ (X : Ω → α) (Y : Ω → β) (Z : Ω → γ),
+      0 ≤ condMutualInfo P X Y Z
+
+/-- **Bounds on the conditional entropy.** `0 ≤ H[X | Y, Z] ≤ H[X | Z] ≤ H[X] ≤ log |α|`. -/
+def CondEntropyBounds : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} [Fintype Ω] [Fintype α] [Fintype β]
+    [Fintype γ] (P : Ω → ℝ), IsDistribution P → ∀ (X : Ω → α) (Y : Ω → β) (Z : Ω → γ),
+      0 ≤ condEntropy P X (fun ω => (Y ω, Z ω)) ∧
+      condEntropy P X (fun ω => (Y ω, Z ω)) ≤ condEntropy P X Z ∧
+      condEntropy P X Z ≤ entropy (law P X) ∧
+      entropy (law P X) ≤ Real.log (Fintype.card α)
+
+/-- **Bounds on mutual information.** Conditional mutual information is symmetric and at most
+the conditional entropy of its first variable. Given a constant it is the mutual information,
+which is nonnegative. -/
+def MutualInfoBounds : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} [Fintype Ω] [Fintype α] [Fintype β]
+    [Fintype γ] (P : Ω → ℝ), IsDistribution P → ∀ (X : Ω → α) (Y : Ω → β) (Z : Ω → γ),
+      condMutualInfo P X Y Z = condMutualInfo P Y X Z ∧
+      condMutualInfo P X Y Z ≤ condEntropy P X Z ∧
+      condMutualInfo P X Y (fun _ => ()) = mutualInfo P X Y ∧
+      0 ≤ mutualInfo P X Y
+
+/-- **Chain rules.** `H[X, Y | Z] = H[Y | Z] + H[X | Y, Z]`,
+`I[X, X'; Y | Z] = I[X; Y | Z] + I[X'; Y | X, Z]` and
+`I[Y; X, X' | Z] = I[Y; X | Z] + I[Y; X' | X, Z]`. -/
+def ChainRule : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} {δ : Type y} [Fintype Ω] [Fintype α]
+    [Fintype β] [Fintype γ] [Fintype δ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) →
+    ∀ (X : Ω → α) (X' : Ω → δ) (Y : Ω → β) (Z : Ω → γ),
+      condEntropy P (fun ω => (X ω, Y ω)) Z =
+        condEntropy P Y Z + condEntropy P X (fun ω => (Y ω, Z ω)) ∧
+      condMutualInfo P (fun ω => (X ω, X' ω)) Y Z =
+        condMutualInfo P X Y Z + condMutualInfo P X' Y (fun ω => (X ω, Z ω)) ∧
+      condMutualInfo P Y (fun ω => (X ω, X' ω)) Z =
+        condMutualInfo P Y X Z + condMutualInfo P Y X' (fun ω => (X ω, Z ω))
+
+/-- **Data processing.** A function of a random variable carries less information and has less
+conditional entropy. -/
+def DataProcessing : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} {δ : Type y} [Fintype Ω] [Fintype α]
+    [Fintype β] [Fintype γ] [Fintype δ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) →
+    ∀ (X : Ω → α) (f : α → δ) (Y : Ω → β) (Z : Ω → γ),
+      condMutualInfo P (f ∘ X) Y Z ≤ condMutualInfo P X Y Z ∧
+      condMutualInfo P Y (f ∘ X) Z ≤ condMutualInfo P Y X Z ∧
+      condEntropy P (f ∘ X) Z ≤ condEntropy P X Z
+
+/-- **Conditional independence.** `I[X; Y | Z] = 0` if and only if the joint law is the product
+of the conditional laws, `P[x, y, z] * P[z] = P[x, z] * P[y, z]`. It suffices that the joint law
+is a product of a function of `(x, z)` and a function of `(y, z)`. -/
+def ConditionalIndependence : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} [Fintype Ω] [Fintype α] [Fintype β]
+    [Fintype γ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) → ∀ (X : Ω → α) (Y : Ω → β) (Z : Ω → γ),
+      (condMutualInfo P X Y Z = 0 ↔
+        ∀ a b c, law P (fun ω => (X ω, Y ω, Z ω)) (a, b, c) * law P Z c =
+          law P (fun ω => (X ω, Z ω)) (a, c) * law P (fun ω => (Y ω, Z ω)) (b, c)) ∧
+      ∀ (f : α → γ → ℝ) (g : β → γ → ℝ),
+        (∀ a b c, law P (fun ω => (X ω, Y ω, Z ω)) (a, b, c) = f a c * g b c) →
+          condMutualInfo P X Y Z = 0
+
+/-- **Conditioning on an independent variable.** If `X` and `C` are conditionally independent
+given `Y` and `Z`, then `I[X; Y | C, Z] ≤ I[X; Y | Z]`. -/
+def ConditioningMonotone : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} {δ : Type y} [Fintype Ω] [Fintype α]
+    [Fintype β] [Fintype γ] [Fintype δ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) →
+    ∀ (X : Ω → α) (Y : Ω → β) (C : Ω → δ) (Z : Ω → γ),
+      condMutualInfo P X C (fun ω => (Y ω, Z ω)) = 0 →
+        condMutualInfo P X Y (fun ω => (C ω, Z ω)) ≤ condMutualInfo P X Y Z
+
+/-- **Direct sum, for two variables.** If `X₁` and `X₂` are conditionally independent given `Z`,
+then `I[X₁; Y | Z] + I[X₂; Y | Z] ≤ I[X₁, X₂; Y | Z]`. -/
+def DirectSumPair : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} {δ : Type y} [Fintype Ω] [Fintype α]
+    [Fintype β] [Fintype γ] [Fintype δ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) →
+    ∀ (X₁ : Ω → α) (X₂ : Ω → δ) (Y : Ω → β) (Z : Ω → γ),
+      condMutualInfo P X₁ X₂ Z = 0 →
+        condMutualInfo P X₁ Y Z + condMutualInfo P X₂ Y Z ≤
+          condMutualInfo P (fun ω => (X₁ ω, X₂ ω)) Y Z
+
+/-- **Subadditivity of the conditional entropy.** For a family `X` of random variables,
+`H[X | W] ≤ ∑ i, H[X i | W]`, with equality if the joint law of `X` and `W` is the law of `W`
+times a product of functions of the single members of the family. -/
+def CondEntropySubadditive : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {γ : Type w} {ι : Type x} [Fintype Ω] [Fintype α] [Fintype γ]
+    [Fintype ι] [DecidableEq ι] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) → ∀ (X : Ω → ι → α) (W : Ω → γ),
+      condEntropy P X W ≤ ∑ i, condEntropy P (fun ω => X ω i) W ∧
+      ∀ g : ι → α → γ → ℝ,
+        (∀ x c, law P (fun ω => (X ω, W ω)) (x, c) = law P W c * ∏ i, g i (x i) c) →
+          condEntropy P X W = ∑ i, condEntropy P (fun ω => X ω i) W
+
+/-- **Direct sum.** Let the joint law of a family `X` and of `Z` be the law of `Z` times a
+product of functions of the single members of the family, so that the members are mutually
+independent given `Z`. Then `∑ i, I[X i; Y | Z] ≤ I[X; Y | Z]`. -/
+def DirectSum : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} {ι : Type y} [Fintype Ω] [Fintype α]
+    [Fintype β] [Fintype γ] [Fintype ι] [DecidableEq ι] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) →
+    ∀ (X : Ω → ι → α) (Y : Ω → β) (Z : Ω → γ) (g : ι → α → γ → ℝ),
+      (∀ x c, law P (fun ω => (X ω, Z ω)) (x, c) = law P Z c * ∏ i, g i (x i) c) →
+        ∑ i, condMutualInfo P (fun ω => X ω i) Y Z ≤ condMutualInfo P X Y Z
+
+/-- **Conditioning as an average.** Conditioning on an event of nonzero mass gives a
+distribution, and `H[X | Z]` and `I[X; Y | Z]` are the averages over the values `c` of `Z` of the
+entropy and of the mutual information under the distribution conditioned on `Z = c`. -/
+def ConditioningAverage : Prop :=
+  ∀ {Ω : Type u} {α : Type v} {β : Type w} {γ : Type x} [Fintype Ω] [Fintype α] [Fintype β]
+    [Fintype γ] (P : Ω → ℝ), (∀ ω, 0 ≤ P ω) → ∀ (X : Ω → α) (Y : Ω → β) (Z : Ω → γ),
+      (∀ c, law P Z c ≠ 0 → IsDistribution (condOn P (Z ⁻¹' {c}))) ∧
+      condEntropy P X Z = ∑ c, law P Z c * entropy (law (condOn P (Z ⁻¹' {c})) X) ∧
+      condMutualInfo P X Y Z = ∑ c, law P Z c * mutualInfo (condOn P (Z ⁻¹' {c})) X Y
+
+/-- **Product distributions.** The entropy of a product of two functions with sum one is the sum
+of their entropies. -/
+def EntropyProduct : Prop :=
+  ∀ {α : Type u} {β : Type v} [Fintype α] [Fintype β] (p : α → ℝ) (q : β → ℝ),
+    ∑ a, p a = 1 → ∑ b, q b = 1 →
+      entropy (fun x : α × β => p x.1 * q x.2) = entropy p + entropy q
+
+/-! ### Common information -/
+
+/-- **A seed refines the matrix.** Under the seed distribution of a nonnegative factorization of
+`M`, the condition, the row and the column have the distribution proportional to
+`ω z a b * M a b`, whatever the factorization. -/
+def SeedMarginal : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} {Λ : Type x} [Fintype I] [Fintype J] [Fintype K]
+    [Fintype Λ] (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ) (T : Matrix I K ℝ)
+    (U : Matrix K J ℝ), IsNonnegFactorization M T U → ∀ z a b,
+      law (seedLaw ω T U) (fun x => (x.1, x.2.1, x.2.2.1)) (z, a, b) =
+        ω z a b * M a b / ∑ z', ∑ a', ∑ b', ω z' a' b' * M a' b'
+
+/-- **Seeds make rows and columns independent.** If the weights of the condition are products
+`f z a * g z b`, then under the seed distribution the row and the column are conditionally
+independent given the seed and the condition, and the information of the seed is at least the
+conditional mutual information of the row and the column given the condition. -/
+def SeedIndependence : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} {Λ : Type x} [Fintype I] [Fintype J] [Fintype K]
+    [Fintype Λ] (ω : Λ → Matrix I J ℝ) (T : Matrix I K ℝ) (U : Matrix K J ℝ) (f : Λ → I → ℝ)
+    (g : Λ → J → ℝ),
+    (∀ z a b, 0 ≤ ω z a b) → (∀ a k, 0 ≤ T a k) → (∀ k b, 0 ≤ U k b) →
+    (∀ z a b, ω z a b = f z a * g z b) →
+      condMutualInfo (seedLaw ω T U) (fun x => x.2.1) (fun x => x.2.2.1)
+          (fun x => (x.2.2.2, x.1)) = 0 ∧
+        condMutualInfo (seedLaw ω T U) (fun x => x.2.1) (fun x => x.2.2.1) (fun x => x.1) ≤
+          seedInfo ω T U
+
+/-- **Bounds on the information of a seed.** The information of a seed is nonnegative and at
+most the logarithm of the number of its values. -/
+def SeedInfoBounds : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} {Λ : Type x} [Fintype I] [Fintype J] [Fintype K]
+    [Fintype Λ] (ω : Λ → Matrix I J ℝ) (T : Matrix I K ℝ) (U : Matrix K J ℝ),
+    (∀ z a b, 0 ≤ ω z a b) → (∀ a k, 0 ≤ T a k) → (∀ k b, 0 ≤ U k b) →
+      0 ≤ seedInfo ω T U ∧ seedInfo ω T U ≤ Real.log (Fintype.card K)
+
+/-- **The common information through seeds.** The common information given a condition is
+nonnegative; it is at most the information of every nonnegative factorization, with any finite
+index set; and for an entrywise nonnegative matrix a lower bound on the information of all seeds
+is a lower bound on the common information. -/
+def CommonInfoSpec : Prop :=
+  ∀ {I : Type u} {J : Type v} {Λ : Type w} [Fintype I] [Fintype J] [Fintype Λ]
+    (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ), (∀ z a b, 0 ≤ ω z a b) →
+      0 ≤ commonInfoGiven M ω ∧
+      (∀ {K : Type x} [Fintype K] (T : Matrix I K ℝ) (U : Matrix K J ℝ),
+        IsNonnegFactorization M T U → commonInfoGiven M ω ≤ seedInfo ω T U) ∧
+      ∀ c : ℝ, (∀ a b, 0 ≤ M a b) →
+        (∀ (k : ℕ) (T : Matrix I (Fin k) ℝ) (U : Matrix (Fin k) J ℝ),
+          IsNonnegFactorization M T U → c ≤ seedInfo ω T U) → c ≤ commonInfoGiven M ω
+
+/-- **Common information and the nonnegative rank.** For every condition, the common information
+of a matrix is at most the logarithm of its nonnegative rank. -/
+def CommonInfoLeLogRank : Prop :=
+  ∀ {I : Type u} {J : Type v} {Λ : Type w} [Fintype I] [Fintype J] [Fintype Λ]
+    (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ), (∀ z a b, 0 ≤ ω z a b) →
+      ∀ r : ℕ, nonnegRank M ≤ r → commonInfoGiven M ω ≤ Real.log r
+
+/-- **Scaling.** The common information does not change when the matrix or the condition is
+multiplied by a positive number. -/
+def CommonInfoScale : Prop :=
+  ∀ {I : Type u} {J : Type v} {Λ : Type w} [Fintype I] [Fintype J] [Fintype Λ]
+    (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ) (c : ℝ), 0 < c →
+      commonInfoGiven (c • M) ω = commonInfoGiven M ω ∧
+        commonInfoGiven M (c • ω) = commonInfoGiven M ω
+
+/-- **Bounds on the common information.** For an entrywise nonnegative matrix with random row `A`
+and random column `B` of the induced distribution, `I[A; B] ≤ C[M] ≤ min (H[A], H[B])`. -/
+def CommonInfoBounds : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype I] [Fintype J] (M : Matrix I J ℝ),
+    (∀ a b, 0 ≤ M a b) →
+      mutualInfo (inducedLaw M) Prod.fst Prod.snd ≤ commonInfo M ∧
+      commonInfo M ≤ entropy (law (inducedLaw M) Prod.fst) ∧
+      commonInfo M ≤ entropy (law (inducedLaw M) Prod.snd)
+
+/-- **The identity matrix.** The common information of the identity matrix on `n ≥ 1` points is
+`log n`, the logarithm of its nonnegative rank. -/
+def CommonInfoIdentity : Prop :=
+  ∀ {I : Type u} [Fintype I] [DecidableEq I] [Nonempty I],
+    commonInfo (1 : Matrix I I ℝ) = Real.log (Fintype.card I)
 
 end Lemmata.ExtendedFormulations

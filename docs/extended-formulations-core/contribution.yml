@@ -3,28 +3,28 @@ id: extended-formulations-core
 lean_namespace: Lemmata.ExtendedFormulations
 subject: math.CO
 cross_lists: [cs.CC, math.OC]
-topics: [extended-formulations, nonnegative-rank]
+topics: [extended-formulations, nonnegative-rank, common-information]
 abstract: >-
   The shared foundation of the archive's entries on extended formulations. It defines nonnegative
-  and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations of a matrix,
-  extensions of a set and the extension complexity, also for pairs of nested sets, and the
-  semidefinite counterparts: PSD and SDP factorizations and ranks, spectrahedra, SDP formulations
-  and PSD extensions. Rows and columns are indexed by arbitrary sets, equations are free, and sizes
-  count inequalities or sizes of matrices. It proves Farkas' lemma for finitely many linear
-  functionals on a vector space over an ordered field, its affine form, the certificate of
-  infeasible systems and linear programming duality with attainment, and a Farkas lemma for
-  spectrahedra that needs no strictly feasible point. From these it derives the factorization
-  theorem in three forms, for linear and for semidefinite formulations. The LP rank of a matrix is
-  the least size of an LP formulation. The extension complexity of a pair, a convex hull inside a
-  polyhedron, is the LP rank of the slack matrix. For a polytope with two distinct points, the
-  extension complexity is the nonnegative rank of any of its slack matrices, which is Yannakakis'
-  theorem, and the semidefinite extension complexity is the PSD rank. The entry also treats
-  optimization problems with completeness and soundness guarantees: their LP and SDP formulation
-  complexity is the corresponding rank of the slack matrix and, for every linear encoding, the
-  extension complexity of a pair; affine reductions and reductions with distortion bound it. It
-  proves the rules for complexities and ranks under the usual operations, and the standard lower
-  bounds on the nonnegative rank: the rank, the rectangle covering number with fooling sets and
-  weights, and hyperplane separation.
+  and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions of
+  a set and the extension complexity, also for pairs of nested sets, and the semidefinite
+  counterparts: PSD and SDP factorizations and ranks, spectrahedra, SDP formulations and PSD
+  extensions. Rows and columns are indexed by arbitrary sets, equations are free, and sizes count
+  inequalities or sizes of matrices. It proves Farkas' lemma for finitely many linear functionals
+  over an ordered field, its affine form, linear programming duality with attainment, and a Farkas
+  lemma for spectrahedra that needs no strictly feasible point. From these it derives the
+  factorization theorem in three forms, for linear and semidefinite formulations: the LP rank of a
+  matrix is the least size of an LP formulation; the extension complexity of a pair is the LP rank
+  of the slack matrix; and for a polytope with two distinct points it is the nonnegative rank of any
+  slack matrix, which is Yannakakis' theorem. For optimization problems with completeness and
+  soundness guarantees, the formulation complexity is the corresponding rank of the slack matrix
+  and, for every linear encoding, the extension complexity of a pair; affine reductions and
+  reductions with distortion bound it. The entry proves the rules for complexities and ranks under
+  the usual operations and the standard lower bounds on the nonnegative rank: the rank, rectangle
+  coverings with fooling sets and weights, and hyperplane separation. It also develops entropy and
+  mutual information for finite random variables, with strong subadditivity, the chain rules and the
+  direct sum inequality, and common information given a condition, which is at most the logarithm of
+  the nonnegative rank.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -173,6 +173,54 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-fc-sdp
+  - name: Lemmata.ExtendedFormulations.IsDistribution
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-distribution
+  - name: Lemmata.ExtendedFormulations.entropy
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-entropy
+  - name: Lemmata.ExtendedFormulations.law
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-law
+  - name: Lemmata.ExtendedFormulations.condEntropy
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cond-entropy
+  - name: Lemmata.ExtendedFormulations.mutualInfo
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-mutual-info
+  - name: Lemmata.ExtendedFormulations.condMutualInfo
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cond-mutual-info
+  - name: Lemmata.ExtendedFormulations.condOn
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cond-on
+  - name: Lemmata.ExtendedFormulations.inducedLaw
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-induced-law
+  - name: Lemmata.ExtendedFormulations.seedLaw
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-seed-law
+  - name: Lemmata.ExtendedFormulations.seedInfo
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-seed-info
+  - name: Lemmata.ExtendedFormulations.commonInfoGiven
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-common-info-given
+  - name: Lemmata.ExtendedFormulations.commonInfo
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-common-info
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -521,3 +569,99 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-map-reduction
+  - name: Lemmata.ExtendedFormulations.entropy_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-entropy-bounds
+  - name: Lemmata.ExtendedFormulations.law_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-law-spec
+  - name: Lemmata.ExtendedFormulations.gibbs_inequality
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-gibbs
+  - name: Lemmata.ExtendedFormulations.entropy_of_function
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-entropy-function
+  - name: Lemmata.ExtendedFormulations.strong_subadditivity
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-strong-subadditivity
+  - name: Lemmata.ExtendedFormulations.condEntropy_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-cond-entropy-bounds
+  - name: Lemmata.ExtendedFormulations.mutualInfo_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-mutual-info-bounds
+  - name: Lemmata.ExtendedFormulations.chain_rule
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-chain-rule
+  - name: Lemmata.ExtendedFormulations.data_processing
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-data-processing
+  - name: Lemmata.ExtendedFormulations.conditional_independence
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-conditional-independence
+  - name: Lemmata.ExtendedFormulations.conditioning_monotone
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-conditioning-monotone
+  - name: Lemmata.ExtendedFormulations.direct_sum_pair
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-direct-sum-pair
+  - name: Lemmata.ExtendedFormulations.condEntropy_subadditive
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-cond-entropy-subadditive
+  - name: Lemmata.ExtendedFormulations.direct_sum
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-direct-sum
+  - name: Lemmata.ExtendedFormulations.conditioning_average
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-conditioning-average
+  - name: Lemmata.ExtendedFormulations.entropy_product
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-entropy-product
+  - name: Lemmata.ExtendedFormulations.seed_marginal
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-seed-marginal
+  - name: Lemmata.ExtendedFormulations.seed_independence
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-seed-independence
+  - name: Lemmata.ExtendedFormulations.seedInfo_bounds
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-seed-info-bounds
+  - name: Lemmata.ExtendedFormulations.commonInfo_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-spec
+  - name: Lemmata.ExtendedFormulations.commonInfo_le_log_rank
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-common-info-le-log-rank
+  - name: Lemmata.ExtendedFormulations.commonInfo_scale
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-scale
+  - name: Lemmata.ExtendedFormulations.commonInfo_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-bounds
+  - name: Lemmata.ExtendedFormulations.commonInfo_identity
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-identity

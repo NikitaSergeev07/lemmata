@@ -12,10 +12,11 @@ The polyhedron may have far fewer inequalities than the polytope has facets, and
 the number of inequalities limit what linear programs can express. This entry defines the objects
 of the theory once, for the entries of the archive on extended formulations: nonnegative and LP
 factorizations of a matrix and their ranks, polyhedra, LP formulations, extensions and the
-extension complexity, their semidefinite counterparts, and optimization problems with their
-formulations and reductions. It proves the facts that every argument in the area starts from,
-among them the standard lower bounds on the nonnegative rank. Entries import these definitions
-instead of restating them.
+extension complexity, their semidefinite counterparts, optimization problems with their
+formulations and reductions, and the common information of a matrix with the calculus of
+entropies it rests on. It proves the facts that every argument in the area starts from, among
+them the standard lower bounds on the nonnegative rank. Entries import these definitions instead
+of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -1436,6 +1437,407 @@ This is the common case of both mechanisms, in which instances and solutions are
 maps and the slack is scaled and shifted; compare the simple reductions of @braun2014affine
 [Corollary 4.4]. Monotonicity in the guarantees is the case of identity maps.
 
+## Entropy and mutual information
+
+The lower bounds on the nonnegative rank by common information, in the work of Braun and Pokutta
+[@braun2013common; @braun2014matching] and of Braun, Jain, Lee and Pokutta
+[@braun2017information], are arguments about random variables. This section provides the
+calculus they use; the facts are standard [@cover2006elements, Chapter 2]. Everything is finite
+and elementary. A probability space is a finite set $\Omega$ with a distribution $P$, a random
+variable is a function on $\Omega$ with values in a finite set, and a tuple of random variables is
+a random variable. Entropies are measured in nats; dividing by $\log 2$ gives bits.
+
+```{prf:definition} Distribution
+:label: def-extended-formulations-core-distribution
+:nonumber:
+
+A *distribution* on a finite set is a nonnegative function with sum one.
+```
+
+```{prf:definition} Entropy
+:label: def-extended-formulations-core-entropy
+:nonumber:
+
+The *entropy* of a function $p$ on a finite set is $H(p) = -\sum_a p(a) \log p(a)$, with
+$0 \log 0 = 0$.
+```
+
+```{prf:definition} Law of a random variable
+:label: def-extended-formulations-core-law
+:nonumber:
+
+The *law* of a random variable $X$ under $P$ assigns to a value $a$ the mass
+$P[X = a] = \sum_{\omega : X(\omega) = a} P(\omega)$. The entropy $H[X]$ of $X$ is the entropy of
+its law.
+```
+
+```{prf:definition} Conditional entropy
+:label: def-extended-formulations-core-cond-entropy
+:nonumber:
+
+$H[X \mid Z] = H[X, Z] - H[Z]$.
+```
+
+```{prf:definition} Mutual information
+:label: def-extended-formulations-core-mutual-info
+:nonumber:
+
+$I[X; Y] = H[X] + H[Y] - H[X, Y]$.
+```
+
+```{prf:definition} Conditional mutual information
+:label: def-extended-formulations-core-cond-mutual-info
+:nonumber:
+
+$I[X; Y \mid Z] = H[X, Z] + H[Y, Z] - H[X, Y, Z] - H[Z]$.
+```
+
+```{prf:definition} Conditioning on an event
+:label: def-extended-formulations-core-cond-on
+:nonumber:
+
+The distribution $P$ *conditioned on an event* $E$ is $P(\omega) / P(E)$ for $\omega \in E$ and
+zero elsewhere. It is the zero function if $P(E) = 0$.
+```
+
+The definitions make sense for every function $P$. Most statements below need only that $P$ is
+nonnegative, so they also hold after conditioning on an event of mass zero.
+
+```{prf:proposition} Laws
+:label: prop-extended-formulations-core-law-spec
+:nonumber:
+
+The law of a random variable under a distribution is a distribution. For every function $g$,
+$\sum_a P[X = a]\, g(a) = \sum_\omega P(\omega)\, g(X(\omega))$. The law of $f(X)$ is the law of
+$f$ under the law of $X$.
+```
+
+```{prf:proposition} Bounds on the entropy
+:label: prop-extended-formulations-core-entropy-bounds
+:nonumber:
+
+$0 \le H(p) \le \log n$ for every distribution $p$ on $n$ points.
+```
+
+```{prf:lemma} Gibbs' inequality
+:label: lem-extended-formulations-core-gibbs
+:nonumber:
+
+Let $q$ and $r$ be nonnegative functions on a finite set, with $q(s) = 0$ wherever $r(s) = 0$.
+Then
+
+$$
+\sum_s q(s) \bigl(\log r(s) - \log q(s)\bigr) \le \sum_s r(s) - \sum_s q(s) ,
+$$
+
+with equality only if $q = r$.
+```
+
+This is $\log t \le t - 1$ applied to $t = r(s) / q(s)$, and it is the only analytic input of the
+section. With the uniform distribution as $r$ it gives the upper bound on the entropy.
+
+```{prf:proposition} The entropy of a function of a random variable
+:label: prop-extended-formulations-core-entropy-function
+:nonumber:
+
+$H[f(X)] \le H[X]$, with equality if $X$ is a function of $f(X)$.
+```
+
+In particular the entropy of a tuple does not depend on the order and the grouping of its
+members, and $H[X, Z] \ge H[Z]$.
+
+```{prf:theorem} Strong subadditivity
+:label: thm-extended-formulations-core-strong-subadditivity
+:nonumber:
+
+$I[X; Y \mid Z] \ge 0$ for nonnegative $P$, that is,
+$H[X, Y, Z] + H[Z] \le H[X, Z] + H[Y, Z]$.
+```
+
+Apply Gibbs' inequality to the joint law $q$ of $(X, Y, Z)$ and to
+$r(x, y, z) = P[x, z]\, P[y, z] / P[z]$. Both have the total mass of $P$, and
+$\sum q \log r = -H[X, Z] - H[Y, Z] + H[Z]$.
+
+```{prf:proposition} Bounds on the conditional entropy
+:label: prop-extended-formulations-core-cond-entropy-bounds
+:nonumber:
+
+For a distribution $P$ and a random variable $X$ with values in a set of $n$ elements,
+$0 \le H[X \mid Y, Z] \le H[X \mid Z] \le H[X] \le \log n$.
+```
+
+```{prf:proposition} Bounds on mutual information
+:label: prop-extended-formulations-core-mutual-info-bounds
+:nonumber:
+
+For a distribution $P$: $I[X; Y \mid Z] = I[Y; X \mid Z] \le H[X \mid Z]$; given a constant
+random variable, $I[X; Y \mid Z]$ is $I[X; Y]$; and $I[X; Y] \ge 0$.
+```
+
+```{prf:proposition} Chain rules
+:label: prop-extended-formulations-core-chain-rule
+:nonumber:
+
+For nonnegative $P$,
+
+$$
+\begin{aligned}
+H[X, Y \mid Z] &= H[Y \mid Z] + H[X \mid Y, Z] , \\
+I[X, X'; Y \mid Z] &= I[X; Y \mid Z] + I[X'; Y \mid X, Z] , \\
+I[Y; X, X' \mid Z] &= I[Y; X \mid Z] + I[Y; X' \mid X, Z] .
+\end{aligned}
+$$
+```
+
+```{prf:proposition} Data processing
+:label: prop-extended-formulations-core-data-processing
+:nonumber:
+
+For nonnegative $P$ and every function $f$: $I[f(X); Y \mid Z] \le I[X; Y \mid Z]$,
+$I[Y; f(X) \mid Z] \le I[Y; X \mid Z]$ and $H[f(X) \mid Z] \le H[X \mid Z]$.
+```
+
+```{prf:theorem} Conditional independence
+:label: thm-extended-formulations-core-conditional-independence
+:nonumber:
+
+For nonnegative $P$, $I[X; Y \mid Z] = 0$ if and only if
+$P[x, y, z]\, P[z] = P[x, z]\, P[y, z]$ for all values $x$, $y$, $z$. This holds whenever
+$P[x, y, z] = f(x, z)\, g(y, z)$ for some functions $f$ and $g$.
+```
+
+The first statement is the case of equality in Gibbs' inequality. Random variables with
+$I[X; Y \mid Z] = 0$ are *conditionally independent* given $Z$.
+
+```{prf:proposition} Conditioning on an independent variable
+:label: prop-extended-formulations-core-conditioning-monotone
+:nonumber:
+
+If $X$ and $C$ are conditionally independent given $(Y, Z)$, then
+$I[X; Y \mid C, Z] \le I[X; Y \mid Z]$.
+```
+
+```{prf:proposition} Conditioning as an average
+:label: prop-extended-formulations-core-conditioning-average
+:nonumber:
+
+Let $P$ be nonnegative and let $P_c$ be $P$ conditioned on the event $Z = c$, a distribution if
+$P[Z = c] \ne 0$. Then
+
+$$
+H[X \mid Z] = \sum_c P[Z = c]\, H_{P_c}[X] , \qquad
+I[X; Y \mid Z] = \sum_c P[Z = c]\, I_{P_c}[X; Y] .
+$$
+```
+
+This is the usual definition of the conditional quantities, as expectations over the condition.
+Conditioning on an event and on a random variable at once is conditioning on the random variable
+under the distribution conditioned on the event.
+
+```{prf:proposition} Product distributions
+:label: prop-extended-formulations-core-entropy-product
+:nonumber:
+
+$H(p \otimes q) = H(p) + H(q)$ for functions $p$ and $q$ with sum one, where
+$(p \otimes q)(a, b) = p(a)\, q(b)$.
+```
+
+The next three statements are the direct sum property: independent random variables together
+carry at least the sum of their information about another random variable.
+
+```{prf:proposition} Direct sum, for two variables
+:label: prop-extended-formulations-core-direct-sum-pair
+:nonumber:
+
+If $X_1$ and $X_2$ are conditionally independent given $Z$, then
+$I[X_1; Y \mid Z] + I[X_2; Y \mid Z] \le I[X_1, X_2; Y \mid Z]$.
+```
+
+It follows from the identity $I[X_1, X_2; Y \mid Z] + I[X_1; X_2 \mid Z] = I[X_1; Y \mid Z] +
+I[X_2; Y \mid Z] + I[X_1; X_2 \mid Y, Z]$.
+
+```{prf:proposition} Subadditivity of the conditional entropy
+:label: prop-extended-formulations-core-cond-entropy-subadditive
+:nonumber:
+
+For a family $X = (X_i)_{i \in \iota}$ of random variables with values in the same set, indexed
+by a finite set, and nonnegative $P$,
+
+$$
+H[X \mid W] \le \sum_i H[X_i \mid W] .
+$$
+
+Equality holds if $P[X = x, W = c] = P[W = c] \prod_i g_i(x_i, c)$ for some functions $g_i$.
+```
+
+```{prf:theorem} Direct sum
+:label: thm-extended-formulations-core-direct-sum
+:nonumber:
+
+Let $X = (X_i)_{i \in \iota}$ be a family of random variables and $P$ nonnegative, with
+$P[X = x, Z = c] = P[Z = c] \prod_i g_i(x_i, c)$ for some functions $g_i$. Then
+
+$$
+\sum_i I[X_i; Y \mid Z] \le I[X; Y \mid Z] .
+$$
+```
+
+The hypothesis says that the $X_i$ are mutually independent given $Z$; any product
+representation will do, the factors need not be the conditional laws. Then
+$I[X; Y \mid Z] = H[X \mid Z] - H[X \mid Y, Z]$, where the first term is the sum of the
+$H[X_i \mid Z]$ and the second is at most the sum of the $H[X_i \mid Y, Z]$.
+
+## Common information
+
+Wyner's common information [@wyner1975common] of two random variables $A$ and $B$ is the least
+information $I[A, B; \Pi]$ that a third random variable $\Pi$ must have about them to make them
+conditionally independent. Braun and Pokutta [@braun2013common] use it for matrices. A
+nonnegative matrix $M$ with finitely many rows and columns is the distribution of a random row
+$A$ and a random column $B$, up to scaling, and a nonnegative factorization $M = TU$ is a *seed*
+$\Pi$: the index of the rank-one term, with joint weights $T_{a\pi} U_{\pi b}$. Since a seed with
+$r$ values carries at most $\log r$ of information, common information bounds the nonnegative
+rank from below.
+
+Lower bounds on common information are proved for a conditional version
+[@braun2013common, Definition 3.1]: $I[A, B; \Pi \mid Z]$ for a condition $Z$, an event or a
+random variable or both, where the seed must be independent of $Z$ given $(A, B)$. Then the
+joint distribution of the condition and of $(A, B, \Pi)$ depends on $Z$ only through the
+conditional probabilities $\omega_z(a, b)$ of the condition $z$ given the row $a$ and the column
+$b$. So a *condition* is here a finite family $\omega = (\omega_z)$ of nonnegative matrices of
+the format of $M$.
+
+```{prf:definition} Induced distribution
+:label: def-extended-formulations-core-induced-law
+:nonumber:
+
+The *induced distribution* of $M$ gives the pair $(a, b)$ of a row and a column the probability
+$M_{ab} / \sum_{a', b'} M_{a'b'}$.
+```
+
+```{prf:definition} Seed distribution
+:label: def-extended-formulations-core-seed-law
+:nonumber:
+
+For a condition $\omega$ and matrices $T$ and $U$ with a common finite index set of columns of
+$T$ and rows of $U$, the *seed distribution* is the distribution on the quadruples
+$(z, a, b, \pi)$ proportional to $\omega_z(a, b)\, T_{a\pi}\, U_{\pi b}$, and the zero function
+if all these weights vanish. Its coordinates are the random variables $Z$, $A$, $B$ and $\Pi$.
+```
+
+```{prf:definition} Information of a seed
+:label: def-extended-formulations-core-seed-info
+:nonumber:
+
+The *information of the seed* given the condition is $I[A, B; \Pi \mid Z]$ under the seed
+distribution.
+```
+
+```{prf:definition} Common information given a condition
+:label: def-extended-formulations-core-common-info-given
+:nonumber:
+
+The *common information* $C[M \mid \omega]$ of $M$ given the condition $\omega$ is the infimum
+of the information of the seeds over all nonnegative factorizations $M = TU$.
+```
+
+```{prf:definition} Common information
+:label: def-extended-formulations-core-common-info
+:nonumber:
+
+The *common information* $C[M]$ of $M$ is its common information given the trivial condition,
+which has one value and weight one everywhere.
+```
+
+Seeds have finitely many values here, while @braun2013common allow arbitrary seeds. So the
+quantity defined here is at least theirs, and it serves the same purpose: a lower bound proved
+for all seeds holds for the finite ones, and the bound by the nonnegative rank below is about
+finite seeds. Numbers of results of @braun2013common and of @braun2017information refer to the
+full versions, ECCC TR13-056 (revision 5) and TR13-158 (revision 3).
+
+```{prf:proposition} A seed refines the matrix
+:label: prop-extended-formulations-core-seed-marginal
+:nonumber:
+
+Under the seed distribution of a nonnegative factorization of $M$, the triple $(Z, A, B)$ has
+the distribution proportional to $\omega_z(a, b)\, M_{ab}$, whatever the factorization.
+```
+
+For the trivial condition, $(A, B)$ has the induced distribution of $M$. In general
+$I[A; B \mid Z]$ and the conditional entropies of $A$ and $B$ are properties of $M$ and
+$\omega$, and only the seed varies.
+
+```{prf:proposition} Seeds make rows and columns independent
+:label: prop-extended-formulations-core-seed-independence
+:nonumber:
+
+Let $\omega_z(a, b) = f_z(a)\, g_z(b)$ with nonnegative values, and let $T$ and $U$ be
+nonnegative. Under the seed distribution, $A$ and $B$ are conditionally independent given
+$(\Pi, Z)$, and $I[A; B \mid Z] \le I[A, B; \Pi \mid Z]$.
+```
+
+The trivial condition is of this form, and so are the conditions that restrict rows and columns
+separately, as in the lower bound for unique disjointness of @braun2013common [Theorem 4.1].
+
+```{prf:lemma} Bounds on the information of a seed
+:label: lem-extended-formulations-core-seed-info-bounds
+:nonumber:
+
+For a nonnegative condition and nonnegative $T$ and $U$ with $r$ columns of $T$, the information
+of the seed lies between $0$ and $\log r$.
+```
+
+```{prf:proposition} The common information through seeds
+:label: prop-extended-formulations-core-common-info-spec
+:nonumber:
+
+Let $\omega$ be a nonnegative condition. Then $C[M \mid \omega] \ge 0$, and
+$C[M \mid \omega]$ is at most the information of the seed of every nonnegative factorization of
+$M$, with any finite index set. If $M$ is entrywise nonnegative and every seed has information at
+least $c$, then $C[M \mid \omega] \ge c$.
+```
+
+```{prf:theorem} Common information and the nonnegative rank
+:label: thm-extended-formulations-core-common-info-le-log-rank
+:nonumber:
+
+$C[M \mid \omega] \le \log \operatorname{rank}_+ M$ for every nonnegative condition $\omega$.
+```
+
+This is Lemma 3.4 of @braun2013common: the seed $\Pi$ of a factorization of size $r$ has
+$I[A, B; \Pi \mid Z] \le H[\Pi \mid Z] \le H[\Pi] \le \log r$. In bits it reads
+$\operatorname{rank}_+ M \ge 2^{C[M \mid \omega]}$. To bound the nonnegative rank from below one
+bounds $I[A, B; \Pi \mid Z]$ from below for an arbitrary factorization, with the calculus of the
+previous section on the seed distribution.
+
+```{prf:proposition} Scaling
+:label: prop-extended-formulations-core-common-info-scale
+:nonumber:
+
+$C[cM \mid \omega] = C[M \mid \omega]$ and $C[M \mid c\,\omega] = C[M \mid \omega]$ for $c > 0$.
+```
+
+```{prf:proposition} Bounds on the common information
+:label: prop-extended-formulations-core-common-info-bounds
+:nonumber:
+
+Let $M$ be entrywise nonnegative, with random row $A$ and random column $B$ of the induced
+distribution. Then $I[A; B] \le C[M] \le \min\{H[A], H[B]\}$.
+```
+
+These are the general bounds of @braun2017information [Fact 2.6]. The lower bound holds for
+every seed by the previous proposition. For the upper bounds, the factorizations $M = 1 \cdot M$
+and $M = M \cdot 1$ have the seeds $\Pi = A$ and $\Pi = B$.
+
+```{prf:proposition} The identity matrix
+:label: prop-extended-formulations-core-common-info-identity
+:nonumber:
+
+The common information of the $n \times n$ identity matrix, $n \ge 1$, is $\log n$.
+```
+
+Here $I[A; B] = H[A] = \log n$, and the nonnegative rank is $n$: the bound of the theorem is
+attained.
+
 ## Entries that state these notions themselves
 
 Several entries of the archive predate this core and define what they need:
@@ -1445,7 +1847,8 @@ nonnegative factorizations and the nonnegative rank, and
 defines linear programs with given dual certificates, for the slack matrix of a minimization
 problem. The affine form of Farkas' lemma above shows that such certificates always exist.
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
-defines the hyperplane separation bound as a number, normalized by the largest entry.
+defines the hyperplane separation bound as a number, normalized by the largest entry, and seeds
+and common information for finite matrices directly, in bits and without conditions.
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
 defines PSD factorizations and semidefinite programs with given dual certificates. Farkas' lemma
 for spectrahedra shows that these certificates exist as well.
