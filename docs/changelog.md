@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-01
 
+- **Comments and privacy:** the comments under an entry load only when you click "Load comments"; before that, nothing is sent to giscus or GitHub. Pages no longer load fonts, stylesheets or scripts from other sites (jsDelivr, cdnjs): KaTeX, for the math, now comes from this site. See [Privacy](#privacy) on the About page.
 - **Updated entry:** [Frank–Wolfe oracle complexity with prescribed set smoothness](frank-wolfe-prescribed-smoothness/index.md) now links its paper, *Smoothness of the Feasible Set Does Not Accelerate Linear-Oracle Methods* (arXiv:2611.39621).
 - **Updated entry:** [Extended formulations: the core](extended-formulations-core/index.md), adding the extension of Balas for the convex hull of a union of two sets without half-lines, with the fact that polytopes contain none, and the bound on the rank of a matrix by its PSD rank.
 - **Updated entry:** [Extended formulations: the core](extended-formulations-core/index.md), adding symmetric formulations: symmetric LP factorizations, formulations and extensions for a group acting on rows, columns and inequalities, the factorization theorem for symmetric formulations by averaging, equivariant sections, and the certificate of Braun and Pokutta against small symmetric extensions.
