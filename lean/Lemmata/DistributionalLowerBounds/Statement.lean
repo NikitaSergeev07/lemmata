@@ -1,15 +1,15 @@
 module
 
-public import Lemmata.DistributionalLowerBounds.Core.Distributional.OriginalModelDefinitions
+public import Lemmata.DistributionalLowerBounds.Proof.OriginalModelDefinitions
 
 @[expose] public section
 
 /-!
 # Paper-facing statements, without their proofs
 
-The model definitions are separated from `Core.Distributional.OriginalModel`,
-which proves the three endpoints. The shared core retains its original internal
-organization: it contains both model definitions and supporting lemmas.
+The model definitions are separated from `Proof.OriginalModel`, which proves the
+three endpoints. The modules in `Proof/` contain both the model definitions and
+the supporting lemmas.
 
 The seed law is independent of the uniform permutation prior (the expectations
 below are iterated product expectations). Final feasibility is pointwise on every
@@ -19,7 +19,7 @@ is included in the tail and failures concern returned outputs only.
 -/
 namespace Lemmata.DistributionalLowerBounds
 
-open MeasureTheory Core.Distributional Core.Distributional.DeterministicAdaptiveStrategy
+open MeasureTheory Proof Proof.DeterministicAdaptiveStrategy
 
 /-- Expected loss and a same-threshold probability lower bound for at most `T`
 actual paired calls. This is the original full-history oracle model. -/
