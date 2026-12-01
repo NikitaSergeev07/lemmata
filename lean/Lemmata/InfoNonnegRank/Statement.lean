@@ -70,4 +70,43 @@ def NonnegRankCompletion : Prop :=
     (∀ a b, (a ∩ b).card = 1 → M a b = 0) →
       ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ Fintype.card α → (k : ℕ∞) < nonnegRank M
 
+/-! ### The dual approach -/
+
+/-- **The information of a seed.** Let `M = T U` be a nonnegative factorization of a matrix that
+is not zero, with column sums `t k` of `T` and row sums `u k` of `U`. Without condition, the
+information of its seed is the entropy of the induced distribution of `M` minus
+`(∑ k, (u k * G (T · k) + t k * G (U k ·))) / ∑ M`, where `G` is the entropy mass. The subtracted
+term is the conditional entropy of the row and the column given the seed. -/
+def SeedInfoFormula : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} [Fintype I] [Fintype J] [Fintype K]
+    (M : Matrix I J ℝ) (T : Matrix I K ℝ) (U : Matrix K J ℝ), IsNonnegFactorization M T U →
+    0 < ∑ a, ∑ b, M a b →
+      seedInfo (trivialCondition (I := I) (J := J)) T U =
+        entropy (inducedLaw M) -
+          (∑ k, ((∑ b, U k b) * entropyMass (fun a => T a k) +
+            (∑ a, T a k) * entropyMass fun b => U k b)) / ∑ a, ∑ b, M a b
+
+/-- **The dual bound.** Let `M` be a nonnegative matrix that is not zero, `L` a real matrix of
+the same format and `β` a number with `H[p] + H[q] - ∑ L a b * p a * q b ≤ β` for all
+distributions `p` on the rows and `q` on the columns. Then
+`H[M] - β - (∑ L a b * M a b) / ∑ M ≤ C[M]`. -/
+def DualBound : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype I] [Fintype J] (M L : Matrix I J ℝ) (β : ℝ),
+    (∀ a b, 0 ≤ M a b) → 0 < ∑ a, ∑ b, M a b →
+    (∀ (p : I → ℝ) (q : J → ℝ), IsDistribution p → IsDistribution q →
+      entropy p + entropy q - ∑ a, ∑ b, L a b * p a * q b ≤ β) →
+      entropy (inducedLaw M) - β - (∑ a, ∑ b, L a b * M a b) / ∑ a, ∑ b, M a b ≤ commonInfo M
+
+/-- **Common information of tensor powers.** For a nonnegative matrix `M` that is not zero, the
+common information of the `n`-th tensor power is `n` times the common information of `M`. -/
+def CommonInfoTensorPower : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype I] [Fintype J] (M : Matrix I J ℝ), (∀ a b, 0 ≤ M a b) →
+    0 < ∑ a, ∑ b, M a b → ∀ n : ℕ, commonInfo (tensorPower M n) = n * commonInfo M
+
+/-- **The common information of the disjointness matrix** of an `n`-element set is
+`n · (2/3) log 2` nats, that is `2n/3` bits. -/
+def CommonInfoDisjointness : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    commonInfo (disjMatrix α) = Fintype.card α * (2 / 3 * Real.log 2)
+
 end Lemmata.InfoNonnegRank

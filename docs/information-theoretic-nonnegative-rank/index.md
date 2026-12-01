@@ -11,10 +11,11 @@ numbering:
 This entry formalizes results of the paper *Information-theoretic approximations of the
 nonnegative rank* by Gábor Braun, Rahul Jain, Troy Lee and Sebastian Pokutta
 [@braun2017information]: the relation between external and internal information (Lemma 3.3),
-the additivity of common information under tensoring (Lemma 5.5), and the lower bound
-$n \ln (3/2)$ on the common information of the unique disjointness matrix given disjointness
-(Lemma 6.1 and Theorem 6.2). Numbers refer to revision 3 of the full version, ECCC report
-TR13-158.
+the additivity of common information under tensoring (Lemma 5.5), the lower bound of the dual
+characterization (Proposition 5.2), the common information $\frac{2}{3} n$ bits of the
+disjointness matrix (Lemma 3.2 with Example 5.3), and the lower bound $n \ln (3/2)$ on the
+common information of the unique disjointness matrix given disjointness (Lemma 6.1 and Theorem
+6.2). Numbers refer to revision 3 of the full version, ECCC report TR13-158.
 :::
 
 The common information of a nonnegative matrix $M$ is the least information
@@ -29,8 +30,9 @@ and entropies are in nats.
 The paper studies common information as a quantity of its own. It shows that common information
 is additive under tensor products, that it is the logarithm of the nonnegative rank in an
 amortized sense, and it develops the dual characterization of @witsenhausen1976values into a
-tool for explicit lower bounds. This entry covers the additivity and the bound for unique
-disjointness. The bound uses the counting lemma of Kaibel and Weltge [@kaibel2015short] and
+tool for explicit lower bounds. This entry covers the additivity, the lower bound of the dual
+characterization with the disjointness matrix as an example, and a bound for unique
+disjointness. The last bound uses the counting lemma of Kaibel and Weltge [@kaibel2015short] and
 shows that the event "row and column are disjoint" is a better condition for unique
 disjointness than the coins of the entry
 [Common information and unique disjointness](../common-information-unique-disjointness/index.md):
@@ -99,6 +101,143 @@ factorization. So $I[A, B; \Pi] \ge C[M]$, and in the same way $I[A', B'; \Pi] \
 The hypothesis that the matrices are not zero is needed with the conventions of the core, where
 the zero matrix has common information $0$: for $N = 0$ the left side is $0$ and the right side
 is $C[M]$.
+
+```{prf:definition} Tensor powers
+:label: def-information-theoretic-nonnegative-rank-tensor-power
+:nonumber:
+
+The $n$-th tensor power $M^{\otimes n}$ of a matrix $M$ has the $n$-tuples of rows and of
+columns of $M$ as its rows and columns, and the entries $\prod_i M_{a_i b_i}$.
+```
+
+```{prf:lemma} Common information of tensor powers
+:label: lem-information-theoretic-nonnegative-rank-tensor-power
+:enumerator: 5.5
+
+For a nonnegative matrix $M$ that is not zero and every $n$,
+
+$$
+C[M^{\otimes n}] = n\, C[M] .
+$$
+```
+
+After renaming rows and columns, $M^{\otimes (n + 1)}$ is $M \otimes M^{\otimes n}$, and the
+common information does not depend on the names of the rows and columns.
+
+## The dual bound
+
+A nonnegative factorization writes $M$ as a sum $\sum_k x_k y_k^\top$ of rank-one matrices with
+nonnegative vectors $x_k$ and $y_k$. The information of its seed is the entropy of $M$ minus the
+average entropy of the rank-one terms.
+
+```{prf:definition} Entropy mass
+:label: def-information-theoretic-nonnegative-rank-entropy-mass
+:nonumber:
+
+For a nonnegative vector $x$ with sum $s$, let
+
+$$
+G(x) = -\sum_i x_i \ln x_i + s \ln s .
+$$
+
+For $s > 0$ this is $s$ times the entropy of the distribution $x / s$.
+```
+
+```{prf:proposition} The information of a seed
+:label: prop-information-theoretic-nonnegative-rank-seed-formula
+:nonumber:
+
+Let $M = \sum_k x_k y_k^\top$ be a nonnegative factorization of a matrix that is not zero. Let
+$t_k$ and $u_k$ be the sums of the entries of $x_k$ and $y_k$, and $w$ the sum of the entries of
+$M$. Then the seed $\Pi$ of the factorization satisfies
+
+$$
+I[A, B; \Pi] = H[M] - \frac{1}{w} \sum_k \bigl(u_k\, G(x_k) + t_k\, G(y_k)\bigr),
+$$
+
+where $H[M]$ is the entropy of the induced distribution of $M$.
+```
+
+The seed takes the value $k$ with probability $t_k u_k / w$, and given $\Pi = k$ the row and the
+column are independent with the distributions $x_k / t_k$ and $y_k / u_k$. So the subtracted
+term is $H[A, B \mid \Pi]$. Its supremum over all seeds is the private information of
+Definition 2.5 of the paper.
+
+```{prf:proposition} The dual bound
+:label: prop-information-theoretic-nonnegative-rank-dual-bound
+:enumerator: 5.2
+
+Let $M$ be a nonnegative matrix that is not zero, with sum of entries $w$. Let $L$ be a real
+matrix of the same format and $\beta$ a number such that
+
+$$
+H[p] + H[q] - \langle L, p q^\top \rangle \le \beta
+$$
+
+for all distributions $p$ on the rows and $q$ on the columns. Then
+
+$$
+C[M] \ge H[M] - \beta - \frac{\langle L, M \rangle}{w} .
+$$
+```
+
+By the previous proposition and the hypothesis for $p = x_k / t_k$ and $q = y_k / u_k$,
+
+$$
+u_k\, G(x_k) + t_k\, G(y_k) = t_k u_k \bigl(H[p] + H[q]\bigr)
+  \le \beta\, t_k u_k + \langle L, x_k y_k^\top \rangle,
+$$
+
+and the right sides add up to $\beta w + \langle L, M \rangle$. This is the inequality (3) of
+Proposition 5.2 for full matrices; $L$ is the transpose of the matrix $\Lambda$ of the paper.
+That the bound is tight for a suitable sequence of matrices $L$ is a theorem of
+@witsenhausen1976values and is not formalized.
+
+## The disjointness matrix
+
+```{prf:definition} The disjointness matrix
+:label: def-information-theoretic-nonnegative-rank-disjointness
+:nonumber:
+
+The rows and columns of the disjointness matrix $\mathrm{DISJ}_n$ are the subsets of $[n]$, and
+its entry at $(a, b)$ is $1$ if $a \cap b = \emptyset$ and $0$ otherwise.
+```
+
+```{prf:theorem} Common information of the disjointness matrix
+:label: thm-information-theoretic-nonnegative-rank-disjointness
+:enumerator: 3.2
+
+$$
+C[\mathrm{DISJ}_n] = \frac{2 \ln 2}{3}\, n,
+$$
+
+which is $\frac{2}{3} n$ bits.
+```
+
+For $n = 1$ the matrix is $\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$,
+and its common information of $2/3$ bits is Theorem 7 of @witsenhausen1976values. Here both
+bounds are proved. The upper bound is the factorization
+
+$$
+\begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}
+  = \begin{pmatrix} 1/2 & 1 \\ 0 & 0 \end{pmatrix}
+  + \begin{pmatrix} 1/2 & 0 \\ 1 & 0 \end{pmatrix},
+$$
+
+whose seed has the information $\ln 3 - h(1/3) = \frac{2}{3} \ln 2$ by the formula above, where
+$h$ is the entropy of a coin. The lower bound is the dual bound for the matrices
+$L = \operatorname{diag}(\ln 2, c)$ of Example 5.3 of the paper. For every
+$\varepsilon > 0$ there is a number $c$ with
+
+$$
+h(x) + h(y) - \ln 2 \cdot x y - c\, (1 - x)(1 - y) \le h(1/3) + \varepsilon - \tfrac{1}{3} \ln 2
+$$
+
+for all $x, y \in [0, 1]$: if $x$ and $y$ are at most $1 - \delta$, the term with $c$ is large;
+if for instance $y \ge 1 - \delta$, then $h(y) \le h(\delta)$ is small and $h(x)$ lies below its
+tangent at $1/3$, which has slope $\ln 2$. The disjointness matrix of $[n]$ is the $n$-th tensor
+power of the one for $n = 1$ after renaming the rows and columns, so the lemma on tensor powers
+gives the general case, the second statement of Lemma 3.2 of the paper.
 
 ## Unique disjointness given disjointness
 
@@ -187,17 +326,24 @@ information given any condition is at most the logarithm of the nonnegative rank
 - Theorem 6.2 is stated for every completion of the partial matrix, with the event of
   disjointness as the condition. Partial matrices and their common information (Definition 5.1)
   are not formalized as notions.
+- Proposition 5.2 is formalized for full matrices and as an inequality. The equality, and with it
+  the continuity of common information (Lemma 5.7), rests on the theorem of Witsenhausen and is
+  not covered.
+- The value of the common information of the disjointness matrix of one element is proved here
+  instead of being quoted. The paper's Example 5.3 also shows that no single matrix $L$ attains
+  the bound; this is not formalized.
 :::
 
 ## Coverage
 
-This entry covers Lemma 3.3, the first statement of Lemma 5.5, Lemma 6.1 and Theorem 6.2. The
+This entry covers Lemma 3.3, Lemma 5.5, the inequality of Proposition 5.2 for full matrices, the
+second statement of Lemma 3.2 with the bound of Example 5.3, Lemma 6.1 and Theorem 6.2. The
 definitions of Section 2 and Fact 2.6 (1) and (3) are in the core. Not covered so far are the
-comparison with the rectangle covering bound (Lemmas 3.1 and 3.2), the characterization of
-common information as the amortized logarithm of the nonnegative rank (Theorem 4.1 and
-Corollary 4.2), the dual characterization with its consequences (Proposition 5.2, Examples 5.3
-and 5.4, Proposition 5.6, Lemma 5.7 and the examples of Section 5.3), the statement of
-Lemma 5.5 for tensor powers, and the bounds for perturbed matrices of Sections 6.1 to 6.3.
+comparison with the rectangle covering bound (Lemma 3.1) and the first statement of Lemma 3.2,
+the characterization of common information as the amortized logarithm of the nonnegative rank
+(Theorem 4.1 and Corollary 4.2), the equality in Proposition 5.2 and partial matrices, Example
+5.4, Proposition 5.6, Lemma 5.7 and the second example of Section 5.3, and the bounds for
+perturbed matrices of Sections 6.1 to 6.3.
 
 ## The formal statements at a glance
 
