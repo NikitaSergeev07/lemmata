@@ -73,4 +73,44 @@ def MatchingOddSetsUpper : Prop :=
   ∀ (V : Type u) [Fintype V] [DecidableEq V] (ε : ℝ), 0 ≤ ε →
     fcMatchingOddSets V ε ≤ 2 ^ Fintype.card V
 
+/-- **The matching number.** The matching number of a graph on finitely many vertices is the
+largest value of the objective function of the graph over all matchings, and it is attained. -/
+def MatchingNumberSpec : Prop :=
+  ∀ {V : Type u} [Fintype V] (G : SimpleGraph V),
+    (∀ μ : V → V, IsMatching μ → matchingValue G μ ≤ matchingNumber G) ∧
+      ∃ μ : V → V, IsMatching μ ∧ matchingValue G μ = matchingNumber G
+
+/-- **The problem on odd sets is a subproblem.** For `0 ≤ ε < 1` and an even number `n` of
+vertices, every LP formulation of the matching problem with approximation factor `1 - ε / n`
+gives one of `Matching*_ε` of the same size. -/
+def MatchingOddSetsSubproblem : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V] (ε : ℝ), 0 ≤ ε → ε < 1 →
+    Even (Fintype.card V) → 0 < Fintype.card V →
+      fcMatchingOddSets V ε ≤ fcMatching V (1 - ε / Fintype.card V)
+
+/-- **The formulation complexity of the matching problem.** For every `0 ≤ ε < 1` there are a
+constant `c > 0` and a number `n₀` such that for every set `V` of vertices with an even number
+`n ≥ n₀` of elements every LP formulation of the matching problem with approximation factor
+`1 - ε / n` has at least `2 ^ (c n) - 1` inequalities. -/
+def MatchingProblemLower : Prop :=
+  ∀ ε : ℝ, 0 ≤ ε → ε < 1 → ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ,
+    ∀ (V : Type u) [Fintype V], Even (Fintype.card V) → n₀ ≤ Fintype.card V →
+      ∀ k : ℕ, (k : ℝ) + 1 < 2 ^ (c * Fintype.card V) →
+        (k : ℕ∞) < fcMatching V (1 - ε / Fintype.card V)
+
+/-- **No fully polynomial-size relaxation scheme.** For all numbers `C` and `d` there are a
+number `n` of vertices and an `0 < ε < 1` such that every LP formulation of the matching problem
+on `n` vertices with approximation factor `1 - ε` has more than `C (n + 1/ε)^d` inequalities. -/
+def MatchingNoFPSRS : Prop :=
+  ∀ C d : ℕ, ∃ (n : ℕ) (ε : ℝ), 0 < ε ∧ ε < 1 ∧
+    ∀ k : ℕ, (k : ℝ) ≤ C * (n + 1 / ε) ^ d → (k : ℕ∞) < fcMatching (Fin n) (1 - ε)
+
+/-- **The extension complexity of the perfect matching polytope.** There are a constant `c > 0`
+and a number `n₀` such that for every set `V` of vertices with an even number `n ≥ n₀` of
+elements the perfect matching polytope has extension complexity at least `2 ^ (c n)`. -/
+def XcPerfectMatchingPolytope : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ (V : Type u) [Fintype V] [DecidableEq V],
+    Even (Fintype.card V) → n₀ ≤ Fintype.card V →
+      ∀ k : ℕ, (k : ℝ) < 2 ^ (c * Fintype.card V) → (k : ℕ∞) < xc (perfectMatchingPolytope V)
+
 end Lemmata.MatchingSchemes

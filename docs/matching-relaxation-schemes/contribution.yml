@@ -6,30 +6,31 @@ cross_lists: [cs.CC, cs.IT]
 topics: [extended-formulations, nonnegative-rank, common-information]
 arxiv: "1403.6710"
 note: >-
-  Formalizes the exponential lower bound on the nonnegative rank of the slack matrix of the matching
-  problem, the content of Proposition 3.2 and of the proof of Theorem 3.1 of @braun2014matching, and
-  the first claim of Theorem 3.1, on top of the framework of the shared entry on extended
-  formulations. Numbers refer to the arXiv version.
+  Formalizes Theorem 3.1 of @braun2014matching and the lower bound on the nonnegative rank of the
+  slack matrix of the matching problem behind it, which is the content of Proposition 3.2, and
+  derives the theorem of Rothvoß on the perfect matching polytope, on top of the framework of the
+  shared entry on extended formulations. Numbers refer to the arXiv version.
 abstract: >-
   A perfect matching $M$ of the complete graph on $n$ vertices has at most $(|U| - 1)/2$ edges
-  inside a set $U$ of vertices of odd size, with slack $(|\delta(U) \cap M| - 1)/2$, where
-  $\delta(U) \cap M$ consists of the edges of $M$ that leave $U$. Following Braun and Pokutta, this
-  entry proves that the matrix $S^{+\varepsilon}$ with the entries $(|\delta(U) \cap M| - 1 +
-  \varepsilon)/2$ has nonnegative rank at least $2^{cn}$ for every $0 \le \varepsilon \lt 1$, with a
-  constant $c > 0$ that depends on $\varepsilon$, for all sufficiently large even $n$. For
-  $\varepsilon = 0$ this is the bound of Rothvoß behind the exponential extension complexity of the
-  perfect matching polytope. As a consequence, every linear programming formulation of the matching
-  problem restricted to the perfect matchings and to the complete graphs on odd sets, with the
-  guarantees $(|U| - 1 + \varepsilon)/2$, has at least $2^{cn} - 1$ inequalities, and at most $2^n$
-  are needed. The proof is information-theoretic. A nonnegative factorization with $r$ terms defines
-  a seed with $r$ values, and $\ln r$ is at least the information that the seed has about a random
-  pair of a matching and a set, given a random partition of the vertices into blocks of constant
-  size and one coin per block. The blocks are independent, so the information adds up, and each
-  block is a copy of the problem of constant size. There, pairs of a seed value and a choice of
-  three matching edges are good if the conditional distributions of the matching and of the set are
-  almost uniform. A counting argument with a case of the Erdős–Ko–Rado theorem shows that the good
-  pairs carry a fraction of the probability bounded away from one, and every bad pair contributes to
-  the mutual information.
+  inside a set $U$ of odd size, and the slack is $(|\delta(U) \cap M| - 1)/2$, where $\delta(U) \cap
+  M$ consists of the edges of $M$ that leave $U$. Following Braun and Pokutta, this entry proves
+  that the matrix $S^{+\varepsilon}$ with the entries $(|\delta(U) \cap M| - 1 + \varepsilon)/2$ has
+  nonnegative rank at least $2^{cn}$ for every $0 \le \varepsilon \lt 1$, with a constant $c > 0$
+  depending on $\varepsilon$, for all large even $n$. Consequently every linear programming
+  formulation of the matching problem with approximation factor $1 - \varepsilon/n$ has at least
+  $2^{cn} - 1$ inequalities, already for the perfect matchings and the complete graphs on odd sets,
+  where $2^n$ inequalities suffice. Hence the matching problem has no fully polynomial-size
+  relaxation scheme: for all $C$ and $d$ some approximation factor $1 - \varepsilon$ needs more than
+  $C (n + 1/\varepsilon)^d$ inequalities. For $\varepsilon = 0$ the bound gives the theorem of
+  Rothvoß that the perfect matching polytope has extension complexity $2^{\Omega(n)}$. The proof is
+  information-theoretic. A nonnegative factorization with $r$ terms defines a seed with $r$ values,
+  and $\ln r$ is at least the information that the seed has about a random pair of a matching and a
+  set, given a random partition of the vertices into blocks of constant size and one coin per block.
+  The blocks are independent, so the information adds up, and each block is a copy of the problem of
+  constant size. There, pairs of a seed value and a choice of three matching edges are good if the
+  conditional distributions of the matching and of the set are almost uniform. A counting argument
+  with a case of the Erdős–Ko–Rado theorem shows that the good pairs carry a fraction of the
+  probability bounded away from one, and every bad pair contributes to the mutual information.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -66,6 +67,30 @@ exports:
     kind: definition
     page: index.md
     label: def-matching-relaxation-schemes-odd-sets
+  - name: Lemmata.MatchingSchemes.IsMatching
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-matching
+  - name: Lemmata.MatchingSchemes.matchingValue
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-value
+  - name: Lemmata.MatchingSchemes.matchingNumber
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-matching-number
+  - name: Lemmata.MatchingSchemes.fcMatching
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-matching-problem
+  - name: Lemmata.MatchingSchemes.matchingPoint
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-matching-point
+  - name: Lemmata.MatchingSchemes.perfectMatchingPolytope
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-polytope
   - name: Lemmata.MatchingSchemes.mutualInfo_sqrt
     kind: theorem
     page: index.md
@@ -94,3 +119,23 @@ exports:
     kind: theorem
     page: index.md
     label: thm-matching-relaxation-schemes-odd-sets-upper
+  - name: Lemmata.MatchingSchemes.matchingNumber_spec
+    kind: theorem
+    page: index.md
+    label: prop-matching-relaxation-schemes-matching-number
+  - name: Lemmata.MatchingSchemes.matchingOddSets_subproblem
+    kind: theorem
+    page: index.md
+    label: prop-matching-relaxation-schemes-subproblem
+  - name: Lemmata.MatchingSchemes.matchingProblem_lower
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-matching-lower
+  - name: Lemmata.MatchingSchemes.matching_noFPSRS
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-no-fpsrs
+  - name: Lemmata.MatchingSchemes.xc_perfectMatchingPolytope
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-polytope

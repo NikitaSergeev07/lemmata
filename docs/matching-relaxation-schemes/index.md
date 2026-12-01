@@ -12,9 +12,10 @@ This entry formalizes results of the paper *The matching polytope does not admit
 fully-polynomial size relaxation schemes* by Gábor Braun and Sebastian Pokutta
 [@braun2014matching; @braun2015matching]: the exponential lower bound on the nonnegative rank of
 the slack matrix $S^{+\varepsilon}$ of the matching problem, for every $0 \le \varepsilon < 1$,
-and with it the formulation complexity $2^{\Theta(n)}$ of the approximation problem
-$\mathrm{Matching}(n)^*_\varepsilon$, the first claim of Theorem 3.1. Numbers refer to the arXiv
-version.
+and with it Theorem 3.1: the formulation complexity $2^{\Theta(n)}$ of the approximation problem
+$\mathrm{Matching}(n)^*_\varepsilon$, the lower bound $2^{\Omega(n)}$ for the matching problem
+with approximation factor $1 - \varepsilon/n$, and the nonexistence of a fully polynomial-size
+relaxation scheme. Numbers refer to the arXiv version.
 :::
 
 Let $M$ be a perfect matching of the complete graph on $n$ vertices and let $U$ be a set of
@@ -41,11 +42,11 @@ has about the row and the column. This is the framework of common information of
 [@braun2013common; @braun2017information]. The vertices are divided into blocks of constant
 size, each block contributes a constant amount of information, and the contributions add up.
 
-This entry proves the bound on the nonnegative rank for every $0 \le \varepsilon < 1$, which for
-$\varepsilon = 0$ is the theorem of Rothvoß, and derives the formulation complexity of the
-matching problem restricted to complete graphs on odd sets. The formal proof follows the paper
-step by step; the places where it is organized differently are listed at the end. Entropies and
-mutual information are in nats.
+This entry proves the bound on the nonnegative rank for every $0 \le \varepsilon < 1$ and
+derives the three claims of Theorem 3.1 of the paper from it. For $\varepsilon = 0$ the bound is
+the one of Rothvoß, and the exponential extension complexity of the perfect matching polytope is
+derived as well. The formal proof follows the paper step by step; the places where it is
+organized differently are listed at the end. Entropies and mutual information are in nats.
 
 ## The slack matrix of the matching problem
 
@@ -185,6 +186,154 @@ For the upper bound the slack matrix is nonnegative and has at most $2^n$ rows, 
 objective function, and the nonnegative rank is at most the number of rows. The paper refers to
 the description of the matching polytope by Edmonds for the upper bound $2^{O(n)}$; for the
 problem on odd sets the trivial formulation suffices.
+
+## The matching problem with all graphs
+
+```{prf:definition} Matchings
+:label: def-matching-relaxation-schemes-matching
+:enumerator: 2.3
+
+A matching of the complete graph on $V$ is given by the map $\mu \colon V \to V$ that sends
+every matched vertex to its partner and fixes the other vertices. These maps are the involutions
+of $V$.
+```
+
+```{prf:definition} The objective function of a graph
+:label: def-matching-relaxation-schemes-value
+:enumerator: 2.3
+
+For a graph $G$ on $V$ and a matching $M$, the value $f_G(M) = |M \cap E(G)|$ is the number of
+edges of $M$ that are edges of $G$: half the number of vertices that are adjacent in $G$ to
+their partner.
+```
+
+```{prf:definition} The matching number
+:label: def-matching-relaxation-schemes-matching-number
+:nonumber:
+
+The matching number $\mu(G)$ of a graph $G$ on $V$ is the supremum of the values $f_G(M)$ over
+the matchings $M$ of the complete graph on $V$.
+```
+
+```{prf:proposition} The matching number is a maximum
+:label: prop-matching-relaxation-schemes-matching-number
+:nonumber:
+
+Let $G$ be a graph on finitely many vertices. Then $f_G(M) \le \mu(G)$ for every matching $M$,
+and $f_G(M) = \mu(G)$ for some matching $M$.
+```
+
+The edges of $M$ that are edges of $G$ form a matching of $G$, and every matching of $G$ is a
+matching of the complete graph, so $\mu(G)$ is the usual matching number.
+
+```{prf:definition} The matching problem
+:label: def-matching-relaxation-schemes-matching-problem
+:enumerator: 2.3
+
+The matching problem $\mathrm{Matching}(n)$ has the matchings of the complete graph on $n$
+vertices as feasible solutions and the objective function $f_G$ for every graph $G$ on these
+vertices. For an approximation factor $0 < \rho \le 1$ the approximation guarantee of $f_G$ is
+$\mu(G)/\rho$, and $\operatorname{fc}(\mathrm{Matching}(n), \rho)$ is the formulation complexity
+of the resulting approximation problem: the least number of inequalities of a linear program
+with a point $x^M$ for every matching and an affine function $w^G$ for every graph such that
+$w^G(x^M) = f_G(M)$ and $w^G \le \mu(G)/\rho$ on the feasible region.
+```
+
+The complete graph on an odd set $U$ has matching number $(|U| - 1)/2$, and
+$(|U| - 1)/(2 (1 - \varepsilon/n)) \le (|U| - 1 + \varepsilon)/2$ because $|U| \le n - 1$ when $n$
+is even. So an LP formulation of the matching problem with approximation factor
+$1 - \varepsilon/n$, restricted to the perfect matchings and the complete graphs on odd sets, is
+an LP formulation of $\mathrm{Matching}(n)^*_\varepsilon$.
+
+```{prf:proposition} The problem on odd sets is a subproblem
+:label: prop-matching-relaxation-schemes-subproblem
+:nonumber:
+
+For $0 \le \varepsilon < 1$ and even $n \ge 2$,
+
+$$
+\operatorname{fc}(\mathrm{Matching}(n)^*_\varepsilon)
+  \le \operatorname{fc}(\mathrm{Matching}(n), 1 - \varepsilon/n) .
+$$
+```
+
+In the formalization this is a
+[reduction](../extended-formulations-core/index.md#thm-extended-formulations-core-map-reduction)
+of the core, with the map that sends an odd set to the complete graph on it and a perfect
+matching to itself; the paper quotes Proposition 4.2 of @braun2014affine.
+
+```{prf:theorem} Formulation complexity of the matching problem
+:label: thm-matching-relaxation-schemes-matching-lower
+:enumerator: 3.1
+
+For every $0 \le \varepsilon < 1$ there are a constant $c > 0$ and a number $n_0$ such that for
+every even $n \ge n_0$
+
+$$
+\operatorname{fc}(\mathrm{Matching}(n), 1 - \varepsilon/n) \ge 2^{c n} - 1 .
+$$
+```
+
+A family of maximization problems has a fully polynomial-size relaxation scheme (Definition 2.5)
+if $\operatorname{fc}(\mathcal{P}_n, 1 - \varepsilon) \le p(n, 1/\varepsilon)$ for a polynomial
+$p$ and all $n$ and $\varepsilon > 0$. Every polynomial in two variables is bounded by
+$C (n + 1/\varepsilon)^d$ for suitable numbers $C$ and $d$ when $n \ge 1$ and
+$\varepsilon \le 1$, so the following statement excludes such a scheme for the matching problem.
+
+```{prf:theorem} No fully polynomial-size relaxation scheme
+:label: thm-matching-relaxation-schemes-no-fpsrs
+:enumerator: 3.1
+
+For all natural numbers $C$ and $d$ there are a number $n$ and an $0 < \varepsilon < 1$ with
+
+$$
+\operatorname{fc}(\mathrm{Matching}(n), 1 - \varepsilon) > C\, (n + 1/\varepsilon)^d .
+$$
+```
+
+For the proof take the previous theorem with $\frac{1}{2}$ in place of $\varepsilon$ and the
+approximation factor $1 - \frac{1}{2n}$: the lower bound $2^{cn} - 1$ exceeds
+$C\, (3n)^d$ for large $n$.
+
+## The perfect matching polytope
+
+```{prf:definition} The adjacency matrix of a matching
+:label: def-matching-relaxation-schemes-matching-point
+:nonumber:
+
+The adjacency matrix of a matching $M$ of the complete graph on $V$ is the $V \times V$ matrix
+with the entry $1$ at $(a, b)$ if $\{a, b\}$ is an edge of $M$, and $0$ otherwise.
+```
+
+```{prf:definition} The perfect matching polytope
+:label: def-matching-relaxation-schemes-polytope
+:nonumber:
+
+The perfect matching polytope of the complete graph on $V$ is the convex hull of the adjacency
+matrices of its perfect matchings.
+```
+
+Usually the perfect matching polytope is the convex hull of the characteristic vectors
+$\chi_M \in \mathbb{R}^E$ of the perfect matchings. The adjacency matrix has the entry
+$\chi_M(\{a, b\})$ at $(a, b)$ and at $(b, a)$, so the two polytopes are images of each other
+under linear maps and have the same extension complexity.
+
+```{prf:theorem} Extension complexity of the perfect matching polytope
+:label: thm-matching-relaxation-schemes-polytope
+:nonumber:
+
+There are a constant $c > 0$ and a number $n_0$ such that for every even $n \ge n_0$ the perfect
+matching polytope of the complete graph on $n$ vertices has extension complexity at least
+$2^{cn}$.
+```
+
+This is the theorem of @rothvoss2013matching. Every perfect matching $M$ satisfies
+$x(\delta(U)) \ge 1$ for the odd sets $U$, where $x(\delta(U))$ is the sum of the entries
+$x_{ab}$ with $a \in U$ and $b \notin U$, and the slack of the adjacency matrix of $M$ is
+$|\delta(U) \cap M| - 1 = 2\, S^{+0}_{M, U}$. The nonnegative rank of a matrix of slacks of
+finitely many points, two of them different, is at most the extension complexity of their
+convex hull
+([core](../extended-formulations-core/index.md#thm-extended-formulations-core-slack-lower-bound)).
 
 ## The probability space
 
@@ -414,23 +563,32 @@ coin, and division by $|R| + 2 |R_1|$ gives the constant $c_{q, \varepsilon}$.
   matchings as rows, as $S^{+\varepsilon}_{M, U}$ is written in the paper. The nonnegative rank
   does not depend on this choice.
 - Entropies are in nats.
+- Matchings are involutions, with the unmatched vertices as fixed points, and the objective
+  functions of the matching problem are indexed by the graphs on all vertices. A graph on a
+  subset of the vertices, as in Definition 2.3, has the same objective function as the graph
+  with the remaining vertices added as isolated vertices.
+- The lower bounds of Theorem 3.1 hold for $\varepsilon = 0$ too, where the second claim is
+  about exact formulations. The upper bound $2^{O(n)}$ of the second claim is not formalized.
+- The nonexistence of a relaxation scheme is stated for bounds $C (n + 1/\varepsilon)^d$ in
+  place of polynomials in $n$ and $1/\varepsilon$.
 :::
 
 ## Coverage
 
 - **Covered.** The lower bound on the nonnegative rank of $S^{+\varepsilon}$, which is the
-  content of Proposition 3.2 and of the proof of Theorem 3.1; the first claim of Theorem 3.1,
-  $\operatorname{fc}(\mathrm{Matching}(n)^*_\varepsilon) = 2^{\Theta(n)}$; the identity for the
-  entries of $S^{+\varepsilon}$ of Section 2.3.3.
-- **In the core.** Theorem 2.8 (the factorization theorem for formulation complexity) and
-  Lemma 2.11 (factorizations are seeds) are part of
+  content of Proposition 3.2 and of the proof of Theorem 3.1; Theorem 3.1 with its three claims,
+  $\operatorname{fc}(\mathrm{Matching}(n)^*_\varepsilon) = 2^{\Theta(n)}$, the lower bound for
+  $\operatorname{fc}(\mathrm{Matching}(n), 1 - \varepsilon/n)$ and the nonexistence of a fully
+  polynomial-size relaxation scheme; the matching problem of Definition 2.3 and the identity for
+  the entries of $S^{+\varepsilon}$ of Section 2.3.3; the theorem of Rothvoß on the perfect
+  matching polytope as the case $\varepsilon = 0$.
+- **In the core.** Theorem 2.8 (the factorization theorem for formulation complexity),
+  Lemma 2.11 (factorizations are seeds) and the reductions between problems are part of
   [Extended formulations: the core](../extended-formulations-core/index.md).
-- **Not covered.** The second claim of Theorem 3.1 for the matching problem with all graphs and
-  the approximation factor $1 - \varepsilon/n$, and the nonexistence of a fully polynomial-size
-  relaxation scheme (Definition 2.5); Proposition 3.2 as a statement about common information;
-  the polynomial-size relaxation scheme of Example 2.6, which rests on the description of the
-  matching polytope by Edmonds; Pinsker's inequality (Lemma 2.2), which the formal proof does
-  not use.
+- **Not covered.** Proposition 3.2 as a statement about common information; the upper bound
+  $2^{O(n)}$ for the matching problem with all graphs and the polynomial-size relaxation scheme
+  of Example 2.6, which rest on the description of the matching polytope by Edmonds; Pinsker's
+  inequality (Lemma 2.2), which the formal proof does not use.
 
 ## The formal statements at a glance
 

@@ -946,6 +946,8 @@ public import Lemmata.MatchingSchemes.Proof.Hellinger
 public import Lemmata.MatchingSchemes.Proof.Local
 public import Lemmata.MatchingSchemes.Proof.LocalMatching
 public import Lemmata.MatchingSchemes.Proof.Matching
+public import Lemmata.MatchingSchemes.Proof.Polytope
+public import Lemmata.MatchingSchemes.Proof.Problem
 public import Lemmata.MatchingSchemes.Proof.Rank
 public import Lemmata.MatchingSchemes.Proof.Weights
 public import Lemmata.MatchingSchemes.Statement
