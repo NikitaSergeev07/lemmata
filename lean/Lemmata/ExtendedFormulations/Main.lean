@@ -4,6 +4,8 @@ public import Lemmata.ExtendedFormulations.Statement
 public import Lemmata.ExtendedFormulations.Proof.Duality
 public import Lemmata.ExtendedFormulations.Proof.Sandwich
 public import Lemmata.ExtendedFormulations.Proof.Calculus
+public import Lemmata.ExtendedFormulations.Proof.RankAlgebra
+public import Lemmata.ExtendedFormulations.Proof.Cover
 
 @[expose] public section
 
@@ -117,6 +119,67 @@ theorem xc_convexHull : XcConvexHull := fun v => Proof.xc_convexHull_le v
 
 /-- The faces of a convex hull are the convex hulls of the points on them. -/
 theorem convexHull_face : ConvexHullFace := fun v g hg => Proof.convexHull_inter_zero v g hg
+
+/-- The rank is at most the nonnegative rank. -/
+theorem rank_le_nonnegRank : RankLeNonnegRank := fun M => Proof.rank_le_nonnegRank M
+
+/-- The nonnegative rank is at most the number of rows and the number of columns. -/
+theorem nonnegRank_le_card : NonnegRankLeCard := fun M hM =>
+  ⟨Proof.nonnegRank_le_card_rows M hM, Proof.nonnegRank_le_card_cols M hM⟩
+
+/-- A matrix and its transpose have the same nonnegative rank. -/
+theorem nonnegRank_transpose : NonnegRankTranspose := fun M => Proof.nonnegRank_transpose M
+
+/-- Both ranks are subadditive. -/
+theorem rank_add : RankAdd := fun M N => ⟨Proof.nonnegRank_add_le M N, Proof.lpRank_add_le M N⟩
+
+/-- Products with nonnegative matrices do not increase the nonnegative rank. -/
+theorem nonnegRank_mul : NonnegRankMul := fun A M B hA hB =>
+  ⟨Proof.nonnegRank_mul_left_le A hA M, Proof.nonnegRank_mul_right_le M B hB⟩
+
+/-- Products with nonnegative matrices do not increase the LP rank, with unit column sums on the
+right. -/
+theorem lpRank_mul : LPRankMul := fun A M B hA hB hsum =>
+  ⟨Proof.lpRank_mul_left_le A hA M, Proof.lpRank_mul_right_le M B hB hsum⟩
+
+/-- The nonnegative rank is submultiplicative under the Kronecker product. -/
+theorem nonnegRank_kronecker : NonnegRankKronecker := fun M N =>
+  Proof.nonnegRank_kronecker_le M N
+
+/-- The nonnegative rank is submultiplicative under the entrywise product. -/
+theorem nonnegRank_hadamard : NonnegRankHadamard := fun M N => Proof.nonnegRank_hadamard_le M N
+
+/-- Nonnegative scaling of rows and columns does not increase the nonnegative rank. -/
+theorem nonnegRank_scale : NonnegRankScale := fun M d e hd he =>
+  Proof.nonnegRank_scale_le M d e hd he
+
+/-- Nonnegative rank zero and nonnegative rank at most one. -/
+theorem nonnegRank_small : NonnegRankSmall := fun M =>
+  ⟨nonnegRank_eq_zero_iff, Proof.nonnegRank_le_one_iff M⟩
+
+/-- The rectangle covering number through covers. -/
+theorem rectangleCover_spec : RectangleCoverSpec := fun _ =>
+  ⟨fun _ => rectangleCoverNumber_le_iff, fun _ _ h => h.number_le⟩
+
+/-- The rank-one terms of a nonnegative factorization cover the support by rectangles. -/
+theorem factorization_cover : FactorizationCover := fun _ _ _ h =>
+  Proof.rectangleCover_of_factorization h
+
+/-- The rectangle covering number of the support is at most the nonnegative rank. -/
+theorem rectangleCover_bound : RectangleCoverBound := fun M =>
+  Proof.rectangleCoverNumber_le_nonnegRank M
+
+/-- A fooling set bounds the rectangle covering number from below. -/
+theorem foolingSet_bound : FoolingSetBound := fun _ _ hF =>
+  Proof.foolingSet_le_rectangleCoverNumber hF
+
+/-- Weights with light rectangles bound the size of a rectangle cover from below. -/
+theorem weightedCover_bound : WeightedCoverBound := fun _ _ _ w c hc hw hrect =>
+  Proof.weight_le_cover hc w hw c hrect
+
+/-- The hyperplane separation bound. -/
+theorem hyperplane_separation : HyperplaneSeparation := fun _ _ _ W _ _ h hm0 hm hW =>
+  Proof.hyperplane_separation h W hm0 hm hW
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations

@@ -1,6 +1,12 @@
 module
 
 public import Lemmata.ExtendedFormulations.Defs.Extension
+public import Lemmata.ExtendedFormulations.Defs.Cover
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Hadamard
+public import Mathlib.Data.Set.Card
+public import Mathlib.Algebra.GroupWithZero.Indicator
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Algebra.Order.Field.Basic
@@ -15,6 +21,9 @@ depends on a proof.
 -/
 
 namespace Lemmata.ExtendedFormulations
+
+open scoped Kronecker
+open Matrix
 
 universe u v w x y
 
@@ -267,5 +276,122 @@ def ConvexHullFace : Prop :=
   ∀ {E : Type u} {J : Type v} [AddCommGroup E] [Module ℝ E] (v : J → E) (g : E →ᵃ[ℝ] ℝ),
     (∀ j, 0 ≤ g (v j)) →
       convexHull ℝ (Set.range v) ∩ {x | g x = 0} = convexHull ℝ (v '' {j | g (v j) = 0})
+
+/-! ### The algebra of the nonnegative rank -/
+
+/-- **Rank.** The rank of a real matrix is at most its nonnegative rank. -/
+def RankLeNonnegRank : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype J] (M : Matrix I J ℝ), (M.rank : ℕ∞) ≤ nonnegRank M
+
+/-- **Rows and columns.** An entrywise nonnegative matrix has nonnegative rank at most its number
+of rows and at most its number of columns. -/
+def NonnegRankLeCard : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ), (∀ i j, 0 ≤ M i j) →
+    (∀ [Fintype I], nonnegRank M ≤ Fintype.card I) ∧
+      (∀ [Fintype J], nonnegRank M ≤ Fintype.card J)
+
+/-- **Transposition.** A matrix and its transpose have the same nonnegative rank. -/
+def NonnegRankTranspose : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ), nonnegRank Mᵀ = nonnegRank M
+
+/-- **Sums.** The nonnegative rank and the LP rank are subadditive. -/
+def RankAdd : Prop :=
+  ∀ {I : Type u} {J : Type v} (M N : Matrix I J ℝ),
+    nonnegRank (M + N) ≤ nonnegRank M + nonnegRank N ∧ lpRank (M + N) ≤ lpRank M + lpRank N
+
+/-- **Products and the nonnegative rank.** Multiplying by an entrywise nonnegative matrix, from
+the left or from the right, does not increase the nonnegative rank. -/
+def NonnegRankMul : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} [Fintype I] [Fintype J]
+    (A : Matrix I' I ℝ) (M : Matrix I J ℝ) (B : Matrix J J' ℝ),
+    (∀ i l, 0 ≤ A i l) → (∀ l j, 0 ≤ B l j) →
+      nonnegRank (A * M) ≤ nonnegRank M ∧ nonnegRank (M * B) ≤ nonnegRank M
+
+/-- **Products and the LP rank.** Multiplying from the left by an entrywise nonnegative matrix
+does not increase the LP rank, and neither does multiplying from the right by an entrywise
+nonnegative matrix whose columns sum to one. -/
+def LPRankMul : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} [Fintype I] [Fintype J]
+    (A : Matrix I' I ℝ) (M : Matrix I J ℝ) (B : Matrix J J' ℝ),
+    (∀ i l, 0 ≤ A i l) → (∀ l j, 0 ≤ B l j) → (∀ j, ∑ l, B l j = 1) →
+      lpRank (A * M) ≤ lpRank M ∧ lpRank (M * B) ≤ lpRank M
+
+/-- **Kronecker products.** The nonnegative rank is submultiplicative under the Kronecker
+product. -/
+def NonnegRankKronecker : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} (M : Matrix I J ℝ)
+    (N : Matrix I' J' ℝ), nonnegRank (M ⊗ₖ N) ≤ nonnegRank M * nonnegRank N
+
+/-- **Hadamard products.** The nonnegative rank is submultiplicative under the entrywise
+product. -/
+def NonnegRankHadamard : Prop :=
+  ∀ {I : Type u} {J : Type v} (M N : Matrix I J ℝ),
+    nonnegRank (M ⊙ N) ≤ nonnegRank M * nonnegRank N
+
+/-- **Scaling.** Scaling rows and columns by nonnegative numbers does not increase the
+nonnegative rank. -/
+def NonnegRankScale : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (d : I → ℝ) (e : J → ℝ),
+    (∀ i, 0 ≤ d i) → (∀ j, 0 ≤ e j) →
+      nonnegRank (fun i j => d i * M i j * e j : Matrix I J ℝ) ≤ nonnegRank M
+
+/-- **Rank zero and rank one.** The nonnegative rank is zero exactly for the zero matrix, and at
+most one exactly for the outer products of two nonnegative vectors. -/
+def NonnegRankSmall : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    (nonnegRank M = 0 ↔ M = 0) ∧
+      (nonnegRank M ≤ 1 ↔ ∃ (u : I → ℝ) (v : J → ℝ), (∀ i, 0 ≤ u i) ∧ (∀ j, 0 ≤ v j) ∧
+        ∀ i j, M i j = u i * v j)
+
+/-! ### Lower bounds on the nonnegative rank -/
+
+/-- **The rectangle covering number through covers.** The rectangle covering number is at most
+`r` exactly when there is a rectangle cover indexed by `Fin r`, and a rectangle cover with any
+finite index type bounds it by the number of indices. -/
+def RectangleCoverSpec : Prop :=
+  ∀ {I : Type u} {J : Type v} (S : Set (I × J)),
+    (∀ r : ℕ, rectangleCoverNumber S ≤ r ↔
+      ∃ (A : Fin r → Set I) (B : Fin r → Set J), IsRectangleCover S A B) ∧
+    ∀ {κ : Type w} [Fintype κ] (A : κ → Set I) (B : κ → Set J),
+      IsRectangleCover S A B → rectangleCoverNumber S ≤ Fintype.card κ
+
+/-- **The rectangles of a factorization.** The supports of the rank-one terms of a nonnegative
+factorization form a rectangle cover of the support of the matrix. -/
+def FactorizationCover : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ) (T : Matrix I κ ℝ)
+    (U : Matrix κ J ℝ), IsNonnegFactorization M T U →
+      IsRectangleCover (support M) (fun k => {i | 0 < T i k}) (fun k => {j | 0 < U k j})
+
+/-- **The rectangle covering bound.** The nonnegative rank of a matrix is at least the rectangle
+covering number of its support. -/
+def RectangleCoverBound : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    rectangleCoverNumber (support M) ≤ nonnegRank M
+
+/-- **The fooling set bound.** The rectangle covering number of a set of positions is at least
+the number of elements of a fooling set for it. -/
+def FoolingSetBound : Prop :=
+  ∀ {I : Type u} {J : Type v} (S F : Set (I × J)),
+    IsFoolingSet S F → F.encard ≤ rectangleCoverNumber S
+
+/-- **The weighted covering bound.** Let `w` be nonnegative weights on the positions of a finite
+matrix such that every rectangle inside `S` has weight at most `c`. If `S` has a rectangle cover
+with `r` rectangles, then the weight of `S` is at most `r * c`. -/
+def WeightedCoverBound : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype I] [Fintype J] [Fintype κ]
+    (S : Set (I × J)) (A : κ → Set I) (B : κ → Set J) (w : I × J → ℝ) (c : ℝ),
+    IsRectangleCover S A B → (∀ p, 0 ≤ w p) →
+    (∀ (A : Set I) (B : Set J), A ×ˢ B ⊆ S → ∑ p, (A ×ˢ B).indicator w p ≤ c) →
+      ∑ p, S.indicator w p ≤ Fintype.card κ * c
+
+/-- **The hyperplane separation bound.** Let the finite matrix `M` have a nonnegative
+factorization of size `r` and entries at most `m`. If the sums of the entries of a real matrix
+`W` over all rectangles are at most `α`, then `∑ i j, W i j * M i j ≤ α * m * r`. -/
+def HyperplaneSeparation : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype I] [Fintype J] [Fintype κ]
+    (M : Matrix I J ℝ) (T : Matrix I κ ℝ) (U : Matrix κ J ℝ) (W : Matrix I J ℝ) (α m : ℝ),
+    IsNonnegFactorization M T U → 0 ≤ m → (∀ i j, M i j ≤ m) →
+    (∀ (A : Finset I) (B : Finset J), ∑ i ∈ A, ∑ j ∈ B, W i j ≤ α) →
+      ∑ i, ∑ j, W i j * M i j ≤ α * m * Fintype.card κ
 
 end Lemmata.ExtendedFormulations
