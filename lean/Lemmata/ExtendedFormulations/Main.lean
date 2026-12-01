@@ -9,6 +9,7 @@ public import Lemmata.ExtendedFormulations.Proof.Cover
 public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.Problem
+public import Lemmata.ExtendedFormulations.Proof.SeedLaw
 
 @[expose] public section
 
@@ -349,6 +350,107 @@ theorem problem_reduction : ProblemReduction :=
 theorem map_reduction : MapReduction :=
   fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h =>
     Proof.map_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h
+
+/-- The entropy of a distribution lies between zero and the logarithm of the number of points. -/
+theorem entropy_bounds : EntropyBounds := fun _ hp => ⟨entropy_nonneg hp, entropy_le_log_card hp⟩
+
+/-- Laws of random variables. -/
+theorem law_spec : LawSpec := fun P X =>
+  ⟨fun hP => hP.law X, fun g => sum_law_mul P X g, fun f => law_comp P X f⟩
+
+/-- Gibbs' inequality, with its case of equality. -/
+theorem gibbs_inequality : GibbsInequality := fun q r hq hr hac =>
+  ⟨gibbs q r hq hr hac, fun h => gibbs_eq q r hq hr hac h⟩
+
+/-- A function of a random variable has less entropy. -/
+theorem entropy_of_function : EntropyOfFunction := fun _ hP X f =>
+  ⟨entropy_law_comp_le hP X f, fun g hg =>
+    entropy_law_congr hP f g (fun _ => rfl) fun ω => (hg ω).symm⟩
+
+/-- Conditional mutual information is nonnegative. -/
+theorem strong_subadditivity : StrongSubadditivity := fun _ hP X Y Z =>
+  condMutualInfo_nonneg hP X Y Z
+
+/-- The bounds on the conditional entropy. -/
+theorem condEntropy_bounds : CondEntropyBounds := fun _ hP X Y Z =>
+  ⟨condEntropy_nonneg hP.1 X _, condEntropy_pair_le hP.1 X Y Z, condEntropy_le_entropy hP X Z,
+    entropy_law_le_log_card hP X⟩
+
+/-- The bounds on mutual information. -/
+theorem mutualInfo_bounds : MutualInfoBounds := fun _ hP X Y Z =>
+  ⟨condMutualInfo_comm hP.1 X Y Z, condMutualInfo_le_condEntropy hP.1 X Y Z,
+    condMutualInfo_const hP X Y, mutualInfo_nonneg hP X Y⟩
+
+/-- The chain rules for entropy and mutual information. -/
+theorem chain_rule : ChainRule := fun _ hP X X' Y Z =>
+  ⟨condEntropy_pair hP X Y Z, condMutualInfo_pair hP X X' Y Z,
+    condMutualInfo_pair_right hP Y X X' Z⟩
+
+/-- The data processing inequality. -/
+theorem data_processing : DataProcessing := fun _ hP X f Y Z =>
+  ⟨condMutualInfo_comp_le hP X f Y Z, condMutualInfo_comp_right_le hP Y X f Z,
+    condEntropy_comp_le hP X f Z⟩
+
+/-- Conditional independence through the joint law. -/
+theorem conditional_independence : ConditionalIndependence := fun _ hP X Y Z =>
+  ⟨condMutualInfo_eq_zero_iff hP X Y Z, fun f g h =>
+    condMutualInfo_eq_zero_of_prod hP X Y Z f g h⟩
+
+/-- Conditioning on an independent variable does not increase the information. -/
+theorem conditioning_monotone : ConditioningMonotone := fun _ hP X Y C Z h =>
+  condMutualInfo_cond_le hP X Y C Z h
+
+/-- The direct sum inequality for two variables. -/
+theorem direct_sum_pair : DirectSumPair := fun _ hP X₁ X₂ Y Z h =>
+  condMutualInfo_pair_ge hP X₁ X₂ Y Z h
+
+/-- The conditional entropy of a family is subadditive, and additive for product laws. -/
+theorem condEntropy_subadditive : CondEntropySubadditive := fun _ hP X W =>
+  ⟨condEntropy_pi_le hP X W, fun g h => condEntropy_pi_of_prod X W hP g h⟩
+
+/-- The direct sum inequality. -/
+theorem direct_sum : DirectSum := fun _ hP X Y Z g h =>
+  sum_condMutualInfo_le_of_prod hP X Y Z g h
+
+/-- Conditional entropy and conditional mutual information as averages. -/
+theorem conditioning_average : ConditioningAverage := fun _ hP X Y Z =>
+  ⟨fun _ hc => isDistribution_condOn hP hc, condEntropy_eq_sum_condOn hP X Z,
+    condMutualInfo_eq_sum_condOn hP X Y Z⟩
+
+/-- The entropy of a product distribution. -/
+theorem entropy_product : EntropyProduct := fun _ _ hp hq => entropy_prod hp hq
+
+/-- The condition, the row and the column of a seed have a law that depends only on the matrix
+and the condition. -/
+theorem seed_marginal : SeedMarginal := fun _ ω _ _ h z a b => law_seedLaw_condition ω h z a b
+
+/-- Rows and columns are independent given the seed, for product conditions. -/
+theorem seed_independence : SeedIndependence := fun _ _ _ f g hω hT hU hprod =>
+  ⟨condMutualInfo_seedLaw_eq_zero hω hT hU f g hprod,
+    condMutualInfo_le_seedInfo hω hT hU f g hprod⟩
+
+/-- The information of a seed is between zero and the logarithm of the number of its values. -/
+theorem seedInfo_bounds : SeedInfoBounds := fun _ _ _ hω hT hU =>
+  ⟨seedInfo_nonneg hω hT hU, seedInfo_le_log_card hω hT hU⟩
+
+/-- The common information through seeds. -/
+theorem commonInfo_spec : CommonInfoSpec := fun M _ hω =>
+  ⟨commonInfoGiven_nonneg hω M, fun _ _ h => commonInfoGiven_le hω h, fun _ hM h =>
+    le_commonInfoGiven hM h⟩
+
+/-- The common information is at most the logarithm of the nonnegative rank. -/
+theorem commonInfo_le_log_rank : CommonInfoLeLogRank := fun M _ hω r hr =>
+  Proof.commonInfoGiven_le_log_rank hω M r hr
+
+/-- The common information is invariant under positive scaling. -/
+theorem commonInfo_scale : CommonInfoScale := fun M ω _ hc => Proof.commonInfoGiven_smul M ω hc
+
+/-- The common information lies between the mutual information and the entropies of the row and
+the column. -/
+theorem commonInfo_bounds : CommonInfoBounds := fun _ hM => Proof.commonInfo_bounds hM
+
+/-- The common information of an identity matrix. -/
+theorem commonInfo_identity : CommonInfoIdentity := Proof.commonInfo_one
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations
