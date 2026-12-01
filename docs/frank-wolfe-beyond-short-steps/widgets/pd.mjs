@@ -110,12 +110,13 @@ export function simulate(P, ruleKey, T = T_MAX) {
 // --- math in the widget ---
 // Text may contain TeX between dollar signs. In HTML it is typeset by KaTeX, in the version of
 // the page's stylesheet and loaded once per page, as the catalog does; a widget lives in a shadow
-// root and needs the stylesheet again. On a canvas, mathText draws the subset of TeX used here
+// root and needs the stylesheet again. Both come from where the page has that stylesheet: the
+// site itself (2026-12-01: pages load nothing from other sites), or jsDelivr with an unpatched
+// theme, as in a local preview. Without the stylesheet, the formulas stay text. On a canvas, mathText draws the subset of TeX used here
 // (letters, digits, sub- and superscripts, a few symbols) in KaTeX's fonts. A widget is one
 // self-contained module, so this block is repeated in every widget of the Frank–Wolfe entries;
 // tests/widget-math.mjs checks that the copies agree.
 
-const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min";
 const KATEX_SRI = {
   css: "sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ",
   js: "sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY",
@@ -153,11 +154,13 @@ function mathKit(box, redraw) {
     const e = Object.assign(doc.createElement(tag), attrs, { crossOrigin: "anonymous", onload: ok, onerror: no });
     parent.append(e);
   });
-  load("link", { rel: "stylesheet", href: `${KATEX}.css`, integrity: KATEX_SRI.css }, box).catch(() => {});
+  const sheet = [...doc.querySelectorAll('link[rel="stylesheet"]')].find((l) => /katex[@-]0\.15\.2\/(dist\/)?katex\.min\.css$/.test(l.href));
+  const katex = sheet?.href.slice(0, -".css".length);
+  if (katex) load("link", { rel: "stylesheet", href: `${katex}.css`, integrity: KATEX_SRI.css }, box).catch(() => {});
   Promise.all(["italic 13px KaTeX_Math", "13px KaTeX_Main"].map((f) => doc.fonts?.load(f))).then(redraw, () => {});
   const render = (span) => { try { win.katex.render(span.dataset.tex, span, { throwOnError: false }); } catch { /* stays text */ } };
-  if (!win.katex) {
-    win.lemmataKatex ??= load("script", { src: `${KATEX}.js`, integrity: KATEX_SRI.js }, doc.head);
+  if (!win.katex && katex) {
+    win.lemmataKatex ??= load("script", { src: `${katex}.js`, integrity: KATEX_SRI.js }, doc.head);
     win.lemmataKatex.then(() => { for (const span of waiting) if (span.isConnected) render(span); waiting.clear(); }, () => {});
   }
   return (el, text) => {

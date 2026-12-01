@@ -64,12 +64,18 @@ const LIST_SIZE = Math.max(1, Number(process.env.LEMMATA_LIST_SIZE) || 100);
 // The site's base path (BASE_URL, as for the theme; empty when served at the root), for the
 // links the catalog widget writes itself.
 const BASE_PATH = (process.env.BASE_URL ?? "").replace(/\/+$/, "");
-// KaTeX for the widget's abstracts: the version whose stylesheet the theme loads (from the same
-// CDN, with the theme's integrity hash), and its script, loaded on first use.
+// KaTeX for the widget's abstracts: the version whose stylesheet the theme loads (with the
+// theme's integrity hash), and its script, loaded on first use. From the site itself when the
+// theme is patched (job/patch-theme.mjs, 2026-12-01: pages load nothing from other sites);
+// MyST writes <base>/build/ for the theme's /myst_assets_folder/. From jsDelivr otherwise, as
+// the unpatched theme's stylesheet, e.g. in a local preview.
+const KATEX_FROM = process.env.LEMMATA_THEME &&
+    fs.existsSync(path.join(process.env.LEMMATA_THEME, "public/build/_vendor/katex-0.15.2/katex.min.js"))
+  ? "/myst_assets_folder/_vendor/katex-0.15.2" : "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist";
 const KATEX = {
-  css: "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css",
+  css: `${KATEX_FROM}/katex.min.css`,
   css_integrity: "sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ",
-  js: "https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js",
+  js: `${KATEX_FROM}/katex.min.js`,
   js_integrity: "sha384-VQ8d8WVFw0yHhCk5E8I86oOhv48xLpnDZx5T9GogA/Y84DcCKWXDmSDfn13bzFZY",
 };
 // The collapsible "Cite as" box with the BibTeX under the header. Replaced by a copy button
@@ -1412,9 +1418,12 @@ function prepare(manifests, tax, report, { commit, sourceUrl }) {
     for (const [k, title] of notes) lines.push(`**${title}.** ${m.notes[k]}`, "");
     lines.push(licenseLine(m), "", ":::", "");
     // Comments, one discussion per entry, keyed by its directory (stable when the title
-    // changes). Only a placeholder here: the page script loads giscus into it after React
-    // has hydrated (a <script> in the page body would be dropped or mismatch).
-    if (GISCUS) lines.push(":::{div}", `:class: lemmata-giscus lemmata-giscus-${m.id}`, "", "**Comments.**", ":::", "");
+    // changes). Only a placeholder here: after React has hydrated, the page script puts a
+    // button into it, and a click loads giscus (a <script> in the page body would be dropped
+    // or mismatch). Without JavaScript the note below shows instead (lemmata.css).
+    if (GISCUS) lines.push("::::{div}", `:class: lemmata-giscus lemmata-giscus-${m.id}`, "", "**Comments.**", "",
+      ":::{div}", ":class: lemmata-giscus-nojs", "",
+      "Comments are external content (GitHub Discussions, shown with giscus) and need JavaScript.", ":::", "::::", "");
     fs.writeFileSync(path.join(gen, "verification", `${m.id}.md`), lines.join("\n"));
   }
 
@@ -2657,21 +2666,42 @@ function idAddress(){
   if(!document.querySelector(".lemmata-lean-for, .lemmata-header")) return;
   try{ history.replaceState(history.state,"",u.pathname+location.search+location.hash); }catch(e){}
 }
-// Comments (giscus): load into the entry's placeholder once; theme follows the site's.
+// Comments (giscus) on request (2026-12-01): a button in the entry's placeholder, and only a
+// click loads giscus, so nothing goes to giscus.app or GitHub before (About, "Privacy"). Once
+// per page, nothing remembered. giscus then follows the site's light or dark mode.
 var GISCUS=${GISCUS ? JSON.stringify(GISCUS) : "null"};
+var PRIVACY=${JSON.stringify(`${BASE_PATH}/about#privacy`)};
+function giscusTheme(){ return document.documentElement.classList.contains("dark")?"dark":"light"; }
 function comments(){
   if(!GISCUS) return;
-  var box=document.querySelector(".lemmata-giscus"); if(!box||box.dataset.loaded) return;
+  var box=document.querySelector(".lemmata-giscus"); if(!box) return;
   var term=(box.className.match(/lemmata-giscus-(\\S+)/)||[])[1]; if(!term) return;
-  box.dataset.loaded="1";
-  var dark=document.documentElement.classList.contains("dark");
+  var ours=box.querySelectorAll(":scope > .lemmata-giscus-gate, :scope > .giscus, :scope > script[data-repo]");
+  if(box.dataset.term===term&&ours.length) return;
+  // The router may reuse the box for another entry: drop what the previous one had.
+  for(var i=0;i<ours.length;i++) ours[i].remove();
+  box.dataset.term=term;
+  var gate=document.createElement("div"); gate.className="lemmata-giscus-gate";
+  var load=document.createElement("button"); load.type="button"; load.className="lemmata-giscus-load"; load.textContent="Load comments";
+  var note=document.createElement("span"); note.className="lemmata-giscus-note";
+  var privacy=document.createElement("a"); privacy.href=PRIVACY; privacy.textContent="Privacy";
+  note.append("External content: GitHub Discussions (giscus) \\u00b7 ",privacy);
+  load.addEventListener("click",function(){ gate.remove(); giscus(box,term); });
+  gate.append(load,note); box.append(gate);
+}
+function giscus(box,term){
   var s=document.createElement("script"); s.src="https://giscus.app/client.js"; s.async=true; s.crossOrigin="anonymous";
   var a={repo:GISCUS.repo,"repo-id":GISCUS.repoId,category:GISCUS.category,"category-id":GISCUS.categoryId,
     mapping:"specific",term:term,"reactions-enabled":"1","emit-metadata":"0","input-position":"top",
-    theme:dark?"dark":"light",lang:"en",loading:"lazy"};
+    theme:giscusTheme(),lang:"en"};
   for(var k in a) s.setAttribute("data-"+k,a[k]);
   box.append(s);
 }
+// Once loaded, giscus follows the site's mode: its frame is told when the theme switches.
+new MutationObserver(function(){
+  var f=document.querySelector("iframe.giscus-frame");
+  if(f&&f.contentWindow) f.contentWindow.postMessage({giscus:{setConfig:{theme:giscusTheme()}}},"https://giscus.app");
+}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 // Each step on its own: one that fails must not skip the others (they all ran under one
 // try before, so the first error silently dropped the rest; review, 2026-10-22). A failure
 // is reported once per step in the console.
