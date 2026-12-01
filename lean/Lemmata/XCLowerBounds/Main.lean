@@ -4,6 +4,7 @@ public import Lemmata.XCLowerBounds.Statement
 public import Lemmata.XCLowerBounds.Proof.Cut
 public import Lemmata.XCLowerBounds.Proof.PSD
 public import Lemmata.XCLowerBounds.Proof.Stable
+public import Lemmata.XCLowerBounds.Proof.TSP
 
 @[expose] public section
 
@@ -69,6 +70,23 @@ least `(3/2) ^ ⌊√(n/2)⌋`. -/
 theorem xc_stabPolytope : XcStabPolytope := fun n hn => by
   obtain ⟨G, hG⟩ := Proof.xc_stabPolytope n hn
   exact ⟨G, fun k hk => lt_of_forall_le_imp hG k hk⟩
+
+/-- The extension complexity of the traveling salesman polytope is monotone in the number of
+vertices. -/
+theorem xc_tsp_mono : XcTSPMono := fun hV h => Proof.xc_tsp_mono hV h
+
+/-- A traveling salesman polytope on `39 n ^ 2 - 15 n` vertices has a face that projects onto
+the correlation polytope. -/
+theorem tsp_face_cor : TSPFaceCor := fun n hn =>
+  ⟨TNode n × Fin 3, inferInstance, (liftFace (TArc n)).toAffineMap, tspProj hn, by
+    have h := card_tNode n
+    rw [Fintype.card_prod, Fintype.card_fin]
+    omega, liftFace_nonneg n, Proof.tsp_face_cor hn⟩
+
+/-- The extension complexity of the traveling salesman polytope on `n` vertices is at least
+`(3/2) ^ ⌊√(n/39)⌋`. -/
+theorem xc_tspPolytope : XcTSPPolytope := fun hV k hk =>
+  lt_of_forall_le_imp (Proof.xc_tspPolytope hV) k hk
 
 /-- The PSD rank of an entrywise square is at most the size of a factorization. -/
 theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h

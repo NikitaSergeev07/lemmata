@@ -1372,10 +1372,17 @@ public import Lemmata.TensorRank.Proof.WordSectors
 public import Lemmata.TensorRank.Statement
 public import Lemmata.XCLowerBounds.Defs
 public import Lemmata.XCLowerBounds.Main
+public import Lemmata.XCLowerBounds.Proof.Chain
 public import Lemmata.XCLowerBounds.Proof.Correlation
 public import Lemmata.XCLowerBounds.Proof.Cover
 public import Lemmata.XCLowerBounds.Proof.Cut
+public import Lemmata.XCLowerBounds.Proof.Formula
+public import Lemmata.XCLowerBounds.Proof.Gadget
+public import Lemmata.XCLowerBounds.Proof.GadgetTour
 public import Lemmata.XCLowerBounds.Proof.PSD
 public import Lemmata.XCLowerBounds.Proof.Stable
+public import Lemmata.XCLowerBounds.Proof.TSP
+public import Lemmata.XCLowerBounds.Proof.TSPFace
+public import Lemmata.XCLowerBounds.Proof.Tour
 public import Lemmata.XCLowerBounds.Proof.Valid
 public import Lemmata.XCLowerBounds.Statement

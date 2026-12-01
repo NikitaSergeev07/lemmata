@@ -5,6 +5,8 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Sym.Sym2
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Algebra.Group.Indicator
 
 @[expose] public section
 
@@ -15,7 +17,8 @@ Rows and columns of the matrix are the subsets of a finite set `α`; a subset st
 indicator vector, a 0/1 vector indexed by `α`. The correlation polytope is the convex hull of
 the matrices `b bᵀ` over all 0/1 vectors `b`. The cut polytope lives in the space of functions
 on the edges of a complete graph, which are the unordered pairs of distinct vertices, and the
-stable set polytope of a graph in the space of functions on its vertices.
+stable set polytope of a graph in the space of functions on its vertices. The traveling salesman
+polytope lives in the same space as the cut polytope.
 -/
 
 namespace Lemmata.XCLowerBounds
@@ -61,5 +64,16 @@ vectors of the stable sets of `G`, the finite sets of pairwise nonadjacent verti
 def stabPolytope {V : Type*} [DecidableEq V] (G : SimpleGraph V) : Set (V → ℝ) :=
   convexHull ℝ
     {x | ∃ S : Finset V, G.IsIndepSet (S : Set V) ∧ x = fun v => if v ∈ S then 1 else 0}
+
+/-- The **characteristic vector of the tour** of a permutation `σ` of the vertices: the function
+on the edges of the complete graph that is one on the edges `{v, σ v}` and zero on the others. -/
+noncomputable def tourVector {V : Type*} (σ : Equiv.Perm V) : {e : Sym2 V // ¬e.IsDiag} → ℝ :=
+  Set.indicator {e | ∃ v, e.1 = s(v, σ v)} 1
+
+/-- The **traveling salesman polytope** `TSP(n)` of the complete graph on an `n`-element vertex
+set `V`: the convex hull of the characteristic vectors of the tours. A tour is given by a cyclic
+permutation of all vertices, which maps every vertex to the next vertex of the tour. -/
+def tspPolytope (V : Type*) : Set ({e : Sym2 V // ¬e.IsDiag} → ℝ) :=
+  convexHull ℝ {x | ∃ σ : Equiv.Perm V, σ.IsCycleOn Set.univ ∧ x = tourVector σ}
 
 end Lemmata.XCLowerBounds
