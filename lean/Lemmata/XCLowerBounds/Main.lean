@@ -3,6 +3,7 @@ module
 public import Lemmata.XCLowerBounds.Statement
 public import Lemmata.XCLowerBounds.Proof.Cut
 public import Lemmata.XCLowerBounds.Proof.PSD
+public import Lemmata.XCLowerBounds.Proof.Stable
 
 @[expose] public section
 
@@ -50,6 +51,24 @@ theorem xc_cut_mono : XcCutMono := fun f => Proof.xc_cut_mono f
 theorem xc_cutPolytope : XcCutPolytope :=
   ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
     lt_of_forall_le_imp (Proof.xc_cutPolytope hV) k hk⟩
+
+/-- A projection of a face has at most the extension complexity of the set. -/
+theorem xc_face_extension : XcFaceExtension := fun P g π => Proof.xc_face_extension P g π
+
+/-- The extension complexity of the stable set polytope is monotone under induced subgraphs. -/
+theorem xc_stab_mono : XcStabMono := fun _ _ f => Proof.xc_stab_mono f
+
+/-- The stable set polytope of the graph `H_n` has a face that projects onto the correlation
+polytope. -/
+theorem stab_face_cor : StabFaceCor := fun n =>
+  ⟨StabVertex n, inferInstance, inferInstance, stabGadget n, stabFace n, stabProj n,
+    card_stabVertex n, stabFace_nonneg, Proof.stab_face_cor n⟩
+
+/-- There are graphs on `n` vertices whose stable set polytopes have extension complexity at
+least `(3/2) ^ ⌊√(n/2)⌋`. -/
+theorem xc_stabPolytope : XcStabPolytope := fun n hn => by
+  obtain ⟨G, hG⟩ := Proof.xc_stabPolytope n hn
+  exact ⟨G, fun k hk => lt_of_forall_le_imp hG k hk⟩
 
 /-- The PSD rank of an entrywise square is at most the size of a factorization. -/
 theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h

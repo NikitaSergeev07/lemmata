@@ -12,11 +12,12 @@ This entry formalizes results of the paper *Exponential Lower Bounds for Polytop
 Combinatorial Optimization* by Samuel Fiorini, Serge Massar, Sebastian Pokutta, Hans Raj Tiwary
 and Ronald de Wolf [@fiorini2015exponential]: the rectangle covering bound for the matrix $M$
 (Theorem 1), the exponential lower bounds on the extension complexity of the correlation polytope
-and of the cut polytope (Theorems 5 and 7 with Lemma 6), and the semidefinite side: PSD
-factorizations of entrywise squares (Theorem 16), semidefinite extensions of polytopes with a 0/1
-slack matrix (Corollary 17) and the separation of the nonnegative rank from the PSD rank
-(Corollary 19). Numbers refer to the arXiv version. Theorem 1 is proved by the argument of Kaibel
-and Weltge [@kaibel2015short], which gives the constant $3/2$.
+and of the cut polytope (Theorems 5 and 7 with Lemma 6), the lower bound for stable set
+polytopes (Lemmas 8 and 9 and Theorem 10), and the semidefinite side: PSD factorizations of
+entrywise squares (Theorem 16), semidefinite extensions of polytopes with a 0/1 slack matrix
+(Corollary 17) and the separation of the nonnegative rank from the PSD rank (Corollary 19).
+Numbers refer to the arXiv version. Theorem 1 is proved by the argument of Kaibel and Weltge
+[@kaibel2015short], which gives the constant $3/2$.
 :::
 
 A polytope with many facets can be the projection of a polyhedron with few. Such a polyhedron is
@@ -245,6 +246,105 @@ The paper states the two halves of Theorem 7 as one chain,
 $\operatorname{xc}(\operatorname{CUT}(n + 1)) = \operatorname{xc}(\operatorname{COR}(n)) \ge 2^{Cn}$
 for a constant $C > 0$; here $C = \log_2(3/2)$, the constant of @kaibel2015short.
 
+## Stable set polytopes
+
+```{prf:definition} The stable set polytope
+:label: def-exponential-lower-bounds-polytopes-stab
+:nonumber:
+
+A stable set of a graph $G = (V, E)$ is a set of pairwise nonadjacent vertices. The stable set
+polytope $\operatorname{STAB}(G) \subseteq \mathbb{R}^V$ is the convex hull of the characteristic
+vectors $\chi^S$ of the stable sets $S$ of $G$.
+```
+
+The lower bound for the correlation polytope is carried over to other polytopes by two
+monotonicity properties, which the paper states for polytopes as the two parts of Lemma 9.
+
+```{prf:lemma} Faces and projections
+:label: lem-exponential-lower-bounds-polytopes-face-extension
+:enumerator: 9
+
+Let $P$ be a set in a real vector space, $g$ an affine function and $\pi$ an affine map. Then
+
+$$
+\operatorname{xc}\bigl(\pi(P \cap \{x : g(x) = 0\})\bigr) \le \operatorname{xc}(P) .
+$$
+```
+
+If $g$ is nonnegative on $P$, the set $P \cap \{g = 0\}$ is a face of $P$, so the lemma says that
+a polytope with a face that projects onto $P'$ has at least the extension complexity of $P'$.
+Both steps are rules of the core: intersecting with an affine subspace and applying an affine
+map do not increase the extension complexity.
+
+```{prf:proposition} Induced subgraphs
+:label: prop-exponential-lower-bounds-polytopes-stab-mono
+:nonumber:
+
+If $G$ is an induced subgraph of $H$, then
+$\operatorname{xc}(\operatorname{STAB}(G)) \le \operatorname{xc}(\operatorname{STAB}(H))$.
+```
+
+Restricting a function on the vertices of $H$ to the vertices of $G$ maps the characteristic
+vector of a stable set $T$ of $H$ to that of $T \cap V(G)$, which is stable in $G$, and every
+stable set of $G$ is stable in $H$.
+
+The graph $H_n$ of the paper describes a vector $b \in \{0, 1\}^n$ redundantly. It has two
+vertices $(i, 0)$ and $(i, 1)$ for every $i \in [n]$, where $(i, s)$ stands for the statement
+$b_i = s$, and four vertices $(ij, s, s')$ with $s, s' \in \{0, 1\}$ for every pair $i \lt j$,
+which stand for the statements $b_i = s$ and $b_j = s'$. Two vertices are adjacent if they are
+different statements about the same index or about the same pair, or if one is a statement about
+an index $i$ and the other a statement about a pair containing $i$ that assigns a different value
+to $b_i$. So the vertices of an index form a clique of size two, the vertices of a pair form a
+clique of size four, and each vertex of a pair has two further neighbors. The graph has
+$2n + 4 \binom{n}{2} = 2n^2$ vertices.
+
+```{prf:lemma} A face of the stable set polytope
+:label: lem-exponential-lower-bounds-polytopes-stab-face
+:enumerator: 8
+
+For every $n$ there are a graph $H_n$ with $2n^2$ vertices, an affine function $g$ that is
+nonnegative on $\operatorname{STAB}(H_n)$ and a linear map $\pi$ with
+
+$$
+\pi\bigl(\operatorname{STAB}(H_n) \cap \{x : g(x) = 0\}\bigr) = \operatorname{COR}(n) .
+$$
+```
+
+A stable set contains at most one vertex of every clique. Let $g(x) = \sum_C (1 - x(C))$, where
+$C$ runs over the $n + \binom{n}{2}$ cliques of the indices and of the pairs and $x(C)$ is the sum
+of the coordinates of $C$. Then $g \ge 0$ on the stable set polytope, and by the rule of the core
+for faces of a convex hull, the face $F = \{g = 0\}$ is the convex hull of the characteristic
+vectors of the stable sets with exactly one vertex in every clique. Such a set $S$ chooses a
+value $b_i$ for every $i$. For a pair $i \lt j$ it contains one vertex $(ij, s, s')$, and this
+vertex is not adjacent to the chosen vertices $(i, b_i)$ and $(j, b_j)$, so $s = b_i$ and
+$s' = b_j$. Conversely, the set of all statements that are true for a given $b$ is stable and
+has one vertex in every clique. The map $\pi$ reads off the coordinates of the vertices $(i, 1)$
+and $(ij, 1, 1)$,
+
+$$
+\pi(x)_{ii} = x_{(i, 1)}, \qquad \pi(x)_{ij} = \pi(x)_{ji} = x_{(ij, 1, 1)} \quad (i \lt j),
+$$
+
+so it maps $\chi^S$ to $b b^\top$, and $\pi(F) = \operatorname{COR}(n)$.
+
+```{prf:theorem} Stable set polytopes
+:label: thm-exponential-lower-bounds-polytopes-stab
+:enumerator: 10
+
+For every $n \ge 2$ there is a graph $G_n$ with $n$ vertices such that
+
+$$
+\operatorname{xc}(\operatorname{STAB}(G_n)) \ge (3/2)^{\lfloor \sqrt{n/2} \rfloor} .
+$$
+```
+
+Let $p = \lfloor \sqrt{n/2} \rfloor$, the largest integer with $2p^2 \le n$, and let $G_n$ consist
+of a copy of $H_p$ and $n - 2p^2$ isolated vertices. Then $H_p$ is an induced subgraph of $G_n$,
+and the two lemmas and Theorem 7 give
+$\operatorname{xc}(\operatorname{STAB}(G_n)) \ge \operatorname{xc}(\operatorname{STAB}(H_p)) \ge
+\operatorname{xc}(\operatorname{COR}(p)) \ge (3/2)^p$. The paper states the bound as
+$2^{\Omega(\sqrt{n})}$.
+
 ## Semidefinite factorizations
 
 A PSD factorization of a matrix $M$ consists of positive semidefinite matrices $T_i$ and $U_j$ of
@@ -322,7 +422,10 @@ $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than 
 :::{note}
 **Differences from the paper.**
 - Theorem 1 and Theorem 7 are proved with the explicit base $3/2$ of @kaibel2015short in place
-  of $2^{\Omega(n)}$ and $2^{Cn}$.
+  of $2^{\Omega(n)}$ and $2^{Cn}$, and Theorem 10 with the explicit bound
+  $(3/2)^{\lfloor \sqrt{n/2} \rfloor}$ for all $n \ge 2$ in place of $2^{\Omega(\sqrt{n})}$.
+- Lemma 9 is stated for arbitrary sets and affine slices; the set need not be a polytope and
+  the slice need not be a face.
 - Theorem 7 is stated for $n \ge 1$. For $n = 0$ the correlation polytope is a point, and its
   extension complexity is $0$, not at least $2^0$.
 - Equations are free: a polyhedron is cut out of an affine subspace by inequalities, and the
@@ -334,12 +437,11 @@ $\operatorname{COR}(1) = [0, 1]$ and is described by one inequality, fewer than 
 
 ## Coverage
 
-This entry covers Theorem 1 with the base $3/2$, Theorem 5, Lemma 6, Theorem 7, Theorem 16 in
-terms of the PSD rank, Corollaries 17 and 19 and the observation of the concluding remarks.
-Lemma 2 and Theorems 3, 4 and 13 are in the core, and so are the two monotonicity properties of
-Lemma 9, for affine images and for faces. Not covered so far are stable set polytopes (Lemma 8
-and Theorem 10), the traveling salesman polytope (Lemma 11 and Theorem 12) and one-way quantum
-protocols (Theorem 14, Corollary 15 and Theorem 18).
+This entry covers Theorem 1 with the base $3/2$, Theorem 5, Lemma 6, Theorem 7, Lemmas 8 and 9,
+Theorem 10, Theorem 16 in terms of the PSD rank, Corollaries 17 and 19 and the observation of the
+concluding remarks. Lemma 2 and Theorems 3, 4 and 13 are in the core. Not covered so far are the
+traveling salesman polytope (Lemma 11 and Theorem 12) and one-way quantum protocols (Theorem 14,
+Corollary 15 and Theorem 18).
 
 ## The formal statements at a glance
 

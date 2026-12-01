@@ -6,6 +6,8 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.Nat.Sqrt
 
 @[expose] public section
 
@@ -13,7 +15,8 @@ public import Mathlib.Analysis.Convex.Hull
 # Statements
 
 The claims of the entry, stated as propositions about the matrix `udisjMatrix`, the polytopes
-`corPolytope` and `cutPolytope` (`Defs.lean`) and the ranks and extension complexities of the
+`corPolytope`, `cutPolytope` and `stabPolytope` (`Defs.lean`) and the ranks and extension
+complexities of the
 entry `extended-formulations-core`. A lower bound `b` on a quantity `q` with values in `ℕ∞` is
 stated as: every natural number below `b` is below `q`. The proofs are in `Main.lean`.
 -/
@@ -90,6 +93,37 @@ def XcCutPolytope : Prop :=
     xc (cutPolytope (Option α)) = xc (corPolytope α)) ∧
   ∀ {V : Type u} [Fintype V] [DecidableEq V], 2 ≤ Fintype.card V →
     ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ (Fintype.card V - 1) → (k : ℕ∞) < xc (cutPolytope V)
+
+/-! ### Stable set polytopes -/
+
+/-- **Faces and projections.** The image under an affine map of the part of a set where an affine
+function vanishes has at most the extension complexity of the set. In particular this holds for
+a projection of a face. -/
+def XcFaceExtension : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E'), xc (π '' (P ∩ {x | g x = 0})) ≤ xc P
+
+/-- **Induced subgraphs.** If `G` is an induced subgraph of `H`, the extension complexity of the
+stable set polytope of `G` is at most that of `H`. -/
+def XcStabMono : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (G : SimpleGraph V)
+    (H : SimpleGraph W) (_ : G ↪g H), xc (stabPolytope G) ≤ xc (stabPolytope H)
+
+/-- **A face of a stable set polytope that projects onto the correlation polytope.** For every
+`n` there are a graph `G` with `2 n ^ 2` vertices, an affine function `g` that is nonnegative on
+the stable set polytope of `G`, and a linear map `π` that maps the face `g = 0` of the stable set
+polytope onto the correlation polytope of an `n`-element set. -/
+def StabFaceCor : Prop :=
+  ∀ n : ℕ, ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V)
+    (g : (V → ℝ) →ᵃ[ℝ] ℝ) (π : (V → ℝ) →ₗ[ℝ] Matrix (Fin n) (Fin n) ℝ),
+    Fintype.card V = 2 * n ^ 2 ∧ (∀ x ∈ stabPolytope G, 0 ≤ g x) ∧
+      π '' (stabPolytope G ∩ {x | g x = 0}) = corPolytope (Fin n)
+
+/-- **Stable set polytopes.** For every `n ≥ 2` there is a graph with `n` vertices whose stable
+set polytope has extension complexity at least `(3/2) ^ ⌊√(n/2)⌋`. -/
+def XcStabPolytope : Prop :=
+  ∀ n : ℕ, 2 ≤ n → ∃ G : SimpleGraph (Fin n), ∀ k : ℕ,
+    (k : ℝ) < (3 / 2) ^ Nat.sqrt (n / 2) → (k : ℕ∞) < xc (stabPolytope G)
 
 /-! ### Semidefinite factorizations -/
 
