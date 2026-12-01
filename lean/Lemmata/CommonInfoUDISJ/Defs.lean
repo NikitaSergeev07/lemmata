@@ -27,4 +27,8 @@ element of `a` shows heads and no element of `b` shows tails, and zero otherwise
 def udisjCondition (α : Type*) [DecidableEq α] : Finset α → Matrix (Finset α) (Finset α) ℝ :=
   fun c a b => if Disjoint a c ∧ b ⊆ c then 1 else 0
 
+/-- The **cube** `[-1, 1]^n`. -/
+def cube (n : ℕ) : Set (Fin n → ℝ) :=
+  {x | ∀ i, |x i| ≤ 1}
+
 end Lemmata.CommonInfoUDISJ

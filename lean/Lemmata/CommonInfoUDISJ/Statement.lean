@@ -4,6 +4,7 @@ public import Lemmata.CommonInfoUDISJ.Defs
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 @[expose] public section
 
@@ -93,5 +94,63 @@ def XcCorDilate : Prop :=
   ∀ {α : Type u} [Fintype α] [DecidableEq α] (ρ : ℝ), 1 ≤ ρ →
     ∀ k : ℕ, (k : ℝ) + 1 < 2 ^ ((Fintype.card α : ℝ) / (8 * ρ)) →
       (k : ℕ∞) < xcPair (corPolytope α) (ρ • corRelaxation α)
+
+/-! ### Approximate fooling sets -/
+
+/-- **Entropy and square roots.** The entropy of a distribution `p` on a finite set is at most
+`log 2` times the sum of `√(p i · p j)` over the ordered pairs of distinct points. For two points
+this is Lin's inequality. -/
+def EntropySqrt : Prop :=
+  ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] (p : ι → ℝ), IsDistribution p →
+    entropy p ≤ Real.log 2 * ∑ i, ∑ j, if i = j then 0 else √(p i * p j)
+
+/-- **Mutual information of a uniform random variable.** Let `Z` be uniform on `m` values and
+`Y` a random variable with finitely many values, and let `Y_i` be the distribution of `Y` given
+`Z = i`. Then `I[Z; Y] ≥ log m - (log 2 / m) · ∑ (1 - h²(Y_i; Y_j))`, the sum over the ordered
+pairs of distinct values. -/
+def MutualInfoUniform : Prop :=
+  ∀ {Ω : Type u} {ι : Type v} {K : Type w} [Fintype Ω] [Fintype ι] [DecidableEq ι] [Fintype K]
+    (P : Ω → ℝ) (Z : Ω → ι) (Y : Ω → K), IsDistribution P →
+    (∀ i, law P Z i = 1 / Fintype.card ι) →
+      Real.log (Fintype.card ι) - Real.log 2 / Fintype.card ι *
+          ∑ i, ∑ j, (if i = j then 0 else
+            1 - hellingerSq (law (condOn P (Z ⁻¹' {i})) Y) (law (condOn P (Z ⁻¹' {j})) Y)) ≤
+        mutualInfo P Z Y
+
+/-- **The information-theoretic fooling set method.** Let `(a i, b i)`, for `i` in a nonempty
+finite set with `m` elements, be entries of a matrix `M` with positive values. If the nonnegative
+rank of `M` is at most `r`, then
+`log m - (log 2 / m) · ∑ √(M (a i) (b j) · M (a j) (b i) / (M (a i) (b i) · M (a j) (b j)))`,
+with the sum over the ordered pairs of distinct indices, is at most `log r`. -/
+def FoolingSetInfo : Prop :=
+  ∀ {I : Type u} {J : Type v} {ι : Type w} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (M : Matrix I J ℝ) (a : ι → I) (b : ι → J), (∀ i, 0 < M (a i) (b i)) →
+    ∀ r : ℕ, nonnegRank M ≤ r →
+      Real.log (Fintype.card ι) - Real.log 2 / Fintype.card ι *
+          ∑ i, ∑ j, (if i = j then 0 else
+            √(M (a i) (b j) * M (a j) (b i) / (M (a i) (b i) * M (a j) (b j)))) ≤
+        Real.log r
+
+/-- **Fooling sets and shifts.** Let `(a i, b i)` be a fooling set of `m ≥ 2` entries of a
+matrix `M`: the entries are at least `δm > 0`, and for two different indices one of the two
+crossed entries `M (a i) (b j)`, `M (a j) (b i)` vanishes while both are at most `δp`, where
+`δm ≤ 2 δp`. Let `0 < α < m` and `0 ≤ x ≤ δm² / δp · (log₂ (m / α) / (m - 1))²`. Then the shift
+of `M` by `x` has nonnegative rank at least `α`: every natural number below `α` is below the
+rank. -/
+def FoolingSetShift : Prop :=
+  ∀ {I : Type u} {J : Type v} {ι : Type w} [Fintype ι] [DecidableEq ι] (M : Matrix I J ℝ)
+    (a : ι → I) (b : ι → J) (δm δp x α : ℝ), 2 ≤ Fintype.card ι → 0 < δm → δm ≤ 2 * δp →
+    (∀ i, δm ≤ M (a i) (b i)) → (∀ i j, i ≠ j → M (a i) (b j) ≤ δp) →
+    (∀ i j, i ≠ j → M (a i) (b j) = 0 ∨ M (a j) (b i) = 0) → 0 ≤ x → 0 < α →
+    α < Fintype.card ι →
+    x ≤ δm ^ 2 / δp * (Real.logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1)) ^ 2 →
+      ∀ k : ℕ, (k : ℝ) < α → (k : ℕ∞) < nonnegRank (fun i j => M i j + x : Matrix I J ℝ)
+
+/-- **Approximations of the cube.** For `n ≥ 1` and `1 ≤ ρ ≤ 1 + 1 / (2 (2n - 1)²)`, every
+polyhedron between the cube `[-1, 1]^n` and its dilate by `ρ` has extension complexity at least
+`√2 · n - 1`. -/
+def XcCubeDilate : Prop :=
+  ∀ (n : ℕ) (ρ : ℝ), 1 ≤ n → 1 ≤ ρ → ρ - 1 ≤ 1 / (2 * (2 * (n : ℝ) - 1) ^ 2) →
+    ∀ k : ℕ, (k : ℝ) + 1 < √2 * n → (k : ℕ∞) < xcPair (cube n) (ρ • cube n)
 
 end Lemmata.CommonInfoUDISJ
