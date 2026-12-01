@@ -12,6 +12,7 @@ Newest first. Add an item in the same pull request as the change it describes.
 
 ## 2026-12-01
 
+- **Updated entry:** [Extended formulations: the core](extended-formulations-core/index.md), adding the semidefinite side: PSD rank and SDP rank, a Farkas lemma for spectrahedra that needs no strictly feasible point, SDP formulations and PSD extensions, and the factorization theorem for semidefinite formulations of matrices, pairs and polytopes.
 - **Updated entry:** [Extended formulations: the core](extended-formulations-core/index.md), adding the rules for the nonnegative rank under transposition, sums, products, Kronecker and Hadamard products, and the standard lower bounds: the rank, the rectangle covering number with fooling sets and the weighted covering bound, and the hyperplane separation bound.
 - **New entry:** [Extended formulations: the core](extended-formulations-core/index.md), the shared foundation for the entries on extended formulations: Farkas' lemma and linear programming duality, nonnegative rank and LP rank, LP formulations and extensions, and the factorization theorem for matrices, for pairs and for polytopes (Yannakakis' theorem).
 

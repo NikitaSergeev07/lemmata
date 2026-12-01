@@ -6,23 +6,25 @@ cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations, nonnegative-rank]
 abstract: >-
   The shared foundation of the archive's entries on extended formulations. It defines nonnegative
-  factorizations and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations
-  of a matrix, extensions of a set and the extension complexity, also for pairs of nested sets. Rows
-  and columns are indexed by arbitrary sets, equations are free, and sizes count inequalities. It
-  proves Farkas' lemma for finitely many linear functionals on a vector space over an ordered field,
-  its affine form, the certificate of infeasible systems and linear programming duality with
-  attainment. From these it derives the factorization theorem in three forms. The LP rank of a
-  matrix is the least size of an LP formulation. The extension complexity of a pair, a convex hull
-  inside a polyhedron, is the LP rank of the slack matrix. For a polytope with two distinct points,
-  the extension complexity is the nonnegative rank of any of its slack matrices, which is
-  Yannakakis' theorem. The nonnegative rank of the slack matrix of any valid inequalities is a lower
-  bound on the extension complexity of a polytope. The extension complexity does not increase under
-  affine maps and slices by affine subspaces, is subadditive for products and intersections, and is
-  at most the number of points of a convex hull and the number of inequalities of a polyhedron. For
-  the nonnegative rank the entry proves the rules for transposes, sums, products, Kronecker and
-  Hadamard products and scaling, and the standard lower bounds: the rank, the rectangle covering
-  number of the support with the fooling set bound and the weighted covering bound, and the
-  hyperplane separation bound.
+  and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations of a matrix,
+  extensions of a set and the extension complexity, also for pairs of nested sets, and the
+  semidefinite counterparts: PSD and SDP factorizations and ranks, spectrahedra, SDP formulations
+  and PSD extensions. Rows and columns are indexed by arbitrary sets, equations are free, and sizes
+  count inequalities or sizes of matrices. It proves Farkas' lemma for finitely many linear
+  functionals on a vector space over an ordered field, its affine form, the certificate of
+  infeasible systems and linear programming duality with attainment, and a Farkas lemma for
+  spectrahedra that needs no strictly feasible point, by facial reduction and the extension theorem
+  of M. Riesz. From these it derives the factorization theorem in three forms, for linear and for
+  semidefinite formulations. The LP rank of a matrix is the least size of an LP formulation. The
+  extension complexity of a pair, a convex hull inside a polyhedron, is the LP rank of the slack
+  matrix. For a polytope with two distinct points, the extension complexity is the nonnegative rank
+  of any of its slack matrices, which is Yannakakis' theorem, and the semidefinite extension
+  complexity is the PSD rank. The rank of the slack matrix of any valid inequalities bounds the
+  complexity from below. The entry also proves the rules for the complexities under affine maps,
+  slices, products and intersections, the rules for the ranks under transposes, sums, products,
+  Kronecker and Hadamard products, and the standard lower bounds on the nonnegative rank: the rank,
+  the rectangle covering number of the support with fooling sets and weights, and the hyperplane
+  separation bound.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -103,6 +105,50 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-fooling-set
+  - name: Lemmata.ExtendedFormulations.spectrahedron
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-spectrahedron
+  - name: Lemmata.ExtendedFormulations.IsPSDFactorization
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-psd-factorization
+  - name: Lemmata.ExtendedFormulations.IsSDPFactorization
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-sdp-factorization
+  - name: Lemmata.ExtendedFormulations.psdRank
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-psd-rank
+  - name: Lemmata.ExtendedFormulations.sdpRank
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-sdp-rank
+  - name: Lemmata.ExtendedFormulations.IsSDPFormulation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-sdp-formulation
+  - name: Lemmata.ExtendedFormulations.IsPSDExtension
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-psd-extension
+  - name: Lemmata.ExtendedFormulations.HasPSDExtension
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-has-psd-extension
+  - name: Lemmata.ExtendedFormulations.xcPSD
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-xc-psd
+  - name: Lemmata.ExtendedFormulations.xcPSDPair
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-xc-psd-pair
+  - name: Lemmata.ExtendedFormulations.psdRelaxation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-psd-relaxation
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -283,3 +329,123 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-hyperplane-separation
+  - name: Lemmata.ExtendedFormulations.sdp_farkas
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sdp-farkas
+  - name: Lemmata.ExtendedFormulations.trace_mul_nonneg
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-trace-mul
+  - name: Lemmata.ExtendedFormulations.psdRank_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-rank-spec
+  - name: Lemmata.ExtendedFormulations.sdpRank_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-sdp-rank-spec
+  - name: Lemmata.ExtendedFormulations.sdpRank_bounds
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-sdp-rank-bounds
+  - name: Lemmata.ExtendedFormulations.semidefinite_le_linear
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-semidefinite-le-linear
+  - name: Lemmata.ExtendedFormulations.psdRank_submatrix
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-submatrix
+  - name: Lemmata.ExtendedFormulations.absorb_shift_sdp
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-absorb-sdp
+  - name: Lemmata.ExtendedFormulations.psdRank_transpose
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-transpose
+  - name: Lemmata.ExtendedFormulations.psdRank_add
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-add
+  - name: Lemmata.ExtendedFormulations.psdRank_mul
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-mul
+  - name: Lemmata.ExtendedFormulations.sdpRank_mul
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-sdp-mul
+  - name: Lemmata.ExtendedFormulations.psdRank_kronecker
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-kronecker
+  - name: Lemmata.ExtendedFormulations.psdRank_hadamard
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-psd-hadamard
+  - name: Lemmata.ExtendedFormulations.sdp_formulation_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sdp-formulation-factorization
+  - name: Lemmata.ExtendedFormulations.sdp_factorization_formulation
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sdp-factorization-formulation
+  - name: Lemmata.ExtendedFormulations.sdp_formulation_complexity
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sdp-formulation-complexity
+  - name: Lemmata.ExtendedFormulations.xcPSD_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-spec
+  - name: Lemmata.ExtendedFormulations.xcPSD_le_xc
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-le-xc
+  - name: Lemmata.ExtendedFormulations.psd_extension_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-extension-factorization
+  - name: Lemmata.ExtendedFormulations.psd_factorization_extension
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-factorization-extension
+  - name: Lemmata.ExtendedFormulations.psd_sandwich_theorem
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-sandwich
+  - name: Lemmata.ExtendedFormulations.psd_slack_lower_bound_sdp
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-slack-lower-bound-sdp
+  - name: Lemmata.ExtendedFormulations.psd_slack_lower_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-slack-lower-bound
+  - name: Lemmata.ExtendedFormulations.yannakakis_sdp
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-yannakakis-sdp
+  - name: Lemmata.ExtendedFormulations.yannakakis_psd
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-yannakakis-psd
+  - name: Lemmata.ExtendedFormulations.xcPSD_image
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-image
+  - name: Lemmata.ExtendedFormulations.xcPSD_slice
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-slice
+  - name: Lemmata.ExtendedFormulations.xcPSD_product
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-product
+  - name: Lemmata.ExtendedFormulations.xcPSD_intersection
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-psd-intersection

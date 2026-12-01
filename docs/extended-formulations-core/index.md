@@ -12,9 +12,9 @@ The polyhedron may have far fewer inequalities than the polytope has facets, and
 the number of inequalities limit what linear programs can express. This entry defines the objects
 of the theory once, for the entries of the archive on extended formulations: nonnegative and LP
 factorizations of a matrix and their ranks, polyhedra, LP formulations, extensions and the
-extension complexity. It proves the facts that every argument in the area starts from, among them
-the standard lower bounds on the nonnegative rank. Entries import these definitions instead of
-restating them.
+extension complexity, and their semidefinite counterparts. It proves the facts that every
+argument in the area starts from, among them the standard lower bounds on the nonnegative rank.
+Entries import these definitions instead of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -22,8 +22,10 @@ forms. The first is for matrices, as in the work of Braun, Pokutta and Zink [@br
 of Braun, Pokutta and Roy [@braun2015strong]. The second is for pairs of a polytope inside a
 polyhedron, as in @pashkovich2012extended and in the work of Braun, Fiorini, Pokutta and Steurer
 [@braun2015approximation]. The third is for polytopes, as in @fiorini2015exponential. All three
-rest on Farkas' lemma, which is proved first, by the algebraic argument of @bartl2008short. Numbers
-of results in the cited papers refer to their arXiv versions.
+rest on Farkas' lemma, which is proved first, by the algebraic argument of @bartl2008short. The
+same three forms hold for semidefinite formulations, with the PSD rank of @gouveia2013lifts; they
+rest on a Farkas lemma for spectrahedra. Numbers of results in the cited papers refer to their
+arXiv versions.
 
 Three conventions hold throughout. Matrices have real entries, and their rows and columns are
 indexed by arbitrary sets, which need not be finite. A polyhedron is cut out of an affine
@@ -704,6 +706,434 @@ $y$, so over $0 \le x \le \max_i u_i$ and $0 \le y \le \max_j v_j$ it is largest
 entries $0$ or the maximum, where it is $\max_i u_i \cdot \max_j v_j$ times a sum of $W$ over a
 rectangle.
 
+## Farkas' lemma for spectrahedra
+
+The semidefinite side replaces the nonnegative orthant by the cone of positive semidefinite
+matrices. Matrices are real, and a positive semidefinite matrix is symmetric.
+
+```{prf:definition} Spectrahedron
+:label: def-extended-formulations-core-spectrahedron
+:nonumber:
+
+For an affine subspace $L$ of a real vector space and an affine map $G$ into the matrices indexed
+by a finite set $K$, the *spectrahedron* of $L$ and $G$ is
+$\{x \in L : G(x) \succeq 0\}$. Its *size* is $|K|$.
+```
+
+```{prf:theorem} Farkas' lemma for spectrahedra
+:label: thm-extended-formulations-core-sdp-farkas
+:nonumber:
+
+Let the spectrahedron $\{x \in L : G(x) \succeq 0\}$ be nonempty, and let the affine function $w$
+be nonnegative on it. Then there are a positive semidefinite matrix $T$ and a number $t_0 \ge 0$
+with
+
+$$
+w(x) = \operatorname{tr}\bigl(T\, G(x)\bigr) + t_0
+\qquad \text{for all points } x \text{ of the spectrahedron.}
+$$
+```
+
+For polyhedra the certificate of the affine form of Farkas' lemma holds on all of $L$. For
+spectrahedra a certificate on all of $L$ needs a strictly feasible point, a point where $G$ is
+positive definite. The theorem asks for no such point, and its certificate holds on the
+spectrahedron, which is what the factorization theorem uses.
+
+The proof first reduces to a strictly feasible point. Let $x_0$ be a point of the spectrahedron
+for which the kernel of $G(x_0)$ has the smallest dimension. For every other point $x$ the kernel
+of $G$ at the midpoint of $x_0$ and $x$ is the intersection of the two kernels, so the kernel of
+$G(x_0)$ lies in that of $G(x)$. Let the columns of $B$ be orthonormal eigenvectors of $G(x_0)$
+for its positive eigenvalues. Then $B^\top G(x_0) B$ is a positive diagonal matrix, and
+$G(x) = B\,(B^\top G(x) B)\,B^\top$ on the spectrahedron. On the affine subspace of all $x \in L$
+with this property and $G(x)$ symmetric, the spectrahedron is the set where the smaller matrix
+$B^\top G(x) B$ is positive semidefinite, and $x_0$ is strictly feasible for it. This is the facial
+reduction of @borwein1981regularizing.
+
+With a strictly feasible point the certificate is an extension of a positive functional. The
+homogenization $(y, r) \mapsto r\, w(x_0 + y/r)$ is a linear functional on the pairs of a
+direction $y$ of $L$ and a number $r$, and it is nonnegative where $r \ge 0$ and the homogenized
+matrix has a nonnegative quadratic form. By the extension theorem of M. Riesz it extends to a
+linear functional on the triples of a direction, a number and a matrix that is nonnegative
+whenever the number is nonnegative and the matrix has a nonnegative quadratic form. The theorem
+needs every matrix to be dominated by a multiple of $G(x_0)$, which holds because $G(x_0)$ is
+positive definite. The matrix part of the extension is the trace against $T$.
+
+```{prf:lemma} The trace of a product
+:label: lem-extended-formulations-core-trace-mul
+:nonumber:
+
+$\operatorname{tr}(AB) \ge 0$ for positive semidefinite matrices $A$ and $B$ of the same size.
+```
+
+## PSD rank and SDP rank
+
+```{prf:definition} PSD factorization
+:label: def-extended-formulations-core-psd-factorization
+:nonumber:
+
+A *PSD factorization* of a matrix $M$ consists of positive semidefinite matrices $A_i$ for the
+rows and $B_j$ for the columns, all indexed by the same finite set $K$, with
+$M_{ij} = \operatorname{tr}(A_i B_j)$. Its *size* is $|K|$.
+```
+
+```{prf:definition} SDP factorization
+:label: def-extended-formulations-core-sdp-factorization
+:nonumber:
+
+An *SDP factorization* of $M$ consists of positive semidefinite matrices $A_i$ and $B_j$ and a
+nonnegative vector $\mu$ with $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$. The shift $\mu$ does
+not count towards the size.
+```
+
+```{prf:definition} PSD rank
+:label: def-extended-formulations-core-psd-rank
+:nonumber:
+
+The *PSD rank* $\operatorname{rank}_{\mathrm{psd}} M$ is the least size of a PSD factorization
+of $M$.
+```
+
+```{prf:definition} SDP rank
+:label: def-extended-formulations-core-sdp-rank
+:nonumber:
+
+The *SDP rank* $\operatorname{rank}_{\mathrm{SDP}} M$ is the least size of an SDP factorization
+of $M$.
+```
+
+These are the definitions of @fiorini2015exponential and @braun2014affine. The two ranks relate
+to each other as the nonnegative rank and the LP rank do, and the next statements are the
+counterparts of those for the linear ranks.
+
+```{prf:proposition} The PSD rank through factorizations
+:label: prop-extended-formulations-core-psd-rank-spec
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}} M \le r$ if and only if $M$ has a PSD factorization by
+$r \times r$ matrices. A PSD factorization by matrices indexed by a finite set $K$ gives
+$\operatorname{rank}_{\mathrm{psd}} M \le |K|$.
+```
+
+```{prf:proposition} The SDP rank through factorizations
+:label: prop-extended-formulations-core-sdp-rank-spec
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{SDP}} M \le r$ if and only if $M$ has an SDP factorization by
+$r \times r$ matrices. An SDP factorization by matrices indexed by a finite set $K$ gives
+$\operatorname{rank}_{\mathrm{SDP}} M \le |K|$.
+```
+
+```{prf:proposition} SDP rank and PSD rank
+:label: prop-extended-formulations-core-sdp-rank-bounds
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{SDP}} M \le \operatorname{rank}_{\mathrm{psd}} M \le
+\operatorname{rank}_{\mathrm{SDP}} M + 1$.
+```
+
+The shift is one more diagonal block of size one, $\mu_i$ in $A_i$ and $1$ in $B_j$.
+
+```{prf:proposition} Semidefinite and linear ranks
+:label: prop-extended-formulations-core-semidefinite-le-linear
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}} M \le \operatorname{rank}_+ M$ and
+$\operatorname{rank}_{\mathrm{SDP}} M \le \operatorname{rank}_{\mathrm{LP}} M$.
+```
+
+A nonnegative factorization $M = TU$ is the PSD factorization by the diagonal matrices of the
+rows of $T$ and of the columns of $U$.
+
+```{prf:proposition} Submatrices of the semidefinite ranks
+:label: prop-extended-formulations-core-psd-submatrix
+:nonumber:
+
+Selecting rows and columns of $M$ increases neither $\operatorname{rank}_{\mathrm{psd}}$ nor
+$\operatorname{rank}_{\mathrm{SDP}}$.
+```
+
+```{prf:lemma} Absorbing the shift, semidefinite case
+:label: lem-extended-formulations-core-absorb-sdp
+:nonumber:
+
+Let $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$ be an SDP factorization. Suppose that two rows
+$i_1$, $i_2$ of $M$ have a zero entry each and that $M_{i_1 j} + M_{i_2 j} = c \gt 0$ for all
+$j$. Then the matrices $A_i + (\mu_i / c)(A_{i_1} + A_{i_2})$ and $B_j$ form a PSD factorization
+of $M$ of the same size.
+```
+
+```{prf:proposition} Transposition and the PSD rank
+:label: prop-extended-formulations-core-psd-transpose
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}} M^\top = \operatorname{rank}_{\mathrm{psd}} M$.
+```
+
+```{prf:proposition} Sums and the semidefinite ranks
+:label: prop-extended-formulations-core-psd-add
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}}$ and $\operatorname{rank}_{\mathrm{SDP}}$ are subadditive.
+```
+
+```{prf:proposition} Products and the PSD rank
+:label: prop-extended-formulations-core-psd-mul
+:nonumber:
+
+For entrywise nonnegative matrices $R$ and $C$,
+$\operatorname{rank}_{\mathrm{psd}} (RM) \le \operatorname{rank}_{\mathrm{psd}} M$ and
+$\operatorname{rank}_{\mathrm{psd}} (MC) \le \operatorname{rank}_{\mathrm{psd}} M$.
+```
+
+```{prf:proposition} Products and the SDP rank
+:label: prop-extended-formulations-core-sdp-mul
+:nonumber:
+
+For entrywise nonnegative matrices $R$ and $C$,
+$\operatorname{rank}_{\mathrm{SDP}} (RM) \le \operatorname{rank}_{\mathrm{SDP}} M$, and
+$\operatorname{rank}_{\mathrm{SDP}} (MC) \le \operatorname{rank}_{\mathrm{SDP}} M$ if every column
+of $C$ sums to one.
+```
+
+```{prf:proposition} Kronecker products and the PSD rank
+:label: prop-extended-formulations-core-psd-kronecker
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}} (M \otimes N) \le \operatorname{rank}_{\mathrm{psd}} M \cdot
+\operatorname{rank}_{\mathrm{psd}} N$.
+```
+
+```{prf:proposition} Hadamard products and the PSD rank
+:label: prop-extended-formulations-core-psd-hadamard
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{psd}} (M \circ N) \le \operatorname{rank}_{\mathrm{psd}} M \cdot
+\operatorname{rank}_{\mathrm{psd}} N$.
+```
+
+Both products use the Kronecker products of the matrices of the two factorizations, and
+$\operatorname{tr}\bigl((A \otimes A')(B \otimes B')\bigr) = \operatorname{tr}(AB)
+\operatorname{tr}(A'B')$.
+
+## SDP formulations of a matrix
+
+```{prf:definition} SDP formulation of a matrix
+:label: def-extended-formulations-core-sdp-formulation
+:nonumber:
+
+An *SDP formulation* of a matrix $M$ consists of a spectrahedron, a point $p_j$ of the
+spectrahedron for every column $j$, and an affine function $w_i$ for every row $i$ that is
+nonnegative on the spectrahedron, such that $w_i(p_j) = M_{ij}$. Its *size* is the size of the
+spectrahedron.
+```
+
+```{prf:theorem} From an SDP formulation to a factorization
+:label: thm-extended-formulations-core-sdp-formulation-factorization
+:nonumber:
+
+Let $M$ have an SDP formulation with spectrahedron $\{x \in L : G(x) \succeq 0\}$ and points
+$p_j$. Then $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$ is an SDP factorization for
+$B_j = G(p_j)$ and some $A$ and $\mu$.
+```
+
+By Farkas' lemma for spectrahedra, $w_i = \operatorname{tr}(A_i\, G(\cdot)) + \mu_i$ on the
+spectrahedron. No strictly feasible point is needed: the argument that a slice without interior
+point lies in a smaller cone [@braun2014affine] is the facial reduction inside that lemma.
+
+```{prf:theorem} From an SDP factorization to a formulation
+:label: thm-extended-formulations-core-sdp-factorization-formulation
+:nonumber:
+
+Let $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$ be an SDP factorization. The cone of positive
+semidefinite matrices, the matrices $B_j$ as points and the functions
+$w_i(X) = \operatorname{tr}(A_i X) + \mu_i$ form an SDP formulation of $M$.
+```
+
+```{prf:theorem} Formulation complexity, semidefinite case
+:label: thm-extended-formulations-core-sdp-formulation-complexity
+:nonumber:
+
+$\operatorname{rank}_{\mathrm{SDP}} M \le r$ if and only if $M$ has an SDP formulation of size
+$r$ in some $\mathbb{R}^d$.
+```
+
+This is the semidefinite half of the factorization theorem of @braun2014affine [Theorem 3.5].
+
+## PSD extensions
+
+```{prf:definition} PSD extension
+:label: def-extended-formulations-core-psd-extension
+:nonumber:
+
+A *PSD extension* of a set $S$ is a spectrahedron together with an affine map whose image of the
+spectrahedron is $S$. Its *size* is the size of the spectrahedron.
+```
+
+```{prf:definition} Sets with a PSD extension of size r
+:label: def-extended-formulations-core-has-psd-extension
+:nonumber:
+
+A set $S$ *has a PSD extension of size $r$* if it has a PSD extension by $r \times r$ matrices
+whose spectrahedron lies in some $\mathbb{R}^d$.
+```
+
+```{prf:definition} Semidefinite extension complexity
+:label: def-extended-formulations-core-xc-psd
+:nonumber:
+
+The *semidefinite extension complexity* $\operatorname{xc}_{\mathrm{SDP}}(S)$ is the least $r$
+such that $S$ has a PSD extension of size $r$.
+```
+
+```{prf:definition} Semidefinite extension complexity of a pair
+:label: def-extended-formulations-core-xc-psd-pair
+:nonumber:
+
+For sets $S \subseteq Q$, $\operatorname{xc}_{\mathrm{SDP}}(S, Q)$ is the least
+$\operatorname{xc}_{\mathrm{SDP}}(K)$ over all sets $K$ with $S \subseteq K \subseteq Q$.
+```
+
+```{prf:proposition} The semidefinite extension complexity through extensions
+:label: prop-extended-formulations-core-xc-psd-spec
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(S) \le r$ if and only if $S$ has a PSD extension of size $r$. A
+PSD extension of $S$ whose spectrahedron lies in a finite-dimensional space, by matrices indexed
+by $K$, gives $\operatorname{xc}_{\mathrm{SDP}}(S) \le |K|$.
+```
+
+```{prf:proposition} Linear and semidefinite extensions
+:label: prop-extended-formulations-core-xc-psd-le-xc
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(S) \le \operatorname{xc}(S)$.
+```
+
+A polyhedron $\{x \in L : s_k(x) \ge 0\}$ is the spectrahedron of the diagonal matrices with
+entries $s_k(x)$.
+
+```{prf:theorem} From a PSD extension to a factorization
+:label: thm-extended-formulations-core-psd-extension-factorization
+:nonumber:
+
+Let the set $K$ have a PSD extension by matrices indexed by a finite set $R$. If $K$ contains the
+points $v_j$ and the affine functions $h_i$ are nonnegative on $K$, then the slack matrix
+$(h_i(v_j))$ has an SDP factorization by matrices indexed by $R$.
+```
+
+```{prf:definition} The semidefinite relaxation of a factorization
+:label: def-extended-formulations-core-psd-relaxation
+:nonumber:
+
+For affine functions $h_i$, matrices $A_i$ indexed by a finite set and a vector $\mu$, the
+*semidefinite relaxation* is the set of all $x$ such that some positive semidefinite $Y$
+satisfies $h_i(x) = \operatorname{tr}(A_i Y) + \mu_i$ for all $i$.
+```
+
+```{prf:theorem} From a factorization to a PSD extension
+:label: thm-extended-formulations-core-psd-factorization-extension
+:nonumber:
+
+Let $(A, B, \mu)$ be an SDP factorization, by matrices indexed by $K$, of the slack matrix of
+points $v_j$ and affine functions $h_i$ in a finite-dimensional space. The semidefinite
+relaxation of $h$, $A$ and $\mu$ contains all $v_j$, all $h_i$ are nonnegative on it, and it has
+a PSD extension of size $|K|$.
+```
+
+```{prf:theorem} The factorization theorem for pairs, semidefinite case
+:label: thm-extended-formulations-core-psd-sandwich
+:nonumber:
+
+For points $v_j$ and affine functions $h_i$ in a finite-dimensional real vector space, with
+$P = \operatorname{conv}\{v_j\}$ and $Q = \{x : h_i(x) \ge 0 \text{ for all } i\}$,
+
+$$
+\operatorname{xc}_{\mathrm{SDP}}(P, Q) = \operatorname{rank}_{\mathrm{SDP}} \bigl(h_i(v_j)\bigr) .
+$$
+```
+
+```{prf:theorem} The lower bound from a slack matrix, with the SDP rank
+:label: thm-extended-formulations-core-psd-slack-lower-bound-sdp
+:nonumber:
+
+If the set $K$ contains the points $v_j$ and the affine functions $h_i$ are nonnegative on $K$,
+then $\operatorname{rank}_{\mathrm{SDP}} \bigl(h_i(v_j)\bigr) \le
+\operatorname{xc}_{\mathrm{SDP}}(K)$.
+```
+
+```{prf:theorem} The lower bound from a slack matrix, semidefinite case
+:label: thm-extended-formulations-core-psd-slack-lower-bound
+:nonumber:
+
+Let $v_1, \dots, v_n$ be points, two of them distinct, and let the affine functions $h_i$ be
+nonnegative at these points. Then
+
+$$
+\operatorname{rank}_{\mathrm{psd}} \bigl(h_i(v_j)\bigr)
+\le \operatorname{xc}_{\mathrm{SDP}}(\operatorname{conv}\{v_1, \dots, v_n\}) .
+$$
+```
+
+```{prf:theorem} Yannakakis' theorem, semidefinite case with the SDP rank
+:label: thm-extended-formulations-core-yannakakis-sdp
+:nonumber:
+
+If $P = \operatorname{conv}\{v_j\} = \{x : h_i(x) \ge 0 \text{ for all } i\}$ in a
+finite-dimensional real vector space, then
+$\operatorname{xc}_{\mathrm{SDP}}(P) = \operatorname{rank}_{\mathrm{SDP}} \bigl(h_i(v_j)\bigr)$.
+```
+
+```{prf:theorem} Yannakakis' theorem, semidefinite case
+:label: thm-extended-formulations-core-yannakakis-psd
+:nonumber:
+
+Let $P = \operatorname{conv}\{v_1, \dots, v_n\} = \{x : h_i(x) \ge 0 \text{ for all } i\}$ in a
+finite-dimensional real vector space, with two of the points distinct. Then
+
+$$
+\operatorname{xc}_{\mathrm{SDP}}(P) = \operatorname{rank}_{\mathrm{psd}} \bigl(h_i(v_j)\bigr) .
+$$
+```
+
+This is the theorem of @gouveia2013lifts for the positive semidefinite cone, in the form of
+@fiorini2015exponential [Theorem 13]. The proofs are those of the linear case, with Farkas' lemma
+for spectrahedra in place of the affine form of Farkas' lemma, and the shift is absorbed in the
+same way.
+
+```{prf:proposition} Affine images, semidefinite case
+:label: prop-extended-formulations-core-xc-psd-image
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(g(S)) \le \operatorname{xc}_{\mathrm{SDP}}(S)$ for every affine
+map $g$.
+```
+
+```{prf:proposition} Slices, semidefinite case
+:label: prop-extended-formulations-core-xc-psd-slice
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(S \cap A) \le \operatorname{xc}_{\mathrm{SDP}}(S)$ for every
+affine subspace $A$.
+```
+
+```{prf:proposition} Products, semidefinite case
+:label: prop-extended-formulations-core-xc-psd-product
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(S \times S') \le \operatorname{xc}_{\mathrm{SDP}}(S) +
+\operatorname{xc}_{\mathrm{SDP}}(S')$.
+```
+
+```{prf:proposition} Intersections, semidefinite case
+:label: prop-extended-formulations-core-xc-psd-intersection
+:nonumber:
+
+$\operatorname{xc}_{\mathrm{SDP}}(S \cap S') \le \operatorname{xc}_{\mathrm{SDP}}(S) +
+\operatorname{xc}_{\mathrm{SDP}}(S')$ for sets $S$ and $S'$ in the same space.
+```
+
+The product of two spectrahedra is the spectrahedron of the block diagonal matrices.
+
 ## Entries that state these notions themselves
 
 Several entries of the archive predate this core and define what they need:
@@ -714,6 +1144,9 @@ defines linear programs with given dual certificates. The affine form of Farkas'
 shows that such certificates always exist.
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
 defines the hyperplane separation bound as a number, normalized by the largest entry.
+[SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
+defines PSD factorizations and semidefinite programs with given dual certificates. Farkas' lemma
+for spectrahedra shows that these certificates exist as well.
 
 ## The formal statements at a glance
 

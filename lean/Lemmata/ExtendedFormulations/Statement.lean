@@ -2,6 +2,7 @@ module
 
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Cover
+public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
@@ -393,5 +394,251 @@ def HyperplaneSeparation : Prop :=
     IsNonnegFactorization M T U → 0 ≤ m → (∀ i j, M i j ≤ m) →
     (∀ (A : Finset I) (B : Finset J), ∑ i ∈ A, ∑ j ∈ B, W i j ≤ α) →
       ∑ i, ∑ j, W i j * M i j ≤ α * m * Fintype.card κ
+
+/-! ### Farkas' lemma for spectrahedra -/
+
+/-- **Farkas' lemma for spectrahedra.** Let `G` be an affine map into the real matrices indexed by
+a finite set and `L` an affine subspace. If the affine function `w` is nonnegative on the nonempty
+spectrahedron `{x ∈ L | G x is positive semidefinite}`, then there are a positive semidefinite
+matrix `T` and a constant `t₀ ≥ 0` with `w x = tr (T * G x) + t₀` for all points `x` of the
+spectrahedron. No strictly feasible point is assumed. -/
+def SDPFarkas : Prop :=
+  ∀ {F : Type u} {κ : Type v} [AddCommGroup F] [Module ℝ F] [Fintype κ]
+    (L : AffineSubspace ℝ F) (G : F →ᵃ[ℝ] Matrix κ κ ℝ) (w : F →ᵃ[ℝ] ℝ),
+    (∃ x ∈ L, (G x).PosSemidef) → (∀ x ∈ L, (G x).PosSemidef → 0 ≤ w x) →
+      ∃ (T : Matrix κ κ ℝ) (t₀ : ℝ), T.PosSemidef ∧ 0 ≤ t₀ ∧
+        ∀ x ∈ L, (G x).PosSemidef → w x = (T * G x).trace + t₀
+
+/-- **The trace of a product.** The trace of a product of two positive semidefinite real matrices
+is nonnegative. -/
+def TraceMulNonneg : Prop :=
+  ∀ {κ : Type u} [Fintype κ] (A B : Matrix κ κ ℝ),
+    A.PosSemidef → B.PosSemidef → 0 ≤ (A * B).trace
+
+/-! ### PSD rank and SDP rank -/
+
+/-- **The PSD rank through factorizations.** The PSD rank is at most `r` exactly when there is a
+PSD factorization by matrices indexed by `Fin r`, and a PSD factorization by matrices with any
+finite index type bounds it by the number of indices. -/
+def PSDRankSpec : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    (∀ r : ℕ, psdRank M ≤ r ↔
+      ∃ (A : I → Matrix (Fin r) (Fin r) ℝ) (B : J → Matrix (Fin r) (Fin r) ℝ),
+        IsPSDFactorization M A B) ∧
+    ∀ {κ : Type w} [Fintype κ] (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ),
+      IsPSDFactorization M A B → psdRank M ≤ Fintype.card κ
+
+/-- **The SDP rank through factorizations.** The SDP rank is at most `r` exactly when there is an
+SDP factorization by matrices indexed by `Fin r`, and an SDP factorization by matrices with any
+finite index type bounds it by the number of indices. -/
+def SDPRankSpec : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    (∀ r : ℕ, sdpRank M ≤ r ↔
+      ∃ (A : I → Matrix (Fin r) (Fin r) ℝ) (B : J → Matrix (Fin r) (Fin r) ℝ) (μ : I → ℝ),
+        IsSDPFactorization M A B μ) ∧
+    ∀ {κ : Type w} [Fintype κ] (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ) (μ : I → ℝ),
+      IsSDPFactorization M A B μ → sdpRank M ≤ Fintype.card κ
+
+/-- **SDP rank and PSD rank differ by at most one.** -/
+def SDPRankBounds : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    sdpRank M ≤ psdRank M ∧ psdRank M ≤ sdpRank M + 1
+
+/-- **Semidefinite and linear ranks.** The PSD rank is at most the nonnegative rank, and the SDP
+rank is at most the LP rank: a nonnegative factorization is a factorization by diagonal
+matrices. -/
+def SemidefiniteLeLinear : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ),
+    psdRank M ≤ nonnegRank M ∧ sdpRank M ≤ lpRank M
+
+/-- **Submatrices.** Neither semidefinite rank increases when rows and columns are selected. -/
+def PSDRankSubmatrix : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} (M : Matrix I J ℝ) (f : I' → I)
+    (g : J' → J),
+    psdRank (M.submatrix f g) ≤ psdRank M ∧ sdpRank (M.submatrix f g) ≤ sdpRank M
+
+/-- **Absorbing the shift, semidefinite case.** Let `(A, B, μ)` be an SDP factorization of `M`.
+If two rows of `M` have a zero entry each and add up to a positive constant `c`, then the matrices
+`A i + (μ i / c) • (A i₁ + A i₂)` and `B` form a PSD factorization of `M`, of the same size. -/
+def AbsorbShiftSDP : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ)
+    (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ) (μ : I → ℝ), IsSDPFactorization M A B μ →
+    ∀ (i₁ i₂ : I) (c : ℝ), 0 < c → (∀ j, M i₁ j + M i₂ j = c) → (∃ j, M i₁ j = 0) →
+      (∃ j, M i₂ j = 0) →
+      IsPSDFactorization M (fun i => A i + (μ i / c) • (A i₁ + A i₂)) B
+
+/-- **Transposition.** A matrix and its transpose have the same PSD rank. -/
+def PSDRankTranspose : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ), psdRank Mᵀ = psdRank M
+
+/-- **Sums.** The PSD rank and the SDP rank are subadditive. -/
+def PSDRankAdd : Prop :=
+  ∀ {I : Type u} {J : Type v} (M N : Matrix I J ℝ),
+    psdRank (M + N) ≤ psdRank M + psdRank N ∧ sdpRank (M + N) ≤ sdpRank M + sdpRank N
+
+/-- **Products and the PSD rank.** Multiplying by an entrywise nonnegative matrix, from the left
+or from the right, does not increase the PSD rank. -/
+def PSDRankMul : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} [Fintype I] [Fintype J]
+    (R : Matrix I' I ℝ) (M : Matrix I J ℝ) (C : Matrix J J' ℝ),
+    (∀ i l, 0 ≤ R i l) → (∀ l j, 0 ≤ C l j) →
+      psdRank (R * M) ≤ psdRank M ∧ psdRank (M * C) ≤ psdRank M
+
+/-- **Products and the SDP rank.** Multiplying from the left by an entrywise nonnegative matrix
+does not increase the SDP rank, and neither does multiplying from the right by an entrywise
+nonnegative matrix whose columns sum to one. -/
+def SDPRankMul : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} [Fintype I] [Fintype J]
+    (R : Matrix I' I ℝ) (M : Matrix I J ℝ) (C : Matrix J J' ℝ),
+    (∀ i l, 0 ≤ R i l) → (∀ l j, 0 ≤ C l j) → (∀ j, ∑ l, C l j = 1) →
+      sdpRank (R * M) ≤ sdpRank M ∧ sdpRank (M * C) ≤ sdpRank M
+
+/-- **Kronecker products.** The PSD rank is submultiplicative under the Kronecker product. -/
+def PSDRankKronecker : Prop :=
+  ∀ {I : Type u} {J : Type v} {I' : Type w} {J' : Type x} (M : Matrix I J ℝ)
+    (N : Matrix I' J' ℝ), psdRank (M ⊗ₖ N) ≤ psdRank M * psdRank N
+
+/-- **Hadamard products.** The PSD rank is submultiplicative under the entrywise product. -/
+def PSDRankHadamard : Prop :=
+  ∀ {I : Type u} {J : Type v} (M N : Matrix I J ℝ), psdRank (M ⊙ N) ≤ psdRank M * psdRank N
+
+/-! ### SDP formulations of a matrix -/
+
+/-- **From an SDP formulation to a factorization.** In an SDP formulation of `M`, the rows of `M`
+are traces against positive semidefinite matrices plus nonnegative constants: with the matrices
+`G (p j)` of the points as right factor, `M` has an SDP factorization. -/
+def SDPFormulationFactorization : Prop :=
+  ∀ {I : Type u} {J : Type v} {F : Type w} {κ : Type x} [AddCommGroup F] [Module ℝ F]
+    [Fintype κ] (M : Matrix I J ℝ) (L : AffineSubspace ℝ F) (G : F →ᵃ[ℝ] Matrix κ κ ℝ)
+    (p : J → F) (w : I → F →ᵃ[ℝ] ℝ),
+    IsSDPFormulation M L G p w →
+      ∃ (A : I → Matrix κ κ ℝ) (μ : I → ℝ), IsSDPFactorization M A (fun j => G (p j)) μ
+
+/-- **From an SDP factorization to a formulation.** An SDP factorization
+`M i j = tr (A i * B j) + μ i` is an SDP formulation of `M` over the cone of positive semidefinite
+matrices: the points are the matrices `B j`, and the function of row `i` is
+`X ↦ tr (A i * X) + μ i`. -/
+def SDPFactorizationFormulation : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ)
+    (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ) (μ : I → ℝ),
+    IsSDPFactorization M A B μ →
+      IsSDPFormulation M ⊤ (AffineMap.id ℝ (Matrix κ κ ℝ)) B (fun i => traceForm (A i) (μ i))
+
+/-- **Formulation complexity, semidefinite case.** The SDP rank of `M` is at most `r` if and only
+if `M` has an SDP formulation of size `r` in some `ℝ^d`. -/
+def SDPFormulationComplexity : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (r : ℕ),
+    sdpRank M ≤ r ↔ ∃ (d : ℕ) (L : AffineSubspace ℝ (Fin d → ℝ))
+      (G : (Fin d → ℝ) →ᵃ[ℝ] Matrix (Fin r) (Fin r) ℝ) (p : J → Fin d → ℝ)
+      (w : I → (Fin d → ℝ) →ᵃ[ℝ] ℝ), IsSDPFormulation M L G p w
+
+/-! ### PSD extensions -/
+
+/-- **The semidefinite extension complexity through extensions.** It is at most `r` exactly when
+there is a PSD extension of size `r` in some `ℝ^d`, and a PSD extension in any finite-dimensional
+space bounds it by its size. -/
+def XcPSDSpec : Prop :=
+  ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S : Set E),
+    (∀ r : ℕ, xcPSD S ≤ r ↔ HasPSDExtension S r) ∧
+    ∀ {F : Type v} {κ : Type w} [AddCommGroup F] [Module ℝ F] [FiniteDimensional ℝ F]
+      [Fintype κ] (L : AffineSubspace ℝ F) (G : F →ᵃ[ℝ] Matrix κ κ ℝ) (π : F →ᵃ[ℝ] E),
+      IsPSDExtension S L G π → xcPSD S ≤ Fintype.card κ
+
+/-- **Linear and semidefinite extensions.** The semidefinite extension complexity is at most the
+extension complexity. -/
+def XcPSDLeXc : Prop :=
+  ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S : Set E), xcPSD S ≤ xc S
+
+/-- **From a PSD extension to a factorization.** If the set `K` has a PSD extension of size `κ`,
+contains the points `v j`, and the affine functions `h i` are nonnegative on it, then the slack
+matrix has an SDP factorization of size `κ`. -/
+def PSDExtensionFactorization : Prop :=
+  ∀ {E : Type u} {F : Type v} {I : Type w} {J : Type x} {κ : Type y} [AddCommGroup E]
+    [Module ℝ E] [AddCommGroup F] [Module ℝ F] [Fintype κ] (K : Set E)
+    (L : AffineSubspace ℝ F) (G : F →ᵃ[ℝ] Matrix κ κ ℝ) (π : F →ᵃ[ℝ] E) (h : I → E →ᵃ[ℝ] ℝ)
+    (v : J → E),
+    IsPSDExtension K L G π → (∀ j, v j ∈ K) → (∀ i, ∀ x ∈ K, 0 ≤ h i x) →
+      ∃ (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ) (μ : I → ℝ),
+        IsSDPFactorization (slackMatrix h v) A B μ
+
+/-- **From a factorization to a PSD extension.** An SDP factorization `(A, B, μ)` of the slack
+matrix of the points `v j` and the functions `h i` defines the set `psdRelaxation h A μ`. It
+contains all `v j`, all `h i` are nonnegative on it, and it has a PSD extension of the size of
+the factorization. -/
+def PSDFactorizationExtension : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} {κ : Type x} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] [Fintype κ] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E)
+    (A : I → Matrix κ κ ℝ) (B : J → Matrix κ κ ℝ) (μ : I → ℝ),
+    IsSDPFactorization (slackMatrix h v) A B μ →
+      (∀ j, v j ∈ psdRelaxation h A μ) ∧ (∀ x ∈ psdRelaxation h A μ, ∀ i, 0 ≤ h i x) ∧
+        HasPSDExtension (psdRelaxation h A μ) (Fintype.card κ)
+
+/-- **The factorization theorem for pairs, semidefinite case.** For points `v j` and affine
+functions `h i` in a finite-dimensional space, the semidefinite extension complexity of the pair
+formed by the convex hull of the points and the set `{x | ∀ i, 0 ≤ h i x}` is the SDP rank of the
+slack matrix. -/
+def PSDSandwichTheorem : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    xcPSDPair (convexHull ℝ (Set.range v)) {x | ∀ i, 0 ≤ h i x} = sdpRank (slackMatrix h v)
+
+/-- **The lower bound from a slack matrix, with the SDP rank.** If the set `K` contains the points
+`v j` and the affine functions `h i` are nonnegative on it, then the SDP rank of the slack matrix
+is at most the semidefinite extension complexity of `K`. -/
+def PSDSlackLowerBoundSDP : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E] (K : Set E)
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    (∀ j, v j ∈ K) → (∀ i, ∀ x ∈ K, 0 ≤ h i x) → sdpRank (slackMatrix h v) ≤ xcPSD K
+
+/-- **The lower bound from a slack matrix, semidefinite case.** For finitely many points `v j`,
+two of them distinct, and affine functions `h i` that are nonnegative at these points, the PSD
+rank of the slack matrix is at most the semidefinite extension complexity of the convex hull of
+the points. -/
+def PSDSlackLowerBound : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E] [Finite J]
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    (∀ i j, 0 ≤ h i (v j)) → (∃ j₁ j₂, v j₁ ≠ v j₂) →
+      psdRank (slackMatrix h v) ≤ xcPSD (convexHull ℝ (Set.range v))
+
+/-- **Yannakakis' theorem, semidefinite case with the SDP rank.** If the convex hull of the points
+`v j` is the set `{x | ∀ i, 0 ≤ h i x}`, its semidefinite extension complexity is the SDP rank of
+the slack matrix. -/
+def YannakakisSDP : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} →
+      xcPSD (convexHull ℝ (Set.range v)) = sdpRank (slackMatrix h v)
+
+/-- **Yannakakis' theorem, semidefinite case.** If the convex hull of finitely many points `v j`,
+two of them distinct, is the set `{x | ∀ i, 0 ≤ h i x}`, its semidefinite extension complexity is
+the PSD rank of the slack matrix. -/
+def YannakakisPSD : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] [Finite J] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} → (∃ j₁ j₂, v j₁ ≠ v j₂) →
+      xcPSD (convexHull ℝ (Set.range v)) = psdRank (slackMatrix h v)
+
+/-- **Affine images.** The semidefinite extension complexity does not increase under affine
+maps. -/
+def XcPSDImage : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (g : E →ᵃ[ℝ] E') (S : Set E), xcPSD (g '' S) ≤ xcPSD S
+
+/-- **Slices.** The semidefinite extension complexity does not increase when a set is intersected
+with an affine subspace. -/
+def XcPSDSlice : Prop :=
+  ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S : Set E) (A : AffineSubspace ℝ E),
+    xcPSD (S ∩ A) ≤ xcPSD S
+
+/-- **Products.** The semidefinite extension complexity of a product is at most the sum. -/
+def XcPSDProduct : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (S : Set E) (S' : Set E'), xcPSD (S ×ˢ S') ≤ xcPSD S + xcPSD S'
+
+/-- **Intersections.** The semidefinite extension complexity of an intersection is at most the
+sum. -/
+def XcPSDIntersection : Prop :=
+  ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S S' : Set E),
+    xcPSD (S ∩ S') ≤ xcPSD S + xcPSD S'
 
 end Lemmata.ExtendedFormulations

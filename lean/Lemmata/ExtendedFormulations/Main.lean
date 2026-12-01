@@ -6,6 +6,8 @@ public import Lemmata.ExtendedFormulations.Proof.Sandwich
 public import Lemmata.ExtendedFormulations.Proof.Calculus
 public import Lemmata.ExtendedFormulations.Proof.RankAlgebra
 public import Lemmata.ExtendedFormulations.Proof.Cover
+public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
+public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 
 @[expose] public section
 
@@ -180,6 +182,115 @@ theorem weightedCover_bound : WeightedCoverBound := fun _ _ _ w c hc hw hrect =>
 /-- The hyperplane separation bound. -/
 theorem hyperplane_separation : HyperplaneSeparation := fun _ _ _ W _ _ h hm0 hm hW =>
   Proof.hyperplane_separation h W hm0 hm hW
+
+/-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
+theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw
+
+/-- The trace of a product of two positive semidefinite matrices is nonnegative. -/
+theorem trace_mul_nonneg : TraceMulNonneg := fun _ _ hA hB => Proof.trace_mul_nonneg hA hB
+
+/-- The PSD rank through factorizations. -/
+theorem psdRank_spec : PSDRankSpec := fun _ =>
+  ⟨fun _ => psdRank_le_iff, fun _ _ h => h.psdRank_le⟩
+
+/-- The SDP rank through factorizations. -/
+theorem sdpRank_spec : SDPRankSpec := fun _ =>
+  ⟨fun _ => sdpRank_le_iff, fun _ _ _ h => h.sdpRank_le⟩
+
+/-- SDP rank and PSD rank differ by at most one. -/
+theorem sdpRank_bounds : SDPRankBounds := fun M =>
+  ⟨Proof.sdpRank_le_psdRank M, Proof.psdRank_le_sdpRank_add_one M⟩
+
+/-- The semidefinite ranks are at most the linear ones. -/
+theorem semidefinite_le_linear : SemidefiniteLeLinear := fun M =>
+  ⟨Proof.psdRank_le_nonnegRank M, Proof.sdpRank_le_lpRank M⟩
+
+/-- Neither semidefinite rank increases when rows and columns are selected. -/
+theorem psdRank_submatrix : PSDRankSubmatrix := fun M f g =>
+  ⟨Proof.psdRank_submatrix_le M f g, Proof.sdpRank_submatrix_le M f g⟩
+
+/-- Two rows with zeros and constant sum absorb the shift of an SDP factorization. -/
+theorem absorb_shift_sdp : AbsorbShiftSDP := fun _ _ _ _ h _ _ _ hc hsum hz₁ hz₂ =>
+  h.absorb hc hsum hz₁ hz₂
+
+/-- A matrix and its transpose have the same PSD rank. -/
+theorem psdRank_transpose : PSDRankTranspose := fun M => Proof.psdRank_transpose M
+
+/-- Both semidefinite ranks are subadditive. -/
+theorem psdRank_add : PSDRankAdd := fun M N =>
+  ⟨Proof.psdRank_add_le M N, Proof.sdpRank_add_le M N⟩
+
+/-- Products with nonnegative matrices do not increase the PSD rank. -/
+theorem psdRank_mul : PSDRankMul := fun R M C hR hC =>
+  ⟨Proof.psdRank_mul_left_le R hR M, Proof.psdRank_mul_right_le M C hC⟩
+
+/-- Products with nonnegative matrices do not increase the SDP rank, with unit column sums on
+the right. -/
+theorem sdpRank_mul : SDPRankMul := fun R M C hR hC hsum =>
+  ⟨Proof.sdpRank_mul_left_le R hR M, Proof.sdpRank_mul_right_le M C hC hsum⟩
+
+/-- The PSD rank is submultiplicative under the Kronecker product. -/
+theorem psdRank_kronecker : PSDRankKronecker := fun M N => Proof.psdRank_kronecker_le M N
+
+/-- The PSD rank is submultiplicative under the entrywise product. -/
+theorem psdRank_hadamard : PSDRankHadamard := fun M N => Proof.psdRank_hadamard_le M N
+
+/-- An SDP formulation of a matrix gives an SDP factorization of the same size. -/
+theorem sdp_formulation_factorization : SDPFormulationFactorization := fun M L G p w h =>
+  Proof.sdp_formulation_factorization M L G p w h
+
+/-- An SDP factorization of a matrix is an SDP formulation over the positive semidefinite cone. -/
+theorem sdp_factorization_formulation : SDPFactorizationFormulation := fun M A B μ h =>
+  Proof.sdp_factorization_formulation M A B μ h
+
+/-- The SDP rank is the least size of an SDP formulation. -/
+theorem sdp_formulation_complexity : SDPFormulationComplexity := fun M r =>
+  Proof.sdp_formulation_complexity M r
+
+/-- The semidefinite extension complexity through extensions. -/
+theorem xcPSD_spec : XcPSDSpec := fun _ => ⟨fun _ => xcPSD_le_iff, fun _ _ _ h => h.xcPSD_le⟩
+
+/-- The semidefinite extension complexity is at most the extension complexity. -/
+theorem xcPSD_le_xc : XcPSDLeXc := fun S => Proof.xcPSD_le_xc S
+
+/-- A PSD extension between points and inequalities gives an SDP factorization of the slack
+matrix. -/
+theorem psd_extension_factorization : PSDExtensionFactorization := fun _ _ _ _ h v hK hv hh =>
+  Proof.psd_extension_factorization hK h v hv hh
+
+/-- An SDP factorization of a slack matrix gives a PSD extension between points and
+inequalities. -/
+theorem psd_factorization_extension : PSDFactorizationExtension := fun h v A B μ hf =>
+  Proof.psd_factorization_extension h v A B μ hf
+
+/-- The factorization theorem for pairs, semidefinite case. -/
+theorem psd_sandwich_theorem : PSDSandwichTheorem := fun h v => Proof.psd_sandwich h v
+
+/-- The SDP rank of a slack matrix is a lower bound on the semidefinite extension complexity. -/
+theorem psd_slack_lower_bound_sdp : PSDSlackLowerBoundSDP := fun _ h v hv hh =>
+  Proof.sdpRank_slackMatrix_le_xcPSD h v hv hh
+
+/-- The PSD rank of a slack matrix is a lower bound on the semidefinite extension complexity. -/
+theorem psd_slack_lower_bound : PSDSlackLowerBound := fun h v hh hne =>
+  Proof.psdRank_slackMatrix_le_xcPSD h v hh hne
+
+/-- Yannakakis' theorem, semidefinite case with the SDP rank. -/
+theorem yannakakis_sdp : YannakakisSDP := fun h v hP => Proof.yannakakis_sdp h v hP
+
+/-- Yannakakis' theorem, semidefinite case, for polytopes with two distinct points. -/
+theorem yannakakis_psd : YannakakisPSD := fun h v hP hne => Proof.yannakakis_psd h v hP hne
+
+/-- The semidefinite extension complexity does not increase under affine maps. -/
+theorem xcPSD_image : XcPSDImage := fun g S => Proof.xcPSD_image_le g S
+
+/-- The semidefinite extension complexity does not increase under slicing. -/
+theorem xcPSD_slice : XcPSDSlice := fun S A => Proof.xcPSD_inter_affine_le S A
+
+/-- The semidefinite extension complexity of a product is at most the sum. -/
+theorem xcPSD_product : XcPSDProduct := fun S S' => Proof.xcPSD_prod_le S S'
+
+/-- The semidefinite extension complexity of an intersection is at most the sum. -/
+theorem xcPSD_intersection : XcPSDIntersection := fun S S' => Proof.xcPSD_inter_le S S'
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations
