@@ -8,8 +8,9 @@ numbering:
 ```
 
 :::{note}
-A short note on arXiv is in preparation. This page contains the statements and the proofs; every
-result is checked in Lean.
+This is the Lean formalization accompanying the paper *Smoothness of the Feasible Set Does Not
+Accelerate Linear-Oracle Methods* of @pokutta2026smoothness. This page contains the statements
+and the proofs; every result is checked in Lean.
 :::
 
 Frank–Wolfe methods access the feasible region only through a *linear minimization oracle*
@@ -390,9 +391,6 @@ probability at least $97/128 \ge 3/4$.
 *Averaging.* Averaging over $\omega$ selects one index set $I$ as before. The primal gap of a
 feasible point is nonnegative and bounded on $C_I$, which gives the expectation.
 ```
-
-The note's Appendix A gives the probability $5/7$ here; counting the excluded indices exactly
-improves it to $97/128$.
 
 ```{prf:theorem} Deterministic methods
 :label: thm-frank-wolfe-prescribed-smoothness-deterministic
@@ -1129,9 +1127,7 @@ computed with at most $t$ oracle calls.
 The minimax rate for general smooth convex objectives has two terms, $LD^2/T^2$ and
 $L(D - 2/\beta)^2/T$. The second is [](#thm-frank-wolfe-prescribed-smoothness-main); the first
 follows from the first-order lower bound of @drori2017exact on a ball, which is not formalized
-here. The note also contains a second proof of [](#thm-frank-wolfe-prescribed-smoothness-main)
-by averaging support functions, and an earlier, weaker estimate with probability $5/42$; the
-formal proofs supersede both.
+here.
 
 ## The formal statements at a glance
 
