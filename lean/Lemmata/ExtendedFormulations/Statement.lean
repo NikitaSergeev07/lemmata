@@ -30,7 +30,7 @@ namespace Lemmata.ExtendedFormulations
 open scoped Kronecker
 open Matrix
 
-universe u v w x y
+universe u v w x y z
 
 /-! ### Linear inequalities -/
 
@@ -1109,7 +1109,7 @@ extension for a finite group. For points `v j` of `P` and affine functions `h i`
 nonnegative on `P`, both compatible with the action of the group, the slack matrix has a
 symmetric LP factorization indexed by the inequalities of the extension. -/
 def SymmetricExtensionFactorization : Prop :=
-  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {E : Type y} {F : Type y} [Group G]
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} {E : Type y} {F : Type z} [Group G]
     [Fintype G] [MulAction G I] [MulAction G J] [MulAction G κ] [Fintype κ] [AddCommGroup E]
     [Module ℝ E] [AddCommGroup F] [Module ℝ F] (P : Set E) (L : AffineSubspace ℝ F)
     (s : κ → F →ᵃ[ℝ] ℝ) (π : F →ᵃ[ℝ] E) (ρ : G →* (F ≃ᵃ[ℝ] F)) (η : G →* (E ≃ᵃ[ℝ] E))
@@ -1165,7 +1165,7 @@ Let `c` be a function on these points with sum one, and for every inequality `k`
 extension let the points be partitioned into blocks that lie in orbits of the stabilizer of `k`,
 such that the sum of `c` over every block is nonnegative. Then `∑ j, c j • v j` lies in `P`. -/
 def SymmetricCertificate : Prop :=
-  ∀ {G : Type u} {J : Type v} {κ : Type w} {E : Type x} {F : Type y} {β : Type y} [Group G]
+  ∀ {G : Type u} {J : Type v} {κ : Type w} {E : Type x} {F : Type y} {β : Type z} [Group G]
     [Fintype G] [MulAction G J] [MulAction G κ] [Fintype J] [AddCommGroup E] [Module ℝ E]
     [AddCommGroup F] [Module ℝ F] (P : Set E) (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
     (π : F →ᵃ[ℝ] E) (ρ : G →* (F ≃ᵃ[ℝ] F)) (η : G →* (E ≃ᵃ[ℝ] E)) (v : J → E) (c : J → ℝ)
