@@ -12,9 +12,10 @@ The polyhedron may have far fewer inequalities than the polytope has facets, and
 the number of inequalities limit what linear programs can express. This entry defines the objects
 of the theory once, for the entries of the archive on extended formulations: nonnegative and LP
 factorizations of a matrix and their ranks, polyhedra, LP formulations, extensions and the
-extension complexity, and their semidefinite counterparts. It proves the facts that every
-argument in the area starts from, among them the standard lower bounds on the nonnegative rank.
-Entries import these definitions instead of restating them.
+extension complexity, their semidefinite counterparts, and optimization problems with their
+formulations and reductions. It proves the facts that every argument in the area starts from,
+among them the standard lower bounds on the nonnegative rank. Entries import these definitions
+instead of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -318,8 +319,8 @@ polyhedron.
 
 In the terms of Braun, Pokutta and Roy [@braun2015strong] the matrix is a nonnegativity problem
 and the formulation is an LP proof of it: the polyhedron certifies that all entries are
-nonnegative. For the slack matrix of an optimization problem, with solutions as columns and
-instances as rows, this is the LP formulation of the problem in @braun2014affine.
+nonnegative. Formulations of optimization problems, with solutions as columns and instances as
+rows of the slack matrix, are treated in the section on optimization problems below.
 
 ```{prf:theorem} From a formulation to a factorization
 :label: thm-extended-formulations-core-formulation-factorization
@@ -350,9 +351,10 @@ $\operatorname{rank}_{\mathrm{LP}} M \le r$ if and only if $M$ has an LP formula
 inequalities in some $\mathbb{R}^d$.
 ```
 
-This is the factorization theorem of @braun2014affine [Theorem 3.5] and of Braun, Pokutta and Roy
-[@braun2015strong, Theorem 2.20]: the least size of an LP formulation is a property of the matrix,
-its LP rank. The first direction holds for formulations in any real vector space.
+This is the factorization theorem of Braun, Pokutta and Roy [@braun2015strong, Theorem 2.20], and
+the matrix form of the one of @braun2014affine [Theorem 3.5]: the least size of an LP formulation
+is a property of the matrix, its LP rank. The first direction holds for formulations in any real
+vector space.
 
 ## Extensions
 
@@ -957,7 +959,8 @@ $\operatorname{rank}_{\mathrm{SDP}} M \le r$ if and only if $M$ has an SDP formu
 $r$ in some $\mathbb{R}^d$.
 ```
 
-This is the semidefinite half of the factorization theorem of @braun2014affine [Theorem 3.5].
+This is the matrix form of the semidefinite half of the factorization theorem of
+@braun2014affine [Theorem 3.5].
 
 ## PSD extensions
 
@@ -1134,14 +1137,313 @@ $\operatorname{xc}_{\mathrm{SDP}}(S \cap S') \le \operatorname{xc}_{\mathrm{SDP}
 
 The product of two spectrahedra is the spectrahedron of the block diagonal matrices.
 
+## Optimization problems and reductions
+
+A formulation need not start from a polytope. Following Braun, Pokutta and Zink
+[@braun2014affine], an *optimization problem* is a function $\operatorname{val}_f(s)$ of an
+instance $f$ and a feasible solution $s$, and approximation is expressed by two functions of the
+instance: a formulation has to certify the *completeness guarantee* $C(f)$ for the instances
+whose optimum is bounded by the *soundness guarantee* $S(f)$. A sign $\tau$ selects maximization
+($\tau = 1$) or minimization ($\tau = -1$). Exact optimization of a maximization problem is the
+case $C(f) = S(f) = \max_s \operatorname{val}_f(s)$.
+
+```{prf:definition} Instances that satisfy the soundness guarantee
+:label: def-extended-formulations-core-sound-instance
+:nonumber:
+
+An instance $f$ *satisfies the soundness guarantee* $S$ if
+$\tau \operatorname{val}_f(s) \le \tau S(f)$ for all solutions $s$. For $\tau = 1$ its values are
+at most $S(f)$, and for $\tau = -1$ they are at least $S(f)$.
+```
+
+```{prf:definition} Slack matrix of an optimization problem
+:label: def-extended-formulations-core-problem-slack
+:nonumber:
+
+The *slack matrix* of the problem $\operatorname{val}$ with guarantees $C$ and $S$ has a row for
+every instance $f$ that satisfies the soundness guarantee, a column for every solution $s$, and
+the entries $\tau\,(C(f) - \operatorname{val}_f(s))$.
+```
+
+```{prf:definition} LP formulation of an optimization problem
+:label: def-extended-formulations-core-problem-lp-formulation
+:nonumber:
+
+An *LP formulation* of the problem with guarantees $C$ and $S$ consists of a polyhedron, a point
+$p_s$ of it for every solution $s$, and an affine function $w_f$ for every instance $f$ that
+satisfies the soundness guarantee, such that $w_f(p_s) = \operatorname{val}_f(s)$ for all $s$
+and $\tau\, w_f(x) \le \tau\, C(f)$ for all points $x$ of the polyhedron. Its *size* is the
+number of inequalities of the polyhedron.
+```
+
+```{prf:definition} SDP formulation of an optimization problem
+:label: def-extended-formulations-core-problem-sdp-formulation
+:nonumber:
+
+An *SDP formulation* of the problem is defined in the same way, with a spectrahedron in place of
+the polyhedron. Its *size* is the size of the spectrahedron.
+```
+
+```{prf:definition} LP formulation complexity
+:label: def-extended-formulations-core-fc-lp
+:nonumber:
+
+The *LP formulation complexity* $\operatorname{fc}_{\mathrm{LP}}$ of an optimization problem with
+guarantees $C$ and $S$ is the least size of an LP formulation in some $\mathbb{R}^d$, and
+$\infty$ if there is none.
+```
+
+```{prf:definition} SDP formulation complexity
+:label: def-extended-formulations-core-fc-sdp
+:nonumber:
+
+The *SDP formulation complexity* $\operatorname{fc}_{\mathrm{SDP}}$ is the least size of an SDP
+formulation in some $\mathbb{R}^d$, and $\infty$ if there is none.
+```
+
+For $\tau = 1$ the last condition on a formulation says that the maximum of the linearized
+objective $w_f$ over the polyhedron is at most $C(f)$. These are the definitions of
+@braun2014affine [Definitions 2.5 and 2.8], with the sign as in the work of Braun, Pokutta and Roy
+[@braun2015strong].
+
+```{prf:proposition} The LP formulation complexity through formulations
+:label: prop-extended-formulations-core-fc-lp-spec
+:nonumber:
+
+Let $\tau \ne 0$. Then $\operatorname{fc}_{\mathrm{LP}} \le r$ if and only if the problem has an
+LP formulation with $r$ inequalities in some $\mathbb{R}^d$. An LP formulation in any real vector
+space, with finitely many inequalities, bounds $\operatorname{fc}_{\mathrm{LP}}$ by their number.
+```
+
+```{prf:proposition} The SDP formulation complexity through formulations
+:label: prop-extended-formulations-core-fc-sdp-spec
+:nonumber:
+
+Let $\tau \ne 0$. Then $\operatorname{fc}_{\mathrm{SDP}} \le r$ if and only if the problem has an
+SDP formulation of size $r$ in some $\mathbb{R}^d$. An SDP formulation in any real vector space
+bounds $\operatorname{fc}_{\mathrm{SDP}}$ by its size.
+```
+
+```{prf:theorem} Factorization theorem for formulation complexity
+:label: thm-extended-formulations-core-problem-factorization
+:nonumber:
+
+Let $\tau \ne 0$, and let $M$ be the slack matrix of an optimization problem with guarantees $C$
+and $S$. Then $\operatorname{fc}_{\mathrm{LP}} = \operatorname{rank}_{\mathrm{LP}} M$ and
+$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{rank}_{\mathrm{SDP}} M$.
+```
+
+This is the factorization theorem of @braun2014affine [Theorem 3.5]. A formulation of the problem
+is a formulation of its slack matrix with the functions $\tau\,(C(f) - w_f)$, and a formulation
+of the slack matrix with functions $w'_f$ is a formulation of the problem with
+$w_f = C(f) - w'_f / \tau$. So the theorem is the one for matrices.
+
+```{prf:proposition} Monotonicity in the guarantees
+:label: prop-extended-formulations-core-guarantee-monotone
+:nonumber:
+
+Let $\tau \ne 0$. If $\tau C_2 \le \tau C_1$ and $\tau S_1 \le \tau S_2$ for all instances, then
+the LP and the SDP formulation complexity with guarantees $C_1, S_1$ are at most those with
+guarantees $C_2, S_2$.
+```
+
+The formulation complexity does not refer to a polytope. Polytopes appear when the problem is
+encoded, the solutions as points and the instances as affine functions.
+
+```{prf:theorem} Formulation complexity through an encoding
+:label: thm-extended-formulations-core-problem-encoding
+:nonumber:
+
+Let $\tau \ne 0$. Let $p_s$ be points of a finite-dimensional real vector space and $w_f$ affine
+functions with $w_f(p_s) = \operatorname{val}_f(s)$ for all solutions $s$ and all instances $f$
+that satisfy the soundness guarantee. Let $P$ be the convex hull of the points $p_s$, and let
+$Q$ be the set of all $x$ with $\tau\, w_f(x) \le \tau\, C(f)$ for all these $f$. Then
+$\operatorname{fc}_{\mathrm{LP}} = \operatorname{xc}(P, Q)$ and
+$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{PSD}}(P, Q)$.
+```
+
+The slack matrix of the problem is the slack matrix of the pair, so this is the factorization
+theorem for pairs. In particular the two complexities of the pair are the same for all encodings
+of a problem.
+
+```{prf:theorem} Formulation complexity and extension complexity
+:label: thm-extended-formulations-core-problem-exact
+:nonumber:
+
+In the setting of the previous theorem let $P = Q$. Then
+$\operatorname{fc}_{\mathrm{LP}} = \operatorname{xc}(P)$ and
+$\operatorname{fc}_{\mathrm{SDP}} = \operatorname{xc}_{\mathrm{PSD}}(P)$.
+```
+
+The hypothesis $P = Q$ says that the completeness guarantees describe the convex hull of the
+encoded solutions. An example is the exact maximization over the vertices $p_s$ of a polytope,
+with one instance for every inequality of a description of the polytope.
+
+A *reduction* from one problem to another relates the two slack matrices, and bounds the
+formulation complexity of the first problem by that of the second. The rules are stated for
+matrices first.
+
+```{prf:proposition} Shifts and row scaling
+:label: prop-extended-formulations-core-row-operations
+:nonumber:
+
+Adding a nonnegative number to all entries of each row, and multiplying each row by a
+nonnegative number, increase neither $\operatorname{rank}_{\mathrm{LP}}$ nor
+$\operatorname{rank}_{\mathrm{SDP}}$.
+```
+
+```{prf:theorem} Affine reductions, for matrices
+:label: thm-extended-formulations-core-affine-reduction-rank
+:nonumber:
+
+Let $M_1$ have rows $I_1$ and columns $J_1$, and $M_2$ rows $I_2$ and columns $J_2$. Let
+$A_i \subseteq I_2$ and $B_j \subseteq J_2$ be finite sets and $R_{il}, C_{mj}, t_i \ge 0$
+numbers with $\sum_{m \in B_j} C_{mj} = 1$, such that for all $i \in I_1$ and $j \in J_1$
+
+$$
+(M_1)_{ij} = \sum_{l \in A_i} \sum_{m \in B_j} R_{il}\, (M_2)_{lm}\, C_{mj} + t_i .
+$$
+
+Then $\operatorname{rank}_{\mathrm{LP}} M_1 \le \operatorname{rank}_{\mathrm{LP}} M_2$ and
+$\operatorname{rank}_{\mathrm{SDP}} M_1 \le \operatorname{rank}_{\mathrm{SDP}} M_2$.
+```
+
+For finite matrices the hypothesis reads $M_1 = R M_2 C + t \mathbb{1}^\top$ with entrywise
+nonnegative $R$, $C$ and $t$, where every column of $C$ sums to one. This is the matrix form of
+an affine reduction [@braun2014affine, Remark 4.3]: an LP factorization
+$M_2 = TU + \mu \mathbb{1}^\top$ gives the LP factorization
+$M_1 = (RT)(UC) + (R\mu + t) \mathbb{1}^\top$ of the same size, and an SDP factorization is
+transformed in the same way. With finite sets $A_i$ and $B_j$ the same computation works for
+matrices with infinitely many rows and columns.
+
+```{prf:theorem} Reductions with distortion, for matrices
+:label: thm-extended-formulations-core-reduction-rank
+:nonumber:
+
+Let $M_1 = M_2[f, g] \circ N_1 + N_2$, the entrywise product of the submatrix of $M_2$ with rows
+$f(i)$ and columns $g(j)$ with a matrix $N_1$, plus a matrix $N_2$. Then
+
+$$
+\begin{aligned}
+\operatorname{rank}_{\mathrm{LP}} M_1 &\le \operatorname{rank}_{\mathrm{LP}} N_2 +
+\operatorname{rank}_{\mathrm{LP}} N_1 + \operatorname{rank}_+ N_1 \cdot
+\operatorname{rank}_{\mathrm{LP}} M_2 , \\
+\operatorname{rank}_{\mathrm{SDP}} M_1 &\le \operatorname{rank}_{\mathrm{SDP}} N_2 +
+\operatorname{rank}_{\mathrm{SDP}} N_1 + \operatorname{rank}_{\mathrm{psd}} N_1 \cdot
+\operatorname{rank}_{\mathrm{SDP}} M_2 .
+\end{aligned}
+$$
+```
+
+This is the reduction theorem for nonnegativity problems of Braun, Pokutta and Roy
+[@braun2015strong, Theorem 2.22]; a nonnegativity problem is a nonnegative matrix with the
+instances as rows and the solutions as columns. Write $M_2 = M_2' + a \mathbb{1}^\top$ with
+$a \ge 0$ and $\operatorname{rank}_+ M_2' = \operatorname{rank}_{\mathrm{LP}} M_2$. Then
+$M_1 = M_2'[f, g] \circ N_1 + D N_1 + N_2$ for the diagonal matrix $D$ with entries $a_{f(i)}$,
+and the three terms are bounded by the rule for Hadamard products, by row scaling and by
+subadditivity. Nothing is assumed about the signs of the entries: a matrix with a negative entry
+has infinite rank. The slack matrix of a fractional optimization problem [@braun2015strong,
+Section 4] has two rows for every instance, and the two statements for matrices apply to it as
+well.
+
+For optimization problems $\mathcal{P}_1$ and $\mathcal{P}_2$ with signs $\tau_1, \tau_2 \ne 0$
+and guarantees $C_1, S_1$ and $C_2, S_2$, write $\operatorname{fc}(\mathcal{P}_i)$ for the
+formulation complexities with these guarantees.
+
+```{prf:theorem} Affine reductions
+:label: thm-extended-formulations-core-affine-reduction
+:nonumber:
+
+For every solution $s$ of $\mathcal{P}_1$ let $a_{s,u} \ge 0$, for $u$ in a finite set $B_s$ of
+solutions of $\mathcal{P}_2$, be weights with $\sum_{u \in B_s} a_{s,u} = 1$. For every instance
+$f$ of $\mathcal{P}_1$ that satisfies $S_1$ let $A_f$ be a finite set of instances of
+$\mathcal{P}_2$ that satisfy $S_2$, with weights $b_{f,g} \ge 0$ and a number $\mu(f)$ such that
+
+$$
+\begin{aligned}
+\tau_1 \operatorname{val}_f(s) &= \sum_{g \in A_f} \sum_{u \in B_s} b_{f,g}\, a_{s,u}\,
+\tau_2 \operatorname{val}_g(u) + \mu(f) \quad \text{for all } s, \\
+\tau_1 C_1(f) &\ge \sum_{g \in A_f} b_{f,g}\, \tau_2 C_2(g) + \mu(f) .
+\end{aligned}
+$$
+
+Then
+$\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_1) \le
+\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_2)$ and
+$\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_1) \le
+\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_2)$.
+```
+
+This is the reduction of @braun2014affine [Definition 4.1 and Proposition 4.2]: instances are
+rewritten as nonnegative combinations of instances plus a shift, and solutions as convex
+combinations of solutions. It is stated there for two maximization problems; the signs give the
+versions with minimization problems. The slack of $\mathcal{P}_1$ is the combination of the
+slacks of $\mathcal{P}_2$ plus the nonnegative number
+$\tau_1 C_1(f) - \sum_g b_{f,g} \tau_2 C_2(g) - \mu(f)$, so the theorem for matrices applies.
+
+```{prf:theorem} Reductions with distortion
+:label: thm-extended-formulations-core-problem-reduction
+:nonumber:
+
+Let $f \mapsto f^*$ map the instances and $s \mapsto s^*$ the solutions of $\mathcal{P}_1$ to
+those of $\mathcal{P}_2$, and let $N_1$ and $N_2$ be matrices indexed by the instances and
+solutions of $\mathcal{P}_1$. Suppose that for every instance $f$ that satisfies $S_1$, the
+instance $f^*$ satisfies $S_2$ and, for all $s$,
+
+$$
+\tau_1 \bigl(C_1(f) - \operatorname{val}_f(s)\bigr)
+= \tau_2 \bigl(C_2(f^*) - \operatorname{val}_{f^*}(s^*)\bigr)\, N_1(f, s) + N_2(f, s) .
+$$
+
+Then
+
+$$
+\begin{aligned}
+\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_1) &\le \operatorname{rank}_{\mathrm{LP}} N_2 +
+\operatorname{rank}_{\mathrm{LP}} N_1 + \operatorname{rank}_+ N_1 \cdot
+\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_2) , \\
+\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_1) &\le \operatorname{rank}_{\mathrm{SDP}} N_2 +
+\operatorname{rank}_{\mathrm{SDP}} N_1 + \operatorname{rank}_{\mathrm{psd}} N_1 \cdot
+\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_2) .
+\end{aligned}
+$$
+```
+
+This is the reduction mechanism of Braun, Pokutta and Roy [@braun2015strong, Definition 3.1 and
+Theorem 3.2]. The identity is needed only for the instances that satisfy $S_1$.
+
+```{prf:theorem} Reductions by maps
+:label: thm-extended-formulations-core-map-reduction
+:nonumber:
+
+Let $f \mapsto f^*$ and $s \mapsto s^*$ be maps as in the previous theorem. Suppose that for
+every instance $f$ that satisfies $S_1$, the instance $f^*$ satisfies $S_2$ and there are
+numbers $\rho(f), \sigma(f) \ge 0$ with, for all $s$,
+
+$$
+\tau_1 \bigl(C_1(f) - \operatorname{val}_f(s)\bigr)
+= \rho(f)\, \tau_2 \bigl(C_2(f^*) - \operatorname{val}_{f^*}(s^*)\bigr) + \sigma(f) .
+$$
+
+Then
+$\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_1) \le
+\operatorname{fc}_{\mathrm{LP}}(\mathcal{P}_2)$ and
+$\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_1) \le
+\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_2)$.
+```
+
+This is the common case of both mechanisms, in which instances and solutions are translated by
+maps and the slack is scaled and shifted; compare the simple reductions of @braun2014affine
+[Corollary 4.4]. Monotonicity in the guarantees is the case of identity maps.
+
 ## Entries that state these notions themselves
 
 Several entries of the archive predate this core and define what they need:
 [Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) defines
 nonnegative factorizations and the nonnegative rank, and
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
-defines linear programs with given dual certificates. The affine form of Farkas' lemma above
-shows that such certificates always exist.
+defines linear programs with given dual certificates, for the slack matrix of a minimization
+problem. The affine form of Farkas' lemma above shows that such certificates always exist.
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
 defines the hyperplane separation bound as a number, normalized by the largest entry.
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)

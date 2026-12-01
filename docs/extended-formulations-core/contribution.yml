@@ -13,18 +13,18 @@ abstract: >-
   count inequalities or sizes of matrices. It proves Farkas' lemma for finitely many linear
   functionals on a vector space over an ordered field, its affine form, the certificate of
   infeasible systems and linear programming duality with attainment, and a Farkas lemma for
-  spectrahedra that needs no strictly feasible point, by facial reduction and the extension theorem
-  of M. Riesz. From these it derives the factorization theorem in three forms, for linear and for
-  semidefinite formulations. The LP rank of a matrix is the least size of an LP formulation. The
-  extension complexity of a pair, a convex hull inside a polyhedron, is the LP rank of the slack
-  matrix. For a polytope with two distinct points, the extension complexity is the nonnegative rank
-  of any of its slack matrices, which is Yannakakis' theorem, and the semidefinite extension
-  complexity is the PSD rank. The rank of the slack matrix of any valid inequalities bounds the
-  complexity from below. The entry also proves the rules for the complexities under affine maps,
-  slices, products and intersections, the rules for the ranks under transposes, sums, products,
-  Kronecker and Hadamard products, and the standard lower bounds on the nonnegative rank: the rank,
-  the rectangle covering number of the support with fooling sets and weights, and the hyperplane
-  separation bound.
+  spectrahedra that needs no strictly feasible point. From these it derives the factorization
+  theorem in three forms, for linear and for semidefinite formulations. The LP rank of a matrix is
+  the least size of an LP formulation. The extension complexity of a pair, a convex hull inside a
+  polyhedron, is the LP rank of the slack matrix. For a polytope with two distinct points, the
+  extension complexity is the nonnegative rank of any of its slack matrices, which is Yannakakis'
+  theorem, and the semidefinite extension complexity is the PSD rank. The entry also treats
+  optimization problems with completeness and soundness guarantees: their LP and SDP formulation
+  complexity is the corresponding rank of the slack matrix and, for every linear encoding, the
+  extension complexity of a pair; affine reductions and reductions with distortion bound it. It
+  proves the rules for complexities and ranks under the usual operations, and the standard lower
+  bounds on the nonnegative rank: the rank, the rectangle covering number with fooling sets and
+  weights, and hyperplane separation.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -149,6 +149,30 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-psd-relaxation
+  - name: Lemmata.ExtendedFormulations.IsSoundInstance
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-sound-instance
+  - name: Lemmata.ExtendedFormulations.problemSlack
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-problem-slack
+  - name: Lemmata.ExtendedFormulations.IsLPFormulationOf
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-problem-lp-formulation
+  - name: Lemmata.ExtendedFormulations.IsSDPFormulationOf
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-problem-sdp-formulation
+  - name: Lemmata.ExtendedFormulations.fcLP
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-lp
+  - name: Lemmata.ExtendedFormulations.fcSDP
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-sdp
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -449,3 +473,51 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-xc-psd-intersection
+  - name: Lemmata.ExtendedFormulations.row_operations
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-row-operations
+  - name: Lemmata.ExtendedFormulations.affine_reduction_rank
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-affine-reduction-rank
+  - name: Lemmata.ExtendedFormulations.reduction_rank
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-reduction-rank
+  - name: Lemmata.ExtendedFormulations.fcLP_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-fc-lp-spec
+  - name: Lemmata.ExtendedFormulations.fcSDP_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-fc-sdp-spec
+  - name: Lemmata.ExtendedFormulations.problem_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-problem-factorization
+  - name: Lemmata.ExtendedFormulations.problem_encoding
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-problem-encoding
+  - name: Lemmata.ExtendedFormulations.problem_exact
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-problem-exact
+  - name: Lemmata.ExtendedFormulations.guarantee_monotone
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-guarantee-monotone
+  - name: Lemmata.ExtendedFormulations.affine_reduction
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-affine-reduction
+  - name: Lemmata.ExtendedFormulations.problem_reduction
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-problem-reduction
+  - name: Lemmata.ExtendedFormulations.map_reduction
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-map-reduction

@@ -366,6 +366,7 @@ public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Formulation
 public import Lemmata.ExtendedFormulations.Defs.PSD
+public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.Rank
 public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.ExtendedFormulations.Proof.Calculus
@@ -378,8 +379,10 @@ public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.PSDExtension
 public import Lemmata.ExtendedFormulations.Proof.PSDRank
+public import Lemmata.ExtendedFormulations.Proof.Problem
 public import Lemmata.ExtendedFormulations.Proof.Rank
 public import Lemmata.ExtendedFormulations.Proof.RankAlgebra
+public import Lemmata.ExtendedFormulations.Proof.Reduction
 public import Lemmata.ExtendedFormulations.Proof.SDPFarkas
 public import Lemmata.ExtendedFormulations.Proof.SDPFormulation
 public import Lemmata.ExtendedFormulations.Proof.Sandwich

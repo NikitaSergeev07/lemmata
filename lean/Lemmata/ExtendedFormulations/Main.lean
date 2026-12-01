@@ -8,6 +8,7 @@ public import Lemmata.ExtendedFormulations.Proof.RankAlgebra
 public import Lemmata.ExtendedFormulations.Proof.Cover
 public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
+public import Lemmata.ExtendedFormulations.Proof.Problem
 
 @[expose] public section
 
@@ -291,6 +292,63 @@ theorem xcPSD_product : XcPSDProduct := fun S S' => Proof.xcPSD_prod_le S S'
 
 /-- The semidefinite extension complexity of an intersection is at most the sum. -/
 theorem xcPSD_intersection : XcPSDIntersection := fun S S' => Proof.xcPSD_inter_le S S'
+
+/-- Shifts and row scaling increase neither the LP rank nor the SDP rank. -/
+theorem row_operations : RowOperations := fun M t ht =>
+  ⟨Proof.lpRank_shift_le M t ht, Proof.sdpRank_shift_le M t ht,
+    Proof.lpRank_scaleRows_le M t ht, Proof.sdpRank_scaleRows_le M t ht⟩
+
+/-- Affine reductions bound the LP rank and the SDP rank. -/
+theorem affine_reduction_rank : AffineReductionRank :=
+  fun M₁ M₂ A B R C t hR hC hsum ht h =>
+    ⟨Proof.lpRank_affine_combination M₁ M₂ A B R C t hR hC hsum ht h,
+      Proof.sdpRank_affine_combination M₁ M₂ A B R C t hR hC hsum ht h⟩
+
+/-- Reductions with distortion bound the LP rank and the SDP rank. -/
+theorem reduction_rank : ReductionRank := fun M₂ f g N₁ N₂ =>
+  ⟨Proof.lpRank_reduction M₂ f g N₁ N₂, Proof.sdpRank_reduction M₂ f g N₁ N₂⟩
+
+/-- The LP formulation complexity through formulations. -/
+theorem fcLP_spec : FcLPSpec := fun _ hτ val C Sd =>
+  ⟨fun r => Proof.fcLP_le_iff hτ val C Sd r, fun _ _ _ _ h => Proof.fcLP_le_card hτ h⟩
+
+/-- The SDP formulation complexity through formulations. -/
+theorem fcSDP_spec : FcSDPSpec := fun _ hτ val C Sd =>
+  ⟨fun r => Proof.fcSDP_le_iff hτ val C Sd r, fun _ _ _ _ h => Proof.fcSDP_le_card hτ h⟩
+
+/-- The formulation complexities of a problem are the LP rank and the SDP rank of its slack
+matrix. -/
+theorem problem_factorization : ProblemFactorization := fun _ hτ val C Sd =>
+  ⟨Proof.fcLP_eq hτ val C Sd, Proof.fcSDP_eq hτ val C Sd⟩
+
+/-- The formulation complexities of a problem are the extension complexities of a pair, for
+every linear encoding. -/
+theorem problem_encoding : ProblemEncoding := fun _ hτ val C Sd p w hw =>
+  Proof.problem_encoding hτ val C Sd p w hw
+
+/-- If the guarantees describe the convex hull of the encoded solutions, the formulation
+complexities are its extension complexities. -/
+theorem problem_exact : ProblemExact := fun _ hτ val C Sd p w hw hP =>
+  Proof.problem_exact hτ val C Sd p w hw hP
+
+/-- The formulation complexities are monotone in the guarantees. -/
+theorem guarantee_monotone : GuaranteeMonotone := fun _ hτ val C₁ Sd₁ C₂ Sd₂ hC hS =>
+  Proof.fc_mono hτ val C₁ Sd₁ C₂ Sd₂ hC hS
+
+/-- Affine reductions between optimization problems. -/
+theorem affine_reduction : AffineReduction :=
+  fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ A B b a μ ha h =>
+    Proof.affine_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ A B b a μ ha h
+
+/-- Reductions with distortion between optimization problems. -/
+theorem problem_reduction : ProblemReduction :=
+  fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol N₁ N₂ h =>
+    Proof.problem_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol N₁ N₂ h
+
+/-- Reductions by maps between optimization problems. -/
+theorem map_reduction : MapReduction :=
+  fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h =>
+    Proof.map_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations

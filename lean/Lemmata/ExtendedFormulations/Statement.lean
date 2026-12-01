@@ -3,6 +3,7 @@ module
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.PSD
+public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
@@ -640,5 +641,183 @@ sum. -/
 def XcPSDIntersection : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S S' : Set E),
     xcPSD (S ∩ S') ≤ xcPSD S + xcPSD S'
+
+/-! ### Problems and reductions -/
+
+/-- **Shifts and row scaling.** Adding a nonnegative number to all entries of each row, and
+multiplying each row by a nonnegative number, increase neither the LP rank nor the SDP rank. -/
+def RowOperations : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (t : I → ℝ), (∀ i, 0 ≤ t i) →
+    lpRank (fun i j => M i j + t i : Matrix I J ℝ) ≤ lpRank M ∧
+    sdpRank (fun i j => M i j + t i : Matrix I J ℝ) ≤ sdpRank M ∧
+    lpRank (fun i j => t i * M i j : Matrix I J ℝ) ≤ lpRank M ∧
+    sdpRank (fun i j => t i * M i j : Matrix I J ℝ) ≤ sdpRank M
+
+/-- **Affine reductions, for matrices.** Let every row of `M₁` be a nonnegative combination of
+finitely many rows of `M₂` plus a nonnegative shift, and every column a convex combination of
+finitely many columns: `M₁ i j = ∑ l ∈ A i, ∑ m ∈ B j, R i l * M₂ l m * C m j + t i`. Then the
+LP rank and the SDP rank of `M₁` are at most those of `M₂`. For finite matrices the hypothesis
+reads `M₁ = R M₂ C + t 𝟙ᵀ` with entrywise nonnegative `R`, `C`, `t` and unit column sums of
+`C`. -/
+def AffineReductionRank : Prop :=
+  ∀ {I₁ : Type u} {J₁ : Type v} {I₂ : Type w} {J₂ : Type x} (M₁ : Matrix I₁ J₁ ℝ)
+    (M₂ : Matrix I₂ J₂ ℝ) (A : I₁ → Finset I₂) (B : J₁ → Finset J₂) (R : Matrix I₁ I₂ ℝ)
+    (C : Matrix J₂ J₁ ℝ) (t : I₁ → ℝ),
+    (∀ i, ∀ l ∈ A i, 0 ≤ R i l) → (∀ j, ∀ m ∈ B j, 0 ≤ C m j) →
+    (∀ j, ∑ m ∈ B j, C m j = 1) → (∀ i, 0 ≤ t i) →
+    (∀ i j, M₁ i j = ∑ l ∈ A i, ∑ m ∈ B j, R i l * M₂ l m * C m j + t i) →
+      lpRank M₁ ≤ lpRank M₂ ∧ sdpRank M₁ ≤ sdpRank M₂
+
+/-- **Reductions with distortion, for matrices.** Let `M₁` be the entrywise product of the
+submatrix of `M₂` along maps `f` and `g` with a matrix `N₁`, plus a matrix `N₂`. Then
+`rank_LP M₁ ≤ rank_LP N₂ + rank_LP N₁ + rank₊ N₁ * rank_LP M₂`, and
+`rank_SDP M₁ ≤ rank_SDP N₂ + rank_SDP N₁ + rank_psd N₁ * rank_SDP M₂`. -/
+def ReductionRank : Prop :=
+  ∀ {I₁ : Type u} {J₁ : Type v} {I₂ : Type w} {J₂ : Type x} (M₂ : Matrix I₂ J₂ ℝ)
+    (f : I₁ → I₂) (g : J₁ → J₂) (N₁ N₂ : Matrix I₁ J₁ ℝ),
+    lpRank ((M₂.submatrix f g) ⊙ N₁ + N₂) ≤
+        lpRank N₂ + lpRank N₁ + nonnegRank N₁ * lpRank M₂ ∧
+      sdpRank ((M₂.submatrix f g) ⊙ N₁ + N₂) ≤
+        sdpRank N₂ + sdpRank N₁ + psdRank N₁ * sdpRank M₂
+
+/-- **The LP formulation complexity through formulations.** For a sign `τ ≠ 0`, the LP
+formulation complexity of an optimization problem is at most `r` exactly when the problem has an
+LP formulation with `r` inequalities in some `ℝ^d`, and an LP formulation in any space with
+finitely many inequalities bounds it by their number. -/
+def FcLPSpec : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ)
+    (C Sd : Inst → ℝ),
+    (∀ r : ℕ, fcLP τ val C Sd ≤ r ↔
+      ∃ (d : ℕ) (L : AffineSubspace ℝ (Fin d → ℝ)) (s : Fin r → (Fin d → ℝ) →ᵃ[ℝ] ℝ)
+        (p : Sol → Fin d → ℝ) (w : Inst → (Fin d → ℝ) →ᵃ[ℝ] ℝ),
+        IsLPFormulationOf τ val C Sd L s p w) ∧
+    ∀ {V : Type w} {κ : Type x} [AddCommGroup V] [Module ℝ V] [Fintype κ]
+      (L : AffineSubspace ℝ V) (s : κ → V →ᵃ[ℝ] ℝ) (p : Sol → V) (w : Inst → V →ᵃ[ℝ] ℝ),
+      IsLPFormulationOf τ val C Sd L s p w → fcLP τ val C Sd ≤ Fintype.card κ
+
+/-- **The SDP formulation complexity through formulations.** For a sign `τ ≠ 0`, the SDP
+formulation complexity of an optimization problem is at most `r` exactly when the problem has an
+SDP formulation of size `r` in some `ℝ^d`, and an SDP formulation in any space bounds it by its
+size. -/
+def FcSDPSpec : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ)
+    (C Sd : Inst → ℝ),
+    (∀ r : ℕ, fcSDP τ val C Sd ≤ r ↔
+      ∃ (d : ℕ) (L : AffineSubspace ℝ (Fin d → ℝ))
+        (G : (Fin d → ℝ) →ᵃ[ℝ] Matrix (Fin r) (Fin r) ℝ) (p : Sol → Fin d → ℝ)
+        (w : Inst → (Fin d → ℝ) →ᵃ[ℝ] ℝ), IsSDPFormulationOf τ val C Sd L G p w) ∧
+    ∀ {V : Type w} {κ : Type x} [AddCommGroup V] [Module ℝ V] [Fintype κ]
+      (L : AffineSubspace ℝ V) (G : V →ᵃ[ℝ] Matrix κ κ ℝ) (p : Sol → V)
+      (w : Inst → V →ᵃ[ℝ] ℝ),
+      IsSDPFormulationOf τ val C Sd L G p w → fcSDP τ val C Sd ≤ Fintype.card κ
+
+/-- **The factorization theorem for formulation complexity.** For a sign `τ ≠ 0`, the LP
+formulation complexity of an optimization problem is the LP rank of its slack matrix, and its SDP
+formulation complexity is the SDP rank of its slack matrix. -/
+def ProblemFactorization : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ)
+    (C Sd : Inst → ℝ),
+    fcLP τ val C Sd = lpRank (problemSlack τ val C Sd) ∧
+      fcSDP τ val C Sd = sdpRank (problemSlack τ val C Sd)
+
+/-- **Formulation complexity through an encoding.** Let the solutions of an optimization problem
+be encoded as points `p s` of a finite-dimensional space and its instances as affine functions
+`w f`, with `w f (p s) = val f s` for the instances that satisfy the soundness guarantee. Then
+for a sign `τ ≠ 0` the LP formulation complexity is the extension complexity of the pair formed
+by the convex hull of the points and the set on which all completeness guarantees hold, and the
+SDP formulation complexity is the semidefinite extension complexity of this pair. -/
+def ProblemEncoding : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} {E : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ) (C Sd : Inst → ℝ)
+    (p : Sol → E) (w : Inst → E →ᵃ[ℝ] ℝ),
+    (∀ f, IsSoundInstance τ val Sd f → ∀ s, w f (p s) = val f s) →
+      fcLP τ val C Sd =
+          xcPair (convexHull ℝ (Set.range p))
+            {x | ∀ f, IsSoundInstance τ val Sd f → τ * w f x ≤ τ * C f} ∧
+        fcSDP τ val C Sd =
+          xcPSDPair (convexHull ℝ (Set.range p))
+            {x | ∀ f, IsSoundInstance τ val Sd f → τ * w f x ≤ τ * C f}
+
+/-- **Exact formulations.** If, for an encoding as above, the completeness guarantees describe
+the convex hull of the encoded solutions, then the LP formulation complexity of the problem is
+the extension complexity of this convex hull, and its SDP formulation complexity is the
+semidefinite extension complexity. -/
+def ProblemExact : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} {E : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ) (C Sd : Inst → ℝ)
+    (p : Sol → E) (w : Inst → E →ᵃ[ℝ] ℝ),
+    (∀ f, IsSoundInstance τ val Sd f → ∀ s, w f (p s) = val f s) →
+    convexHull ℝ (Set.range p) =
+        {x | ∀ f, IsSoundInstance τ val Sd f → τ * w f x ≤ τ * C f} →
+      fcLP τ val C Sd = xc (convexHull ℝ (Set.range p)) ∧
+        fcSDP τ val C Sd = xcPSD (convexHull ℝ (Set.range p))
+
+/-- **Monotonicity in the guarantees.** For a sign `τ ≠ 0`, the formulation complexities do not
+increase when `τ * C` is increased and `τ * Sd` is decreased: a weaker completeness guarantee has
+to be certified, on fewer instances. -/
+def GuaranteeMonotone : Prop :=
+  ∀ {Inst : Type u} {Sol : Type v} (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ)
+    (C₁ Sd₁ C₂ Sd₂ : Inst → ℝ),
+    (∀ f, τ * C₂ f ≤ τ * C₁ f) → (∀ f, τ * Sd₁ f ≤ τ * Sd₂ f) →
+      fcLP τ val C₁ Sd₁ ≤ fcLP τ val C₂ Sd₂ ∧ fcSDP τ val C₁ Sd₁ ≤ fcSDP τ val C₂ Sd₂
+
+/-- **Affine reductions.** Let two optimization problems have signs `τ₁, τ₂ ≠ 0`. For every
+instance `f` of the first problem that satisfies its soundness guarantee, let the objective be a
+nonnegative combination, with weights `b f g`, of the objectives of finitely many instances
+`g ∈ A f` of the second problem that satisfy the second soundness guarantee, evaluated at convex
+combinations, with weights `a s u`, of finitely many solutions `u ∈ B s`, plus a shift `μ f`; and
+let the completeness guarantees satisfy the same relation as an inequality. Then the LP and the
+SDP formulation complexity of the first problem are at most those of the second. -/
+def AffineReduction : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (τ₁ τ₂ : ℝ),
+    τ₁ ≠ 0 → τ₂ ≠ 0 → ∀ (val₁ : Inst₁ → Sol₁ → ℝ) (C₁ Sd₁ : Inst₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (C₂ Sd₂ : Inst₂ → ℝ) (A : Inst₁ → Finset Inst₂)
+    (B : Sol₁ → Finset Sol₂) (b : Inst₁ → Inst₂ → ℝ) (a : Sol₁ → Sol₂ → ℝ) (μ : Inst₁ → ℝ),
+    (∀ s, (∀ u ∈ B s, 0 ≤ a s u) ∧ ∑ u ∈ B s, a s u = 1) →
+    (∀ f, IsSoundInstance τ₁ val₁ Sd₁ f →
+      (∀ g ∈ A f, IsSoundInstance τ₂ val₂ Sd₂ g ∧ 0 ≤ b f g) ∧
+      (∀ s, τ₁ * val₁ f s =
+        ∑ g ∈ A f, ∑ u ∈ B s, b f g * a s u * (τ₂ * val₂ g u) + μ f) ∧
+      ∑ g ∈ A f, b f g * (τ₂ * C₂ g) + μ f ≤ τ₁ * C₁ f) →
+      fcLP τ₁ val₁ C₁ Sd₁ ≤ fcLP τ₂ val₂ C₂ Sd₂ ∧
+        fcSDP τ₁ val₁ C₁ Sd₁ ≤ fcSDP τ₂ val₂ C₂ Sd₂
+
+/-- **Reductions with distortion.** Let two optimization problems have signs `τ₁, τ₂ ≠ 0`. Let
+the instances and the solutions of the first problem be mapped to those of the second, such that
+every instance `f` satisfying the first soundness guarantee is mapped to an instance satisfying
+the second, with
+`τ₁ * (C₁ f - val₁ f s) = τ₂ * (C₂ (inst f) - val₂ (inst f) (sol s)) * N₁ f s + N₂ f s`. Then
+`fc_LP 𝒫₁ ≤ rank_LP N₂ + rank_LP N₁ + rank₊ N₁ * fc_LP 𝒫₂` and
+`fc_SDP 𝒫₁ ≤ rank_SDP N₂ + rank_SDP N₁ + rank_psd N₁ * fc_SDP 𝒫₂`. -/
+def ProblemReduction : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (τ₁ τ₂ : ℝ),
+    τ₁ ≠ 0 → τ₂ ≠ 0 → ∀ (val₁ : Inst₁ → Sol₁ → ℝ) (C₁ Sd₁ : Inst₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (C₂ Sd₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂)
+    (sol : Sol₁ → Sol₂) (N₁ N₂ : Matrix Inst₁ Sol₁ ℝ),
+    (∀ f, IsSoundInstance τ₁ val₁ Sd₁ f → IsSoundInstance τ₂ val₂ Sd₂ (inst f) ∧
+      ∀ s, τ₁ * (C₁ f - val₁ f s) =
+        τ₂ * (C₂ (inst f) - val₂ (inst f) (sol s)) * N₁ f s + N₂ f s) →
+      fcLP τ₁ val₁ C₁ Sd₁ ≤ lpRank N₂ + lpRank N₁ + nonnegRank N₁ * fcLP τ₂ val₂ C₂ Sd₂ ∧
+        fcSDP τ₁ val₁ C₁ Sd₁ ≤
+          sdpRank N₂ + sdpRank N₁ + psdRank N₁ * fcSDP τ₂ val₂ C₂ Sd₂
+
+/-- **Reductions by maps.** Let two optimization problems have signs `τ₁, τ₂ ≠ 0`. Let the
+instances and the solutions of the first problem be mapped to those of the second, such that
+every instance `f` satisfying the first soundness guarantee is mapped to an instance satisfying
+the second, with
+`τ₁ * (C₁ f - val₁ f s) = ρ f * (τ₂ * (C₂ (inst f) - val₂ (inst f) (sol s))) + σ f` and
+`ρ f, σ f ≥ 0`. Then the LP and the SDP formulation complexity of the first problem are at most
+those of the second. -/
+def MapReduction : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (τ₁ τ₂ : ℝ),
+    τ₁ ≠ 0 → τ₂ ≠ 0 → ∀ (val₁ : Inst₁ → Sol₁ → ℝ) (C₁ Sd₁ : Inst₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (C₂ Sd₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂)
+    (sol : Sol₁ → Sol₂) (ρ σ : Inst₁ → ℝ),
+    (∀ f, IsSoundInstance τ₁ val₁ Sd₁ f →
+      IsSoundInstance τ₂ val₂ Sd₂ (inst f) ∧ 0 ≤ ρ f ∧ 0 ≤ σ f ∧
+      ∀ s, τ₁ * (C₁ f - val₁ f s) =
+        ρ f * (τ₂ * (C₂ (inst f) - val₂ (inst f) (sol s))) + σ f) →
+      fcLP τ₁ val₁ C₁ Sd₁ ≤ fcLP τ₂ val₂ C₂ Sd₂ ∧
+        fcSDP τ₁ val₁ C₁ Sd₁ ≤ fcSDP τ₂ val₂ C₂ Sd₂
 
 end Lemmata.ExtendedFormulations
