@@ -626,6 +626,9 @@ The Frank–Wolfe entries of the archive import the core.
   [Linear convergence of Frank–Wolfe over product polytopes](../frank-wolfe-product-polytopes/index.md)
   and
   [Frank–Wolfe with simple steps for generalized self-concordant functions](../frank-wolfe-generalized-self-concordant/index.md).
+  The states of
+  [The pivoting framework: Frank–Wolfe with active set size control](../frank-wolfe-pivoting/index.md)
+  are weighted active sets with at most $n + 1$ points in $\mathbb{R}^n$.
 - **Smoothness and the basic recursions.** These are used by
   [Alternating linear minimization](../alternating-linear-minimization/index.md),
   [Flexible block-iterative analysis for Frank–Wolfe](../frank-wolfe-block-iterative/index.md),

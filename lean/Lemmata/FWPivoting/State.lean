@@ -116,10 +116,18 @@ theorem state_representation : StateRepresentation := by
     · rw [weight_eq h hi]
     · rw [lam_eq_zero_of_rowA h hi, zero_smul]
   obtain ⟨h1, h2⟩ := sum_smul_ext_eq hsum
-  refine ⟨fun s hs => ?_, h1, h2⟩
-  obtain ⟨i, hi, rfl⟩ := mem_activeSet.1 hs
-  rw [weight_eq h hi]
-  exact (h.2.2.2.2.2 i hi).1
+  refine ⟨fun s hs => ?_, fun V hV => ⟨hV, fun s => ?_, fun s hs => ?_, h1, h2.symm⟩⟩
+  · obtain ⟨i, hi, rfl⟩ := mem_activeSet.1 hs
+    rw [weight_eq h hi]
+    exact (h.2.2.2.2.2 i hi).1
+  · exact Finset.sum_nonneg fun i _ => by
+      split_ifs
+      · exact h.2.2.2.1 i
+      · exact le_rfl
+  · refine Finset.sum_eq_zero fun i _ => ?_
+    split_ifs with hi
+    · exact absurd (mem_activeSet.2 ⟨i, hi.1, hi.2⟩) hs
+    · rfl
 
 theorem pivot_exists : PivotExists := by
   intro n N lamOld x v mu h

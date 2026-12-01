@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+public import Lemmata.BPCG.Statement
 
 @[expose] public section
 
@@ -16,11 +17,15 @@ row `n+1` equal to zero) are the lifted active vertices, and the other columns k
 After every convex-combination update of the underlying algorithm, a single pivot step of the
 simplex method brings a new vertex into the basis. Rows `n+1` and `n+2` are the indices `n` and
 `n+1` of `Fin (n+2)`.
+
+States and updates are weighted active sets in the sense of the core (`IsWeightedState`), and over
+the probability simplex the steps of blended pairwise conditional gradients (`BPCG.IsBPCGStep`) are
+blended pairwise steps in the sense of Appendix C.
 -/
 
 namespace Lemmata.FWPivoting
 
-open Matrix
+open Matrix Lemmata.FrankWolfe
 
 /-- The lifted vector `x̃ = (x, 0, 1) ∈ ℝ^{n+2}` of `x ∈ ℝ^n`. -/
 def ext {n : ℕ} (x : Fin n → ℝ) : Fin (n + 2) → ℝ := fun i =>
@@ -110,14 +115,26 @@ def IsPMRun {n : ℕ} (x : ℕ → Fin n → ℝ) (β : ℕ → (Fin n → ℝ) 
           (pivotWeights r (colWeights (M t) (β t)) (β t v) k) ℓ ∧
         lam (t + 1) = pivotWeights r (colWeights (M t) (β t)) (β t v) k)
 
-/-- **States represent convex combinations** (Theorem 4.2, Properties 1 and 3). In a state for
-`x`, the active points have positive weights summing to one, and `x` is their convex
-combination. -/
+/-- **States are weighted active sets** (Theorem 4.2, Properties 1 and 3). In a state for `x`,
+every active point has positive weight, and the active set with these weights is a weighted active
+set of `x` (`IsWeightedState` of the core) over every finite set `V` containing it: the weights
+are nonnegative, vanish off the active set, sum to one and represent `x`. -/
 def StateRepresentation : Prop :=
   ∀ (n : ℕ) (M : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : Fin (n + 2) → ℝ) (x : Fin n → ℝ),
     IsPMState M lam x →
-      (∀ s ∈ activeSet M, 0 < weight M lam s) ∧ ∑ s ∈ activeSet M, weight M lam s = 1 ∧
-      ∑ s ∈ activeSet M, weight M lam s • s = x
+      (∀ s ∈ activeSet M, 0 < weight M lam s) ∧
+      ∀ V : Finset (Fin n → ℝ), activeSet M ⊆ V →
+        IsWeightedState V x (activeSet M) (weight M lam)
+
+/-- **Updates are weighted active sets.** The update of the underlying algorithm in
+Proposition 4.1 and in runs, weights `β ≥ 0` that are positive exactly on `T` with
+`∑_{s ∈ T} β_s s̃ = ỹ`, is the same as a weighted active set `(T, β)` of `y` with positive
+weights, over every finite set `V` containing `T`. -/
+def UpdateWeighted : Prop :=
+  ∀ (n : ℕ) (β : (Fin n → ℝ) → ℝ) (T : Finset (Fin n → ℝ)) (y : Fin n → ℝ)
+    (V : Finset (Fin n → ℝ)), T ⊆ V →
+      ((∀ s, 0 ≤ β s) ∧ (∀ s, 0 < β s ↔ s ∈ T) ∧ ∑ s ∈ T, β s • ext s = ext y ↔
+        IsWeightedState V y T β ∧ ∀ s ∈ T, 0 < β s)
 
 /-- **Proposition 4.1**, no new point (Lines 1–3 of Algorithm 5). If the update only uses active
 points, reweighting the basis and cleaning up gives a state for the new point whose active set is
@@ -166,6 +183,16 @@ def PMProperties : Prop :=
     IsPMRun x β T M lam → ∀ t,
       IsPMState (M t) (lam t) (x t) ∧ (activeSet (M t)).card ≤ n + 1 ∧
       activeSet (M (t + 1)) ⊆ T t ∪ activeSet (M t)
+
+/-- **The pivoting meta algorithm keeps weighted active sets.** If a run starts at a point of the
+finite set `V` and every update uses points of `V` only, then every state of the run is a weighted
+active set over `V` with positive weights and at most `n + 1` points. -/
+def PMWeightedStates : Prop :=
+  ∀ (n : ℕ) (x : ℕ → Fin n → ℝ) (β : ℕ → (Fin n → ℝ) → ℝ) (T : ℕ → Finset (Fin n → ℝ))
+    (M : ℕ → Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ) (lam : ℕ → Fin (n + 2) → ℝ)
+    (V : Finset (Fin n → ℝ)), IsPMRun x β T M lam → x 0 ∈ V → (∀ t, T t ⊆ V) → ∀ t,
+      IsWeightedState V (x t) (activeSet (M t)) (weight (M t) (lam t)) ∧
+      (∀ s ∈ activeSet (M t), 0 < weight (M t) (lam t) s) ∧ (activeSet (M t)).card ≤ n + 1
 
 /-- **Theorem 5.1 and Corollary 5.2.** In a state, the active points are affinely independent;
 hence if they lie in a set `C⋆`, there are at most `dim C⋆ + 1` of them. -/
@@ -229,7 +256,7 @@ def IsBPFWStep {n : ℕ} (L : ℝ) (g x x' : Fin n → ℝ) : Prop :=
     (∀ i, 0 < x i → g w ≤ g i) ∧ (∀ i, g v ≤ g i) ∧
     ((g w - g a ≤ g v - ∑ j, g j * x j ∧ ∃ η, 0 ≤ η ∧ η ≤ x a ∧
         min (x a) ((g a - g w) / (2 * L)) ≤ η ∧ x' = x + η • (Pi.single w 1 - Pi.single a 1)) ∨
-      (g v - ∑ j, g j * x j < g w - g a ∧ ∃ η, 0 ≤ η ∧ η ≤ 1 ∧
+      (g v - ∑ j, g j * x j < g w - g a ∧ ∃ η : ℝ, 0 ≤ η ∧ η ≤ 1 ∧
         x' = x + η • (Pi.single v 1 - x)))
 
 /-- The coordinates with positive multiplier at `x⋆` that are positive at `y` (the set `J`). -/
@@ -278,5 +305,57 @@ def BPFWIdentification : Prop :=
     (∀ i, (mult (grad xs) xs i = 0 ∨ 0 < x i) → mult (grad xs) xs i ≤ δ) →
     ∑ i, |x i - xs i| < dmin / (3 * L + max δ dmin) → IsBPFWStep L (grad x) x x' →
       (identSet (grad xs) xs x').card ≤ (identSet (grad xs) xs x).card - 1
+
+/-! ### Blended pairwise conditional gradients over the simplex -/
+
+/-- The vertices `e_1, …, e_n` of the probability simplex. -/
+noncomputable def simplexVertices (n : ℕ) : Finset (Fin n → ℝ) :=
+  Finset.univ.image fun i : Fin n => Pi.single i (1 : ℝ)
+
+/-- The gradient vector `(f'(x) e_i)_i` of `f` at `x`. -/
+noncomputable def gradVec {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
+  fun i => fderiv ℝ f x (Pi.single i 1)
+
+/-- The gradient of `f` is `L`-Lipschitz in the `ℓ¹` norms on the probability simplex:
+`‖∇f(y) - ∇f(z)‖₁ ≤ L ‖y - z‖₁`, the convention of Appendix C. -/
+def IsL1Lipschitz {n : ℕ} (f : (Fin n → ℝ) → ℝ) (L : ℝ) : Prop :=
+  ∀ y z : Fin n → ℝ, IsSimplexPt y → IsSimplexPt z →
+    ∑ i, |gradVec f y i - gradVec f z i| ≤ L * ∑ i, |y i - z i|
+
+/-- **BPCG makes blended pairwise steps.** Over the probability simplex with the unit vectors as
+vertices, let `(x, S, λ)` be a weighted active set with positive weights, so that `S` is the
+support of `x` and `λ(e_i) = x_i`. Let `f` be differentiable on the simplex with gradient
+`L`-Lipschitz in the `ℓ¹` norms there. Then every step of blended pairwise conditional gradients
+(`BPCG.IsBPCGStep`, with exact line search) from `x`, with an away vertex and a local Frank–Wolfe
+vertex of `S` and a Frank–Wolfe vertex, is a blended pairwise step for the gradient at `x`: exact
+line search satisfies Assumption 1. -/
+def BPCGStepIsBPFWStep : Prop :=
+  ∀ (n : ℕ) (f : (Fin n → ℝ) → ℝ) (L : ℝ) (x : Fin n → ℝ) (S : Finset (Fin n → ℝ))
+    (lam : (Fin n → ℝ) → ℝ) (a s w x' : Fin n → ℝ) (S' : Finset (Fin n → ℝ))
+    (lam' : (Fin n → ℝ) → ℝ),
+    0 < L → (∀ y, IsSimplexPt y → DifferentiableAt ℝ f y) → IsL1Lipschitz f L →
+    IsWeightedState (simplexVertices n) x S lam → (∀ u ∈ S, 0 < lam u) →
+    a ∈ S → (∀ u ∈ S, fderiv ℝ f x u ≤ fderiv ℝ f x a) →
+    s ∈ S → (∀ u ∈ S, fderiv ℝ f x s ≤ fderiv ℝ f x u) →
+    w ∈ simplexVertices n → (∀ u ∈ simplexVertices n, fderiv ℝ f x w ≤ fderiv ℝ f x u) →
+    BPCG.IsBPCGStep f x S lam a s w x' S' lam' →
+      IsBPFWStep L (gradVec f x) x x'
+
+/-- **Theorem 9.3 for BPCG**, the statement of the paper for Algorithm 7 with line search. Let
+`f` be differentiable on the probability simplex with gradient `L`-Lipschitz in the `ℓ¹` norms
+there, let `x⋆` be stationary, let `δ_min > 0` bound the positive multipliers at `x⋆` from below
+and `δ` bound the multipliers at `x⋆` outside `O` from above. Along every run of blended pairwise
+conditional gradients over the simplex (`BPCG.IsBPCGRun`), every iterate with
+`‖x_t - x⋆‖₁ < h⋆ = δ_min/(3L + max(δ, δ_min))` satisfies `|J_{t+1}| ≤ max(0, |J_t| - 1)`. -/
+def BPCGIdentification : Prop :=
+  ∀ (n : ℕ) (f : (Fin n → ℝ) → ℝ) (L δ dmin : ℝ) (x : ℕ → Fin n → ℝ)
+    (S : ℕ → Finset (Fin n → ℝ)) (lam : ℕ → (Fin n → ℝ) → ℝ) (xs : Fin n → ℝ),
+    0 < L → 0 < dmin → (∀ y, IsSimplexPt y → DifferentiableAt ℝ f y) → IsL1Lipschitz f L →
+    BPCG.IsBPCGRun (simplexVertices n) f x S lam → IsSimplexPt xs →
+    (∀ i, 0 ≤ mult (gradVec f xs) xs i) →
+    (∀ j, 0 < mult (gradVec f xs) xs j → dmin ≤ mult (gradVec f xs) xs j) → ∀ t : ℕ,
+    (∀ i, (mult (gradVec f xs) xs i = 0 ∨ 0 < x t i) → mult (gradVec f xs) xs i ≤ δ) →
+    ∑ i, |x t i - xs i| < dmin / (3 * L + max δ dmin) →
+      (identSet (gradVec f xs) xs (x (t + 1))).card ≤ (identSet (gradVec f xs) xs (x t)).card - 1
 
 end Lemmata.FWPivoting

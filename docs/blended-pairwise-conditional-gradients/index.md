@@ -43,6 +43,12 @@ A run starts at a vertex $x_0$ with active set $\{x_0\}$ and weight $1$, and eve
 step (Algorithm 1), for any choice of the vertices among the optimal ones.
 ```
 
+Over the probability simplex, BPCG is the blended pairwise algorithm with line search of
+@wirth2024pivoting, and their identification result holds for its runs: near a stationary point,
+every step removes a coordinate with positive multiplier from the support
+([](#cor-frank-wolfe-pivoting-bpcg-identification) in
+[The pivoting framework: Frank–Wolfe with active set size control](../frank-wolfe-pivoting/index.md)).
+
 ## Convergence
 
 ```{prf:theorem} Convex objectives

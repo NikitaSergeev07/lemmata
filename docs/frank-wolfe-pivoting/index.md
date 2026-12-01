@@ -15,7 +15,11 @@ corrected), the invariants of the pivoting meta algorithm (Theorem 4.2, correcte
 active set size by the dimension (Theorem 5.1, Corollary 5.2), the decomposition of pairwise updates
 (Section 3.1), and the active set identification of the blended pairwise algorithm over the simplex
 (Lemmas 9.1 and 9.2, Theorem 9.3), with counterexamples to the pivot weights printed in Algorithm 5
-and to Property 4 of Theorem 4.2; numbers refer to the arXiv version.
+and to Property 4 of Theorem 4.2; numbers refer to the arXiv version. States and updates are
+weighted active sets in the sense of
+[Frank–Wolfe: the core](../frank-wolfe-core/index.md),
+and the identification holds for the runs of
+[Blended pairwise conditional gradients: BPCG and LazyBPCG](../blended-pairwise-conditional-gradients/index.md).
 :::
 
 Frank–Wolfe variants such as the away-step and the blended pairwise algorithm write each iterate as
@@ -54,17 +58,20 @@ $\lambda_i \gt 0$ and $M_{n+2,i} = 1$.
 The active set of a state consists of the points whose lifts are the vertex columns of $M$.
 ```
 
-```{prf:proposition} States represent convex combinations
+```{prf:proposition} States are weighted active sets
 :label: prop-frank-wolfe-pivoting-representation
 :nonumber:
 
-In a state for $x$, the active points have positive weights summing to one, and $x$ is their convex
-combination.
+In a state for $x$, every active point has positive weight, and the active points with their
+weights form a weighted active set of $x$ ([](#def-frank-wolfe-core-weighted-state)) over every
+finite set $V$ that contains them: the weights are nonnegative, vanish off the active set, sum to
+one and represent $x$.
 ```
 
 Row $n+1$ of $M\lambda = \tilde x$ is a vanishing sum of nonnegative terms, so only vertex columns
 carry weight; the vertex columns are distinct lifts, so they correspond to the active points, and
-rows $1, \ldots, n$ and $n+2$ of $M\lambda = \tilde x$ give the convex combination.
+rows $1, \ldots, n$ and $n+2$ of $M\lambda = \tilde x$ give the convex combination. A point that is
+not active has weight zero.
 
 ## The active set cleanup
 
@@ -74,6 +81,21 @@ the active set. Write $\mu$ for the weights $\beta$ of the points of the vertex 
 $N$, and zero on the other columns. If there is a new point $v$, let $Nr = -\tilde v$, let $k$ be a
 ratio index, $r_k \lt 0$ with $-\mu_k/r_k \le -\mu_i/r_i$ whenever $r_i \lt 0$, and let
 $\theta^\star = -\mu_k/r_k$.
+
+```{prf:lemma} Updates are weighted active sets
+:label: lem-frank-wolfe-pivoting-update
+:nonumber:
+
+Weights $\beta \ge 0$ that are positive exactly on $T$ with $\sum_{s \in T} \beta_s \tilde s = \tilde y$
+are the same as a weighted active set $(T, \beta)$ of $y$ with positive weights, over every finite
+set containing $T$.
+```
+
+Rows $1, \ldots, n$ and $n+2$ of the lifted sum are $\sum_{s \in T} \beta_s s$ and
+$\sum_{s \in T} \beta_s$, and row $n+1$ vanishes. So the steps on weighted active sets of the core,
+the Frank–Wolfe, away and pairwise steps of [](#lem-frank-wolfe-core-weighted-fw-step),
+[](#lem-frank-wolfe-core-weighted-away-step) and [](#lem-frank-wolfe-core-weighted-pairwise-step),
+produce updates of this kind once the vertices of weight zero are removed.
 
 ```{prf:definition} Pivot weights
 :label: def-frank-wolfe-pivoting-pivot
@@ -193,6 +215,23 @@ The initial basis is invertible: in $(\tilde x_0, D_n) c = 0$, the difference of
 gives $c_1 = 0$, the first $n$ rows the next $n$ entries, and row $n+1$ the last. An invertible
 basis has a column with nonzero row $n+1$, so at most $n + 1$ columns are vertex columns.
 
+```{prf:corollary} Runs keep weighted active sets
+:label: cor-frank-wolfe-pivoting-weighted
+:nonumber:
+
+If a run starts at a point of a finite set $V$ and every update uses points of $V$ only, then every
+state of the run is a weighted active set over $V$ with positive weights and at most $n + 1$ points.
+```
+
+```{prf:proof} of [](#cor-frank-wolfe-pivoting-weighted)
+:nonumber:
+
+The only vertex column of the initial basis is $\tilde x_0$, so the first active set is
+$\{x_0\} \subseteq V$. By [](#thm-frank-wolfe-pivoting-properties) each new active set lies in the
+support of the update together with the previous active set, so every active set lies in $V$, and
+[](#prop-frank-wolfe-pivoting-representation) applies.
+```
+
 ## The size of the active set
 
 ```{prf:theorem} Active set size and dimension
@@ -244,7 +283,7 @@ The away vertex $a$ and the local Frank–Wolfe vertex $w$ maximize and minimize
 of $x$, and the Frank–Wolfe vertex $v$ minimizes $g$. If
 $\langle g, v - x \rangle \ge \langle g, w - a \rangle$, the step moves weight $\eta \le x_a$ from
 $a$ to $w$, with $\eta \ge \min(x_a, \langle g, a - w \rangle/(2L))$ (Assumption 1); otherwise it is
-a Frank–Wolfe step towards $v$.
+a Frank–Wolfe step towards $v$ with a step size $\eta \in [0, 1]$.
 ```
 
 ```{prf:definition} The coordinates to be dropped
@@ -308,6 +347,75 @@ lies in $J$ and the local Frank–Wolfe vertex does not. The pairwise step is ch
 $g_a - g_w \ge \delta_{\min} - L\|x - x^\star\|_1$ exceeds the Frank–Wolfe gap, which is at most
 $\|x - x^\star\|_1(L + \delta/2)$, and Assumption 1 forces $\eta = x_a$, so $a$ leaves $J$.
 
+## Blended pairwise conditional gradients over the simplex
+
+Algorithm 7 of the paper, the blended pairwise algorithm with line search, is blended pairwise
+conditional gradients [@tsuji2021sparser], formalized for any finite vertex set in
+[Blended pairwise conditional gradients: BPCG and LazyBPCG](../blended-pairwise-conditional-gradients/index.md)
+([](#def-blended-pairwise-conditional-gradients-step) and
+[](#def-blended-pairwise-conditional-gradients-run)), and the paper states Theorem 9.3 for this
+algorithm. Over the probability simplex the vertices are the unit vectors $e_1, \ldots, e_n$, a
+weighted active set with positive weights is the support of the iterate with the coordinates as
+weights, and the gradient has the coordinates $g_i = \langle \nabla f(x), e_i \rangle$.
+
+```{prf:definition} Gradients that are Lipschitz in the ℓ¹ norms
+:label: def-frank-wolfe-pivoting-l1
+:nonumber:
+
+The gradient of $f$ is $L$-Lipschitz in the $\ell^1$ norms on the simplex if
+$\|\nabla f(y) - \nabla f(z)\|_1 \le L \|y - z\|_1$ for all $y$ and $z$ in the simplex.
+```
+
+```{prf:theorem} BPCG makes blended pairwise steps
+:label: thm-frank-wolfe-pivoting-bpcg
+:nonumber:
+
+Let $f$ be differentiable on the simplex, with gradient $L$-Lipschitz in the $\ell^1$ norms there
+for some $L \gt 0$, and let $(x, S, \lambda)$ be a weighted active set over
+$\{e_1, \ldots, e_n\}$ with positive weights. Every step of BPCG from $x$, with an away vertex and a
+local Frank–Wolfe vertex of $S$ and a Frank–Wolfe vertex, is a blended pairwise step for the
+gradient at $x$ ([](#def-frank-wolfe-pivoting-bpfw)). In particular, exact line search satisfies
+Assumption 1.
+```
+
+```{prf:proof} of [](#thm-frank-wolfe-pivoting-bpcg)
+:nonumber:
+
+The weight of $e_i$ is $x_i$, so $S$ consists of the unit vectors of the support, and the vertices
+and the branch are selected as in the blended pairwise step: $\langle g, x - v \rangle \le
+\langle g, a - w \rangle$ is $\langle g, v - x \rangle \ge \langle g, w - a \rangle$. A Frank–Wolfe
+step of BPCG is a Frank–Wolfe step. In a pairwise step, let $\eta \lt x_a$ minimize
+$\varphi(\sigma) = f(x + \sigma (e_w - e_a))$ on $[0, x_a]$ and put $y = x + \eta (e_w - e_a)$.
+Since $\varphi$ does not decrease to the right of $\eta$,
+$\langle \nabla f(y), e_w - e_a \rangle \ge 0$. The two coordinates of
+$\nabla f(y) - \nabla f(x)$ in this pairing are together at most
+$\|\nabla f(y) - \nabla f(x)\|_1 \le L \|y - x\|_1 = 2L\eta$, so $0 \le g_w - g_a + 2L\eta$,
+that is, $\eta \ge \langle g, a - w \rangle/(2L)$.
+```
+
+```{prf:corollary} Identification by BPCG
+:label: cor-frank-wolfe-pivoting-bpcg-identification
+:nonumber:
+
+Under the hypotheses of [](#thm-frank-wolfe-pivoting-identification), with $f$ differentiable on the
+simplex and its gradient $L$-Lipschitz in the $\ell^1$ norms there, every iterate $x_t$ of a run of
+BPCG over the simplex with $\|x_t - x^\star\|_1 \lt h^\star$ satisfies
+$|J(x_{t+1})| \le \max(0, |J(x_t)| - 1)$. This is Theorem 9.3 as the paper states it, for
+Algorithm 7 with line search.
+```
+
+```{prf:proof} of [](#cor-frank-wolfe-pivoting-bpcg-identification)
+:nonumber:
+
+The weights of a run stay positive. A pairwise step keeps the weight of the away vertex positive
+unless it drops the vertex. A Frank–Wolfe step of BPCG has
+$\langle g, x - v \rangle \gt \langle g, a - w \rangle \ge 0$, so the step size of exact line
+search is positive. Every iterate is a weighted active set over the unit vectors
+([](#lem-frank-wolfe-core-weighted-fw-step) and [](#lem-frank-wolfe-core-weighted-pairwise-step)),
+so every step is a blended pairwise step by [](#thm-frank-wolfe-pivoting-bpcg), and
+[](#thm-frank-wolfe-pivoting-identification) applies.
+```
+
 :::{note}
 **Differences from the paper.**
 
@@ -323,7 +431,10 @@ $\|x - x^\star\|_1(L + \delta/2)$, and Assumption 1 forces $\eta = x_a$, so $a$ 
   are statements about proofs and are not formalized.
 - In Appendix C the gradient is $L$-Lipschitz in the $\ell^1$ norm on both sides, the convention
   under which Lemma 3.1 of Bomze, Rinaldi and Zeffiro holds, and Assumption 1 is part of the step.
-  $\delta_{\min}$ and $\delta$ are any lower and upper bounds for the respective multipliers.
+  For exact line search, as in Algorithm 7, Assumption 1 follows from this convention with the same
+  $L$ ([](#thm-frank-wolfe-pivoting-bpcg)); the paper refers to Remark 4.4 of Bomze, Rinaldi and
+  Zeffiro for this. $\delta_{\min}$ and $\delta$ are any lower and upper bounds for the respective
+  multipliers.
 - The proof of Theorem 9.3 does not check that the blended pairwise algorithm takes a pairwise step
   within the radius $h^\star$; a Frank–Wolfe step with $\eta \lt 1$ would leave $J$ unchanged. The
   formal proof adds this: $g_a - g_w \ge \delta_{\min} - L\|x - x^\star\|_1$, with $a$ and $w$ in
@@ -333,8 +444,9 @@ $\|x - x^\star\|_1(L + \delta/2)$, and Assumption 1 forces $\eta = x_a$, so $a$ 
 ## Coverage
 
 This entry covers Proposition 4.1 (corrected), Theorem 4.2 (corrected), Theorem 5.1, Corollary 5.2,
-the decomposition of pairwise updates in Section 3.1, Lemmas 9.1 and 9.2, Theorem 9.3 and Lemma 3.1
-of Bomze, Rinaldi and Zeffiro. Not covered are the convex-combination-agnostic properties (Theorems
+the decomposition of pairwise updates in Section 3.1, Lemmas 9.1 and 9.2, Theorem 9.3 for steps with
+Assumption 1 and, through the entry on BPCG, for Algorithm 7 with line search, and Lemma 3.1 of
+Bomze, Rinaldi and Zeffiro. Not covered are the convex-combination-agnostic properties (Theorems
 3.2–3.4), the finite identification of the optimal face (Theorems 5.3 and 9.4, Corollary 5.4), which
 rest on further results of Bomze, Rinaldi and Zeffiro, and the experiments.
 
