@@ -103,6 +103,12 @@ small entries may keep everything in `Main.lean` — but new entries should foll
 - Widgets: an ES module next to the page, loaded with `{anywidget}`. Use only
   `model.get`, `model.set` and `model.on` — there is no kernel. Widgets run in readers'
   browsers and are reviewed as code.
+- Nothing from other sites: figures, images, iframes and widgets (their code, styles, data
+  and libraries) come from the entry's own files, never from a web address — a reader's
+  browser would send its IP address there (see Privacy on the About page). Copy what you need
+  into the entry's directory if you have the right to redistribute it (e.g. its license
+  allows copies); otherwise link to it. Validation refuses a web address wherever a page
+  would load it; links are fine.
 
 ## 4. Bind them in `contribution.yml`
 

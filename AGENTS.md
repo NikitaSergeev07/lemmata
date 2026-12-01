@@ -291,6 +291,13 @@ The informal proof.
   in an entry, and an unknown `@key` anywhere. Links to code, data or a project page are
   fine. A work cited only in passing still needs its `@key`; the page lists only what
   it cites.
+- **Nothing from other sites.** Figures, images, iframes and widgets -- their code, styles,
+  data and libraries -- come from the entry's own files, never from a web address: a
+  reader's browser would send its IP address there (About, "Privacy"). Copy what you need
+  into the entry's directory if you have the right to redistribute it (e.g. its license
+  allows copies) and refer to it by a relative path; otherwise link to it. `validate`
+  refuses a web address wherever a page would load it (directives and their options,
+  Markdown images, HTML attributes, a widget's module, style and model); links are fine.
 - **Adding a work to `references.bib`.** For a paper with a DOI, run
   `node tools/lemmata.mjs doi <DOI>` -- arXiv papers have one too, `10.48550/arXiv.<id>`.
   It fetches the entry from doi.org and gives it the house key (first author, year, first
