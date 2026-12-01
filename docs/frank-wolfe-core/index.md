@@ -353,6 +353,46 @@ nearest minimizer $y$ in the direction $y - x$, which stays in $C$. For polytope
 corresponding inequality uses the pyramidal width and is part of
 [Conditional gradient methods: away-step, fully-corrective and pairwise Frank–Wolfe](../away-step-frank-wolfe/index.md).
 
+## Uniformly convex sets
+
+The uniformly convex sets of the lower bounds in the archive are built from balls by intersection
+and scaling, and the papers state them as strongly convex sets. The rules and the identification
+with strongly convex sets are stated once.
+
+```{prf:lemma} Rules for uniformly convex sets
+:label: lem-frank-wolfe-core-uc-rules
+:nonumber:
+
+The intersection of any family of $(\alpha, q)$-uniformly convex sets is $(\alpha, q)$-uniformly
+convex, and if $C$ is $(\alpha, q)$-uniformly convex and $c \gt 0$, then $cC$ is
+$(\alpha c^{1-q}, q)$-uniformly convex.
+```
+
+```{prf:lemma} Balls of inner product spaces
+:label: lem-frank-wolfe-core-uc-ball
+:nonumber:
+
+In a real inner product space, the closed ball of radius $r \gt 0$ is $(1/(2r), 2)$-uniformly
+convex.
+```
+
+With $m = \theta x + (1 - \theta) y$ and $a = \theta (1 - \theta) \|x - y\|^2$, the parallelogram
+identity gives $\|m - c\|^2 = \theta \|x - c\|^2 + (1 - \theta) \|y - c\|^2 - a \le r^2 - a$, and
+$\sqrt{r^2 - a} + a/(2r) \le r$.
+
+```{prf:lemma} Strongly convex sets
+:label: lem-frank-wolfe-core-uc-strongly-convex
+:nonumber:
+
+For $\alpha \ge 0$, a convex set $C$ is $(\alpha, 2)$-uniformly convex if and only if it contains the
+closed ball of radius $\theta (1 - \theta) \alpha \|x - y\|^2$ around $\theta x + (1 - \theta) y$
+for all $x, y \in C$ and $\theta \in [0, 1]$. These are the $2\alpha$-strongly convex sets of
+@garber2015faster.
+```
+
+A point at distance $\rho \le R$ from the center is a convex combination of the two points at
+distance $R$ on the line through it, which the definition puts into $C$.
+
 ## Runs with a step-size rule
 
 The rates for short steps and for exact line search use one property of the step sizes: every

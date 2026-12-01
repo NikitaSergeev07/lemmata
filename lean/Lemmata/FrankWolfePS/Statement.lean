@@ -8,6 +8,7 @@ public import Lemmata.FrankWolfePS.Lower.Identity
 public import Lemmata.FrankWolfePS.Upper.Method
 public import Lemmata.FrankWolfePS.Upper.Complexity
 public import Lemmata.FrankWolfePS.Joint.Complexity
+public import Lemmata.FrankWolfe.HilbertDefs
 
 @[expose] public section
 
@@ -29,8 +30,9 @@ section Defs
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- `O` is a linear minimization oracle (LMO) of `C`: every answer `O q` lies in `C` and
-minimizes `⟪q, ·⟫` over `C`. -/
-def IsLMO (C : Set E) (O : E → E) : Prop := ∀ q, Unique.MinAt C q (O q)
+minimizes `⟪q, ·⟫` over `C`. This is the oracle of the shared core in the language of gradients,
+`Lemmata.FrankWolfe.Hilbert.IsLinearMinimizationOracle`. -/
+abbrev IsLMO (C : Set E) (O : E → E) : Prop := Lemmata.FrankWolfe.Hilbert.IsLinearMinimizationOracle C O
 
 /-- The LMO of a body on which every nonzero direction has exactly one minimizer: it answers
 `q ≠ 0` with this minimizer and `q = 0` with the given point `x₀`. -/
