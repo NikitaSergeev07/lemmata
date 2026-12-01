@@ -1,0 +1,96 @@
+schema_version: 1
+id: matching-relaxation-schemes
+lean_namespace: Lemmata.MatchingSchemes
+subject: math.CO
+cross_lists: [cs.CC, cs.IT]
+topics: [extended-formulations, nonnegative-rank, common-information]
+arxiv: "1403.6710"
+note: >-
+  Formalizes the exponential lower bound on the nonnegative rank of the slack matrix of the matching
+  problem, the content of Proposition 3.2 and of the proof of Theorem 3.1 of @braun2014matching, and
+  the first claim of Theorem 3.1, on top of the framework of the shared entry on extended
+  formulations. Numbers refer to the arXiv version.
+abstract: >-
+  A perfect matching $M$ of the complete graph on $n$ vertices has at most $(|U| - 1)/2$ edges
+  inside a set $U$ of vertices of odd size, with slack $(|\delta(U) \cap M| - 1)/2$, where
+  $\delta(U) \cap M$ consists of the edges of $M$ that leave $U$. Following Braun and Pokutta, this
+  entry proves that the matrix $S^{+\varepsilon}$ with the entries $(|\delta(U) \cap M| - 1 +
+  \varepsilon)/2$ has nonnegative rank at least $2^{cn}$ for every $0 \le \varepsilon \lt 1$, with a
+  constant $c > 0$ that depends on $\varepsilon$, for all sufficiently large even $n$. For
+  $\varepsilon = 0$ this is the bound of Rothvoß behind the exponential extension complexity of the
+  perfect matching polytope. As a consequence, every linear programming formulation of the matching
+  problem restricted to the perfect matchings and to the complete graphs on odd sets, with the
+  guarantees $(|U| - 1 + \varepsilon)/2$, has at least $2^{cn} - 1$ inequalities, and at most $2^n$
+  are needed. The proof is information-theoretic. A nonnegative factorization with $r$ terms defines
+  a seed with $r$ values, and $\ln r$ is at least the information that the seed has about a random
+  pair of a matching and a set, given a random partition of the vertices into blocks of constant
+  size and one coin per block. The blocks are independent, so the information adds up, and each
+  block is a copy of the problem of constant size. There, pairs of a seed value and a choice of
+  three matching edges are good if the conditional distributions of the matching and of the set are
+  almost uniform. A counting argument with a case of the Erdős–Ko–Rado theorem shows that the good
+  pairs carry a fraction of the probability bounded away from one, and every bad pair contributes to
+  the mutual information.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.MatchingSchemes.IsPerfectMatching
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-perfect-matching
+  - name: Lemmata.MatchingSchemes.crossing
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-crossing
+  - name: Lemmata.MatchingSchemes.matchingSlack
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-slack-matrix
+  - name: Lemmata.MatchingSchemes.insideEdges
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-inside-edges
+  - name: Lemmata.MatchingSchemes.fcMatchingOddSets
+    kind: definition
+    page: index.md
+    label: def-matching-relaxation-schemes-odd-sets
+  - name: Lemmata.MatchingSchemes.mutualInfo_sqrt
+    kind: theorem
+    page: index.md
+    label: lem-matching-relaxation-schemes-sqrt
+  - name: Lemmata.MatchingSchemes.twoIntersecting_triples
+    kind: theorem
+    page: index.md
+    label: lem-matching-relaxation-schemes-triples
+  - name: Lemmata.MatchingSchemes.crossing_parity
+    kind: theorem
+    page: index.md
+    label: lem-matching-relaxation-schemes-parity
+  - name: Lemmata.MatchingSchemes.matchingSlack_entries
+    kind: theorem
+    page: index.md
+    label: prop-matching-relaxation-schemes-slack-entries
+  - name: Lemmata.MatchingSchemes.matchingSlack_rank
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-rank
+  - name: Lemmata.MatchingSchemes.matchingOddSets_lower
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-odd-sets-lower
+  - name: Lemmata.MatchingSchemes.matchingOddSets_upper
+    kind: theorem
+    page: index.md
+    label: thm-matching-relaxation-schemes-odd-sets-upper
