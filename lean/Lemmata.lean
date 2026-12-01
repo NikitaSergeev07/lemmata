@@ -1367,3 +1367,11 @@ public import Lemmata.TensorRank.Proof.Types
 public import Lemmata.TensorRank.Proof.WeightedGraph
 public import Lemmata.TensorRank.Proof.WordSectors
 public import Lemmata.TensorRank.Statement
+public import Lemmata.XCLowerBounds.Defs
+public import Lemmata.XCLowerBounds.Main
+public import Lemmata.XCLowerBounds.Proof.Correlation
+public import Lemmata.XCLowerBounds.Proof.Cover
+public import Lemmata.XCLowerBounds.Proof.Cut
+public import Lemmata.XCLowerBounds.Proof.PSD
+public import Lemmata.XCLowerBounds.Proof.Valid
+public import Lemmata.XCLowerBounds.Statement
