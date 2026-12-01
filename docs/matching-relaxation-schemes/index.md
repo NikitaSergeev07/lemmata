@@ -12,10 +12,11 @@ This entry formalizes results of the paper *The matching polytope does not admit
 fully-polynomial size relaxation schemes* by Gábor Braun and Sebastian Pokutta
 [@braun2014matching; @braun2015matching]: the exponential lower bound on the nonnegative rank of
 the slack matrix $S^{+\varepsilon}$ of the matching problem, for every $0 \le \varepsilon < 1$,
-and with it Theorem 3.1: the formulation complexity $2^{\Theta(n)}$ of the approximation problem
-$\mathrm{Matching}(n)^*_\varepsilon$, the lower bound $2^{\Omega(n)}$ for the matching problem
-with approximation factor $1 - \varepsilon/n$, and the nonexistence of a fully polynomial-size
-relaxation scheme. Numbers refer to the arXiv version.
+through its common information (Proposition 3.2), and with it Theorem 3.1: the formulation
+complexity $2^{\Theta(n)}$ of the approximation problem $\mathrm{Matching}(n)^*_\varepsilon$,
+the lower bound $2^{\Omega(n)}$ for the matching problem with approximation factor
+$1 - \varepsilon/n$, and the nonexistence of a fully polynomial-size relaxation scheme. Numbers
+refer to the arXiv version.
 :::
 
 Let $M$ be a perfect matching of the complete graph on $n$ vertices and let $U$ be a set of
@@ -335,61 +336,114 @@ finitely many points, two of them different, is at most the extension complexity
 convex hull
 ([core](../extended-formulations-core/index.md#thm-extended-formulations-core-slack-lower-bound)).
 
-## The probability space
+## The common information of the slack matrix
 
-The rest of the page describes the proof of the bound on the nonnegative rank. Fix an even
-number $q \ge 4$, the number of positions of a block; the number $k$ of the paper is $q + 3$.
-The canonical instance with $m$ blocks has $mq + 3$ positions: $q$ positions for each of the
-blocks $1, \dots, m$ and three positions of the root. Every position consists of two vertices,
-one on the side $C$ and one on the side $D$, and $F$ denotes the perfect matching that joins the
-two vertices of every position. A frame is a permutation $\sigma$ of the positions: in the frame
+The rest of the page describes the proof of the bound on the nonnegative rank. It goes through
+the common information of the slack matrix given a condition, which is defined in the
+[core](../extended-formulations-core/index.md#def-extended-formulations-core-common-info-given):
+the infimum, over the nonnegative factorizations, of the information $I[M, U; \Pi \mid Z]$ that
+the seed $\Pi$ of the factorization has about the row $M$ and the column $U$, given the
+condition $Z$. It is at most the logarithm of the nonnegative rank
+([core](../extended-formulations-core/index.md#thm-extended-formulations-core-common-info-le-log-rank);
+Lemma 2.11 of the paper).
+
+```{prf:definition} The canonical instance
+:label: def-matching-relaxation-schemes-positions
+:nonumber:
+
+Let $q$ and $m$ be natural numbers. The canonical instance with $m$ blocks has $mq + 3$
+positions: $q$ positions for each of the blocks $1, \dots, m$ and three positions of the root.
+Every position consists of two vertices, one on the side $C$ and one on the side $D$.
+```
+
+The number $k$ of the paper is $q + 3$. Let $F$ denote the perfect matching that joins the two
+vertices of every position. A frame is a permutation $\sigma$ of the positions: in the frame
 $\sigma$ the position $p$ plays the role of $\sigma(p)$, so the frame decides which positions
 form the root and which form the block $i$.
 
-For a frame $\sigma$, perfect matchings $t_1, \dots, t_m$ of the $2q$ vertices of a block and
-bits $t'_1, \dots, t'_m$, let
+```{prf:definition} The matching of a frame
+:label: def-matching-relaxation-schemes-frame-matching
+:nonumber:
 
-- $M_\sigma(t)$ be the perfect matching that consists of the three edges of $F$ at the root and
-  of the matching $t_i$ on the block $i$ of the frame, and
-- $U_\sigma(t')$ be the set that consists of the three vertices of the root on the side $C$ and
-  of the $q$ vertices on the side $C$ of every block $i$ with $t'_i = 1$.
+For a frame $\sigma$ and perfect matchings $t_1, \dots, t_m$ of the $2q$ vertices of a block,
+$M_\sigma(t)$ is the perfect matching that consists of the three edges of $F$ at the root of the
+frame and of the matching $t_i$ on the block $i$ of the frame.
+```
 
-The set $U_\sigma(t')$ has odd size because $q$ is even. In addition there are fair coins
-$N_1, \dots, N_m$, and a pair $(t_i, t'_i)$ is allowed for the block $i$ if
+```{prf:definition} The set of a frame
+:label: def-matching-relaxation-schemes-frame-set
+:nonumber:
+
+For a frame $\sigma$ and bits $t'_1, \dots, t'_m$, the set $U_\sigma(t')$ consists of the three
+vertices of the root of the frame on the side $C$ and of the $q$ vertices on the side $C$ of
+every block $i$ of the frame with $t'_i = 1$.
+```
+
+The set $U_\sigma(t')$ has odd size if $q$ is even.
+
+```{prf:definition} The condition
+:label: def-matching-relaxation-schemes-condition
+:nonumber:
+
+The condition consists of a frame $\sigma$, coins $N_1, \dots, N_m$, and the event that the
+pair of the row and the column is allowed: it is $(M_\sigma(t), U_\sigma(t'))$ for perfect
+matchings $t_i$ of the blocks and bits $t'_i$ such that for every block $i$
 
 - $t'_i = 0$ in case $N_i = 0$: the block does not meet the set, and
 - $t_i$ has no edge between the two sides in case $N_i = 1$.
 
-If all pairs are allowed, exactly the three edges of the root cross $U_\sigma(t')$, so the entry
-of the slack matrix at $(M_\sigma(t), U_\sigma(t'))$ is $(2 + \varepsilon)/2$. In the paper the
-frame is the partition $T$ together with the matching $H$, and the allowed pairs form the event
-$E$.
+As a condition of the core it has one value for every frame and choice of coins, with the weight
+$1$ at the allowed pairs and $0$ at the other pairs.
+```
 
-Let $S^{+\varepsilon} = TU$ be a nonnegative factorization with $r$ terms. The probability
-space consists of the tuples $(\sigma, N, t, t', \pi)$ with all pairs allowed and
-$\pi \in \{1, \dots, r\}$, with probability proportional to
+In the paper the frame is the partition $T$ together with the matching $H$, and the allowed
+pairs form the event $E$. If a pair is allowed, exactly the three edges of the root cross
+$U_\sigma(t')$, so the entry of the slack matrix is $(2 + \varepsilon)/2$.
+
+```{prf:proposition} Common information of the slack matrix
+:label: prop-matching-relaxation-schemes-common-info
+:enumerator: 3.2
+
+Let $q \ge 4$ be even and $0 \le \varepsilon < 1 - 4/(q + 3)$. Then there is a constant
+$c_{q, \varepsilon} > 0$ such that for every $m$ the slack matrix $S^{+\varepsilon}$ of the
+canonical instance with $m$ blocks satisfies
+
+$$
+C[S^{+\varepsilon} \mid \sigma, N, E] \ge c_{q, \varepsilon}\, m ,
+$$
+
+where the condition consists of the frame, the coins and the event that the pair is allowed.
+```
+
+For the proof let $S^{+\varepsilon} = TU$ be a nonnegative factorization with $r$ terms.
+Consider the probability space of the tuples $(\sigma, N, t, t', \pi)$ with all pairs allowed
+and $\pi \in \{1, \dots, r\}$, with probability proportional to
 
 $$
 T_{M_\sigma(t), \pi}\; U_{\pi, U_\sigma(t')} .
 $$
 
-Summing over $\pi$ gives the constant $(2 + \varepsilon)/2$. Hence the frame is uniformly
-distributed, and given the frame and the coins the pairs $(t_i, t'_i)$ of the blocks are
-independent and uniformly distributed on the allowed pairs. The seed $\Pi$ is the last
-coordinate. By the bound on mutual information by the number of values and by the
+The matching $M_\sigma(t)$ and the set $U_\sigma(t')$ determine $t$ and $t'$, so this is the
+seed distribution of the factorization under the condition, with the row and the column written
+as the pairs of the blocks. Summing over $\pi$ gives the constant $(2 + \varepsilon)/2$. Hence
+the frame is uniformly distributed, and given the frame and the coins the pairs $(t_i, t'_i)$ of
+the blocks are independent and uniformly distributed on the allowed pairs. The seed $\Pi$ is the
+last coordinate. By the
 [direct sum property](../extended-formulations-core/index.md#thm-extended-formulations-core-direct-sum),
 
 $$
-\ln r \;\ge\; I[t, t'; \Pi \mid \sigma, N]
+I[M, U; \Pi \mid \sigma, N, E] = I[t, t'; \Pi \mid \sigma, N]
   \;\ge\; \sum_{i = 1}^m I[t_i, t'_i; \Pi \mid \sigma, N] .
 $$
 
-It remains to show that every summand is at least a constant $c_{q, \varepsilon} > 0$. Then
-$r \ge e^{c_{q, \varepsilon} m}$ for the canonical instance. A set of $n$ vertices, $n$ even,
-contains the canonical instance with $m = \lfloor (n - 6)/(2q) \rfloor$ blocks: the at most
-$2q - 2$ remaining vertices are matched among themselves in a fixed way, which makes the slack
-matrix of the canonical instance a submatrix of $S^{+\varepsilon}$. In the paper the remaining
-vertices form the block $L$ of the partition.
+It remains to show that every summand is at least a constant $c_{q, \varepsilon} > 0$, which is
+done in the next sections. For the theorem on the nonnegative rank, the proposition gives
+$r \ge e^{c_{q, \varepsilon} m}$ for the canonical instance, where $q$ is chosen so large that
+$\varepsilon < 1 - 4/(q + 3)$. A set of $n$ vertices, $n$ even, contains the canonical instance
+with $m = \lfloor (n - 6)/(2q) \rfloor$ blocks: the at most $2q - 2$ remaining vertices are
+matched among themselves in a fixed way, which makes the slack matrix of the canonical instance
+a submatrix of $S^{+\varepsilon}$. In the paper the remaining vertices form the block $L$ of the
+partition.
 
 ## The local case
 
@@ -546,13 +600,13 @@ coin, and division by $|R| + 2 |R_1|$ gives the constant $c_{q, \varepsilon}$.
 - The theorem on the nonnegative rank includes $\varepsilon = 0$, the case of Rothvoß. It is
   stated in the form $2^{cn}$ for $n \ge n_0$ instead of $2^{\Omega(n)}$, and the lower bound of
   Theorem 3.1 in the form $2^{cn} - 1$.
-- The proof is carried out directly for a nonnegative factorization: the probability space is
-  built from the factorization, and Proposition 3.2 is not stated in terms of the common
-  information given a condition.
 - In the paper the partition $T$ of all vertices is uniformly distributed. Here the two sides
   and the matching $F$ are fixed and only the assignment of the positions to the blocks and the
-  root varies, which is all the local case uses. The vertices that do not fit into blocks are
-  not part of the probability space; the canonical instance is a submatrix.
+  root varies, which is all the local case uses. Proposition 3.2 is stated for this condition
+  and for the canonical instance, where no vertices are left over ($l = 0$ in the paper); for
+  the bound on the nonnegative rank the canonical instance is a submatrix.
+- Seeds have finitely many values, as in the core: the common information is an infimum over
+  nonnegative factorizations with finitely many terms.
 - Pinsker's inequality is replaced by the inequality with square roots, and the upper bound for
   the first kind of good pairs is proved directly instead of quoting the Erdős–Ko–Rado theorem.
   The constants differ from those of the paper.
@@ -575,8 +629,9 @@ coin, and division by $|R| + 2 |R_1|$ gives the constant $c_{q, \varepsilon}$.
 
 ## Coverage
 
-- **Covered.** The lower bound on the nonnegative rank of $S^{+\varepsilon}$, which is the
-  content of Proposition 3.2 and of the proof of Theorem 3.1; Theorem 3.1 with its three claims,
+- **Covered.** Proposition 3.2, the lower bound on the common information of $S^{+\varepsilon}$
+  given the condition, and the resulting lower bound on the nonnegative rank; Theorem 3.1 with
+  its three claims,
   $\operatorname{fc}(\mathrm{Matching}(n)^*_\varepsilon) = 2^{\Theta(n)}$, the lower bound for
   $\operatorname{fc}(\mathrm{Matching}(n), 1 - \varepsilon/n)$ and the nonexistence of a fully
   polynomial-size relaxation scheme; the matching problem of Definition 2.3 and the identity for
@@ -585,10 +640,10 @@ coin, and division by $|R| + 2 |R_1|$ gives the constant $c_{q, \varepsilon}$.
 - **In the core.** Theorem 2.8 (the factorization theorem for formulation complexity),
   Lemma 2.11 (factorizations are seeds) and the reductions between problems are part of
   [Extended formulations: the core](../extended-formulations-core/index.md).
-- **Not covered.** Proposition 3.2 as a statement about common information; the upper bound
-  $2^{O(n)}$ for the matching problem with all graphs and the polynomial-size relaxation scheme
-  of Example 2.6, which rest on the description of the matching polytope by Edmonds; Pinsker's
-  inequality (Lemma 2.2), which the formal proof does not use.
+- **Not covered.** The upper bound $2^{O(n)}$ for the matching problem with all graphs and the
+  polynomial-size relaxation scheme of Example 2.6, which rest on the description of the
+  matching polytope by Edmonds; Pinsker's inequality (Lemma 2.2), which the formal proof does
+  not use; Proposition 3.2 for instances with left-over vertices.
 
 ## The formal statements at a glance
 

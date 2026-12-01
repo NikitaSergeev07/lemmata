@@ -21,9 +21,6 @@ open Finset
 
 variable {m q : ℕ}
 
-/-- The positions: `m` blocks of `q` positions and three positions of the root. -/
-abbrev Pos (m q : ℕ) := (Fin m × Fin q) ⊕ Fin 3
-
 /-- The positions of the local case as the positions of the block `i` and the root. -/
 def embP (i : Fin m) : LPos q → Pos m q
   | Sum.inl a => Sum.inl (i, a)
