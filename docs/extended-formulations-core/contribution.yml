@@ -18,7 +18,11 @@ abstract: >-
   Yannakakis' theorem. The nonnegative rank of the slack matrix of any valid inequalities is a lower
   bound on the extension complexity of a polytope. The extension complexity does not increase under
   affine maps and slices by affine subspaces, is subadditive for products and intersections, and is
-  at most the number of points of a convex hull and the number of inequalities of a polyhedron.
+  at most the number of points of a convex hull and the number of inequalities of a polyhedron. For
+  the nonnegative rank the entry proves the rules for transposes, sums, products, Kronecker and
+  Hadamard products and scaling, and the standard lower bounds: the rank, the rectangle covering
+  number of the support with the fooling set bound and the weighted covering bound, and the
+  hyperplane separation bound.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -83,6 +87,22 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-factor-relaxation
+  - name: Lemmata.ExtendedFormulations.support
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-support
+  - name: Lemmata.ExtendedFormulations.IsRectangleCover
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-rectangle-cover
+  - name: Lemmata.ExtendedFormulations.rectangleCoverNumber
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-rectangle-cover-number
+  - name: Lemmata.ExtendedFormulations.IsFoolingSet
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fooling-set
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -199,3 +219,67 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-convex-hull-face
+  - name: Lemmata.ExtendedFormulations.rank_le_nonnegRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rank-le
+  - name: Lemmata.ExtendedFormulations.nonnegRank_le_card
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-nonneg-rank-le-card
+  - name: Lemmata.ExtendedFormulations.nonnegRank_transpose
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-transpose
+  - name: Lemmata.ExtendedFormulations.rank_add
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rank-add
+  - name: Lemmata.ExtendedFormulations.nonnegRank_mul
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-nonneg-rank-mul
+  - name: Lemmata.ExtendedFormulations.lpRank_mul
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-lp-rank-mul
+  - name: Lemmata.ExtendedFormulations.nonnegRank_kronecker
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-kronecker
+  - name: Lemmata.ExtendedFormulations.nonnegRank_hadamard
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-hadamard
+  - name: Lemmata.ExtendedFormulations.nonnegRank_scale
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-scale
+  - name: Lemmata.ExtendedFormulations.nonnegRank_small
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rank-small
+  - name: Lemmata.ExtendedFormulations.rectangleCover_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rectangle-cover-spec
+  - name: Lemmata.ExtendedFormulations.factorization_cover
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-factorization-cover
+  - name: Lemmata.ExtendedFormulations.rectangleCover_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-rectangle-cover-bound
+  - name: Lemmata.ExtendedFormulations.foolingSet_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-fooling-set
+  - name: Lemmata.ExtendedFormulations.weightedCover_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-weighted-cover
+  - name: Lemmata.ExtendedFormulations.hyperplane_separation
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-hyperplane-separation

@@ -12,8 +12,9 @@ The polyhedron may have far fewer inequalities than the polytope has facets, and
 the number of inequalities limit what linear programs can express. This entry defines the objects
 of the theory once, for the entries of the archive on extended formulations: nonnegative and LP
 factorizations of a matrix and their ranks, polyhedra, LP formulations, extensions and the
-extension complexity. It proves the facts that every argument in the area starts from. Entries
-import these definitions instead of restating them.
+extension complexity. It proves the facts that every argument in the area starts from, among them
+the standard lower bounds on the nonnegative rank. Entries import these definitions instead of
+restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -197,6 +198,101 @@ is a nonnegative factorization of the same size.
 A row with a zero entry has $\mu_i = 0$. So the two rows add up to
 $c\, \mathbb{1}^\top = (T_{i_1} + T_{i_2})\, U$, which writes the row of ones as a nonnegative
 combination of the rows of $U$.
+
+## The algebra of the two ranks
+
+```{prf:proposition} Rank
+:label: prop-extended-formulations-core-rank-le
+:nonumber:
+
+$\operatorname{rank} M \le \operatorname{rank}_+ M$ for a real matrix $M$ with finitely many
+columns.
+```
+
+```{prf:proposition} Rows and columns
+:label: prop-extended-formulations-core-nonneg-rank-le-card
+:nonumber:
+
+An entrywise nonnegative matrix has nonnegative rank at most its number of rows and at most its
+number of columns.
+```
+
+```{prf:proposition} Transposition
+:label: prop-extended-formulations-core-transpose
+:nonumber:
+
+$\operatorname{rank}_+ M^\top = \operatorname{rank}_+ M$.
+```
+
+The LP rank treats rows and columns differently, because the shift is added to the rows.
+
+```{prf:proposition} Sums
+:label: prop-extended-formulations-core-rank-add
+:nonumber:
+
+$\operatorname{rank}_+ (M + N) \le \operatorname{rank}_+ M + \operatorname{rank}_+ N$ and
+$\operatorname{rank}_{\mathrm{LP}} (M + N) \le \operatorname{rank}_{\mathrm{LP}} M +
+\operatorname{rank}_{\mathrm{LP}} N$.
+```
+
+```{prf:proposition} Products and the nonnegative rank
+:label: prop-extended-formulations-core-nonneg-rank-mul
+:nonumber:
+
+For entrywise nonnegative matrices $A$ and $B$,
+$\operatorname{rank}_+ (AM) \le \operatorname{rank}_+ M$ and
+$\operatorname{rank}_+ (MB) \le \operatorname{rank}_+ M$.
+```
+
+```{prf:proposition} Products and the LP rank
+:label: prop-extended-formulations-core-lp-rank-mul
+:nonumber:
+
+For entrywise nonnegative matrices $A$ and $B$,
+$\operatorname{rank}_{\mathrm{LP}} (AM) \le \operatorname{rank}_{\mathrm{LP}} M$, and
+$\operatorname{rank}_{\mathrm{LP}} (MB) \le \operatorname{rank}_{\mathrm{LP}} M$ if every column
+of $B$ sums to one.
+```
+
+With $M = TU + \mu \mathbb{1}^\top$ the products are $AM = (AT)U + (A\mu)\mathbb{1}^\top$ and
+$MB = T(UB) + \mu\, \mathbb{1}^\top B$, and $\mathbb{1}^\top B = \mathbb{1}^\top$ when the columns
+of $B$ sum to one. These rules are what reductions between optimization problems use: the rows
+of the slack matrix of one problem are nonnegative combinations of those of another, and its
+columns are convex combinations [@braun2014affine].
+
+```{prf:proposition} Kronecker products
+:label: prop-extended-formulations-core-kronecker
+:nonumber:
+
+$\operatorname{rank}_+ (M \otimes N) \le \operatorname{rank}_+ M \cdot \operatorname{rank}_+ N$.
+```
+
+```{prf:proposition} Hadamard products
+:label: prop-extended-formulations-core-hadamard
+:nonumber:
+
+$\operatorname{rank}_+ (M \circ N) \le \operatorname{rank}_+ M \cdot \operatorname{rank}_+ N$ for
+the entrywise product of two matrices of the same shape.
+```
+
+```{prf:proposition} Scaling
+:label: prop-extended-formulations-core-scale
+:nonumber:
+
+Multiplying the rows and the columns of $M$ by nonnegative numbers does not increase
+$\operatorname{rank}_+ M$.
+```
+
+So scaling by positive numbers leaves the nonnegative rank unchanged. In particular the
+nonnegative rank of a slack matrix does not depend on the scaling of the inequalities.
+
+```{prf:proposition} Rank zero and rank one
+:label: prop-extended-formulations-core-rank-small
+:nonumber:
+
+$\operatorname{rank}_+ M = 0$ if and only if $M = 0$, and $\operatorname{rank}_+ M \le 1$ if and
+only if $M = u v^\top$ for nonnegative vectors $u$ and $v$.
+```
 
 ## LP formulations of a matrix
 
@@ -492,6 +588,122 @@ $$
 So a face of a convex hull is the convex hull of the given points on it, whether or not they are
 vertices.
 
+## Lower bounds on the nonnegative rank
+
+A lower bound on the extension complexity of a polytope is a lower bound on the nonnegative rank
+of a slack matrix. The rank is one such bound. The bounds of this section use that the terms of
+a nonnegative factorization cannot cancel.
+
+```{prf:definition} Support
+:label: def-extended-formulations-core-support
+:nonumber:
+
+The *support* of a matrix is the set of the positions $(i, j)$ of its nonzero entries.
+```
+
+```{prf:definition} Rectangle cover
+:label: def-extended-formulations-core-rectangle-cover
+:nonumber:
+
+A *rectangle* is a product $A \times B$ of a set $A$ of rows and a set $B$ of columns. A
+*rectangle cover* of a set $S$ of positions is a finite family of rectangles that lie in $S$ and
+whose union is $S$.
+```
+
+```{prf:definition} Rectangle covering number
+:label: def-extended-formulations-core-rectangle-cover-number
+:nonumber:
+
+The *rectangle covering number* of a set of positions is the least number of rectangles in a
+rectangle cover of it.
+```
+
+```{prf:proposition} The rectangle covering number through covers
+:label: prop-extended-formulations-core-rectangle-cover-spec
+:nonumber:
+
+The rectangle covering number of $S$ is at most $r$ if and only if $S$ has a rectangle cover
+indexed by $\{1, \dots, r\}$. A rectangle cover of $S$ indexed by a finite set $K$ shows that the
+rectangle covering number is at most $|K|$.
+```
+
+```{prf:theorem} The rectangles of a factorization
+:label: thm-extended-formulations-core-factorization-cover
+:nonumber:
+
+Let $M = TU$ be a nonnegative factorization indexed by $K$. The rectangles
+$\{i : T_{ik} \gt 0\} \times \{j : U_{kj} \gt 0\}$, $k \in K$, form a rectangle cover of the
+support of $M$.
+```
+
+The rectangle of $k$ is the support of the $k$-th term $T_{\cdot k} U_{k \cdot}$ of the
+factorization. A term is at most $M$ entrywise, so its support lies in that of $M$, and a
+positive entry of $M$ needs a positive term.
+
+```{prf:theorem} The rectangle covering bound
+:label: thm-extended-formulations-core-rectangle-cover-bound
+:nonumber:
+
+The nonnegative rank of a matrix is at least the rectangle covering number of its support.
+```
+
+This is the bound of @yannakakis1991expressing; the logarithm of the rectangle covering number is
+the nondeterministic communication complexity of the support
+[@fiorini2015exponential, Theorem 4]. It only sees which entries vanish.
+
+```{prf:definition} Fooling set
+:label: def-extended-formulations-core-fooling-set
+:nonumber:
+
+A *fooling set* for a set $S$ of positions is a subset $F \subseteq S$ such that for any two
+different positions $(i, j)$ and $(i', j')$ of $F$, one of $(i, j')$ and $(i', j)$ is not in $S$.
+```
+
+```{prf:theorem} The fooling set bound
+:label: thm-extended-formulations-core-fooling-set
+:nonumber:
+
+The rectangle covering number of $S$ is at least the number of elements of a fooling set for $S$.
+```
+
+A rectangle inside $S$ that contains $(i, j)$ and $(i', j')$ also contains $(i, j')$ and
+$(i', j)$. So it contains at most one position of a fooling set.
+
+```{prf:theorem} The weighted covering bound
+:label: thm-extended-formulations-core-weighted-cover
+:nonumber:
+
+Let $w$ be nonnegative weights on the positions of a finite matrix, and let every rectangle
+inside $S$ have weight at most $c$. If $S$ has a rectangle cover with $r$ rectangles, then
+$w(S) \le r c$.
+```
+
+With the weights $1$ on a subset $S'$ of $S$ and $0$ elsewhere, a rectangle cover has at least
+$|S'| / c$ rectangles when no rectangle inside $S$ contains more than $c$ positions of $S'$. This
+is how @kaibel2015short bound the rectangle covering number of the unique disjointness matrix.
+
+```{prf:theorem} The hyperplane separation bound
+:label: thm-extended-formulations-core-hyperplane-separation
+:nonumber:
+
+Let $M$ be a finite matrix with a nonnegative factorization of size $r$ and entries at most $m$.
+Let $W$ be a real matrix of the same shape whose entries sum to at most $\alpha$ over every
+rectangle. Then
+
+$$
+\sum_{i, j} W_{ij} M_{ij} \le \alpha\, m\, r .
+$$
+```
+
+This is the bound of @rothvoss2013matching,
+$\operatorname{rank}_+ M \ge \langle W, M \rangle / (\alpha \|M\|_\infty)$. Unlike the rectangle
+covering bound it uses the values of the entries, and $W$ may have negative entries. For the
+proof, each term $u v^\top$ of the factorization has entries at most $m$, so
+$\max_i u_i \cdot \max_j v_j \le m$. The pairing of $W$ with $x y^\top$ is linear in $x$ and in
+$y$, so over $0 \le x \le \max_i u_i$ and $0 \le y \le \max_j v_j$ it is largest at vectors with
+entries $0$ or the maximum, where it is $\max_i u_i \cdot \max_j v_j$ times a sum of $W$ over a
+rectangle.
+
 ## Entries that state these notions themselves
 
 Several entries of the archive predate this core and define what they need:
@@ -500,6 +712,8 @@ nonnegative factorizations and the nonnegative rank, and
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
 defines linear programs with given dual certificates. The affine form of Farkas' lemma above
 shows that such certificates always exist.
+[Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
+defines the hyperplane separation bound as a number, normalized by the largest entry.
 
 ## The formal statements at a glance
 
