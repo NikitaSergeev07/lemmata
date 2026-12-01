@@ -1,0 +1,74 @@
+schema_version: 1
+id: knapsack-extension-complexity
+lean_namespace: Lemmata.KnapsackXC
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations]
+note: >-
+  Formalizes Observations 3.3 and 3.7, Theorem 3.5 and Corollaries 3.6 and 3.8 of @pokutta2013note,
+  with a direct encoding of the correlation polytope by equations in place of the 3SAT formula of
+  the paper.
+abstract: >-
+  There are knapsack polytopes whose extension complexity is exponential in the square root of the
+  dimension. Following Pokutta and Van Vyve, this entry proves that for every $N \ge 2$ there are
+  positive weights and a positive capacity for $N$ items such that the 0-1 knapsack polytope has
+  extension complexity at least $(3/2)^{\lfloor\sqrt{N/2}\rfloor}$, and the same for the unbounded
+  knapsack polytope, the convex hull of the feasible vectors of nonnegative integers. The proof
+  embeds the correlation polytope $\operatorname{COR}(n)$. Its vertices $bb^\top$ are the integer
+  solutions of the equations $b_i + \bar b_i = 1$, $v_{ij} + \bar v_{ij} = 1$ and $b_i + b_j +
+  2z_{ij} + v_{ij} = 3$, which force $z_{ij} = 1 - b_i b_j$. The equations are added up with
+  positive real weights that have no integer relation, the powers of a transcendental number, so
+  that a vector of integers satisfies the resulting knapsack equation exactly when it satisfies
+  every equation. The integer points on the face of the knapsack polytope where the knapsack
+  inequality is tight are therefore the solutions of the system, and the face projects onto the
+  correlation polytope, whose extension complexity is at least $(3/2)^n$. Adding items does not
+  decrease the extension complexity, which gives the bound in every dimension.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the entry
+  Exponential lower bounds for polytopes in combinatorial optimization.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.KnapsackXC.knapsackPolytope
+    kind: definition
+    page: index.md
+    label: def-knapsack-extension-complexity-knapsack
+  - name: Lemmata.KnapsackXC.unboundedKnapsack
+    kind: definition
+    page: index.md
+    label: def-knapsack-extension-complexity-unbounded
+  - name: Lemmata.KnapsackXC.aggregation_weights
+    kind: theorem
+    page: index.md
+    label: obs-knapsack-extension-complexity-weights
+  - name: Lemmata.KnapsackXC.knapsack_valid
+    kind: theorem
+    page: index.md
+    label: prop-knapsack-extension-complexity-valid
+  - name: Lemmata.KnapsackXC.knapsack_face_cor
+    kind: theorem
+    page: index.md
+    label: thm-knapsack-extension-complexity-face
+  - name: Lemmata.KnapsackXC.xc_knapsack_mono
+    kind: theorem
+    page: index.md
+    label: prop-knapsack-extension-complexity-mono
+  - name: Lemmata.KnapsackXC.xc_knapsack
+    kind: theorem
+    page: index.md
+    label: cor-knapsack-extension-complexity-knapsack
+  - name: Lemmata.KnapsackXC.xc_unboundedKnapsack
+    kind: theorem
+    page: index.md
+    label: cor-knapsack-extension-complexity-unbounded

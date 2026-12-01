@@ -860,6 +860,13 @@ public import Lemmata.GrothendieckLowerBounds.Witness3Orbit
 public import Lemmata.GrothendieckLowerBounds.Witness3Split
 public import Lemmata.GrothendieckLowerBounds.Witness5
 public import Lemmata.ImplicationComposition.Main
+public import Lemmata.KnapsackXC.Defs
+public import Lemmata.KnapsackXC.Main
+public import Lemmata.KnapsackXC.Proof.Face
+public import Lemmata.KnapsackXC.Proof.Knapsack
+public import Lemmata.KnapsackXC.Proof.System
+public import Lemmata.KnapsackXC.Proof.Weights
+public import Lemmata.KnapsackXC.Statement
 public import Lemmata.LPHardnessInP.CostTransfer.Main
 public import Lemmata.LPHardnessInP.CostTransfer.Statement
 public import Lemmata.LPHardnessInP.Formulation.Main
