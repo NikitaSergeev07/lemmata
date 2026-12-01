@@ -22,9 +22,10 @@ abstract: >-
   reductions with distortion bound it. The entry proves the rules for complexities and ranks under
   the usual operations and the standard lower bounds on the nonnegative rank: the rank, rectangle
   coverings with fooling sets and weights, and hyperplane separation. It also develops entropy and
-  mutual information for finite random variables, with strong subadditivity, the chain rules and the
-  direct sum inequality, and common information given a condition, which is at most the logarithm of
-  the nonnegative rank.
+  mutual information for finite random variables, with the direct sum inequality, and common
+  information given a condition, which is at most the logarithm of the nonnegative rank. For
+  formulations that are symmetric under a group it proves the factorization theorem and the
+  certificate of Braun and Pokutta.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -221,6 +222,22 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-common-info
+  - name: Lemmata.ExtendedFormulations.IsInvariantMatrix
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-invariant-matrix
+  - name: Lemmata.ExtendedFormulations.IsSymmetricLPFactorization
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-symmetric-lp-factorization
+  - name: Lemmata.ExtendedFormulations.IsSymmetricLPFormulation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-symmetric-lp-formulation
+  - name: Lemmata.ExtendedFormulations.IsSymmetricExtension
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-symmetric-extension
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -665,3 +682,39 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-common-info-identity
+  - name: Lemmata.ExtendedFormulations.symmetric_average
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-symmetric-average
+  - name: Lemmata.ExtendedFormulations.symmetric_formulation_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-formulation-factorization
+  - name: Lemmata.ExtendedFormulations.symmetric_factorization_formulation
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-factorization-formulation
+  - name: Lemmata.ExtendedFormulations.equivariant_section
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-equivariant-section
+  - name: Lemmata.ExtendedFormulations.symmetric_extension_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-extension-factorization
+  - name: Lemmata.ExtendedFormulations.symmetric_factorization_extension
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-factorization-extension
+  - name: Lemmata.ExtendedFormulations.stabilizer_rows
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-stabilizer-rows
+  - name: Lemmata.ExtendedFormulations.symmetric_certificate_matrix
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-certificate-matrix
+  - name: Lemmata.ExtendedFormulations.symmetric_certificate
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-certificate

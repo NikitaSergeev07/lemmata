@@ -13,10 +13,10 @@ the number of inequalities limit what linear programs can express. This entry de
 of the theory once, for the entries of the archive on extended formulations: nonnegative and LP
 factorizations of a matrix and their ranks, polyhedra, LP formulations, extensions and the
 extension complexity, their semidefinite counterparts, optimization problems with their
-formulations and reductions, and the common information of a matrix with the calculus of
-entropies it rests on. It proves the facts that every argument in the area starts from, among
-them the standard lower bounds on the nonnegative rank. Entries import these definitions instead
-of restating them.
+formulations and reductions, the common information of a matrix with the calculus of entropies
+it rests on, and symmetric formulations. It proves the facts that every argument in the area
+starts from, among them the standard lower bounds on the nonnegative rank. Entries import these
+definitions instead of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -1838,6 +1838,182 @@ The common information of the $n \times n$ identity matrix, $n \ge 1$, is $\log 
 Here $I[A; B] = H[A] = \log n$, and the nonnegative rank is $n$: the bound of the theorem is
 attained.
 
+## Symmetric formulations
+
+The first lower bounds on extended formulations were for symmetric ones
+[@yannakakis1991expressing], and requiring symmetry can increase the size of a formulation
+[@kaibel2012symmetry]. This section follows the algebraic approach of Braun and Pokutta
+[@braun2012algebraic], in the language of factorizations. A group $G$ acts on the rows and the
+columns of a matrix, or by affine maps on the space of a set.
+
+```{prf:definition} Invariant matrix
+:label: def-extended-formulations-core-invariant-matrix
+:nonumber:
+
+For a group $G$ acting on the rows and the columns of a matrix $M$, the matrix is *invariant* if
+$M_{gi,\,gj} = M_{ij}$ for all $g \in G$.
+```
+
+```{prf:definition} Symmetric LP factorization
+:label: def-extended-formulations-core-symmetric-lp-factorization
+:nonumber:
+
+Let $G$ act on the rows and the columns of $M$ and on a finite set $K$. A *symmetric LP
+factorization* of $M$ is an LP factorization $M = TU + \mu \mathbb{1}^\top$ indexed by $K$ with
+invariant $T$ and $U$ and with $\mu_{gi} = \mu_i$.
+```
+
+```{prf:definition} Symmetric LP formulation
+:label: def-extended-formulations-core-symmetric-lp-formulation
+:nonumber:
+
+Let $G$ act on the rows and the columns of $M$, on the index set $K$ of the inequalities, and by
+affine maps $\rho_g$ on a real vector space. An LP formulation of $M$ in this space, with
+polyhedron $\{x \in L : s_k(x) \ge 0,\ k \in K\}$, points $p_j$ and functions $w_i$, is
+*symmetric* if for all points $x$ of the polyhedron $\rho_g(x) \in L$,
+$s_{gk}(\rho_g(x)) = s_k(x)$ and $w_{gi}(\rho_g(x)) = w_i(x)$, and if
+$p_{gj} = \rho_g(p_j)$.
+```
+
+```{prf:definition} Symmetric extension
+:label: def-extended-formulations-core-symmetric-extension
+:nonumber:
+
+Let $G$ act by affine maps $\eta_g$ on the space of a set $P$, by affine maps $\rho_g$ on
+another space, and on a set $K$. An extension of $P$ in the second space, with polyhedron
+$\{x \in L : s_k(x) \ge 0,\ k \in K\}$ and projection $\pi$, is *symmetric* if for all points
+$x$ of the polyhedron $\rho_g(x) \in L$, $s_{gk}(\rho_g(x)) = s_k(x)$ and
+$\pi(\rho_g(x)) = \eta_g(\pi(x))$.
+```
+
+In a symmetric formulation the group permutes the inequalities, so it maps the polyhedron to
+itself. The symmetric extensions of @braun2012algebraic [Definition 2.2] ask only that the
+polyhedron, there a polytope, is mapped to itself and that the projection is compatible with the
+actions. An irredundant description of such a polytope, normalized at a point fixed by the
+group, is then permuted by the group; the entry
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
+contains a reduction of this kind. It is not part of this entry.
+
+```{prf:proposition} Averaging
+:label: prop-extended-formulations-core-symmetric-average
+:nonumber:
+
+Let $G$ be finite, and let $M = TU + \mu \mathbb{1}^\top$ be an LP factorization with invariant
+$M$ and $U$. Then $M = T'U + \mu' \mathbb{1}^\top$ is a symmetric LP factorization for
+$T'_{ik} = \frac{1}{|G|} \sum_g T_{gi,\,gk}$ and $\mu'_i = \frac{1}{|G|} \sum_g \mu_{gi}$.
+```
+
+```{prf:theorem} From a symmetric formulation to a symmetric factorization
+:label: thm-extended-formulations-core-symmetric-formulation-factorization
+:nonumber:
+
+Let $G$ be finite. A symmetric LP formulation of $M$ with finitely many inequalities $s_k$,
+$k \in K$, and points $p_j$ gives a symmetric LP factorization
+$M = TU + \mu \mathbb{1}^\top$ indexed by $K$ with $U_{kj} = s_k(p_j)$.
+```
+
+```{prf:theorem} From a symmetric factorization to a symmetric formulation
+:label: thm-extended-formulations-core-symmetric-factorization-formulation
+:nonumber:
+
+A symmetric LP factorization $M = TU + \mu \mathbb{1}^\top$ indexed by $K$ is a symmetric LP
+formulation of $M$ over the nonnegative orthant of $\mathbb{R}^K$, with the columns of $U$ as
+points and the functions $w_i(x) = \sum_k T_{ik} x_k + \mu_i$. The group acts by permuting the
+coordinates, $(\rho_g x)_k = x_{g^{-1}k}$.
+```
+
+The slacks $s_k(p_j)$ of the points are invariant by the definition of a symmetric formulation,
+and so is $M$. The multipliers of Farkas' lemma need not be, and averaging repairs this. Together
+the two theorems are the factorization theorem for symmetric formulations: a matrix has a
+symmetric LP formulation with inequalities indexed by a $G$-set $K$ if and only if it has a
+symmetric LP factorization indexed by $K$.
+
+```{prf:lemma} Equivariant sections
+:label: lem-extended-formulations-core-equivariant-section
+:nonumber:
+
+Let a finite group $G$ act by affine maps $\rho_g$ and $\eta_g$ on two real vector spaces. Let
+$Q$ be a convex set in the first space with $\rho_g(Q) \subseteq Q$, and let $\pi$ be an affine
+map with $\pi(\rho_g(x)) = \eta_g(\pi(x))$ on $Q$. Let $v_j$ be points with
+$v_{gj} = \eta_g(v_j)$, each of the form $\pi(x)$ with $x \in Q$. Then there are $p_j \in Q$ with
+$\pi(p_j) = v_j$ and $p_{gj} = \rho_g(p_j)$.
+```
+
+This is the invariant section of @braun2012algebraic [Lemma 2.5]: for arbitrary preimages
+$u_j \in Q$ take $p_j = \frac{1}{|G|} \sum_g \rho_g(u_{g^{-1}j})$.
+
+```{prf:theorem} From a symmetric extension to a symmetric factorization
+:label: thm-extended-formulations-core-symmetric-extension-factorization
+:nonumber:
+
+Let a set $P$ have a symmetric extension for a finite group $G$, with inequalities indexed by
+$K$. Let $v_j$ be points of $P$ with $v_{gj} = \eta_g(v_j)$, and let $h_i$ be affine functions
+that are nonnegative on $P$, with $h_{gi}(\eta_g(x)) = h_i(x)$ on $P$. Then the slack matrix
+$\bigl(h_i(v_j)\bigr)$ has a symmetric LP factorization indexed by $K$.
+```
+
+```{prf:theorem} From a symmetric factorization to a symmetric extension
+:label: thm-extended-formulations-core-symmetric-factorization-extension
+:nonumber:
+
+Let $M = \bigl(h_i(v_j)\bigr)$ have a symmetric LP factorization $(T, U, \mu)$ indexed by $K$,
+where $h_{gi}(\eta_g(x)) = h_i(x)$ for all $x$. Then the extension
+$\{(x, y) : h_i(x) = \sum_k T_{ik} y_k + \mu_i,\ y \ge 0\}$ of the relaxation defined by the
+factorization is symmetric, for the action $(x, y) \mapsto (\eta_g(x), \rho_g(y))$ with
+$(\rho_g y)_k = y_{g^{-1}k}$.
+```
+
+These two theorems are the symmetric form of the factorization theorem for pairs. The relaxation
+defined by the factorization contains the points $v_j$, and all $h_i$ are nonnegative on it, as
+for factorizations without symmetry.
+
+```{prf:lemma} Stabilizers
+:label: lem-extended-formulations-core-stabilizer-rows
+:nonumber:
+
+Let $G$ act on the columns of a matrix $U$ and on its finite set $K$ of rows. If $U$ is
+invariant, the row of $k$ is invariant under the stabilizer of $k$: $U_{k,\,gj} = U_{kj}$ for
+$gk = k$. The index of the stabilizer of $k$ in $G$ is at most $|K|$.
+```
+
+The second statement is the orbit-stabilizer theorem
+[@braun2012algebraic, Lemma 2.6 and Observation 2.7]. So in a symmetric factorization of size
+$r$, every row of the right factor is invariant under a subgroup of index at most $r$.
+
+```{prf:theorem} The certificate against symmetric factorizations
+:label: thm-extended-formulations-core-symmetric-certificate-matrix
+:nonumber:
+
+Let $M = TU + \mu \mathbb{1}^\top$ be an LP factorization indexed by $K$, with finitely many
+columns and with $U$ invariant under $G$. Let $c$ be a real function on the columns with
+$\sum_j c_j = 1$. For every $k \in K$ let the columns be partitioned into blocks, each contained
+in an orbit of the stabilizer of $k$, such that $\sum_{j \in F} c_j \ge 0$ for every block $F$.
+Then $\sum_j M_{ij} c_j \ge 0$ for all rows $i$.
+```
+
+```{prf:theorem} The certificate against symmetric extensions
+:label: thm-extended-formulations-core-symmetric-certificate
+:nonumber:
+
+Let a set $P$ have a symmetric extension for a finite group $G$, with inequalities indexed by
+$K$. Let $v_j$ be finitely many points of $P$ with $v_{gj} = \eta_g(v_j)$, and let $c$ be a real
+function on them with $\sum_j c_j = 1$. For every $k \in K$ let the points be partitioned into
+blocks, each contained in an orbit of the stabilizer of $k$, such that
+$\sum_{j \in F} c_j \ge 0$ for every block $F$. Then $\sum_j c_j v_j \in P$.
+```
+
+This is the lower bound black box of @braun2012algebraic [Theorem 5.1]. With an equivariant
+section $p_j$, the slack $s_k(p_j)$ is constant on the blocks of $k$, so
+$s_k(\sum_j c_j p_j) = \sum_F s_k(F) \sum_{j \in F} c_j \ge 0$, and the point $\sum_j c_j p_j$
+of the polyhedron projects to $\sum_j c_j v_j$. An affine combination of the points with negative
+coefficients is thus forced into $P$, as long as the sums over the blocks are nonnegative. A
+lower bound follows by exhibiting such a combination outside $P$
+[@braun2012algebraic, Remark 5.2]: if the extension has few inequalities, their stabilizers have
+small index, hence are large and have few orbits. For symmetric and alternating groups the
+subgroups of small index contain large alternating groups
+[@dixon1996permutation, Theorems 5.2A and 5.2B];
+this group theory is not part of this entry.
+
 ## Entries that state these notions themselves
 
 Several entries of the archive predate this core and define what they need:
@@ -1852,6 +2028,9 @@ and common information for finite matrices directly, in bits and without conditi
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
 defines PSD factorizations and semidefinite programs with given dual certificates. Farkas' lemma
 for spectrahedra shows that these certificates exist as well.
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
+defines symmetric linear programs for the spanning-tree polytope, with a group action on the
+space but none on the inequalities.
 
 ## The formal statements at a glance
 

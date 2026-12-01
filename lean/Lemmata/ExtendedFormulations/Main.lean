@@ -10,6 +10,7 @@ public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.Problem
 public import Lemmata.ExtendedFormulations.Proof.SeedLaw
+public import Lemmata.ExtendedFormulations.Proof.Symmetric
 
 @[expose] public section
 
@@ -451,6 +452,45 @@ theorem commonInfo_bounds : CommonInfoBounds := fun _ hM => Proof.commonInfo_bou
 
 /-- The common information of an identity matrix. -/
 theorem commonInfo_identity : CommonInfoIdentity := Proof.commonInfo_one
+
+/-- Averaging the left factor and the shift over a finite group. -/
+theorem symmetric_average : SymmetricAverage := fun _ _ _ _ h hM hU =>
+  ⟨_, _, h.average hM hU⟩
+
+/-- A symmetric LP formulation gives a symmetric LP factorization. -/
+theorem symmetric_formulation_factorization : SymmetricFormulationFactorization :=
+  fun M L s p w ρ h => Proof.symmetric_formulation_factorization M L s p w ρ h
+
+/-- A symmetric LP factorization is a symmetric LP formulation over the orthant. -/
+theorem symmetric_factorization_formulation : SymmetricFactorizationFormulation :=
+  fun M T U μ h => Proof.symmetric_factorization_formulation M T U μ h
+
+/-- Averaging preimages gives a section that is permuted by the group. -/
+theorem equivariant_section : EquivariantSection := fun Q hQ ρ η π v hstable hπ hv hpre =>
+  exists_equivariant_section Q hQ ρ η π v hstable hπ hv hpre
+
+/-- A symmetric extension gives symmetric LP factorizations of invariant slack matrices. -/
+theorem symmetric_extension_factorization : SymmetricExtensionFactorization :=
+  fun P L s π ρ η h v hext hv hh hvG hhG =>
+    Proof.symmetric_extension_factorization P L s π ρ η hext h v hv hh hvG hhG
+
+/-- A symmetric LP factorization of a slack matrix gives a symmetric extension. -/
+theorem symmetric_factorization_extension : SymmetricFactorizationExtension :=
+  fun η h v T U μ hf hhG => Proof.symmetric_factorization_extension η h v T U μ hf hhG
+
+/-- Rows are invariant under stabilizers, which have small index. -/
+theorem stabilizer_rows : StabilizerRows := fun _ k =>
+  ⟨fun hU _ hg j => hU.apply_stabilizer k hg j, stabilizer_index_le k⟩
+
+/-- The certificate of Braun and Pokutta, for matrices. -/
+theorem symmetric_certificate_matrix : SymmetricCertificateMatrix :=
+  fun M T U μ c blocks hf hU hc hblocks hsum i =>
+    Proof.symmetric_certificate_matrix M T U μ hf hU c hc blocks hblocks hsum i
+
+/-- The certificate of Braun and Pokutta against small symmetric extensions. -/
+theorem symmetric_certificate : SymmetricCertificate :=
+  fun P L s π ρ η v c blocks hext hv hvG hc hblocks hsum =>
+    Proof.symmetric_certificate P L s π ρ η hext v hv hvG c hc blocks hblocks hsum
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations
