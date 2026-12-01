@@ -1,0 +1,120 @@
+schema_version: 1
+id: exponential-lower-bounds-polytopes
+lean_namespace: Lemmata.XCLowerBounds
+subject: math.CO
+cross_lists: [cs.CC, quant-ph]
+topics: [extended-formulations, nonnegative-rank]
+arxiv: "1111.0837"
+note: >-
+  Formalizes Theorems 1, 5, 7 and 16, Lemma 6 and Corollaries 17 and 19 of @fiorini2015exponential,
+  with the constant of @kaibel2015short in Theorems 1 and 7.
+abstract: >-
+  The extension complexity of a polytope is the least number of inequalities of a polyhedron that
+  projects onto it. Following Fiorini, Massar, Pokutta, Tiwary and de Wolf, this entry proves that
+  the correlation polytope $\operatorname{COR}(n)$ and the cut polytope $\operatorname{CUT}(n + 1)$,
+  which are linearly isomorphic by the covariance map, have extension complexity at least $(3/2)^n$.
+  The proof goes through the matrix $M$ with rows and columns indexed by the subsets of an
+  $n$-element set and entries $M_{ab} = (1 - |a \cap b|)^2$. It is the slack matrix of the vertices
+  $bb^\top$ of the correlation polytope with respect to the valid inequalities $\langle
+  2\operatorname{diag}(a) - aa^\top, x\rangle \le 1$, so its nonnegative rank is a lower bound on
+  the extension complexity. Every cover of the support of $M$ by rectangles has at least $(3/2)^n$
+  rectangles, by the counting argument of Kaibel and Weltge: there are $3^n$ pairs of disjoint sets,
+  and a rectangle inside the support contains at most $2^n$ of them. On the semidefinite side, the
+  entrywise square of a matrix has PSD rank at most the rank of the matrix. So $M$ has PSD rank at
+  most $n + 1$, which separates the nonnegative rank from the PSD rank exponentially, and a polytope
+  with a 0/1 slack matrix has semidefinite extension complexity at most its dimension plus one.
+  Between the correlation polytope and the polyhedron defined by the inequalities above, every set
+  has extension complexity at least $(3/2)^n - 1$, while some set has a semidefinite extension of
+  size $n + 1$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.XCLowerBounds.udisjMatrix
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-matrix
+  - name: Lemmata.XCLowerBounds.corPoint
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-cor-point
+  - name: Lemmata.XCLowerBounds.corPolytope
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-cor
+  - name: Lemmata.XCLowerBounds.corRelaxation
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-cor-relaxation
+  - name: Lemmata.XCLowerBounds.cutVector
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-cut-vector
+  - name: Lemmata.XCLowerBounds.cutPolytope
+    kind: definition
+    page: index.md
+    label: def-exponential-lower-bounds-polytopes-cut
+  - name: Lemmata.XCLowerBounds.disjoint_pairs_bound
+    kind: theorem
+    page: index.md
+    label: lem-exponential-lower-bounds-polytopes-disjoint-pairs
+  - name: Lemmata.XCLowerBounds.rectangleCover_udisj
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-rectangle-cover
+  - name: Lemmata.XCLowerBounds.nonnegRank_udisj
+    kind: theorem
+    page: index.md
+    label: cor-exponential-lower-bounds-polytopes-nonneg-rank
+  - name: Lemmata.XCLowerBounds.cor_slack
+    kind: theorem
+    page: index.md
+    label: lem-exponential-lower-bounds-polytopes-slack
+  - name: Lemmata.XCLowerBounds.xc_corPolytope
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-cor
+  - name: Lemmata.XCLowerBounds.cut_correlation
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-cut-correlation
+  - name: Lemmata.XCLowerBounds.xc_cut_mono
+    kind: theorem
+    page: index.md
+    label: prop-exponential-lower-bounds-polytopes-cut-mono
+  - name: Lemmata.XCLowerBounds.xc_cutPolytope
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-cut
+  - name: Lemmata.XCLowerBounds.psdRank_square
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-psd-square
+  - name: Lemmata.XCLowerBounds.psdRank_square_rank
+    kind: theorem
+    page: index.md
+    label: thm-exponential-lower-bounds-polytopes-psd-square-rank
+  - name: Lemmata.XCLowerBounds.psdRank_udisj
+    kind: theorem
+    page: index.md
+    label: cor-exponential-lower-bounds-polytopes-psd-rank
+  - name: Lemmata.XCLowerBounds.xcPSD_zero_one
+    kind: theorem
+    page: index.md
+    label: cor-exponential-lower-bounds-polytopes-zero-one
+  - name: Lemmata.XCLowerBounds.cor_sandwich
+    kind: theorem
+    page: index.md
+    label: prop-exponential-lower-bounds-polytopes-sandwich

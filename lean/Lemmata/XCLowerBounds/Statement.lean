@@ -1,0 +1,133 @@
+module
+
+public import Lemmata.XCLowerBounds.Defs
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Analysis.Convex.Hull
+
+@[expose] public section
+
+/-!
+# Statements
+
+The claims of the entry, stated as propositions about the matrix `udisjMatrix`, the polytopes
+`corPolytope` and `cutPolytope` (`Defs.lean`) and the ranks and extension complexities of the
+entry `extended-formulations-core`. A lower bound `b` on a quantity `q` with values in `ℕ∞` is
+stated as: every natural number below `b` is below `q`. The proofs are in `Main.lean`.
+-/
+
+namespace Lemmata.XCLowerBounds
+
+open Lemmata.ExtendedFormulations
+
+universe u v w
+
+/-! ### The matrix and its rectangle covers -/
+
+/-- **Sets of disjoint pairs.** Let `R` be a set of pairs of disjoint subsets of an `n`-element
+set such that for any two pairs `(a, b)` and `(a', b')` of `R` the intersection `a ∩ b'` does not
+have exactly one element. Then `R` has at most `2 ^ n` elements. -/
+def DisjointPairsBound : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (R : Finset (Finset α × Finset α)),
+    (∀ p ∈ R, Disjoint p.1 p.2) → (∀ p ∈ R, ∀ q ∈ R, (p.1 ∩ q.2).card ≠ 1) →
+      R.card ≤ 2 ^ Fintype.card α
+
+/-- **Rectangle covers of the support.** For an `n`-element set, the rectangle covering number
+of the support of the matrix `M` is at least `(3/2) ^ n`. -/
+def RectangleCoverUDISJ : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (k : ℕ), (k : ℝ) < (3 / 2) ^ Fintype.card α →
+    (k : ℕ∞) < rectangleCoverNumber (support (udisjMatrix α))
+
+/-- **The nonnegative rank.** For an `n`-element set, the nonnegative rank of the matrix `M` is
+at least `(3/2) ^ n`. -/
+def NonnegRankUDISJ : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (k : ℕ), (k : ℝ) < (3 / 2) ^ Fintype.card α →
+    (k : ℕ∞) < nonnegRank (udisjMatrix α)
+
+/-! ### The correlation polytope and the cut polytope -/
+
+/-- **The slack of a vertex.** The slack of the vertex `b bᵀ` in the inequality
+`⟨2 diag(a) - a aᵀ, x⟩ ≤ 1` is the entry of the matrix `M` at `(a, b)`. In particular the
+inequalities are valid for the correlation polytope. -/
+def CorSlack : Prop :=
+  ∀ {α : Type u} [DecidableEq α],
+    (∀ a b : Finset α,
+      1 - (2 * ∑ i ∈ a, corPoint b i i - ∑ i ∈ a, ∑ j ∈ a, corPoint b i j) =
+        udisjMatrix α a b) ∧
+    corPolytope α ⊆ corRelaxation α
+
+/-- **The correlation polytope.** For a set with `n ≥ 1` elements, the extension complexity of
+the correlation polytope is at least `(3/2) ^ n` and at most `2 ^ n`. -/
+def XcCorPolytope : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nonempty α],
+    (∀ k : ℕ, (k : ℝ) < (3 / 2) ^ Fintype.card α → (k : ℕ∞) < xc (corPolytope α)) ∧
+    xc (corPolytope α) ≤ 2 ^ Fintype.card α
+
+/-- **Cut and correlation polytopes are linearly isomorphic.** Let `Option α` be the vertex set,
+with one vertex more than `α`. There are linear maps `f` and `g` between the space of the cut
+polytope and the space of the correlation polytope with `g ∘ f = id` that map the two polytopes
+onto each other. -/
+def CutCorrelation : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    ∃ (f : ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ) →ₗ[ℝ] Matrix α α ℝ)
+      (g : Matrix α α ℝ →ₗ[ℝ] ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ)),
+      (∀ x, g (f x) = x) ∧ f '' cutPolytope (Option α) = corPolytope α ∧
+        g '' corPolytope α = cutPolytope (Option α)
+
+/-- **Cut polytopes of smaller graphs.** If the vertex set `V` embeds into `W`, the extension
+complexity of the cut polytope on `V` is at most that of the cut polytope on `W`. -/
+def XcCutMono : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (_ : V ↪ W),
+    xc (cutPolytope V) ≤ xc (cutPolytope W)
+
+/-- **The cut polytope.** The cut polytope of the complete graph on `n + 1` vertices has the
+extension complexity of the correlation polytope of an `n`-element set, and for `n ≥ 2` vertices
+the extension complexity of the cut polytope is at least `(3/2) ^ (n - 1)`. -/
+def XcCutPolytope : Prop :=
+  (∀ {α : Type u} [Fintype α] [DecidableEq α],
+    xc (cutPolytope (Option α)) = xc (corPolytope α)) ∧
+  ∀ {V : Type u} [Fintype V] [DecidableEq V], 2 ≤ Fintype.card V →
+    ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ (Fintype.card V - 1) → (k : ℕ∞) < xc (cutPolytope V)
+
+/-! ### Semidefinite factorizations -/
+
+/-- **Entrywise squares.** If the entries of `M` are the squares of the entries of a matrix with
+a factorization of size `r`, then the PSD rank of `M` is at most `r`. -/
+def PSDRankSquare : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ) (t : I → κ → ℝ)
+    (u : J → κ → ℝ),
+    (∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) → psdRank M ≤ Fintype.card κ
+
+/-- **Entrywise squares of a matrix of low rank.** If the entries of `M` are the squares of the
+entries of `N`, then the PSD rank of `M` is at most the rank of `N`. -/
+def PSDRankSquareRank : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype J] (M N : Matrix I J ℝ),
+    (∀ i j, M i j = N i j ^ 2) → psdRank M ≤ N.rank
+
+/-- **The PSD rank of the matrix `M`** for an `n`-element set is at most `n + 1`. -/
+def PSDRankUDISJ : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α], psdRank (udisjMatrix α) ≤ Fintype.card α + 1
+
+/-- **Polytopes with a 0/1 slack matrix.** If the convex hull of the points `v j` is the set
+`{x | ∀ i, 0 ≤ h i x}` and all slacks `h i (v j)` are zero or one, then the semidefinite
+extension complexity of the convex hull is at most its dimension plus one. -/
+def XcPSDZeroOne : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} →
+    (∀ i j, h i (v j) = 0 ∨ h i (v j) = 1) →
+      xcPSD (convexHull ℝ (Set.range v)) ≤ Module.finrank ℝ (vectorSpan ℝ (Set.range v)) + 1
+
+/-- **Between the correlation polytope and its relaxation.** Every set between the correlation
+polytope of an `n`-element set and its relaxation has extension complexity at least
+`(3/2) ^ n - 1`, and some set between them has semidefinite extension complexity at most
+`n + 1`. -/
+def CorSandwich : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (∀ k : ℕ, (k : ℝ) + 1 < (3 / 2) ^ Fintype.card α →
+      (k : ℕ∞) < xcPair (corPolytope α) (corRelaxation α)) ∧
+    xcPSDPair (corPolytope α) (corRelaxation α) ≤ Fintype.card α + 1
+
+end Lemmata.XCLowerBounds
