@@ -131,8 +131,8 @@ theorem uniformlyConvex_closedBall (c : F) {r : ℝ} (hr : 0 < r) :
     have e2 : x - y = (x - c) - (y - c) := by abel
     rw [e, ha, e2, ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq,
       ← real_inner_self_eq_norm_sq, ← real_inner_self_eq_norm_sq]
-    simp only [inner_add_left, inner_add_right, inner_sub_left, inner_sub_right, real_inner_smul_left,
-      real_inner_smul_right]
+    simp only [inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,
+      real_inner_smul_left, real_inner_smul_right]
     ring
   have hxc : ‖x - c‖ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hx 2
   have hyc : ‖y - c‖ ^ 2 ≤ r ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hy 2
