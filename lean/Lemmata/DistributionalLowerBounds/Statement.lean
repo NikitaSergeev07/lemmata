@@ -3,6 +3,7 @@ module
 public import Lemmata.DistributionalLowerBounds.Proof.OriginalModelDefinitions
 public import Lemmata.FrankWolfe.HilbertDefs
 public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 @[expose] public section
 
@@ -176,5 +177,25 @@ def StoppingTailBound : Prop :=
       b ≤ gap seed π} ≤ eta) →
     ∃ π, (3 : ℝ) / 4 - eta ≤ μ.real {seed | (T : WithTop ℕ) < (s seed).callCount (r seed)
       (recordedOracle (hardOracle T L alpha)) π}
+
+/-- **Frank–Wolfe is a method of the model.** Let `Γ_t(x, v) ∈ [0, 1]` be a step-size rule that is
+measurable in `(x, v)` for every `t`, as the open-loop rule `2/(t + 2)`, short steps or exact line
+search for `f̃` are. Frank–Wolfe started at `0`, with `v_t` the answer of the linear minimization
+oracle for `∇f̃(x_t)` and `x_{t+1} = x_t + Γ_t(x_t, v_t)(v_t - x_t)`, makes a Frank–Wolfe run on
+every instance (`IsFWRun` of the core), and on some instance its iterate after `T` steps has gap at
+least `b_T`. -/
+def FrankWolfeLowerBound : Prop :=
+  ∀ (T : ℕ) (L alpha : ℝ), 0 < L → 0 < alpha →
+    ∀ Γ : ℕ → Space T → Space T → ℝ, (∀ t, Measurable fun z : Space T × Space T => Γ t z.1 z.2) →
+      (∀ t x v, Γ t x v ∈ Set.Icc (0 : ℝ) 1) →
+    ∀ x v : Equiv.Perm (Fin (dim T)) → ℕ → Space T, (∀ π, x π 0 = 0) →
+      (∀ π t, v π t = hardLMO T alpha π (∇ (hardObjective T L alpha) (x π t))) →
+      (∀ π t, x π (t + 1) = x π t + Γ t (x π t) (v π t) • (v π t - x π t)) →
+      (∀ π, IsFWRun (hardSet T alpha π) (fderiv ℝ (hardObjective T L alpha)) (x π) (v π)
+        (fun t => Γ t (x π t) (v π t))) ∧
+      ∀ xStar : Equiv.Perm (Fin (dim T)) → Space T,
+        (∀ π, xStar π ∈ minimizers (hardSet T alpha π) (hardObjective T L alpha)) →
+        ∃ π, sharpConstant * L * hardDiam T alpha ^ 2 / (T + 1 : ℝ) ^ 2 ≤
+          hardObjective T L alpha (x π T) - hardObjective T L alpha (xStar π)
 
 end Lemmata.DistributionalLowerBounds
