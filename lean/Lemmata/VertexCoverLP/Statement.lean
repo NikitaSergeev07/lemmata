@@ -2,6 +2,7 @@ module
 
 public import Lemmata.VertexCoverLP.Defs
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 @[expose] public section
 
@@ -98,5 +99,38 @@ def VertexCoverHardness : Prop :=
       fcOneFreeBit n k (1 - ε) ε ≤ fcVertexCover (hostGraph n k) (2 - 3 * ε)) ∧
     (0 < ε → ε ≤ 1 / 2 →
       fcOneFreeBit n k (1 - ε) ε ≤ fcIndependentSet (hostGraph n k) (1 / (2 * ε)))
+
+/-- **Greedy colourings.** Every graph on `n` vertices has a proper colouring such that every
+independent set meets `p` colour classes with `p² ≤ 2 n`. -/
+def GreedyColoring : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    ∃ c : V → Fin (Fintype.card V), (∀ v w, G.Adj v w → c v ≠ c w) ∧
+      ∀ I : Finset V, IsIndependentSet G I → (I.image c).card ^ 2 ≤ 2 * Fintype.card V
+
+/-- **A linear program of linear size for independent set.** On every graph with `n` vertices,
+independent set has a linear programming relaxation with `3 n + 1` inequalities and
+approximation factor `2 √n`. -/
+def IndependentSetUpper : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+    fcIndependentSet G (2 * √(Fintype.card V)) ≤ (3 * Fintype.card V + 1 : ℕ)
+
+/-- **From not-equal constraint satisfaction to vertex cover in hypergraphs.** For an alphabet of
+`q ≥ 1` letters and `c, s < 1`, a linear program for vertex cover in the host hypergraph
+`H*(n, q, k)` with approximation factor `(1 - s) / (1 - c)` gives a linear program of the same
+size for the not-equal constraint satisfaction problem with completeness `c` and soundness
+`s`. -/
+def HyperVertexCoverFromNotEqual : Prop :=
+  ∀ (n q k : ℕ) (c s : ℝ), 0 < q → c < 1 → s < 1 →
+    fcNotEqual n q k c s ≤ fcHyperVertexCover (hostHyperedges n q k) ((1 - s) / (1 - c))
+
+/-- **Hardness of vertex cover in hypergraphs from hardness of constraint satisfaction.** In the
+host hypergraph `H*(n, q, k)`, whose hyperedges have `q` vertices, every linear program that
+approximates vertex cover within `q - (q² + q) ε` is at least as large as the smallest linear
+program for the not-equal constraint satisfaction problem with completeness `1 - 1/q - ε` and
+soundness `ε`. -/
+def HyperVertexCoverHardness : Prop :=
+  ∀ (n q k : ℕ) (ε : ℝ), 0 < q → 0 ≤ ε → ((q : ℝ) ^ 2 + q) * ε < q →
+    fcNotEqual n q k (1 - 1 / q - ε) ε ≤
+      fcHyperVertexCover (hostHyperedges n q k) (q - ((q : ℝ) ^ 2 + q) * ε)
 
 end Lemmata.VertexCoverLP

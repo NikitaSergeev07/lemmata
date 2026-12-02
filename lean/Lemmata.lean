@@ -1432,8 +1432,11 @@ public import Lemmata.TensorRank.Statement
 public import Lemmata.VertexCoverLP.Defs
 public import Lemmata.VertexCoverLP.Main
 public import Lemmata.VertexCoverLP.Proof.Count
+public import Lemmata.VertexCoverLP.Proof.Greedy
 public import Lemmata.VertexCoverLP.Proof.Host
+public import Lemmata.VertexCoverLP.Proof.Hyper
 public import Lemmata.VertexCoverLP.Proof.Reduction
+public import Lemmata.VertexCoverLP.Proof.Upper
 public import Lemmata.VertexCoverLP.Proof.VertexCover
 public import Lemmata.VertexCoverLP.Statement
 public import Lemmata.XCLowerBounds.Defs

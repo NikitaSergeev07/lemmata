@@ -3,6 +3,8 @@ module
 public import Lemmata.VertexCoverLP.Statement
 public import Lemmata.VertexCoverLP.Proof.VertexCover
 public import Lemmata.VertexCoverLP.Proof.Count
+public import Lemmata.VertexCoverLP.Proof.Upper
+public import Lemmata.VertexCoverLP.Proof.Hyper
 
 public section
 
@@ -37,6 +39,34 @@ theorem independentSet_from_oneFreeBit : IndependentSetFromOneFreeBit := fun n k
 theorem vertexCover_hardness : VertexCoverHardness := fun n k _ =>
   ⟨fun h0 h1 => fcOneFreeBit_le_fcVertexCover_eps n k h0 h1,
     fun h0 h1 => fcOneFreeBit_le_fcIndependentSet_eps n k h0 h1⟩
+
+theorem greedy_coloring : GreedyColoring := fun G => by
+  classical
+  refine ⟨colorOf G, fun v w hvw h => ?_, fun I hI => ?_⟩
+  · have hw : w ∈ colorClass G (colorOf G v) := by
+      rw [h]
+      exact mem_colorClass_colorOf G w
+    exact isIndependentSet_colorClass G _ v (mem_colorClass_colorOf G v) w hw hvw
+  · have e : I.image (colorOf G) =
+        Finset.univ.filter fun j : Fin (Fintype.card _) => (I ∩ colorClass G j).Nonempty := by
+      ext j
+      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨v, hv, rfl⟩
+        exact ⟨v, Finset.mem_inter.mpr ⟨hv, mem_colorClass_colorOf G v⟩⟩
+      · rintro ⟨v, hv⟩
+        rw [Finset.mem_inter] at hv
+        exact ⟨v, hv.1, (mem_colorClass_iff G v j).mp hv.2⟩
+    rw [e]
+    exact sq_card_meeting_le G hI
+
+theorem independentSet_upper : IndependentSetUpper := fun G => fcIndependentSet_le G
+
+theorem hyperVertexCover_from_notEqual : HyperVertexCoverFromNotEqual :=
+  fun n _ k _ _ hq hc hs => fcNotEqual_le_fcHyperVertexCover n k hq hc hs
+
+theorem hyperVertexCover_hardness : HyperVertexCoverHardness := fun n _ k _ hq hε0 hε1 =>
+  fcNotEqual_le_fcHyperVertexCover_eps n k hq hε0 hε1
 -- DOCS_END_MAIN
 
 end Lemmata.VertexCoverLP

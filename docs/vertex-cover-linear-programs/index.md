@@ -11,9 +11,11 @@ numbering:
 This entry formalizes results of the paper *No small linear program approximates vertex cover
 within a factor $2 - \epsilon$* by Abbas Bazzi, Samuel Fiorini, Sebastian Pokutta and Ola
 Svensson [@bazzi2019small]: the reduction theorem for linear programming relaxations
-(Theorem 4.4) and the reductions from the one-free-bit constraint satisfaction problem to vertex
+(Theorem 4.4), the reductions from the one-free-bit constraint satisfaction problem to vertex
 cover and to independent set on the host graph, which prove Main Theorem 4.10 from the hardness
-of the constraint satisfaction problem (Theorem 4.8). Numbers refer to the arXiv version.
+of the constraint satisfaction problem (Theorem 4.8), the analogous reduction for vertex cover
+in hypergraphs (Main Theorem 6.16), and the linear program of linear size for independent set
+(Theorem 5.3). Numbers refer to the arXiv version.
 :::
 
 The standard linear programming relaxation of vertex cover, with a variable for every vertex and
@@ -35,7 +37,8 @@ from the constraint satisfaction problem to vertex cover and to independent set 
 the framework of Braun, Pokutta and Zink [@braun2014affine]. This entry formalizes the second
 step on top of the entry
 [Extended formulations: the core](../extended-formulations-core/index.md), where formulation
-complexity and reductions between optimization problems are defined.
+complexity and reductions between optimization problems are defined, together with the
+corresponding reduction for hypergraphs and the upper bound of the paper for independent set.
 
 ## Linear programming relaxations
 
@@ -354,6 +357,172 @@ $\operatorname{fc}_+(\mathrm{VertexCover}(G), 2 - \varepsilon)$ and
 $\operatorname{fc}_+(\mathrm{IndependentSet}(G), 1/\varepsilon)$ at least
 $N^{\Omega(\log N / \log \log N)}$.
 
+## A small linear program for independent set
+
+The lower bound for independent set cannot be improved to a factor that grows like a power of
+$n$ with exponent above one half: there is a small linear program with approximation factor
+$2 \sqrt{n}$. It comes from a greedy colouring. Let $I_1$ be an independent set of maximum size,
+$I_2$ an independent set of maximum size among the remaining vertices, and so on, until all
+vertices are covered.
+
+```{prf:lemma} Independent sets and greedy colourings
+:label: lem-vertex-cover-linear-programs-greedy
+:enumerator: 5.1
+
+Every graph on $n$ vertices has a proper colouring such that every independent set meets $p$
+colour classes with $p^2 \le 2n$. In particular $p \le \lfloor 2 \sqrt{n} \rfloor$.
+```
+
+This is an observation of Feige and Jozeph. Let the independent set $I$ meet the classes
+$I_{j_1}, \dots, I_{j_p}$ of a greedy colouring, with $j_1 < \dots < j_p$. When $I_{j_i}$ was
+chosen, the vertices of $I$ in the classes $I_{j_i}, \dots, I_{j_p}$ were still present and
+formed an independent set of at least $p - i + 1$ vertices, so $|I_{j_i}| \ge p - i + 1$.
+Summing over $i$ gives $n \ge p (p + 1)/2$.
+
+The linear program has a variable $x_v$ for every vertex and a variable $y_j$ for every colour
+class, and the constraints
+
+$$
+0 \le x_v \le y_j \le 1 \quad \text{for } v \in I_j,
+\qquad
+\sum_j y_j \le 2 \sqrt{n} .
+$$
+
+An independent set $I$ is represented by the indicator of its vertices and of the colour classes
+it meets, which is feasible by the lemma, and the instance of a set $W$ of vertices has the
+objective function $\sum_{v \in W} x_v$. On the feasible region
+$\sum_{v \in W} x_v \le \sum_j |I_j \cap W|\, y_j \le 2 \sqrt{n}\, \mathrm{OPT}(W)$, because
+every $I_j$ is an independent set (Lemma 5.2).
+
+```{prf:theorem} A linear program of linear size for independent set
+:label: thm-vertex-cover-linear-programs-upper
+:enumerator: 5.3
+
+For every graph $G$ on $n$ vertices,
+
+$$
+\operatorname{fc}_+ \bigl( \mathrm{IndependentSet}(G), 2 \sqrt{n} \bigr) \le 3n + 1 .
+$$
+```
+
+The linear program depends on the graph and is hard to construct, which the model allows.
+
+## Vertex cover in hypergraphs
+
+The reduction to vertex cover has an analogue for hypergraphs whose hyperedges have $q$
+vertices, with a constraint satisfaction problem over an alphabet of $q$ letters in place of the
+one-free-bit problem.
+
+```{prf:definition} Vertex covers of hypergraphs
+:label: def-vertex-cover-linear-programs-hyper-vertex-cover
+:nonumber:
+
+A vertex cover of a hypergraph is a set of vertices that meets every hyperedge.
+```
+
+```{prf:definition} The optimum of a vertex cover instance in a hypergraph
+:label: def-vertex-cover-linear-programs-hyper-opt
+:enumerator: 6.12
+
+For a set $W$ of vertices of a hypergraph, $\mathrm{OPT}(W)$ is the infimum of $|U \cap W|$ over
+the vertex covers $U$ of the hypergraph.
+```
+
+```{prf:definition} The vertex cover problem of a hypergraph
+:label: def-vertex-cover-linear-programs-fc-hyper-vertex-cover
+:enumerator: 6.12
+
+The vertex cover problem of a hypergraph $H$ has the vertex covers of $H$ as feasible solutions
+and an instance for every set $W$ of vertices, with the cost $|U \cap W|$. Its formulation
+complexity $\operatorname{fc}_+(\mathrm{VertexCover}(H), \rho)$ is the least size of a linear
+programming relaxation with $\mathrm{LP}(W) \ge \mathrm{OPT}(W)/\rho$ for all $W$.
+```
+
+```{prf:definition} Not-equal predicates
+:label: def-vertex-cover-linear-programs-not-equal
+:enumerator: 6.1
+
+A not-equal predicate of arity $k$ on variables $x_1, \dots, x_n$ with values in
+$\mathbb{Z}_q$ consists of a set $S$ of $k$ variables and a value $a_i \in \mathbb{Z}_q$ for
+every $i \in S$.
+```
+
+```{prf:definition} Satisfied not-equal predicates
+:label: def-vertex-cover-linear-programs-satisfies-ne
+:enumerator: 6.1
+
+An assignment $x \in \mathbb{Z}_q^n$ satisfies the not-equal predicate if $x_i \ne a_i$ for all
+$i \in S$.
+```
+
+```{prf:definition} The value of an assignment for not-equal predicates
+:label: def-vertex-cover-linear-programs-ne-value
+:enumerator: 6.13
+
+For a set of not-equal predicates and an assignment $x$, the value is the fraction of the
+predicates that $x$ satisfies.
+```
+
+```{prf:definition} The not-equal constraint satisfaction problem
+:label: def-vertex-cover-linear-programs-fc-not-equal
+:enumerator: 6.13
+
+The problem $\text{Not-Equal-CSP}(n, q, k)$ has the assignments $x \in \mathbb{Z}_q^n$ as
+feasible solutions and an instance for every nonempty set of not-equal predicates of arity $k$,
+with the fraction of satisfied predicates as value. Its formulation complexity with completeness
+$c$ and soundness $s$ is the least size of a linear programming relaxation whose value is at
+most $c$ for all instances with optimum at most $s$.
+```
+
+```{prf:definition} The host hypergraph
+:label: def-vertex-cover-linear-programs-host-hypergraph
+:enumerator: 6.15
+
+The vertices of the host hypergraph $H^*(n, q, k)$ are the not-equal predicates of arity $k$ on
+$n$ variables with values in $\mathbb{Z}_q$. A set of $q$ predicates is a hyperedge if the
+predicates have a common variable $x_i$ and their values $a_i$ are pairwise different.
+```
+
+The predicates of a hyperedge exclude all values of the common variable, so every assignment
+violates one of them: the set $U(x)$ of the predicates that $x$ violates is a vertex cover.
+Conversely, if $U$ is a vertex cover, then for every variable some value is not excluded by the
+predicates outside $U$, and the assignment $x$ of these values has $U(x) \subseteq U$. The value
+of $x$ for a set $\mathcal{P}$ of $m$ predicates is $1 - |U(x) \cap \mathcal{P}|/m$.
+
+```{prf:theorem} From not-equal constraint satisfaction to vertex cover in hypergraphs
+:label: thm-vertex-cover-linear-programs-hyper-vertex-cover
+:enumerator: 6.16
+
+For all $n$ and $k$, all $q \ge 1$ and all $c, s < 1$,
+
+$$
+\operatorname{fc}_+(\text{Not-Equal-CSP}(n, q, k), c, s)
+  \le \operatorname{fc}_+ \Bigl( \mathrm{VertexCover}(H^*(n, q, k)), \frac{1 - s}{1 - c} \Bigr) .
+$$
+```
+
+```{prf:corollary} Hardness in hypergraphs from the hardness of constraint satisfaction
+:label: cor-vertex-cover-linear-programs-hyper-hardness
+:enumerator: 6.16
+
+For all $n$ and $k$, all $q \ge 1$ and all $\varepsilon \ge 0$ with
+$(q^2 + q)\, \varepsilon < q$,
+
+$$
+\begin{aligned}
+&\operatorname{fc}_+ \bigl( \mathrm{VertexCover}(H^*(n, q, k)),
+  q - (q^2 + q)\, \varepsilon \bigr) \\
+&\qquad \ge \operatorname{fc}_+ \bigl( \text{Not-Equal-CSP}(n, q, k),
+    1 - \tfrac{1}{q} - \varepsilon, \varepsilon \bigr) .
+\end{aligned}
+$$
+```
+
+For $c = 1 - 1/q - \varepsilon$ and $s = \varepsilon$ the factor of the theorem is
+$(1 - \varepsilon)/(1/q + \varepsilon) \ge q - (q^2 + q)\, \varepsilon$. Theorem 6.14 of the paper
+states that the right side is at least $n^{\Omega(\log n / \log \log n)}$ for a suitable arity
+and infinitely many $n$; with it the corollary gives Main Theorem 6.16.
+
 :::{note}
 **Differences from the paper.**
 - Theorem 4.8, and with it Main Theorem 4.10 as an unconditional statement, rests on results
@@ -373,21 +542,31 @@ $N^{\Omega(\log N / \log \log N)}$.
   nonempty sets of predicates.
 - The paper writes $\rho_2 = (2 - \varepsilon)/(2 - (1 - \varepsilon)) \ge 2 - 3 \varepsilon$
   for vertex cover and $\rho_2 = (1 - \varepsilon)/\varepsilon \ge 1/(2 \varepsilon)$ for
-  independent set; the corollary passes to the smaller factors by monotonicity.
+  independent set; the corollary passes to the smaller factors by monotonicity. For hypergraphs
+  the paper writes $q - \Theta(\varepsilon)$, which is made explicit here.
+- Lemma 5.1 is proved in the form $p^2 \le 2n$, and the linear program uses the bound
+  $2 \sqrt{n}$ on the sum of the variables of the colour classes without rounding it down. The
+  number of inequalities is $3n + 1$, counting one inequality $y_j \le 1$ for each of $n$
+  possible colours.
+- The values $a_i$ of a not-equal predicate are given by a function on all variables that is
+  $0$ outside the set $S$.
 :::
 
 ## Coverage
 
 - **Covered.** Theorem 4.4 and its form for maximization problems; Problems 4.5, 4.6 and 4.7
   and Definition 2.1; the host graph of Definition 4.9 with its number of vertices; the
-  reductions in the proof of Main Theorem 4.10.
+  reductions in the proof of Main Theorem 4.10; Lemmas 5.1 and 5.2 and Theorem 5.3;
+  Definition 6.1, Problems 6.12 and 6.13, the host hypergraph of Definition 6.15 and the
+  reduction in the proof of Main Theorem 6.16.
 - **In the core.** Definitions 4.1 to 4.3, linear programming relaxations and reductions, are
   the formulation complexity and the reductions of
   [Extended formulations: the core](../extended-formulations-core/index.md).
-- **Not covered.** Section 3, the Sherali–Adams integrality gap for the one-free-bit constraint
-  satisfaction problem, with Lemmas 2.2, 2.3, 3.4 and 3.5 and Corollary 3.7; Theorem 4.8;
-  Theorem 1.1 and Main Theorem 4.10 as unconditional statements; Section 5, the upper bound for
-  independent set; Section 6, vertex cover in hypergraphs; Corollary 7.1.
+- **Not covered.** The Sherali–Adams integrality gaps for the two constraint satisfaction
+  problems: Section 3 with Lemmas 2.2, 2.3, 3.4 and 3.5 and Corollary 3.7, and Sections 6.1 and
+  6.2 with Theorem 6.2; Theorems 4.8 and 6.14, which follow from them by the theorem of Chan,
+  Lee, Raghavendra and Steurer; Theorem 1.1 and Main Theorems 4.10 and 6.16 as unconditional
+  statements; Corollary 7.1 on semidefinite programs.
 
 ## The formal statements at a glance
 
