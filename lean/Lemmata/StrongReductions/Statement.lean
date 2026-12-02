@@ -8,12 +8,12 @@ public import Lemmata.StrongReductions.Defs
 # Strong reductions for extended formulations: the statements
 
 Fractional optimization problems: the factorization theorem, reductions with distortion, and the
-case of a constant denominator.
+case of a constant denominator. The matching problem on a 3-regular graph.
 -/
 
 namespace Lemmata.StrongReductions
 
-open Lemmata.ExtendedFormulations
+open Lemmata.ExtendedFormulations Lemmata.MatchingSchemes
 open Matrix
 
 universe u v w x
@@ -80,5 +80,37 @@ def FractionalUnit : Prop :=
   ∀ {Inst : Type u} {Sol : Type v} (τ : ℝ), τ ≠ 0 → ∀ (val : Inst → Sol → ℝ) (C Sd : Inst → ℝ),
     fcFracLP τ val (fun _ _ => 1) C Sd = fcLP τ val C Sd ∧
       fcFracSDP τ val (fun _ _ => 1) C Sd = fcSDP τ val C Sd
+
+/-! ### Matching on a 3-regular graph -/
+
+/-- **The graph `D` is 3-regular.** For `m ≥ 1` every vertex of the graph `D` on
+`(2m + 2)(2m + 1)` vertices has exactly three neighbours. -/
+def CycleMatchingGraphRegular : Prop :=
+  ∀ (m : ℕ), 1 ≤ m → ∀ a : Fin (2 * m + 1 + 1) × Fin (2 * m + 1),
+    ((cycleMatchingGraph m).neighborSet a).ncard = 3
+
+/-- **From the complete graph to the graph `D`.** The matching problem on the complete graph on
+`2m + 2` points, restricted to the complete graphs on the sets of odd size, with the guarantee
+`(|U| - 1 + (1 - ε)) / 2`, reduces to the matching problem on the graph `D` with the guarantee
+`⌊|U| / 2⌋ + (1 - ε) / 2`. -/
+def MatchingToThreeRegular : Prop :=
+  ∀ (m : ℕ) (ε : ℝ),
+    fcMatchingOddSets (Fin (2 * m + 1 + 1)) (1 - ε) ≤ fcMatchingGraph (cycleMatchingGraph m) ε
+
+/-- **Matching on a 3-regular graph.** For every `0 < ε ≤ 1` there are a constant `c > 0` and a
+number `m₀` such that for `m ≥ m₀` every linear program for the matching problem on the
+3-regular graph `D` on `(2m + 2)(2m + 1)` vertices, with the completeness guarantee
+`⌊|U| / 2⌋ + (1 - ε) / 2` and the optimum as soundness guarantee, has at least
+`2 ^ (c (2m + 2)) - 1` inequalities. -/
+def MatchingThreeRegular : Prop :=
+  ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
+    ∀ k : ℕ, (k : ℝ) + 1 < 2 ^ (c * (2 * m + 2)) →
+      (k : ℕ∞) < fcMatchingGraph (cycleMatchingGraph m) ε
+
+/-- **The guarantee `⌊|U| / 2⌋ + 1 / 2` is easy.** For `ε = 0` the matching problem on a graph
+with `n` vertices has a linear program with at most `n²` inequalities. -/
+def MatchingEasyGuarantee : Prop :=
+  ∀ {W : Type u} [Fintype W] [DecidableEq W] (G : SimpleGraph W),
+    fcMatchingGraph G 0 ≤ ((Fintype.card W ^ 2 : ℕ) : ℕ∞)
 
 end Lemmata.StrongReductions
