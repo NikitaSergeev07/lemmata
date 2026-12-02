@@ -1,5 +1,6 @@
 module
 
+public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
@@ -10,10 +11,12 @@ public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 /-!
 # Extension complexity
 
-An *LP extension* of a set `P ⊆ ℝ^ι` with `m` inequalities is a polyhedron
+The extension complexity `xc P` is that of the entry `extended-formulations-core`. An
+*LP extension* of a set `P ⊆ ℝ^ι` with `m` inequalities is a polyhedron
 `{y ∈ ℝ^d | g(y) = 0 for finitely many affine g, ℓ_j(y) ≥ 0 for j < m}` together with an affine
-map whose image is exactly `P`. Equations are free; only inequalities are counted.
-The extension complexity `xc P` is the least such `m` (and `⊤` if there is none).
+map whose image is exactly `P`. Equations are free; only inequalities are counted. This is the
+bundled form of an extension that the proofs of this entry transform, and `xc P ≤ m` exactly when
+`P` has an LP extension with `m` inequalities.
 
 We prove the two monotonicity properties used throughout: affine images and intersections with
 affine hyperplanes cannot increase `xc`. We also prove the face lemma for convex hulls.
@@ -41,34 +44,118 @@ structure LPExtension.{u} {ι : Type u} (P : Set (ι → ℝ)) (m : ℕ) : Type 
   /-- The projection of the polyhedron is exactly `P`. -/
   image_eq : proj '' {y | (∀ g ∈ eqns, g y = 0) ∧ ∀ j, 0 ≤ ineqs j y} = P
 
-/-- Linear extension complexity: the fewest inequalities of a polyhedron (equations free) that has
+/-- Linear extension complexity: the extension complexity of the entry
+`extended-formulations-core`, the fewest inequalities of a polyhedron (equations free) that has
 `P` as an affine image; `⊤` if no such polyhedron exists. -/
-noncomputable def xc {ι : Type*} (P : Set (ι → ℝ)) : ℕ∞ :=
-  ⨅ (m : ℕ) (_ : Nonempty (LPExtension P m)), (m : ℕ∞)
+noncomputable abbrev xc {ι : Type*} (P : Set (ι → ℝ)) : ℕ∞ :=
+  ExtendedFormulations.xc P
 
 variable {ι κ : Type*}
 
+/-- An LP extension is an extension in the sense of the core: the equations cut out an affine
+subspace. -/
+theorem hasExtension_of_lpExtension {P : Set (ι → ℝ)} {m : ℕ} (E : LPExtension P m) :
+    ExtendedFormulations.HasExtension P m := by
+  refine ⟨E.dim, ExtendedFormulations.zeroLocus fun i : Fin E.eqns.length => E.eqns.get i,
+    E.ineqs, E.proj, ?_⟩
+  have e : ExtendedFormulations.polyhedron
+      (ExtendedFormulations.zeroLocus fun i : Fin E.eqns.length => E.eqns.get i) E.ineqs =
+      {y | (∀ g ∈ E.eqns, g y = 0) ∧ ∀ j, 0 ≤ E.ineqs j y} := by
+    ext y
+    rw [ExtendedFormulations.mem_polyhedron, ExtendedFormulations.mem_zeroLocus]
+    constructor
+    · rintro ⟨h1, h2⟩
+      refine ⟨fun g hg => ?_, h2⟩
+      obtain ⟨i, rfl⟩ := List.get_of_mem hg
+      exact h1 i
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun i => h1 _ (List.get_mem _ _), h2⟩
+  unfold ExtendedFormulations.IsExtension
+  rw [e]
+  exact E.image_eq
+
+/-- An extension in the sense of the core gives an LP extension with the same number of
+inequalities: a nonempty affine subspace is parametrized by a point and a basis of its
+direction, and the empty one is described by an inconsistent equation. -/
+theorem nonempty_lpExtension_of_hasExtension {P : Set (ι → ℝ)} {m : ℕ}
+    (h : ExtendedFormulations.HasExtension P m) : Nonempty (LPExtension P m) := by
+  obtain ⟨d, L, s, π, hext⟩ := h
+  unfold ExtendedFormulations.IsExtension at hext
+  by_cases hL : (L : Set (Fin d → ℝ)).Nonempty
+  · obtain ⟨p₀, hp₀⟩ := hL
+    let b := Module.finBasis ℝ L.direction
+    let lin : (Fin (Module.finrank ℝ L.direction) → ℝ) →ₗ[ℝ] (Fin d → ℝ) :=
+      ∑ i, (LinearMap.proj i : (Fin (Module.finrank ℝ L.direction) → ℝ) →ₗ[ℝ] ℝ).smulRight
+        (b i : Fin d → ℝ)
+    have hlin : ∀ c, lin c = ∑ i, c i • (b i : Fin d → ℝ) := fun c => by
+      simp [lin, LinearMap.sum_apply]
+    let φ : (Fin (Module.finrank ℝ L.direction) → ℝ) →ᵃ[ℝ] (Fin d → ℝ) :=
+      lin.toAffineMap + AffineMap.const ℝ _ p₀
+    have hφ : ∀ c, φ c = lin c + p₀ := fun c => rfl
+    have hmem : ∀ c, φ c ∈ L := by
+      intro c
+      rw [hφ, hlin]
+      exact AffineSubspace.vadd_mem_of_mem_direction
+        (Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (b i).2) hp₀
+    have hsurj : ∀ x ∈ L, ∃ c, φ c = x := by
+      intro x hx
+      have hdir : x - p₀ ∈ L.direction := AffineSubspace.vsub_mem_direction hx hp₀
+      refine ⟨fun i => b.repr ⟨x - p₀, hdir⟩ i, ?_⟩
+      have h1 := congrArg Subtype.val (b.sum_repr ⟨x - p₀, hdir⟩)
+      rw [Submodule.coe_sum] at h1
+      simp only [Submodule.coe_smul] at h1
+      rw [hφ, hlin, h1]
+      simp
+    refine ⟨{
+      dim := Module.finrank ℝ L.direction
+      eqns := []
+      ineqs := fun j => (s j).comp φ
+      proj := π.comp φ
+      image_eq := ?_ }⟩
+    rw [← hext]
+    ext x
+    simp only [List.not_mem_nil, IsEmpty.forall_iff, implies_true, true_and, AffineMap.coe_comp,
+      Function.comp_apply, mem_image, mem_ofPred_eq, ExtendedFormulations.mem_polyhedron]
+    constructor
+    · rintro ⟨c, hc, rfl⟩
+      exact ⟨φ c, ⟨hmem c, hc⟩, rfl⟩
+    · rintro ⟨y, ⟨hy, hs⟩, rfl⟩
+      obtain ⟨c, rfl⟩ := hsurj y hy
+      exact ⟨c, hs, rfl⟩
+  · have hP : P = ∅ := by
+      rw [← hext, Set.image_eq_empty, Set.eq_empty_iff_forall_notMem]
+      intro y hy
+      exact hL ⟨y, ((ExtendedFormulations.mem_polyhedron).mp hy).1⟩
+    refine ⟨{
+      dim := 0
+      eqns := [AffineMap.const ℝ _ 1]
+      ineqs := fun _ => AffineMap.const ℝ _ 0
+      proj := AffineMap.const ℝ _ 0
+      image_eq := ?_ }⟩
+    rw [hP]
+    ext x
+    simp
+
+/-- **The extension complexity through LP extensions.** The extension complexity of `P` is at
+most `m` exactly when `P` has an LP extension with `m` inequalities. -/
+theorem xc_le_iff {P : Set (ι → ℝ)} {m : ℕ} : xc P ≤ m ↔ Nonempty (LPExtension P m) :=
+  ⟨fun h => nonempty_lpExtension_of_hasExtension (ExtendedFormulations.xc_le_iff.mp h),
+    fun ⟨E⟩ => ExtendedFormulations.xc_le_iff.mpr (hasExtension_of_lpExtension E)⟩
+
 theorem xc_le_of_extension {P : Set (ι → ℝ)} {m : ℕ} (E : LPExtension P m) : xc P ≤ m :=
-  iInf₂_le m ⟨E⟩
+  xc_le_iff.mpr ⟨E⟩
 
 /-- To compare extension complexities it suffices to transform extensions. -/
 theorem xc_le_xc_of {P : Set (ι → ℝ)} {Q : Set (κ → ℝ)}
     (h : ∀ m, LPExtension P m → Nonempty (LPExtension Q m)) : xc Q ≤ xc P := by
-  refine le_iInf₂ fun m hm => ?_
-  obtain ⟨E⟩ := hm
+  refine ExtendedFormulations.enat_le_of_forall_nat fun m hm => ?_
+  obtain ⟨E⟩ := xc_le_iff.mp hm
   obtain ⟨E'⟩ := h m E
   exact xc_le_of_extension E'
 
 /-- Affine images cannot increase extension complexity. -/
-theorem xc_image_le (f : (ι → ℝ) →ᵃ[ℝ] (κ → ℝ)) (P : Set (ι → ℝ)) : xc (f '' P) ≤ xc P := by
-  refine xc_le_xc_of fun m E => ⟨?_⟩
-  exact
-    { dim := E.dim
-      eqns := E.eqns
-      ineqs := E.ineqs
-      proj := f.comp E.proj
-      image_eq := by
-        rw [AffineMap.coe_comp, Set.image_comp, E.image_eq] }
+theorem xc_image_le (f : (ι → ℝ) →ᵃ[ℝ] (κ → ℝ)) (P : Set (ι → ℝ)) : xc (f '' P) ≤ xc P :=
+  ExtendedFormulations.xc_image f P
 
 theorem xc_le_of_image_eq (f : (ι → ℝ) →ᵃ[ℝ] (κ → ℝ)) {P : Set (ι → ℝ)} {Q : Set (κ → ℝ)}
     (h : f '' P = Q) : xc Q ≤ xc P :=

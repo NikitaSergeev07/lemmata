@@ -19,7 +19,7 @@ exports:
     kind: theorem
     page: index.md
     label: prop-spanning-tree-min-split-factorization
-  - name: Lemmata.SpanningTreeMinSplit.nonnegativeRank_eq_nonnegRank
+  - name: Lemmata.SpanningTreeMinSplit.nonnegativeRank_le_iff
     kind: theorem
     page: index.md
     label: prop-spanning-tree-min-split-core

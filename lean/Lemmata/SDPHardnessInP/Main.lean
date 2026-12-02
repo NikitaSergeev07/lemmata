@@ -41,7 +41,7 @@ theorem certified_slack_lower_bound {I J : Type} {value : I → J → ℝ}
     (C : CertifiedSDP (E := E) value bound K)
     (source : PSDLowerBound (fun i j => value i j - bound i) L) :
     L ≤ Fintype.card K + 1 := by
-  simpa using source (K ⊕ Unit) (certifiedSlackFactorization C)
+  simpa using source.le_card (certifiedSlackFactorization C)
 
 /-- Shifted matching PSD hardness transfers to positive metric matching costs. -/
 theorem matching_sdp_lower_bound [Nonempty V] (α : ℝ) (hα : 1 < α) {L : ℕ}
@@ -58,7 +58,7 @@ theorem matching_sdp_lower_bound [Nonempty V] (α : ℝ) (hα : 1 < α) {L : ℕ
     rw [matchingSlack_eq α hα, ← mul_assoc, inv_mul_cancel₀ hp.ne', one_mul]
   have F' : PSDFactorization
       (fun U M => crossing (V := V) U M - 1 / (2 * α)) (K ⊕ Unit) := h ▸ F
-  simpa using source (K ⊕ Unit) F'
+  simpa using source.le_card F'
 
 /-- Retaining the matching columns transfers the same bound to all V-joins. -/
 theorem vjoin_sdp_lower_bound [Nonempty V] (α : ℝ) (hα : 1 < α) {L : ℕ}
@@ -75,7 +75,7 @@ theorem oddCut_sdp_lower_bound (α : ℝ) {L : ℕ}
     (C : CertifiedSDP (E := E) (oddCutValue (V := V)) (fun _ => 1 / α) K)
     (source : PSDLowerBound (fun U M => crossing (V := V) U M - 1 / α) L) :
     L ≤ Fintype.card K + 1 := by
-  simpa using source (K ⊕ Unit) (certifiedSlackFactorization C).transpose
+  simpa using source.le_card (certifiedSlackFactorization C).transpose
 -- DOCS_END_MAIN
 
 end Lemmata.SDPHardnessInP

@@ -30,7 +30,7 @@ theorem entropy_eq_zero_of_single_support {p : I → ℝ} (hp : IsProbability p)
     · intro b _ hba
       exact ha b hba
     · simp
-  unfold entropy
+  simp only [entropy_def]
   apply Finset.sum_eq_zero
   intro i _
   by_cases hi : i = a
@@ -72,7 +72,7 @@ theorem normalize_diagonalMatrix [DecidableEq I] {p : I → ℝ}
 /-- Recording a coordinate twice on a diagonal does not change entropy. -/
 theorem entropy_diagonalMatrix [DecidableEq I] (p : I → ℝ) :
     entropy (Function.uncurry (diagonalMatrix p)) = entropy p := by
-  simp [entropy, Fintype.sum_prod_type, Function.uncurry, diagonalMatrix,
+  simp [entropy_def, Fintype.sum_prod_type, Function.uncurry, diagonalMatrix,
     apply_ite Real.negMulLog]
 
 /-- Every seed for a probability diagonal has the same mutual-information cost. -/
@@ -108,7 +108,7 @@ theorem isProbability_heavyProbability (N : ℕ) (hN : 1 ≤ N) :
 theorem entropy_heavyProbability (N : ℕ) (hN : 1 ≤ N) :
     entropy (heavyProbability N) = Real.log 2 + Real.log N / 2 := by
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast (by omega : N ≠ 0)
-  simp only [entropy, Fintype.sum_option, heavyProbability, Finset.sum_const,
+  simp only [entropy_def, Fintype.sum_option, heavyProbability, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Real.negMulLog]
   rw [Real.log_div (by norm_num : (1 : ℝ) ≠ 0) (by norm_num : (2 : ℝ) ≠ 0),
     Real.log_div (by norm_num : (1 : ℝ) ≠ 0) (mul_ne_zero (by norm_num) hn),

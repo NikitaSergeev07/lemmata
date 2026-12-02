@@ -27,12 +27,8 @@ theorem negative_has_no_factorization (k : ℕ) :
 nonnegative factorization exists. -/
 theorem negative_rank_top :
     nonnegativeRank (fun (_ _ : Unit) => (-1 : ℝ)) = ⊤ := by
-  unfold nonnegativeRank
-  have h : {r : ℕ∞ | ∃ k : ℕ, r = k ∧
-      Nonempty (NonnegativeFactorization (fun (_ _ : Unit) => (-1 : ℝ)) k)} = ∅ := by
-    ext r
-    simp [negative_has_no_factorization]
-  rw [h, sInf_empty]
+  exact top_le_iff.mp (le_nonnegativeRank fun k F =>
+    absurd ⟨F⟩ (negative_has_no_factorization k))
 
 /-- The empty sum really is a zero-factor decomposition of a zero matrix. -/
 theorem zero_rank_zero : nonnegativeRank (fun (_ _ : Unit) => (0 : ℝ)) = 0 := by

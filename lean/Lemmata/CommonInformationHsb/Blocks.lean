@@ -34,7 +34,7 @@ theorem probability_entropy_inl {S r : ℕ} {p : Fin S ⊕ Fin r → ℝ}
   constructor
   · refine ⟨fun i => hp.1 _, ?_⟩
     simpa [Fintype.sum_sum_type, hz] using hp.2
-  · simp [entropy, Fintype.sum_sum_type, hz]
+  · simp [entropy_def, Fintype.sum_sum_type, hz]
 
 /-- All product distributions on the block support satisfy the sharp
 component entropy bound, including those in singleton blocks. -/
@@ -81,7 +81,7 @@ theorem entropy_blockWeights (S r : ℕ) :
     entropy (blockWeights S r) =
       Real.negMulLog ((S : ℝ)^2 / ((S : ℝ)^2 + r)) +
         (r : ℝ) * Real.negMulLog (1 / ((S : ℝ)^2 + r)) := by
-  simp [entropy, Fintype.sum_option, blockWeights]
+  simp [entropy_def, Fintype.sum_option, blockWeights]
 
 /-- The number of nonzero entries of the block matrix. -/
 theorem matrixMass_blockMatrix (S r : ℕ) :
@@ -162,11 +162,11 @@ theorem isProbability_blockComponent (S r : ℕ) (hS : 1 ≤ S) (b : Option (Fin
 theorem entropy_blockComponent_none (S r : ℕ) (hS : 1 ≤ S) :
     entropy (blockComponent S r none) = Real.log S := by
   have hs : (S : ℝ) ≠ 0 := by exact_mod_cast (by omega : S ≠ 0)
-  simp [entropy, Fintype.sum_sum_type, blockComponent, Real.negMulLog, Real.log_inv, hs]
+  simp [entropy_def, Fintype.sum_sum_type, blockComponent, Real.negMulLog, Real.log_inv, hs]
 
 theorem entropy_blockComponent_some (S r : ℕ) (j : Fin r) :
     entropy (blockComponent S r (some j)) = 0 := by
-  simp [entropy, Fintype.sum_sum_type, blockComponent, apply_ite Real.negMulLog]
+  simp [entropy_def, Fintype.sum_sum_type, blockComponent, apply_ite Real.negMulLog]
 
 theorem block_reconstruct (S r : ℕ) (hS : 1 ≤ S) (i j : Fin S ⊕ Fin r) :
     normalize (blockMatrix S r) i j = ∑ b,

@@ -93,32 +93,37 @@ def certifiedSlackFactorization (C : CertifiedSDP (E := E) value bound K) :
   rw [h]
   exact F.addOffset C.offset C.offset_nonneg
 
-/-! ### Agreement with the core
+/-! ### PSD factorizations and the PSD rank of the core
 
-The PSD factorizations of this entry are those of the entry `extended-formulations-core`, and a
-lower bound on the size of all PSD factorizations of a matrix is a lower bound on its PSD rank
-in the sense of the core. -/
+The PSD factorizations of this entry are the bundled form of those of the entry
+`extended-formulations-core`, and a lower bound on the PSD rank is a lower bound on the size of
+every PSD factorization. -/
 
 open Lemmata.ExtendedFormulations
 
-/-- A PSD factorization in the sense of this entry is one in the sense of the core. -/
+/-- A bundled PSD factorization is one in the sense of the core. -/
 theorem PSDFactorization.isPSDFactorization (F : PSDFactorization S K) :
     IsPSDFactorization (S : Matrix I J ℝ) F.row F.col :=
   ⟨F.row_psd, F.col_psd, fun i j => (F.trace_eq i j).symm⟩
 
-/-- **Agreement with the core.** A number `L` is a lower bound on the sizes of all PSD
-factorizations of a matrix exactly when it is at most the PSD rank of the core. -/
+/-- A lower bound on the PSD rank bounds the size of every PSD factorization. -/
+theorem PSDLowerBound.le_card {I J : Type*} {S : I → J → ℝ} {L : ℕ} (h : PSDLowerBound S L)
+    {K : Type*} [Fintype K] (F : PSDFactorization S K) : L ≤ Fintype.card K := by
+  have h1 := le_trans h F.isPSDFactorization.psdRank_le
+  exact_mod_cast h1
+
+/-- **Lower bounds through factorizations.** A number `L` is a lower bound on the PSD rank exactly
+when every PSD factorization has size at least `L`. -/
 theorem psdLowerBound_iff {I J : Type*} {S : I → J → ℝ} {L : ℕ} :
-    PSDLowerBound S L ↔ (L : ℕ∞) ≤ psdRank (S : Matrix I J ℝ) := by
+    PSDLowerBound S L ↔ ∀ (K : Type) [Fintype K], PSDFactorization S K → L ≤ Fintype.card K := by
   constructor
+  · intro h K _ F
+    exact h.le_card F
   · intro h
     refine enat_le_of_forall_nat fun r hr => ?_
     obtain ⟨A, B, hf⟩ := psdRank_le_iff.mp hr
     have h1 := h (Fin r) ⟨A, B, hf.1, hf.2.1, fun i j => (hf.2.2 i j).symm⟩
     rw [Fintype.card_fin] at h1
-    exact_mod_cast h1
-  · intro h K _ F
-    have h1 := h.trans F.isPSDFactorization.psdRank_le
     exact_mod_cast h1
 
 end Lemmata.SDPHardnessInP

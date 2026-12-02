@@ -71,12 +71,13 @@ Passing to a face (in Lean: intersecting with a supporting hyperplane, or with a
 and taking an affine image can only decrease $\operatorname{xc}$. These are the only operations
 the reductions below use.
 
-```{prf:proposition} Agreement with the core
+```{prf:proposition} The extension complexity through LP extensions
 :label: prop-planar-steiner-extension-complexity-core
 
-For every set $P\subseteq\mathbb R^d$, the extension complexity $\operatorname{xc}(P)$ defined
-above is the extension complexity of $P$ in the sense of the entry
-[Extended formulations: the core](../extended-formulations-core/index.md).
+In Lean, $\operatorname{xc}$ is the extension complexity of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md). For every
+set $P\subseteq\mathbb R^d$ and every $m$, $\operatorname{xc}(P)\le m$ if and only if $P$
+has an LP extension with $m$ inequalities in the sense of the definition above.
 ```
 
 The core cuts the polyhedron of an extension out of an affine subspace of some $\mathbb R^e$

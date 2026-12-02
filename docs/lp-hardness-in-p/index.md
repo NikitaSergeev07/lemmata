@@ -989,9 +989,7 @@ $v\in U$ with $\mu(v)\notin U$. So the matrix of that entry is one half of
 a transposed submatrix of $Q_{n,r}$, and scaling, transposition and passing
 to a submatrix do not increase the nonnegative rank. The nonnegative rank
 used here is the one of the entry
-[Extended formulations: the core](../extended-formulations-core/index.md),
-by the bridge in
-[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md).
+[Extended formulations: the core](../extended-formulations-core/index.md).
 ```
 
 ```{prf:proposition} Certificates exist

@@ -2195,31 +2195,33 @@ The entries on papers about extended formulations import the core.
   state their results for the formulation complexity of optimization problems and use the
   reductions by maps and the reductions to problems with an approximation factor.
 
-## Entries that state these notions themselves
+## Earlier entries
 
-Several entries of the archive predate this core and define what they need:
-[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) defines
-nonnegative factorizations and the nonnegative rank, and proves that its nonnegative rank is the
-one defined here, so the results of this page apply to the entries that build on it;
+Several entries of the archive predate this core and defined what they needed themselves. They
+now use the notions of this page.
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) states
+its bound for the nonnegative rank defined here and keeps a bundled form of nonnegative
+factorizations, a family of rank-one summands, in which the entries that build on it construct
+their factorizations.
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
-defines linear programs with given dual certificates, for the slack matrix of a minimization
-problem. The affine form of Farkas' lemma above shows that such certificates always exist, and
-that entry now proves this and takes its rank bound for the matching matrix from
+works with linear programs that carry dual certificates as data, for the slack matrix of a
+minimization problem. It proves with the affine form of Farkas' lemma above that such
+certificates always exist, and takes its rank bound for the matching matrix from
 [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
-defines the hyperplane separation bound as a number, normalized by the largest entry, and seeds
-and common information for finite matrices directly, in bits and without conditions; it proves
-that its common information is the one defined here, divided by $\log 2$.
+defines the hyperplane separation bound as a number, normalized by the largest entry. Its
+common information is the one defined here, in bits, and the entry proves that this is the
+infimum over the product seeds of the normalized matrix.
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
-defines PSD factorizations and semidefinite programs with given dual certificates, and proves
-that a lower bound on the sizes of its PSD factorizations is a lower bound on the PSD rank
-defined here. Farkas' lemma for spectrahedra shows that these certificates exist as well.
+assumes a lower bound on the PSD rank defined here and works with semidefinite programs that
+carry dual certificates as data.
+[Exact LP extension complexity of planar Steiner tree polytopes](../planar-steiner-extension-complexity/index.md)
+states its bounds for the extension complexity defined here and proves that it can be computed
+from extensions with a list of equations in a coordinate space.
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
 defines symmetric linear programs for the spanning-tree polytope, with a group action on the
-space but none on the inequalities.
-[Exact LP extension complexity of planar Steiner tree polytopes](../planar-steiner-extension-complexity/index.md)
-defines extensions with a list of equations and the extension complexity for sets in
-$\mathbb{R}^d$, and proves that its extension complexity is the one defined here.
+space but none on the inequalities; this notion is not the one of the section on symmetric
+formulations above.
 
 ## The formal statements at a glance
 
