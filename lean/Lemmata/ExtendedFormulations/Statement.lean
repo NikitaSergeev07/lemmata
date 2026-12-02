@@ -7,6 +7,8 @@ public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.CommonInformation
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Defs.Correlation
+public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
+public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -1456,5 +1458,43 @@ def SymmetricCertificate : Prop :=
     (∀ k j j', blocks k j = blocks k j' → ∃ g ∈ MulAction.stabilizer G k, g • j = j') →
     (∀ k b, 0 ≤ ∑ j, (blocks k ⁻¹' {b}).indicator c j) →
       ∑ j, c j • v j ∈ P
+
+/-! ### Symmetric SDP formulations -/
+
+/-- **Sums of squares from an SDP factorization.** Let `M i j = tr (A i * B j) + μ i` be an SDP
+factorization of size `|κ|`, and let a group act on the columns and on `κ` such that the matrix
+of a moved column is the matrix of the column with rows and columns permuted. Then there are
+functions `h k l` of the columns, symmetric in `k` and `l`, with `B j = h(j) * h(j)` as matrices,
+which the group permutes like the entries of the matrices `B j`, such that every row of `M` is a
+sum of `|κ|²` squares of linear combinations of these functions, plus the constant `μ i`. The
+functions are the entries of the positive semidefinite square roots of the matrices `B j`. -/
+def SumOfSquaresFactorization : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} [Group G] [MulAction G J]
+    [MulAction G κ] [Fintype κ] (M : Matrix I J ℝ) (A : I → Matrix κ κ ℝ)
+    (B : J → Matrix κ κ ℝ) (μ : I → ℝ), IsSDPFactorization M A B μ →
+    (∀ (g : G) (j : J) (k l : κ), B (g • j) (g • k) (g • l) = B j k l) →
+    ∃ h : κ → κ → J → ℝ,
+      (∀ k l j, h k l j = h l k j) ∧
+      (∀ j k l, B j k l = ∑ m, h k m j * h m l j) ∧
+      (∀ (g : G) k l j, h (g • k) (g • l) (g • j) = h k l j) ∧
+      ∀ i, ∃ c : κ → κ → ℝ, ∀ j, M i j = ∑ k, ∑ l, (∑ m, c k m * h m l j) ^ 2 + μ i
+
+/-- **Sums of squares for a symmetric SDP formulation.** Let an optimization problem have a
+symmetric SDP formulation of size `d` for a group `G`. Then there is a set `H` of at most
+`(d + 1 choose 2)` functions on the solutions, invariant under the action
+`(g • h) s = h (g⁻¹ • s)` of `G`, such that for every instance `f` that satisfies the soundness
+guarantee, the slack `τ * (C f - val f s)` is a sum of squares of functions in the span of `H`
+plus a nonnegative constant. -/
+def SymmetricSDPSumOfSquares : Prop :=
+  ∀ {G : Type u} {Inst : Type v} {Sol : Type w} {F : Type x} {κ : Type y} [Group G]
+    [MulAction G Inst] [MulAction G Sol] [MulAction G κ] [AddCommGroup F] [Module ℝ F]
+    [Fintype κ] (τ : ℝ) (val : Inst → Sol → ℝ) (C Sd : Inst → ℝ) (L : AffineSubspace ℝ F)
+    (P : F →ᵃ[ℝ] Matrix κ κ ℝ) (p : Sol → F) (w : Inst → F →ᵃ[ℝ] ℝ) (ρ : G →* (F ≃ᵃ[ℝ] F)),
+    IsSymmetricSDPFormulationOf G τ val C Sd L P p w ρ →
+    ∃ H : Set (Sol → ℝ), H.Finite ∧ H.ncard ≤ (Fintype.card κ + 1).choose 2 ∧
+      (∀ (g : G), ∀ h ∈ H, (fun s => h (g⁻¹ • s)) ∈ H) ∧
+      ∀ f, IsSoundInstance τ val Sd f →
+        ∃ (q : κ → κ → Sol → ℝ) (μ : ℝ), 0 ≤ μ ∧ (∀ k l, q k l ∈ Submodule.span ℝ H) ∧
+          ∀ s, τ * (C f - val f s) = ∑ k, ∑ l, q k l s ^ 2 + μ
 
 end Lemmata.ExtendedFormulations
