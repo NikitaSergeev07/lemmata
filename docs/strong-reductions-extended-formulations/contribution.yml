@@ -1,0 +1,94 @@
+schema_version: 1
+id: strong-reductions-extended-formulations
+lean_namespace: Lemmata.StrongReductions
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations]
+arxiv: "1512.04932"
+note: >-
+  Formalizes the framework for fractional optimization problems of @braun2015strong (Definitions 4.1
+  to 4.3 and 4.5, Theorems 4.4 and 4.6), on top of the shared entry on extended formulations, which
+  has the framework for ordinary problems and the reductions with distortion (Theorem 3.2). Numbers
+  refer to the arXiv version.
+abstract: >-
+  Braun, Pokutta and Roy extend the reductions between optimization problems that transfer lower
+  bounds on the size of linear and semidefinite programs. A reduction may distort the slack by
+  matrices of small rank, and it may involve fractional problems, whose objective is a quotient
+  $\operatorname{val}^n / \operatorname{val}^d$ as in the sparsest cut problem. This entry
+  formalizes the framework for fractional problems; reductions with distortion for ordinary problems
+  are part of the shared entry on extended formulations. A linear programming formulation of a
+  fractional problem consists of a polyhedron, a point for every solution and, for every instance
+  whose optimum is bounded by the soundness guarantee $S$, two affine functions that take the values
+  of the numerator and of the denominator at these points, such that on the polyhedron the function
+  of the denominator is nonnegative and the function of the numerator is bounded by $C$ times that
+  of the denominator, for the completeness guarantee $C$. For a semidefinite formulation the
+  polyhedron is replaced by a spectrahedron. The slack matrix has two rows for every such instance,
+  with the entries $\pm(C \operatorname{val}^d - \operatorname{val}^n)$ and $\operatorname{val}^d$.
+  The entry proves the factorization theorem: the least size of a linear formulation is the LP rank
+  of the slack matrix, and the least size of a semidefinite formulation is its SDP rank. It proves
+  the reduction theorem: if the two rows of an instance are those of its image in a second problem,
+  multiplied entrywise by matrices $M_1$ and shifted by matrices $M_2$, then the formulation
+  complexity of the first problem is at most $\operatorname{rank}_{\mathrm{LP}} M_2 +
+  \operatorname{rank}_{\mathrm{LP}} M_1 + \operatorname{rank}_+ M_1$ times that of the second, and
+  in the same way for semidefinite programs. For the constant denominator $1$ a fractional problem
+  has the formulation complexity of the ordinary problem.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.StrongReductions.IsSoundFractional
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-sound
+  - name: Lemmata.StrongReductions.IsFractionalLPFormulation
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-lp-formulation
+  - name: Lemmata.StrongReductions.IsFractionalSDPFormulation
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-sdp-formulation
+  - name: Lemmata.StrongReductions.fcFracLP
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-fc-lp
+  - name: Lemmata.StrongReductions.fcFracSDP
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-fc-sdp
+  - name: Lemmata.StrongReductions.fractionalSlack
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-slack
+  - name: Lemmata.StrongReductions.stack
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-stack
+  - name: Lemmata.StrongReductions.fcFrac_spec
+    kind: theorem
+    page: index.md
+    label: prop-strong-reductions-extended-formulations-fc-spec
+  - name: Lemmata.StrongReductions.fractional_factorization
+    kind: theorem
+    page: index.md
+    label: thm-strong-reductions-extended-formulations-factorization
+  - name: Lemmata.StrongReductions.fractional_reduction
+    kind: theorem
+    page: index.md
+    label: thm-strong-reductions-extended-formulations-reduction
+  - name: Lemmata.StrongReductions.fractional_unit
+    kind: theorem
+    page: index.md
+    label: prop-strong-reductions-extended-formulations-unit

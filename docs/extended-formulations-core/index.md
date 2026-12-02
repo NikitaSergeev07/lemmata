@@ -1437,7 +1437,8 @@ and the three terms are bounded by the rule for Hadamard products, by row scalin
 subadditivity. Nothing is assumed about the signs of the entries: a matrix with a negative entry
 has infinite rank. The slack matrix of a fractional optimization problem [@braun2015strong,
 Section 4] has two rows for every instance, and the two statements for matrices apply to it as
-well.
+well; this is carried out in the entry
+[Strong reductions for extended formulations](../strong-reductions-extended-formulations/index.md).
 
 For optimization problems $\mathcal{P}_1$ and $\mathcal{P}_2$ with signs $\tau_1, \tau_2 \ne 0$
 and guarantees $C_1, S_1$ and $C_2, S_2$, write $\operatorname{fc}(\mathcal{P}_i)$ for the
@@ -2230,6 +2231,9 @@ The entries on papers about extended formulations import the core.
   puts the reductions by maps into the form with sizes and proportional guarantees, shows that
   this form fails as printed in the paper, and reduces MaxCUT to other constraint satisfaction
   problems.
+  [Strong reductions for extended formulations](../strong-reductions-extended-formulations/index.md)
+  applies the formulations of a matrix and the reductions with distortion to fractional
+  optimization problems, whose slack matrix has two rows for every instance.
 
 ## Earlier entries
 
