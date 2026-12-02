@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.VertexCoverLP.Proof.Reduction
+public import Lemmata.VertexCoverLP.Defs
 
 @[expose] public section
 

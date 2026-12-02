@@ -5,45 +5,15 @@ public import Lemmata.CommonInfoUDISJ.Main
 @[expose] public section
 
 /-!
-# Product spaces and joint laws
+# Product spaces
 
 On the product of two finite probability spaces, entropies of pairs of random variables that
-depend on different factors add up, and so do conditional mutual informations. Conditional mutual
-information depends only on the joint law of the three random variables.
+depend on different factors add up, and so do conditional mutual informations.
 -/
 
 namespace Lemmata.InfoNonnegRank
 
 open Real Lemmata.ExtendedFormulations
-
-section JointLaw
-
-variable {Ω α β γ : Type*} [Fintype Ω] [Fintype α] [Fintype β] [Fintype γ]
-
-theorem law_pair_left (P : Ω → ℝ) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
-    law P (fun ω => (X ω, Z ω)) =
-      law (law P fun ω => (X ω, Y ω, Z ω)) fun t => (t.1, t.2.2) :=
-  law_comp P (fun ω => (X ω, Y ω, Z ω)) fun t => (t.1, t.2.2)
-
-theorem law_pair_right (P : Ω → ℝ) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
-    law P (fun ω => (Y ω, Z ω)) =
-      law (law P fun ω => (X ω, Y ω, Z ω)) fun t => (t.2.1, t.2.2) :=
-  law_comp P (fun ω => (X ω, Y ω, Z ω)) fun t => (t.2.1, t.2.2)
-
-theorem law_cond (P : Ω → ℝ) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
-    law P Z = law (law P fun ω => (X ω, Y ω, Z ω)) fun t => t.2.2 :=
-  law_comp P (fun ω => (X ω, Y ω, Z ω)) fun t => t.2.2
-
-/-- **Conditional mutual information depends only on the joint law.** -/
-theorem condMutualInfo_eq_of_law {Ω' : Type*} [Fintype Ω'] (P : Ω → ℝ) (P' : Ω' → ℝ)
-    (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (X' : Ω' → α) (Y' : Ω' → β) (Z' : Ω' → γ)
-    (h : law P (fun ω => (X ω, Y ω, Z ω)) = law P' fun ω => (X' ω, Y' ω, Z' ω)) :
-    condMutualInfo P X Y Z = condMutualInfo P' X' Y' Z' := by
-  unfold condMutualInfo
-  rw [law_pair_left P X Y Z, law_pair_right P X Y Z, law_cond P X Y Z, law_pair_left P' X' Y' Z',
-    law_pair_right P' X' Y' Z', law_cond P' X' Y' Z', h]
-
-end JointLaw
 
 section Product
 

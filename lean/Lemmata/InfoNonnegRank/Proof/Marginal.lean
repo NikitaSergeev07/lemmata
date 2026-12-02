@@ -24,25 +24,6 @@ section Push
 variable {I J K I'' J'' Λ σ : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype I'']
   [Fintype J''] [Fintype Λ]
 
-/-- The joint law of a function of the row and the column, the seed and the condition. -/
-theorem law_fun_seed_condition [DecidableEq σ] (P : Λ × I × J × K → ℝ) (S : I → J → σ) (s : σ)
-    (k : K) (c : Λ) :
-    law P (fun x => (S x.2.1 x.2.2.1, x.2.2.2, x.1)) (s, k, c) =
-      ∑ a, ∑ b, if S a b = s then P (c, a, b, k) else 0 := by
-  classical
-  simp only [law, Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff,
-    Fintype.sum_prod_type, Prod.mk.injEq]
-  rw [Finset.sum_eq_single c]
-  · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro k' _ hk'
-      simp [hk']
-    · simp
-  · intro z _ hz
-    simp [hz]
-  · simp
-
 variable [DecidableEq I] [DecidableEq J] (pI : I'' → I) (pJ : J'' → J)
 
 /-- The sums of the rows of the first factor over the fibres of `pI`. -/
@@ -229,7 +210,7 @@ theorem condMutualInfo_blocks (h : IsNonnegFactorization (M ⊗ₖ N) T U) :
     simp only [Prod.mk.injEq, and_true] at h
     obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
     rw [h1, h2, h3, h4]
-  have hl := Lemmata.CommonInfoUDISJ.law_comp_injective
+  have hl := law_comp_injective
     (seedLaw (trivialCondition (I := I × I') (J := J × J')) T U)
     (fun x => (x.1, x.2.1, x.2.2.1)) hinj ((), (a, a'), (b, b'))
   rw [law_seedLaw_condition _ h] at hl

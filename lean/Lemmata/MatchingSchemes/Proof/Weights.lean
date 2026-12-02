@@ -25,11 +25,6 @@ weights `w`. -/
 noncomputable def weightInfo (w : X × K → ℝ) : ℝ :=
   mutualInfo (fun p => w p / ∑ p', w p') Prod.fst Prod.snd
 
-/-- Nonnegative weights of positive total mass define a distribution. -/
-theorem isDistribution_normalize (w : X × K → ℝ) (hw : ∀ p, 0 ≤ w p) (hW : 0 < ∑ p, w p) :
-    IsDistribution fun p => w p / ∑ p', w p' :=
-  ⟨fun p => div_nonneg (hw p) hW.le, by rw [← Finset.sum_div, div_self hW.ne']⟩
-
 /-- **Deviating weights carry information.** Let `B` be a set of values `k` of the second
 coordinate, each with a value `x k` of the first coordinate at which the weight deviates from
 the product of the marginals by the factor `δ`. Then the mutual information is at least

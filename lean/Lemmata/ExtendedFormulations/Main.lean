@@ -13,6 +13,7 @@ public import Lemmata.ExtendedFormulations.Proof.SeedLaw
 public import Lemmata.ExtendedFormulations.Proof.Symmetric
 public import Lemmata.ExtendedFormulations.Proof.Union
 public import Lemmata.ExtendedFormulations.Proof.PSDRankBound
+public import Lemmata.ExtendedFormulations.Proof.Relabel
 
 @[expose] public section
 
@@ -134,6 +135,11 @@ theorem xc_convexHull_union : XcConvexHullUnion := fun P₁ P₂ h₁ h₂ =>
 /-- The convex hull of finitely many points contains no half-line. -/
 theorem convexHull_no_halfLine : ConvexHullNoHalfLine := fun v x d h =>
   Proof.convexHull_no_halfLine v x d h
+
+/-- Monotonicity, sets in between and affine images for pairs. -/
+theorem xcPair_rules : XcPairRules := fun P Q =>
+  ⟨fun _ _ hP hQ => (xcPair_mono_right hQ).trans (xcPair_mono_left hP),
+    fun _ h1 h2 => xcPair_le_xc h1 h2, fun g => xcPair_image_le g P Q⟩
 
 /-- The rank is at most the nonnegative rank. -/
 theorem rank_le_nonnegRank : RankLeNonnegRank := fun M => Proof.rank_le_nonnegRank M
@@ -365,6 +371,16 @@ theorem map_reduction : MapReduction :=
   fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h =>
     Proof.map_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h
 
+/-- From completeness and soundness to an approximation factor of a minimization problem. -/
+theorem reduction_to_min : ReductionToMin :=
+  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
+    Proof.reduction_to_min val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
+
+/-- From completeness and soundness to an approximation factor of a maximization problem. -/
+theorem reduction_to_max : ReductionToMax :=
+  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
+    Proof.reduction_to_max val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
+
 /-- The entropy of a distribution lies between zero and the logarithm of the number of points. -/
 theorem entropy_bounds : EntropyBounds := fun _ hp => ⟨entropy_nonneg hp, entropy_le_log_card hp⟩
 
@@ -434,6 +450,11 @@ theorem conditioning_average : ConditioningAverage := fun _ hP X Y Z =>
 /-- The entropy of a product distribution. -/
 theorem entropy_product : EntropyProduct := fun _ _ hp hq => entropy_prod hp hq
 
+/-- Conditional mutual information depends only on the joint law. -/
+theorem information_of_law : InformationOfLaw := fun P =>
+  ⟨fun P' X Y Z X' Y' Z' h => condMutualInfo_eq_of_law P P' X Y Z X' Y' Z' h,
+    fun Φ A B C => condMutualInfo_law_comp P Φ A B C⟩
+
 /-- The condition, the row and the column of a seed have a law that depends only on the matrix
 and the condition. -/
 theorem seed_marginal : SeedMarginal := fun _ ω _ _ h z a b => law_seedLaw_condition ω h z a b
@@ -465,6 +486,10 @@ theorem commonInfo_bounds : CommonInfoBounds := fun _ hM => Proof.commonInfo_bou
 
 /-- The common information of an identity matrix. -/
 theorem commonInfo_identity : CommonInfoIdentity := Proof.commonInfo_one
+
+/-- The common information does not depend on the names of rows, columns and conditions. -/
+theorem commonInfo_relabel : CommonInfoRelabel := fun M ω hM hω eΛ eI eJ =>
+  ⟨commonInfoGiven_reindex M ω hM hω eΛ eI eJ, commonInfo_submatrix M hM eI eJ⟩
 
 /-- Averaging the left factor and the shift over a finite group. -/
 theorem symmetric_average : SymmetricAverage := fun _ _ _ _ h hM hU =>

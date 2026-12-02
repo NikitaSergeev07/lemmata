@@ -106,15 +106,15 @@ host graph with approximation factor `(2 - s) / (2 - c)` gives a linear program 
 for the one-free-bit constraint satisfaction problem with completeness `c` and soundness `s`. -/
 theorem fcOneFreeBit_le_fcVertexCover (n k : ℕ) {c s : ℝ} (hc : c < 2) (hs : s < 2) :
     fcOneFreeBit n k c s ≤ fcVertexCover (hostGraph n k) ((2 - s) / (2 - c)) := by
-  refine fc_reduction_max_min
+  refine (reduction_to_min
     (fun (C : {C : Finset (OneFreeBit n k) // C.Nonempty}) (x : Fin n → Bool) => cspValue C.1 x)
     (fun (W : Finset (HostVertex n k))
       (U : {U : Finset (HostVertex n k) // IsVertexCover (hostGraph n k) U}) =>
         ((U.1 ∩ W).card : ℝ))
     (vertexCoverOpt (hostGraph n k)) (fun C => cloud C.1)
-    (fun x => ⟨coverOf x, isVertexCover_coverOf x⟩) 2 (fun C => 1 / (C.1.card : ℝ)) hc hs
+    (fun x => ⟨coverOf x, isVertexCover_coverOf x⟩) 2 (fun C => 1 / (C.1.card : ℝ)) c s hc hs
     (fun C => by positivity) (fun W U => vertexCoverOpt_le _ W U)
-    (fun C x => cspValue_eq_cover C.1 C.2 x) fun C hsound => ?_
+    (fun C x => cspValue_eq_cover C.1 C.2 x) fun C hsound => ?_).1
   have hm : (0 : ℝ) < C.1.card := Nat.cast_pos.mpr (card_pos.mpr C.2)
   have : Nonempty {U : Finset (HostVertex n k) // IsVertexCover (hostGraph n k) U} :=
     ⟨⟨univ, fun a _ _ => Or.inl (mem_univ a)⟩⟩
@@ -138,14 +138,14 @@ the host graph with approximation factor `c / s` gives a linear program of the s
 one-free-bit constraint satisfaction problem with completeness `c` and soundness `s`. -/
 theorem fcOneFreeBit_le_fcIndependentSet (n k : ℕ) {c s : ℝ} (hc : 0 ≤ c) (hs : 0 < s) :
     fcOneFreeBit n k c s ≤ fcIndependentSet (hostGraph n k) (c / s) := by
-  have h := fc_reduction_max_max
+  have h := (reduction_to_max
     (fun (C : {C : Finset (OneFreeBit n k) // C.Nonempty}) (x : Fin n → Bool) => cspValue C.1 x)
     (fun (W : Finset (HostVertex n k))
       (I : {I : Finset (HostVertex n k) // IsIndependentSet (hostGraph n k) I}) =>
         ((I.1 ∩ W).card : ℝ))
     (independentSetOpt (hostGraph n k)) (fun C => cloud C.1)
     (fun x => ⟨indepOf x, isIndependentSet_indepOf x⟩) 0 (fun C => 1 / (C.1.card : ℝ))
-    (c := c) (s := s) (by linarith) (by linarith) (fun C => by positivity)
+    c s (by linarith) (by linarith) (fun C => by positivity)
     (fun W I => le_independentSetOpt _ W I)
     (fun C x => by rw [sub_zero]; exact cspValue_eq_indep C.1 x) (fun C hsound => by
       have hm : (0 : ℝ) < C.1.card := Nat.cast_pos.mpr (card_pos.mpr C.2)
@@ -158,7 +158,7 @@ theorem fcOneFreeBit_le_fcIndependentSet (n k : ℕ) {c s : ℝ} (hc : 0 ≤ c) 
         exact_mod_cast card_le_card (inter_subset_inter_right hx)
       have h3 := hsound x
       rw [cspValue_eq_indep, one_div, ← div_eq_inv_mul, div_le_iff₀ hm] at h3
-      linarith)
+      linarith)).1
   simp only [zero_add] at h
   exact h
 

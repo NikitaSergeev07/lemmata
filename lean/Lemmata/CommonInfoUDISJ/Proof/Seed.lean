@@ -21,25 +21,6 @@ section Laws
 
 variable {Λ I J K : Type*} [Fintype Λ] [Fintype I] [Fintype J] [Fintype K]
 
-/-- The joint law of a bit computed from the row and the column, the seed and the condition. -/
-theorem law_bit_seed_condition (P : Λ × I × J × K → ℝ) (S : I → J → Bool) (s : Bool) (k : K)
-    (c : Λ) :
-    law P (fun x => (S x.2.1 x.2.2.1, x.2.2.2, x.1)) (s, k, c) =
-      ∑ a, ∑ b, if S a b = s then P (c, a, b, k) else 0 := by
-  classical
-  simp only [law, Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff,
-    Fintype.sum_prod_type, Prod.mk.injEq]
-  rw [Finset.sum_eq_single c]
-  · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro k' _ hk'
-      simp [hk']
-    · simp
-  · intro z _ hz
-    simp [hz]
-  · simp
-
 /-- A double sum of products with a common factor. -/
 theorem sum_sum_mul_div {ι κ : Type*} [Fintype ι] [Fintype κ] (c W : ℝ) (f : ι → ℝ)
     (g : κ → ℝ) : ∑ a, ∑ b, c * (f a * g b) / W = c * ((∑ a, f a) * ∑ b, g b) / W := by
@@ -173,7 +154,7 @@ theorem law_coordinate (T : Matrix (α → Bool) K ℝ) (U : Matrix K (α → Bo
       ∑ s', ∑ t', if (s' || t') = s then
         rowBit cj s' * colBit cj t' * (rowSum T j s' c' k * colSum U j t' c' k) /
           ∑ y, seedWeight (boolCond α) T U y else 0 := by
-  rw [law_bit_seed_condition (seedLaw (boolCond α) T U) (fun a b => a j || b j), sum_sum_split j]
+  rw [law_fun_seed_condition (seedLaw (boolCond α) T U) (fun a b => a j || b j), sum_sum_split j]
   refine Finset.sum_congr rfl fun s' _ => Finset.sum_congr rfl fun t' _ => ?_
   simp only [joinAt_self]
   have e : ∀ a' b' : {i // i ≠ j} → Bool,

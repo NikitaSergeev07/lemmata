@@ -20,13 +20,6 @@ namespace Lemmata.MatchingSchemes
 
 open Finset Lemmata.ExtendedFormulations
 
-/-- A lower bound on an extended natural number, in the form used for the ranks. -/
-theorem natCast_lt_of_forall_le {x : ℕ∞} {b : ℝ} (h : ∀ r : ℕ, x ≤ r → b ≤ r) (k : ℕ)
-    (hk : (k : ℝ) < b) : (k : ℕ∞) < x := by
-  by_contra hx
-  push Not at hx
-  exact absurd (h k hx) (not_le.mpr hk)
-
 /-- The parameters of the local case: if `y < z`, a factor `((1 + δ) / (1 - δ))²` and a loss
 `θ S` fit in between. -/
 theorem exists_params {y z S : ℝ} (hy : 0 ≤ y) (hyz : y < z) (hS : 0 < S) :

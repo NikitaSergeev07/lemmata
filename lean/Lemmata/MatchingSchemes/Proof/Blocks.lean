@@ -24,20 +24,6 @@ namespace Lemmata.MatchingSchemes
 
 open Finset Lemmata.ExtendedFormulations
 
-/-- The law of a pair whose second component is the first coordinate of a product space is the
-law under the slice of the distribution. -/
-theorem law_slice {Z Ω' C : Type*} [Fintype Z] [Fintype Ω'] (P : Z × Ω' → ℝ) (Y : Ω' → C) (c : C)
-    (z : Z) : law P (fun ω => (Y ω.2, ω.1)) (c, z) = law (fun ω' => P (z, ω')) Y c := by
-  classical
-  simp only [law, Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff, Prod.mk.injEq,
-    Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single z]
-  · exact Finset.sum_congr rfl fun ω' _ => by simp
-  · intro z' _ hz'
-    exact Finset.sum_eq_zero fun ω' _ => by simp [hz']
-  · intro h
-    exact absurd (Finset.mem_univ _) h
-
 variable {ι Z A B K : Type*} [Fintype ι] [DecidableEq ι] [Fintype Z] [Fintype A] [Fintype B]
   [Fintype K]
 

@@ -99,7 +99,7 @@ theorem seedInfo_kronecker (h : IsNonnegFactorization M T U) (h' : IsNonnegFacto
     (fun _ => rfl) (fun _ => rfl)
     ((fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.2.2.2, w.2.2.2.2)) ∘ kronEquiv)
     ((fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.1, w.2.1)) ∘ kronEquiv)
-  have e2 := Lemmata.CommonInfoUDISJ.condMutualInfo_congr_cond h0
+  have e2 := condMutualInfo_congr_cond h0
     (Z := fun x : Unit × (I × I') × (J × J') × (K × K') => x.1)
     (Z' := (fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.1, w.2.1)) ∘ kronEquiv)
     (fun u => (u, u)) Prod.fst (fun _ => rfl) (fun _ => rfl)

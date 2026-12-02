@@ -32,6 +32,14 @@ theorem enat_le_of_forall_nat {a b : ℕ∞} (h : ∀ r : ℕ, b ≤ r → a ≤
   | top => exact le_top
   | coe n => exact h n le_rfl
 
+/-- A lower bound on a quantity with values in `ℕ∞`, in the form used in statements: if every
+natural number `r` above the quantity satisfies `b ≤ r`, then every natural number below `b` is
+below the quantity. -/
+theorem natCast_lt_of_forall_le {x : ℕ∞} {b : ℝ} (h : ∀ r : ℕ, x ≤ r → b ≤ r) (k : ℕ)
+    (hk : (k : ℝ) < b) : (k : ℕ∞) < x := by
+  by_contra hx
+  exact absurd (h k (not_lt.mp hx)) (not_le.mpr hk)
+
 /-- A nonnegative factorization is an LP factorization with zero shift. -/
 theorem isNonnegFactorization_iff :
     IsNonnegFactorization M T U ↔ IsLPFactorization M T U 0 := by

@@ -298,6 +298,16 @@ def ConvexHullNoHalfLine : Prop :=
   ∀ {E : Type u} {J : Type v} [AddCommGroup E] [Module ℝ E] [Fintype J] (v : J → E) (x d : E),
     (∀ t : ℝ, 0 ≤ t → x + t • d ∈ convexHull ℝ (Set.range v)) → d = 0
 
+/-- **Rules for pairs.** The extension complexity of a pair `(P, Q)` does not increase when `P`
+shrinks or `Q` grows, it is at most the extension complexity of every set between `P` and `Q`,
+and it does not increase under affine maps. -/
+def XcPairRules : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (P Q : Set E),
+    (∀ P' Q' : Set E, P' ⊆ P → Q ⊆ Q' → xcPair P' Q' ≤ xcPair P Q) ∧
+    (∀ K : Set E, P ⊆ K → K ⊆ Q → xcPair P Q ≤ xc K) ∧
+    ∀ g : E →ᵃ[ℝ] E', xcPair (g '' P) (g '' Q) ≤ xcPair P Q
+
 /-! ### The algebra of the nonnegative rank -/
 
 /-- **Rank.** The rank of a real matrix is at most its nonnegative rank. -/
@@ -845,6 +855,42 @@ def MapReduction : Prop :=
       fcLP τ₁ val₁ C₁ Sd₁ ≤ fcLP τ₂ val₂ C₂ Sd₂ ∧
         fcSDP τ₁ val₁ C₁ Sd₁ ≤ fcSDP τ₂ val₂ C₂ Sd₂
 
+/-- **Reduction to a minimization problem.** Let the value of a maximization problem be
+`μ - ζ f * cost`, where the cost is that of a minimization problem at the image of the instance
+`f` and of the solution, with `ζ f ≥ 0`, and let `opt₂` be a lower bound on the costs. Assume
+that the reduction is exact: every instance `f` whose values are at most `s` is mapped to an
+instance with `ζ f * opt₂ ≥ μ - s`. Then an LP or SDP formulation of the minimization problem
+with approximation factor `(μ - s) / (μ - c)` gives one of the same size for the maximization
+problem with completeness `c` and soundness `s`. -/
+def ReductionToMin : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (val₁ : Inst₁ → Sol₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (opt₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂) (sol : Sol₁ → Sol₂)
+    (μ : ℝ) (ζ : Inst₁ → ℝ) (c s : ℝ), c < μ → s < μ → (∀ f, 0 ≤ ζ f) →
+    (∀ g u, opt₂ g ≤ val₂ g u) → (∀ f t, val₁ f t = μ - ζ f * val₂ (inst f) (sol t)) →
+    (∀ f, (∀ t, val₁ f t ≤ s) → μ - s ≤ ζ f * opt₂ (inst f)) →
+      fcLP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcLP (-1) val₂ (fun g => opt₂ g / ((μ - s) / (μ - c))) opt₂ ∧
+        fcSDP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcSDP (-1) val₂ (fun g => opt₂ g / ((μ - s) / (μ - c))) opt₂
+
+/-- **Reduction to a maximization problem.** Let the value of a maximization problem be
+`ζ f * value - μ`, where the value is that of a second maximization problem at the image of the
+instance `f` and of the solution, with `ζ f ≥ 0`, and let `opt₂` be an upper bound on the
+values. Assume that the reduction is exact: every instance `f` whose values are at most `s` is
+mapped to an instance with `ζ f * opt₂ ≤ μ + s`. Then an LP or SDP formulation of the second
+problem with approximation factor `(μ + c) / (μ + s)` gives one of the same size for the first
+problem with completeness `c` and soundness `s`. -/
+def ReductionToMax : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (val₁ : Inst₁ → Sol₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (opt₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂) (sol : Sol₁ → Sol₂)
+    (μ : ℝ) (ζ : Inst₁ → ℝ) (c s : ℝ), 0 ≤ μ + c → 0 < μ + s → (∀ f, 0 ≤ ζ f) →
+    (∀ g u, val₂ g u ≤ opt₂ g) → (∀ f t, val₁ f t = ζ f * val₂ (inst f) (sol t) - μ) →
+    (∀ f, (∀ t, val₁ f t ≤ s) → ζ f * opt₂ (inst f) ≤ μ + s) →
+      fcLP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcLP 1 val₂ (fun g => (μ + c) / (μ + s) * opt₂ g) opt₂ ∧
+        fcSDP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcSDP 1 val₂ (fun g => (μ + c) / (μ + s) * opt₂ g) opt₂
+
 /-! ### Finite probability and information -/
 
 /-- **Entropy.** The entropy of a distribution on a finite type lies between zero and the
@@ -999,6 +1045,20 @@ def EntropyProduct : Prop :=
     ∑ a, p a = 1 → ∑ b, q b = 1 →
       entropy (fun x : α × β => p x.1 * q x.2) = entropy p + entropy q
 
+/-- **Information depends only on the joint law.** If two triples of random variables, on two
+finite probability spaces, have the same joint law, they have the same conditional mutual
+information. In particular, the conditional mutual information under the law of a map `Φ` is
+that of the random variables composed with `Φ`. -/
+def InformationOfLaw : Prop :=
+  ∀ {Ω : Type u} {Ω' : Type v} {α : Type w} {β : Type x} {γ : Type y} [Fintype Ω] [Fintype Ω']
+    [Fintype α] [Fintype β] [Fintype γ] (P : Ω → ℝ),
+    (∀ (P' : Ω' → ℝ) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (X' : Ω' → α) (Y' : Ω' → β)
+      (Z' : Ω' → γ),
+      law P (fun ω => (X ω, Y ω, Z ω)) = law P' (fun ω => (X' ω, Y' ω, Z' ω)) →
+        condMutualInfo P X Y Z = condMutualInfo P' X' Y' Z') ∧
+    ∀ (Φ : Ω → Ω') (A : Ω' → α) (B : Ω' → β) (C : Ω' → γ),
+      condMutualInfo (law P Φ) A B C = condMutualInfo P (A ∘ Φ) (B ∘ Φ) (C ∘ Φ)
+
 /-! ### Common information -/
 
 /-- **A seed refines the matrix.** Under the seed distribution of a nonnegative factorization of
@@ -1077,6 +1137,19 @@ def CommonInfoBounds : Prop :=
 def CommonInfoIdentity : Prop :=
   ∀ {I : Type u} [Fintype I] [DecidableEq I] [Nonempty I],
     commonInfo (1 : Matrix I I ℝ) = Real.log (Fintype.card I)
+
+/-- **Relabelling.** The common information of an entrywise nonnegative matrix given a
+nonnegative condition does not change when the rows, the columns and the values of the condition
+are renamed. In particular the common information of the matrix does not depend on the names of
+its rows and columns. -/
+def CommonInfoRelabel : Prop :=
+  ∀ {I : Type u} {J : Type v} {Λ : Type w} {I' : Type x} {J' : Type y} {Λ' : Type z}
+    [Fintype I] [Fintype J] [Fintype Λ] [Fintype I'] [Fintype J'] [Fintype Λ']
+    (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ), (∀ a b, 0 ≤ M a b) → (∀ z a b, 0 ≤ ω z a b) →
+    ∀ (eΛ : Λ' ≃ Λ) (eI : I' ≃ I) (eJ : J' ≃ J),
+      commonInfoGiven (M.submatrix eI eJ) (fun z => (ω (eΛ z)).submatrix eI eJ) =
+          commonInfoGiven M ω ∧
+        commonInfo (M.submatrix eI eJ) = commonInfo M
 
 /-! ### Symmetric formulations -/
 
