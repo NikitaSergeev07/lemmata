@@ -3,6 +3,7 @@ module
 public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.SmallIndex.Main
 public import Mathlib.Analysis.Convex.Extreme
+public import Lemmata.SpanningTreeSymmetricEF.Main
 
 @[expose] public section
 
@@ -98,5 +99,13 @@ def cardAction (n : ℕ) : alternatingGroup (Fin n) →*
     (((Fin n → ℝ) × (Fin (n + 1) → ℝ)) ≃ᵃ[ℝ] ((Fin n → ℝ) × (Fin (n + 1) → ℝ))) :=
   Lemmata.ExtendedFormulations.prodAction
     (Lemmata.ExtendedFormulations.coordAction (alternatingGroup (Fin n)) (Fin n)) 1
+
+/-- The action of the alternating group on the vectors indexed by the pairs of points, through
+its action on the points: `(g • x) {a, b} = x {g⁻¹ a, g⁻¹ b}`. This is the action on the space
+of the spanning tree polytope. -/
+def treeAction (n : ℕ) :
+    alternatingGroup (Fin n) →* ((Sym2 (Fin n) → ℝ) ≃ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) :=
+  (Lemmata.SpanningTreeSymmetricEF.CoordinateLowerBounds.edgeAction n).comp
+    (alternatingGroup (Fin n)).subtype
 
 end Lemmata.AlgebraicSymmetricEF

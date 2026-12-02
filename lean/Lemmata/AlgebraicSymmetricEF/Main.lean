@@ -3,6 +3,7 @@ module
 public import Lemmata.AlgebraicSymmetricEF.Statement
 public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
 public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
+public import Lemmata.AlgebraicSymmetricEF.Proof.SpanningTree
 
 public section
 
@@ -30,6 +31,9 @@ theorem permutahedron_bound : PermutahedronBound := fun _ _ _ _ hn hsym =>
 
 theorem cardPolytope_bound : CardPolytopeBound := fun _ _ _ _ hn hsym =>
   Proof.cardPolytope_bound hn hsym
+
+theorem treePolytope_bound : TreePolytopeBound := fun _ _ _ _ hn hsym =>
+  Proof.treePolytope_bound hn hsym
 
 theorem birkhoff_bound : BirkhoffBound := fun _ _ _ _ hn hsym => Proof.birkhoff_bound hn hsym
 -- DOCS_END_MAIN
