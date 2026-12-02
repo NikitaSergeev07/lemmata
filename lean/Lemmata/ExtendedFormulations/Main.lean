@@ -59,6 +59,10 @@ theorem lpRank_bounds : LPRankBounds := fun M =>
 theorem absorb_shift : AbsorbShift := fun _ _ _ _ h _ _ _ hc hsum hz₁ hz₂ =>
   h.absorb hc hsum hz₁ hz₂
 
+/-- Two rows with constant sum, one of them not constant: the LP rank is the nonnegative rank. -/
+theorem lpRank_eq_nonnegRank : LPRankEqNonnegRank := fun M _ _ _ hsum ⟨_, _, hne⟩ =>
+  Proof.lpRank_eq_nonnegRank_of_rows M hsum hne
+
 /-- Neither rank increases when rows and columns are selected. -/
 theorem rank_submatrix : RankSubmatrix := fun M f g =>
   ⟨Proof.nonnegRank_submatrix_le M f g, Proof.lpRank_submatrix_le M f g⟩
@@ -231,6 +235,10 @@ theorem psdRank_submatrix : PSDRankSubmatrix := fun M f g =>
 /-- Two rows with zeros and constant sum absorb the shift of an SDP factorization. -/
 theorem absorb_shift_sdp : AbsorbShiftSDP := fun _ _ _ _ h _ _ _ hc hsum hz₁ hz₂ =>
   h.absorb hc hsum hz₁ hz₂
+
+/-- Two rows with constant sum, one of them not constant: the SDP rank is the PSD rank. -/
+theorem sdpRank_eq_psdRank : SDPRankEqPSDRank := fun M _ _ _ hsum ⟨_, _, hne⟩ =>
+  Proof.sdpRank_eq_psdRank_of_rows M hsum hne
 
 /-- A matrix and its transpose have the same PSD rank. -/
 theorem psdRank_transpose : PSDRankTranspose := fun M => Proof.psdRank_transpose M

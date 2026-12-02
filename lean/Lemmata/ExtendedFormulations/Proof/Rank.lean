@@ -201,6 +201,40 @@ theorem IsLPFactorization.absorb (h : IsLPFactorization M T U μ) {i₁ i₂ : I
     exact Finset.sum_congr rfl fun k _ => by ring
   rw [e, hone j, mul_one, h.2.2.2 i j]
 
+/-- **Absorbing the shift, without zeros.** If two rows of `M` add up to a constant `c` and one
+of them is not constant, then `c` exceeds the two shifts of an LP factorization of `M`, the row
+of ones is a nonnegative combination of the rows of the right factor, and the LP factorization
+becomes a nonnegative factorization of the same size. -/
+theorem IsLPFactorization.absorb_of_ne (h : IsLPFactorization M T U μ) {i₁ i₂ : I} {c : ℝ}
+    (hsum : ∀ j, M i₁ j + M i₂ j = c) {j₁ j₂ : J} (hne : M i₁ j₁ ≠ M i₁ j₂) :
+    IsNonnegFactorization M
+      (fun i k => T i k + μ i * ((T i₁ k + T i₂ k) / (c - μ i₁ - μ i₂))) U := by
+  have hs : ∀ i j, 0 ≤ ∑ k, T i k * U k j := fun i j =>
+    Finset.sum_nonneg fun k _ => mul_nonneg (h.1 i k) (h.2.1 k j)
+  have hd : ∀ j, ∑ k, T i₁ k * U k j + ∑ k, T i₂ k * U k j = c - μ i₁ - μ i₂ := fun j => by
+    have e₁ := h.2.2.2 i₁ j
+    have e₂ := h.2.2.2 i₂ j
+    have e₃ := hsum j
+    linarith
+  have hpos : 0 < c - μ i₁ - μ i₂ := by
+    refine lt_of_le_of_ne (by linarith [hd j₁, hs i₁ j₁, hs i₂ j₁]) fun h0 => hne ?_
+    have z : ∀ j, ∑ k, T i₁ k * U k j = 0 := fun j =>
+      le_antisymm (by linarith [hd j, hs i₂ j]) (hs i₁ j)
+    rw [h.2.2.2 i₁ j₁, h.2.2.2 i₁ j₂, z j₁, z j₂]
+  have hone : ∀ j, ∑ k, (T i₁ k + T i₂ k) / (c - μ i₁ - μ i₂) * U k j = 1 := fun j => by
+    have e : ∑ k, (T i₁ k + T i₂ k) / (c - μ i₁ - μ i₂) * U k j =
+        (∑ k, T i₁ k * U k j + ∑ k, T i₂ k * U k j) / (c - μ i₁ - μ i₂) := by
+      rw [← Finset.sum_add_distrib, Finset.sum_div]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    rw [e, hd j, div_self hpos.ne']
+  refine ⟨fun i k => add_nonneg (h.1 i k) (mul_nonneg (h.2.2.1 i)
+    (div_nonneg (add_nonneg (h.1 _ k) (h.1 _ k)) hpos.le)), h.2.1, fun i j => ?_⟩
+  have e : ∑ k, (T i k + μ i * ((T i₁ k + T i₂ k) / (c - μ i₁ - μ i₂))) * U k j =
+      ∑ k, T i k * U k j + μ i * ∑ k, (T i₁ k + T i₂ k) / (c - μ i₁ - μ i₂) * U k j := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun k _ => by ring
+  rw [e, hone j, mul_one, h.2.2.2 i j]
+
 namespace Proof
 
 /-- The LP rank is at most the nonnegative rank. -/
@@ -217,6 +251,15 @@ theorem nonnegRank_le_lpRank_add_one (M : Matrix I J ℝ) : nonnegRank M ≤ lpR
     obtain ⟨T, U, μ, h⟩ := lpRank_le_iff.mp hl.le
     have := h.toNonneg.nonnegRank_le
     simpa using this
+
+/-- **Rows with a constant sum.** If two rows of `M` add up to a constant and one of them is not
+constant, the LP rank of `M` is its nonnegative rank. -/
+theorem lpRank_eq_nonnegRank_of_rows (M : Matrix I J ℝ) {i₁ i₂ : I} {c : ℝ}
+    (hsum : ∀ j, M i₁ j + M i₂ j = c) {j₁ j₂ : J} (hne : M i₁ j₁ ≠ M i₁ j₂) :
+    lpRank M = nonnegRank M := by
+  refine le_antisymm (lpRank_le_nonnegRank M) (enat_le_of_forall_nat fun r hr => ?_)
+  obtain ⟨T, U, μ, h⟩ := lpRank_le_iff.mp hr
+  simpa using (h.absorb_of_ne hsum hne).nonnegRank_le
 
 /-- **Submatrices.** The nonnegative rank does not increase when rows and columns are selected. -/
 theorem nonnegRank_submatrix_le {I' J' : Type*} (M : Matrix I J ℝ) (f : I' → I)
