@@ -4,6 +4,7 @@
 //
 //   node tools/lemmata.mjs validate            structure, manifests, pairing, snippets, umbrella
 //   node tools/lemmata.mjs umbrella [--write]  check (or regenerate) lean/Lemmata.lean
+//   node tools/lemmata.mjs bib [--write]       check (or convert) docs/references.bib: letters as letters, not LaTeX commands
 //   node tools/lemmata.mjs request <out.json> [--scope <scope.json>]
 //                                              verifier request built from the manifests
 //   node tools/lemmata.mjs scope [--entry <id|LeanName>]... [--changed [<base>]] [--files <path>...] [--out <file>]
@@ -562,10 +563,58 @@ function bibIndex() {
   }
   return out;
 }
-// BibTeX text as plain text: accented letters kept without their accent command, other
-// commands and braces dropped.
-const texPlain = (s) => String(s ?? "").replace(/\\[`'^"~=.uvHcdbkt]\s*\{?([A-Za-z])\}?/g, "$1")
-  .replace(/\\[A-Za-z]+\s*/g, " ").replace(/[{}\\$]/g, "").replace(/\s+/g, " ").trim();
+// Letters written as LaTeX commands, as the letters themselves (2026-12-01). MyST's BibTeX
+// reader (citation-js) does not know them all -- H{\aa}stad came out as "H\aastad" -- and
+// Unicode is what every reader of references.bib takes: the site, its search, a
+// contributor's LaTeX with a UTF-8 bibliography. Math ($...$) is left alone; KaTeX renders it
+// (lemmata-code job/patch-myst.mjs). validate asks for letters, `bib --write` converts the
+// file, and `doi` writes new entries so.
+const TEX_ACCENTS = { "`": "\u0300", "'": "\u0301", "^": "\u0302", "~": "\u0303", "=": "\u0304", ".": "\u0307", '"': "\u0308",
+  u: "\u0306", r: "\u030A", H: "\u030B", v: "\u030C", d: "\u0323", c: "\u0327", k: "\u0328", b: "\u0331", t: "\u0361" };
+const TEX_LETTERS = { aa: "å", AA: "Å", ae: "æ", AE: "Æ", oe: "œ", OE: "Œ", o: "ø", O: "Ø", l: "ł", L: "Ł", ss: "ß",
+  i: "ı", j: "ȷ", dh: "ð", DH: "Ð", th: "þ", TH: "Þ", ng: "ŋ", NG: "Ŋ" };
+const TEX_MATH = /(?<!\\)\$(?:[^$\\]|\\[\s\S])*?\$/g;
+// An accent on a letter (\'a, \'{a}, {\'a}, \v s, \'\i; \t on two), then a letter command
+// ({\aa}, \aa{}, \o followed by a space, which TeX swallows). Braces that only grouped the
+// command go with it.
+function texLetters(text) {
+  const once = (part) => part
+    .replace(/(\{)?\\(?:([`'^~=."])\s*|([urHvdckbt])(?:\s+|(?=\{)))(?:\{\s*(\\[ij](?![A-Za-z])|(?:\p{L}\p{M}*){1,2})\s*\}|(\\[ij](?![A-Za-z])|\p{L}\p{M}*))(\})?/gu,
+      (whole, open, symbol, word, braced, bare, close) => {
+        const accent = symbol ?? word, letter = [...(braced ?? bare).replace(/^\\([ij])$/, "$1").normalize("NFC")];
+        if ((accent === "t") !== (letter.length === 2)) return whole;
+        const out = (accent === "t" ? letter[0] + TEX_ACCENTS.t + letter[1] : letter[0] + TEX_ACCENTS[accent]).normalize("NFC");
+        return open && close ? out : (open ?? "") + out + (close ?? "");
+      })
+    .replace(/(\{)?\\(aa|AA|ae|AE|oe|OE|ss|dh|DH|th|TH|ng|NG|o|O|l|L|i|j)(?![A-Za-z])(?:\{\}|\s+)?(\})?/g,
+      (whole, open, name, close) => open && close ? TEX_LETTERS[name] : (open ?? "") + TEX_LETTERS[name] + (close ?? ""));
+  // Again while it changes: accents nest (Nguy{\~{\^e}}n).
+  const letters = (part) => { for (let i = 0; i < 4; i++) { const next = once(part); if (next === part) break; part = next; } return part; };
+  return String(text).split(new RegExp(`(${TEX_MATH.source})`)).map((part, i) => i % 2 ? part : letters(part)).join("");
+}
+// BibTeX text as plain text, for the search: the letters themselves, other commands and
+// braces dropped.
+const texPlain = (s) => texLetters(String(s ?? "")).replace(/\\[A-Za-z]+\s*/g, " ").replace(/[{}\\$]/g, "").replace(/\s+/g, " ").trim();
+// The fields a reference shows on the site (APA), and the LaTeX that citation-js shows as
+// LaTeX would there, outside math: these formatting commands and escaped symbols. Others came
+// out raw ("\mboxword", "\LaTeX") or wrong (\url and \href swallow the period after them).
+const BIB_SHOWN = new Set(["author", "editor", "title", "booktitle", "journal", "journaltitle", "publisher", "school", "institution",
+  "organization", "series", "edition", "address", "location", "howpublished", "chapter", "type", "eventtitle", "maintitle", "subtitle", "venue"]);
+const BIB_COMMANDS = new Set(["textit", "textbf", "emph", "em", "it", "bf", "textsc", "sc", "textsuperscript", "textsubscript", "textendash", "textemdash"]);
+function checkBib() {
+  if (!fs.existsSync(BIB)) return;
+  fs.readFileSync(BIB, "utf8").split("\n").forEach((line, i) => {
+    const letters = texLetters(line);
+    if (letters !== line) fail(`docs/references.bib:${i + 1}: write letters themselves, not LaTeX commands (the site does not render them all): ` +
+      `${line.trim().slice(0, 140)} -> ${letters.trim().slice(0, 140)} (node tools/lemmata.mjs bib --write converts the file)`);
+  });
+  for (const [key, fields] of bibIndex()) for (const [name, value] of Object.entries(fields)) {
+    if (!BIB_SHOWN.has(name)) continue;
+    for (const m of texLetters(value).replace(TEX_MATH, "").matchAll(/\\([A-Za-z]+|[^A-Za-z\s])/g))
+      if (!BIB_COMMANDS.has(m[1]) && !"&%#_${}".includes(m[1]))
+        fail(`docs/references.bib: ${key}: ${name}: \\${m[1]} does not render on the site as in LaTeX; write it as text (math between $...$ is fine)`);
+  }
+}
 // `doi`: append a BibTeX entry from doi.org for every linked DOI that references.bib lacks.
 // `doi <DOI>…` adds those DOIs (an arXiv paper's is 10.48550/arXiv.<id>); without arguments,
 // every DOI linked from the site pages that references.bib lacks. Each entry gets the house
@@ -577,7 +626,8 @@ async function fetchDois(manifests, given = []) {
   let bib = fs.existsSync(BIB) ? fs.readFileSync(BIB, "utf8") : "";
   for (const d of missing) {
     const r = await fetch(`https://doi.org/${d}`, { headers: { accept: "application/x-bibtex; charset=utf-8" } });
-    const text = (await r.text()).trim();
+    // Letters as letters (texLetters): doi.org writes accents as LaTeX commands.
+    const text = texLetters((await r.text()).trim());
     if (!r.ok || !text.startsWith("@")) { fail(`DOI ${d}: doi.org answered ${r.status}; check the DOI, or add its entry to docs/references.bib by hand`); continue; }
     // The house key, from the entry itself; made unique if it collides.
     // A field's value with balanced braces: doi.org returns one-line records, so "to the end
@@ -2859,7 +2909,7 @@ const [cmd, ...args] = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 switch (cmd) {
   case "validate": {
-    const ms = loadManifests(); checkSnippets(ms); checkDois(ms); checkUmbrella(false); checkLeanSources(ms);
+    const ms = loadManifests(); checkSnippets(ms); checkDois(ms); checkBib(); checkUmbrella(false); checkLeanSources(ms);
     if (fs.existsSync(path.join(ROOT, ".publication"))) fail(".publication/ must not be committed");
     // .lemmata/ is where the cluster puts data it adds to the source (provenance.json).
     // Locally it must not exist; in a build (LEMMATA_BUILD=1) it is expected, and the
@@ -2870,6 +2920,14 @@ switch (cmd) {
     break;
   }
   case "umbrella": checkUmbrella(args.includes("--write")); finish(args.includes("--write") ? "umbrella written" : "umbrella up to date"); break;
+  case "bib": {
+    // docs/references.bib with its letters as letters (texLetters): checked, or with --write converted.
+    const text = fs.existsSync(BIB) ? fs.readFileSync(BIB, "utf8") : "", letters = texLetters(text);
+    const n = text.split("\n").filter((l, i) => l !== letters.split("\n")[i]).length;
+    if (args.includes("--write")) { if (n) fs.writeFileSync(BIB, letters); finish(`references.bib: ${n} line(s) converted`); }
+    else { checkBib(); finish("references.bib: letters as letters"); }
+    break;
+  }
   case "request": {
     const ms = loadManifests(); finish();
     const scope = flag("--scope") ? JSON.parse(fs.readFileSync(flag("--scope"), "utf8")) : null;

@@ -95,7 +95,9 @@ small entries may keep everything in `Main.lean` — but new entries should foll
   `docs/references.bib`; the page lists them under "References" at the end. Don't link to
   papers (`doi.org`, `arxiv.org`) and don't write a references section: validation refuses
   both. Add new works to `references.bib` (key: first author, year, first title word); the
-  cluster renders without internet, so every cited work must be there. Details in AGENTS.md.
+  cluster renders without internet, so every cited work must be there. Write letters as
+  letters there (`Håstad`, not `H{\aa}stad`) and math as `$…$`; validation checks both.
+  Details in AGENTS.md.
 - Keep both generated includes the scaffold writes: `../_generated/provenance/<id>.md`
   under the title (who contributed, from git — your name is your git author name) and
   `../_generated/verification/<id>.md` at the end (what was checked). Validation requires
