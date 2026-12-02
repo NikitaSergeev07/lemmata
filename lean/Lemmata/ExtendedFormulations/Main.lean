@@ -21,6 +21,7 @@ public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 public import Lemmata.ExtendedFormulations.Proof.Matching
 public import Lemmata.ExtendedFormulations.Proof.SeedFormula
 public import Lemmata.ExtendedFormulations.Proof.SpanningTree
+public import Lemmata.ExtendedFormulations.Proof.Binomial
 
 @[expose] public section
 
