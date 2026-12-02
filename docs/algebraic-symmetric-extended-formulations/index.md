@@ -358,7 +358,10 @@ extreme subsets, the points $v_j$ need not be vertices, and the set $P$ need not
 The points are numbered from $0$ in the formal statements, so the first $j$ points are
 $0, \dots, j-1$, an exchange for $j$ satisfies
 $\zeta^{-1}(\{0, \dots, j-1\}) = \{0, \dots, j-2\} \cup \{j\}$, and the vertex $x^\sigma$ has the
-coordinates $\sigma(i) + 1$. The condition $n \ge 10$ is explained in the errata.
+coordinates $\sigma(i) + 1$. Corollary 6.6 of the paper places the cardinality indicating
+polytope in $\mathbb{R}^n$; it lies in $\mathbb{R}^n \times \mathbb{R}^{n+1}$, and the row with
+the first $j$ entries in Corollary 6.8 is row $j + 1$, which has the index $j$ here. The
+condition $n \ge 10$ is explained in the errata.
 :::
 
 ## Coverage
