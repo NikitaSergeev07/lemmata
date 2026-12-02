@@ -33,6 +33,19 @@ $A,B$ entrywise nonnegative. The Lean definition uses extended natural numbers,
 assigning infinity if no such factorization exists; the explicit witness below
 makes the rank finite here.
 
+```{prf:proposition} Agreement with the core
+:label: prop-spanning-tree-min-split-core
+
+The nonnegative rank of a real matrix in the sense of this entry is its nonnegative rank
+in the sense of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md).
+```
+
+The two definitions write a factorization in two ways, as a family of $k$ pairs of a
+nonnegative row function and a nonnegative column function here and as a pair of
+nonnegative matrices there. So the results of the core apply to the matrices of this
+entry and of the entries that build on it.
+
 ```{prf:theorem} Full-slack nonnegative-rank bound
 :label: thm-spanning-tree-min-split
 
@@ -132,8 +145,9 @@ $$ (eq-spanning-tree-min-split-saving)
 The formalization constructs parents from unique paths in actual `SimpleGraph`
 trees, proves the parent-edge bijection and slack identity, and checks both row
 families. It does not assume an abstract tree-model correctness interface. The
-connection between nonnegative rank and extension complexity, an affine extended
-formulation, and completeness of a polyhedral description are outside this entry.
+connection between nonnegative rank and extension complexity is the factorization
+theorem of the core; an affine extended formulation of the spanning-tree polytope and
+completeness of a polyhedral description are outside this entry.
 No optimality or literature-priority claim is made.
 
 The construction comes from Sebastian Pokutta's spanning-tree extension-complexity

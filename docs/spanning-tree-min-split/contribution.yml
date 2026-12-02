@@ -19,6 +19,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-spanning-tree-min-split-factorization
+  - name: Lemmata.SpanningTreeMinSplit.nonnegativeRank_eq_nonnegRank
+    kind: theorem
+    page: index.md
+    label: prop-spanning-tree-min-split-core
 ai_use: >-
   Obtained as auxiliary result when using GPT-6 Astra to formalize other research.
 acknowledgements: >-
