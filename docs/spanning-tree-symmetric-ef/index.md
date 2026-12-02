@@ -12,10 +12,12 @@ See the paper for proofs.
 The lower-bound argument used here is the Hamilton-path construction; the exact
 LP lower bound is its factor-one corollary.
 
-**Scope of the lower bounds.** The LP lower bounds assume the small-index group
-theorem stated below. That input is explicit in Lean and is not proved in this
-entry. The LP upper formulation, the exact SDP constructions, and the
-nonnegative-outer PSD lower bound do not use it.
+**Scope of the lower bounds.** The LP lower bounds use the small-index group
+theorem stated below. It is proved in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md),
+so the bounds hold without hypotheses. They are stated twice: with the theorem as
+an explicit hypothesis in Lean, and without it. The LP upper formulation, the
+exact SDP constructions, and the nonnegative-outer PSD lower bound do not use it.
 
 **Paper correspondence (arXiv v2).** The finite LP lower bounds come from
 Theorem 5.7; the exact corollary gives the lower-bound part of Theorem 1.1 by the
@@ -104,6 +106,42 @@ n\ge13\quad\text{and}\quad n>\frac{3}{3-2\beta},
 $$
 then every affine-symmetric LP presentation of a $\beta$-approximation has at
 least $\binom n3$ inequalities.
+```
+
+### Without the hypothesis
+
+```{prf:proposition} The small-index criterion
+:label: prop-spanning-tree-symmetric-ef-small-index
+
+For $n\ge13$, every subgroup $H\le S_n$ with $[S_n:H]<\binom n3$ contains
+$A([n]\setminus W)$ for some $|W|\le2$.
+```
+
+This is the case $k=3$ of the theorem on subgroups of small index, which holds
+for $4k\le n$ and $n\ge10$ and is proved in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
+So the three statements above hold without the assumption.
+
+```{prf:theorem} Finite Hamilton threshold, without the hypothesis
+:label: thm-spanning-tree-symmetric-ef-hamilton-unconditional
+
+Let $n\ge13$. If an affine-symmetric LP presentation of a $\beta$-approximation
+has fewer than $\binom n3$ inequalities, then $\beta\ge\tau_n$.
+```
+
+```{prf:corollary} Exact LP lower bound, without the hypothesis
+:label: cor-spanning-tree-symmetric-ef-exact-lp-unconditional
+
+For $n\ge13$, every affine-symmetric LP presentation whose image is exactly
+$P_n$ has at least $\binom n3$ inequalities.
+```
+
+```{prf:corollary} Fixed approximation factor, without the hypothesis
+:label: cor-spanning-tree-symmetric-ef-fixed-factor-unconditional
+
+Fix $1\le\beta<3/2$. If $n\ge13$ and $n>3/(3-2\beta)$, then every
+affine-symmetric LP presentation of a $\beta$-approximation has at least
+$\binom n3$ inequalities.
 ```
 
 ### The construction
@@ -237,8 +275,9 @@ an arbitrary auxiliary space and a finite family of PSD blocks.
 
 The source separates the Hamilton certificate, affine normal form, concrete LP,
 quadratic Gram constructions, and direct product-PSD lower bound into supporting
-modules. It does not formalize the small-index input, a minimum-extension-size
-operator, or separate asymptotic/optimality claims.
+modules. The small-index input is proved in the entry on subgroups of small
+index. This entry does not formalize a minimum-extension-size operator or
+separate asymptotic/optimality claims.
 
 ```{include} ../_generated/verification/spanning-tree-symmetric-ef.md
 ```

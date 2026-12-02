@@ -1291,6 +1291,7 @@ public import Lemmata.SpanningTreeSymmetricEF.SDPBounds
 public import Lemmata.SpanningTreeSymmetricEF.SDPResults
 public import Lemmata.SpanningTreeSymmetricEF.SignedLift
 public import Lemmata.SpanningTreeSymmetricEF.SlackPermutation
+public import Lemmata.SpanningTreeSymmetricEF.SmallIndex
 public import Lemmata.SpanningTreeSymmetricEF.TreeModels
 public import Lemmata.SpanningTreeSymmetricEF.UpperLP
 public import Lemmata.SplitCG.Basic
