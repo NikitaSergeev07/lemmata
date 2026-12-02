@@ -19,6 +19,7 @@ namespace Lemmata.SpanningTreeSymmetricEF.ApproximationUpper
 
 open scoped BigOperators
 open SimpleGraph SDPBounds TreeModels Approximation
+open Lemmata.ExtendedFormulations (graphIncidence)
 
 noncomputable section
 
@@ -31,11 +32,6 @@ def projection (y : Matrix V V ℝ) : Sym2 V → ℝ :=
 omit [Fintype V] [DecidableEq V] in
 @[simp] theorem projection_mk (y : Matrix V V ℝ) (i j : V) :
     projection y s(i,j) = edgeWeights y i j := rfl
-
-/-- Coordinates of an actual simple graph, extended by zero on the diagonal. -/
-def graphIncidence (G : SimpleGraph V) (e : Sym2 V) : ℝ := by
-  classical
-  exact if e ∈ G.edgeSet then 1 else 0
 
 abbrev SpanningTree (V : Type*) := {G : SimpleGraph V // G.IsTree}
 

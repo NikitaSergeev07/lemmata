@@ -422,6 +422,7 @@ public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.Rank
+public import Lemmata.ExtendedFormulations.Defs.SpanningTree
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
 public import Lemmata.ExtendedFormulations.Main
@@ -458,6 +459,7 @@ public import Lemmata.ExtendedFormulations.Proof.SDPFormulation
 public import Lemmata.ExtendedFormulations.Proof.Sandwich
 public import Lemmata.ExtendedFormulations.Proof.SeedFormula
 public import Lemmata.ExtendedFormulations.Proof.SeedLaw
+public import Lemmata.ExtendedFormulations.Proof.SpanningTree
 public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 public import Lemmata.ExtendedFormulations.Proof.Symmetric
 public import Lemmata.ExtendedFormulations.Proof.Union

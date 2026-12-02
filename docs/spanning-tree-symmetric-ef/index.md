@@ -39,6 +39,23 @@ P_n=\operatorname{conv}\{\chi_T:T\in\mathcal T_n\}.
 $$
 ```
 
+In Lean, $P_n$ is the
+[spanning tree polytope](../extended-formulations-core/index.md#def-extended-formulations-core-spanning-tree-polytope)
+of the entry [Extended formulations: the core](../extended-formulations-core/index.md) for
+the vertices $0,\dots,n-1$. Vectors are indexed by all unordered pairs of vertices, with
+zero entries at the pairs $\{a,a\}$, and the action of $S_n$ on them is the action of the
+core on the edge space.
+
+```{prf:proposition} The polytope through the published trees
+:label: prop-spanning-tree-symmetric-ef-core
+:nonumber:
+
+$P_n$ is the convex hull of the incidence vectors of the trees of the entry
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md).
+```
+
+The approximation statements below are phrased with these incidence vectors.
+
 An LP presentation has an auxiliary real vector space, an affine subspace $A$,
 $r$ affine inequalities $a_j(z)\ge0$, and an affine projection $p$. Its image is
 $R=p(\{z\in A:a_j(z)\ge0\ \forall j\})$. Equations are free; $r$ counts the

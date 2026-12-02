@@ -40,11 +40,11 @@ theorem sum_nondiagonal (f : Sym2 V → ℝ) (hd : ∀ e, e.IsDiag → f e = 0) 
 
 theorem treeCoordinates_mass {T : SimpleGraph V} (hT : T.IsTree) :
     (∑ e, treeCoordinates T e) = (Fintype.card V : ℝ) - 1 := by
-  change (∑ e : Edge V, ApproximationUpper.graphIncidence T e.val) = _
+  change (∑ e : Edge V, ExtendedFormulations.graphIncidence T e.val) = _
   rw [sum_nondiagonal]
   · exact ApproximationSharpness.tree_mass hT
   · intro e he
-    simp [ApproximationUpper.graphIncidence, T.not_isDiag_of_mem_edgeSet, he]
+    simp [ExtendedFormulations.graphIncidence, T.not_isDiag_of_mem_edgeSet, he]
 
 /-- All tree-vector equations, including conservation and nonnegativity rows. -/
 theorem tree_equations {T : SimpleGraph V} (hT : T.IsTree) (active : V → Finset V)

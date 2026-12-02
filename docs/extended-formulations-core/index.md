@@ -1660,6 +1660,106 @@ The entries
 and [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) state their
 results for problems whose feasible solutions are these sets.
 
+## Incidence vectors and the spanning tree polytope
+
+Several entries work in the *edge space* of the complete graph on a set $V$ of vertices: the
+real vectors indexed by the unordered pairs of vertices. In Lean the pairs $\{a, a\}$ are
+indices too, and all vectors that occur vanish there.
+
+```{prf:definition} Incidence vector
+:label: def-extended-formulations-core-graph-incidence
+:nonumber:
+
+The *incidence vector* $\chi_G$ of a graph $G$ on $V$ has the entry $1$ at the edges of $G$ and
+the entry $0$ at all other unordered pairs of vertices.
+```
+
+```{prf:proposition} The incidence vector
+:label: prop-extended-formulations-core-graph-incidence-spec
+:nonumber:
+
+$\chi_G(\{a, b\}) = 1$ if $a$ and $b$ are adjacent in $G$, and $\chi_G(\{a, b\}) = 0$
+otherwise; in particular $\chi_G(\{a, a\}) = 0$.
+```
+
+```{prf:definition} Spanning tree polytope
+:label: def-extended-formulations-core-spanning-tree-polytope
+:nonumber:
+
+The *spanning tree polytope* of the complete graph on $V$ is the convex hull of the incidence
+vectors of the spanning trees, the connected graphs on $V$ without cycles.
+```
+
+```{prf:definition} The action on the edge space
+:label: def-extended-formulations-core-edge-action
+:nonumber:
+
+The permutations of $V$ act on the edge space by affine maps: the permutation $g$ sends the
+vector $x$ to the vector $g x$ with $(g x)_{\{a, b\}} = x_{\{g^{-1} a,\, g^{-1} b\}}$.
+```
+
+```{prf:proposition} The action on the edge space
+:label: prop-extended-formulations-core-edge-action-spec
+:nonumber:
+
+$(g x)_{\{a, b\}} = x_{\{g^{-1} a,\, g^{-1} b\}}$ for every permutation $g$ of $V$, every
+vector $x$ and all vertices $a$ and $b$.
+```
+
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-graph-incidence-relabel
+:nonumber:
+
+For a permutation $g$ of $V$ and a graph $G$ on $V$, the graph $g(G)$ with the edges
+$\{g(a), g(b)\}$ for the edges $\{a, b\}$ of $G$ has the incidence vector
+$\chi_{g(G)} = g\, \chi_G$. The spanning tree polytope is invariant under the action on the
+edge space.
+```
+
+The image of a spanning tree under a permutation of the vertices is a spanning tree. So the
+spanning tree polytope with this action is a set with a group of affine symmetries, as in the
+section on [symmetric formulations](#def-extended-formulations-core-symmetric-extension) below.
+
+```{prf:lemma} Forests
+:label: lem-extended-formulations-core-forest-edges-inside
+:nonumber:
+
+A forest has at most $|U| - 1$ edges inside a nonempty finite set $U$ of vertices:
+
+$$
+\sum_{e \subseteq U} \chi_G(e) \le |U| - 1
+$$
+
+for every graph $G$ without cycles, on any set of vertices.
+```
+
+The edges of $G$ inside $U$ form a forest on $U$. A forest on a nonempty finite set is contained
+in a spanning tree of the complete graph on this set, and a tree on $m$ vertices has $m - 1$
+edges.
+
+```{prf:proposition} The subtour inequalities are valid
+:label: prop-extended-formulations-core-subtour-inequalities
+:nonumber:
+
+Let $V$ be finite. Every point $x$ of the spanning tree polytope satisfies $x \ge 0$,
+$x_{\{a, a\}} = 0$ for all vertices $a$,
+
+$$
+\sum_{e \subseteq U} x_e \le |U| - 1 \quad \text{for all nonempty } U \subseteq V,
+\qquad \sum_{e} x_e = |V| - 1 .
+$$
+```
+
+These conditions hold for the incidence vectors of spanning trees by the lemma, and they define
+a convex set. By a theorem of Edmonds [@edmonds1971matroids] they describe the spanning tree
+polytope; this converse is not part of this entry. The entries
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
+and
+[An algebraic approach to symmetric extended formulations](../algebraic-symmetric-extended-formulations/index.md)
+prove lower bounds for symmetric formulations of this polytope, and
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md)
+bounds the nonnegative rank of the slack matrix of the inequalities above.
+
 ## Optimization problems and reductions
 
 A formulation need not start from a polytope. Following Braun, Pokutta and Zink

@@ -10,6 +10,7 @@ public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
 public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Lemmata.ExtendedFormulations.Defs.Graphs
+public import Lemmata.ExtendedFormulations.Defs.SpanningTree
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -586,6 +587,46 @@ only if its complement is an independent set. -/
 def VertexCoverCompl : Prop :=
   ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (U : Finset V),
     IsVertexCover G U ↔ IsIndependentSet G Uᶜ
+
+/-! ### Incidence vectors and the spanning tree polytope -/
+
+/-- **The incidence vector.** The incidence vector of a graph has entry `1` at the edges and
+entry `0` at all other unordered pairs of vertices, among them the pairs `{a, a}`. -/
+def GraphIncidenceSpec : Prop :=
+  ∀ {V : Type u} (G : SimpleGraph V) (a b : V),
+    (G.Adj a b → graphIncidence G s(a, b) = 1) ∧ (¬G.Adj a b → graphIncidence G s(a, b) = 0)
+
+/-- **The action on the edge space.** A permutation `g` of the vertices sends the vector `x`
+to the vector with the entry `x {g⁻¹ a, g⁻¹ b}` at the pair `{a, b}`. -/
+def EdgeActionSpec : Prop :=
+  ∀ {V : Type u} (g : Equiv.Perm V) (x : Sym2 V → ℝ) (a b : V),
+    edgeAction V g x s(a, b) = x s(g⁻¹ a, g⁻¹ b)
+
+/-- **Relabelling.** The incidence vector of the image of a graph under a permutation of the
+vertices is the image of the incidence vector under the action on the edge space, and the
+spanning tree polytope is invariant under this action. -/
+def GraphIncidenceRelabel : Prop :=
+  ∀ {V : Type u} (g : Equiv.Perm V),
+    (∀ G : SimpleGraph V,
+      graphIncidence (G.map g.toEmbedding) = edgeAction V g (graphIncidence G)) ∧
+    ∀ x ∈ spanningTreePolytope V, edgeAction V g x ∈ spanningTreePolytope V
+
+/-- **Forests.** A forest has at most `|U| - 1` edges inside a nonempty finite set `U` of
+vertices: the sum of the entries of its incidence vector over the pairs inside `U` is at most
+`|U| - 1`. -/
+def ForestEdgesInside : Prop :=
+  ∀ {V : Type u} (G : SimpleGraph V), G.IsAcyclic → ∀ U : Finset V, U.Nonempty →
+    ∑ e ∈ U.sym2, graphIncidence G e ≤ (U.card : ℝ) - 1
+
+/-- **The subtour inequalities are valid.** A point of the spanning tree polytope of the
+complete graph on a finite set `V` is nonnegative, vanishes at the pairs `{a, a}`, has sum at
+most `|U| - 1` over the pairs inside every nonempty set `U` of vertices, and has sum
+`|V| - 1`. -/
+def SubtourInequalities : Prop :=
+  ∀ {V : Type u} [Fintype V] (x : Sym2 V → ℝ), x ∈ spanningTreePolytope V →
+    (∀ e, 0 ≤ x e) ∧ (∀ a, x s(a, a) = 0) ∧
+      (∀ U : Finset V, U.Nonempty → ∑ e ∈ U.sym2, x e ≤ (U.card : ℝ) - 1) ∧
+      ∑ e, x e = (Fintype.card V : ℝ) - 1
 
 /-! ### Farkas' lemma for spectrahedra -/
 

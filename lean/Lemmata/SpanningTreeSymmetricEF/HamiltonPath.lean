@@ -14,6 +14,7 @@ precomposition. Repeated trees in the permutation-indexed family are allowed. -/
 namespace Lemmata.SpanningTreeSymmetricEF.HamiltonPath
 open scoped BigOperators
 open SimpleGraph PathCertificate PathLabeling ApproximationUpper GraphSubsetBounds Approximation
+open Lemmata.ExtendedFormulations (graphIncidence)
 noncomputable section
 
 /-- The actual graph on labels, pulled back from consecutive positions. -/

@@ -10,6 +10,7 @@ public import Lemmata.SpanningTreeSymmetricEF.FormulationStructure
 namespace Lemmata.SpanningTreeSymmetricEF.FormulationTransport
 open scoped BigOperators
 open SimpleGraph SDPBounds TreeModels ApproximationUpper Approximation ApproximationSharpness
+open Lemmata.ExtendedFormulations (graphIncidence)
 noncomputable section
 
 variable {V W : Type*}
