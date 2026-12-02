@@ -209,6 +209,32 @@ theorem IsSDPFactorization.absorb (h : IsSDPFactorization M A B μ) {i₁ i₂ :
   rw [Matrix.add_mul, Matrix.trace_add, Matrix.smul_mul, Matrix.trace_smul, hone j,
     h.2.2.2 i j, smul_eq_mul, div_mul_cancel₀ _ hc.ne']
 
+/-- **Absorbing the shift, without zeros.** If two rows of `M` add up to a constant `c` and one
+of them is not constant, then `c` exceeds the two shifts of an SDP factorization of `M`, which
+becomes a PSD factorization of the same size. -/
+theorem IsSDPFactorization.absorb_of_ne (h : IsSDPFactorization M A B μ) {i₁ i₂ : I} {c : ℝ}
+    (hsum : ∀ j, M i₁ j + M i₂ j = c) {j₁ j₂ : J} (hne : M i₁ j₁ ≠ M i₁ j₂) :
+    IsPSDFactorization M (fun i => A i + (μ i / (c - μ i₁ - μ i₂)) • (A i₁ + A i₂)) B := by
+  have hs : ∀ i j, 0 ≤ (A i * B j).trace := fun i j =>
+    Proof.trace_mul_nonneg (h.1 i) (h.2.1 j)
+  have hd : ∀ j, ((A i₁ + A i₂) * B j).trace = c - μ i₁ - μ i₂ := fun j => by
+    have e₁ := h.2.2.2 i₁ j
+    have e₂ := h.2.2.2 i₂ j
+    have e₃ := hsum j
+    rw [Matrix.add_mul, Matrix.trace_add]
+    linarith
+  have hd' : ∀ j, (A i₁ * B j).trace + (A i₂ * B j).trace = c - μ i₁ - μ i₂ := fun j => by
+    rw [← hd j, Matrix.add_mul, Matrix.trace_add]
+  have hpos : 0 < c - μ i₁ - μ i₂ := by
+    refine lt_of_le_of_ne (by linarith [hd' j₁, hs i₁ j₁, hs i₂ j₁]) fun h0 => hne ?_
+    have z : ∀ j, (A i₁ * B j).trace = 0 := fun j =>
+      le_antisymm (by linarith [hd' j, hs i₂ j]) (hs i₁ j)
+    rw [h.2.2.2 i₁ j₁, h.2.2.2 i₁ j₂, z j₁, z j₂]
+  refine ⟨fun i => (h.1 i).add (((h.1 i₁).add (h.1 i₂)).smul
+    (div_nonneg (h.2.2.1 i) hpos.le)), h.2.1, fun i j => ?_⟩
+  rw [Matrix.add_mul, Matrix.trace_add, Matrix.smul_mul, Matrix.trace_smul, hd j,
+    h.2.2.2 i j, smul_eq_mul, div_mul_cancel₀ _ hpos.ne']
+
 namespace Proof
 
 /-- The SDP rank is at most the PSD rank. -/
@@ -224,6 +250,15 @@ theorem psdRank_le_sdpRank_add_one (M : Matrix I J ℝ) : psdRank M ≤ sdpRank 
   | coe r =>
     obtain ⟨A, B, μ, h⟩ := sdpRank_le_iff.mp hl.le
     simpa using h.toPSD.psdRank_le
+
+/-- **Rows with a constant sum.** If two rows of `M` add up to a constant and one of them is not
+constant, the SDP rank of `M` is its PSD rank. -/
+theorem sdpRank_eq_psdRank_of_rows (M : Matrix I J ℝ) {i₁ i₂ : I} {c : ℝ}
+    (hsum : ∀ j, M i₁ j + M i₂ j = c) {j₁ j₂ : J} (hne : M i₁ j₁ ≠ M i₁ j₂) :
+    sdpRank M = psdRank M := by
+  refine le_antisymm (sdpRank_le_psdRank M) (enat_le_of_forall_nat fun r hr => ?_)
+  obtain ⟨A, B, μ, h⟩ := sdpRank_le_iff.mp hr
+  simpa using (h.absorb_of_ne hsum hne).psdRank_le
 
 /-- The SDP rank is at most the LP rank. -/
 theorem sdpRank_le_lpRank (M : Matrix I J ℝ) : sdpRank M ≤ lpRank M := by

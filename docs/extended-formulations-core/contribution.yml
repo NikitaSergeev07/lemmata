@@ -278,6 +278,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-extended-formulations-core-absorb
+  - name: Lemmata.ExtendedFormulations.lpRank_eq_nonnegRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rows-constant-sum
   - name: Lemmata.ExtendedFormulations.formulation_factorization
     kind: theorem
     page: index.md
@@ -462,6 +466,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-extended-formulations-core-absorb-sdp
+  - name: Lemmata.ExtendedFormulations.sdpRank_eq_psdRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rows-constant-sum-sdp
   - name: Lemmata.ExtendedFormulations.psdRank_transpose
     kind: theorem
     page: index.md

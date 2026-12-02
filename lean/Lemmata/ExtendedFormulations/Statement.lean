@@ -122,6 +122,12 @@ def AbsorbShift : Prop :=
       (∃ j, M i₂ j = 0) →
       IsNonnegFactorization M (fun i k => T i k + μ i * ((T i₁ k + T i₂ k) / c)) U
 
+/-- **Rows with a constant sum.** If two rows of `M` add up to a constant and one of them is not
+constant, the LP rank of `M` is its nonnegative rank. No zero entries are needed. -/
+def LPRankEqNonnegRank : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (i₁ i₂ : I) (c : ℝ),
+    (∀ j, M i₁ j + M i₂ j = c) → (∃ j₁ j₂, M i₁ j₁ ≠ M i₁ j₂) → lpRank M = nonnegRank M
+
 /-- **Submatrices.** Neither rank increases when rows and columns are selected, and possibly
 repeated, by arbitrary maps. -/
 def RankSubmatrix : Prop :=
@@ -496,6 +502,12 @@ def AbsorbShiftSDP : Prop :=
     ∀ (i₁ i₂ : I) (c : ℝ), 0 < c → (∀ j, M i₁ j + M i₂ j = c) → (∃ j, M i₁ j = 0) →
       (∃ j, M i₂ j = 0) →
       IsPSDFactorization M (fun i => A i + (μ i / c) • (A i₁ + A i₂)) B
+
+/-- **Rows with a constant sum, semidefinite case.** If two rows of `M` add up to a constant and
+one of them is not constant, the SDP rank of `M` is its PSD rank. -/
+def SDPRankEqPSDRank : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (i₁ i₂ : I) (c : ℝ),
+    (∀ j, M i₁ j + M i₂ j = c) → (∃ j₁ j₂, M i₁ j₁ ≠ M i₁ j₂) → sdpRank M = psdRank M
 
 /-- **Transposition.** A matrix and its transpose have the same PSD rank. -/
 def PSDRankTranspose : Prop :=

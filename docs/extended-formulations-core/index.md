@@ -203,6 +203,25 @@ A row with a zero entry has $\mu_i = 0$. So the two rows add up to
 $c\, \mathbb{1}^\top = (T_{i_1} + T_{i_2})\, U$, which writes the row of ones as a nonnegative
 combination of the rows of $U$.
 
+```{prf:proposition} Rows with a constant sum
+:label: prop-extended-formulations-core-rows-constant-sum
+:nonumber:
+
+If two rows of $M$ add up to a constant and one of them is not constant, then
+$\operatorname{rank}_{\mathrm{LP}} M = \operatorname{rank}_+ M$.
+```
+
+Here no zero entries are needed. In an LP factorization $M = TU + \mu \mathbb{1}^\top$ the two
+rows give $(T_{i_1} + T_{i_2})\, U = (c - \mu_{i_1} - \mu_{i_2})\, \mathbb{1}^\top$. The constant
+on the right is nonnegative, and it is not zero: otherwise $T_{i_1} U = 0$, and the row $i_1$ of
+$M$ would be the constant $\mu_{i_1}$. So the row of ones is again a nonnegative combination of
+the rows of $U$, and the shift is absorbed as in [](#lem-extended-formulations-core-absorb), with
+$c - \mu_{i_1} - \mu_{i_2}$ in place of $c$. For the slack matrix of a pair this is the case of
+an outer polyhedron with two inequalities $\alpha \le \langle u, x \rangle \le \beta$ for which
+$\langle u, x \rangle$ is not constant on the inner polytope, for example of an outer polytope
+that is a box; then the extension complexity of the pair is the nonnegative rank of the slack
+matrix ([](#thm-extended-formulations-core-sandwich)).
+
 ## The algebra of the two ranks
 
 ```{prf:proposition} Rank
@@ -914,6 +933,17 @@ $i_1$, $i_2$ of $M$ have a zero entry each and that $M_{i_1 j} + M_{i_2 j} = c \
 $j$. Then the matrices $A_i + (\mu_i / c)(A_{i_1} + A_{i_2})$ and $B_j$ form a PSD factorization
 of $M$ of the same size.
 ```
+
+```{prf:proposition} Rows with a constant sum, semidefinite case
+:label: prop-extended-formulations-core-rows-constant-sum-sdp
+:nonumber:
+
+If two rows of $M$ add up to a constant and one of them is not constant, then
+$\operatorname{rank}_{\mathrm{SDP}} M = \operatorname{rank}_{\mathrm{psd}} M$.
+```
+
+The argument is that of [](#prop-extended-formulations-core-rows-constant-sum), with
+$\operatorname{tr}((A_{i_1} + A_{i_2}) B_j) = c - \mu_{i_1} - \mu_{i_2}$ for all $j$.
 
 ```{prf:proposition} Transposition and the PSD rank
 :label: prop-extended-formulations-core-psd-transpose
