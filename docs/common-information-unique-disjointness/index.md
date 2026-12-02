@@ -19,6 +19,30 @@ shifts and to the cube (Lemma 2.5, Corollaries 6.1, 6.3 and 6.4). Numbers refer 
 the full version, ECCC report TR13-056.
 :::
 
+:::{admonition} Errata
+:class: warning
+
+**Theorem 4.5.** The theorem states $\operatorname{xc}(P, \rho Q) = 2^{n/8\rho}$ for
+$P = \operatorname{COR}(n)$ and the relaxation $Q = Q(n)$. This cannot hold as an equality: the
+right side is in general not an integer. The argument gives a lower bound, with a loss of one:
+Theorem 2.7 bounds the extension complexity of a pair from below by the nonnegative rank of its
+slack matrix minus one, and $Q$ is not a polytope. The loss cannot be dropped. For $n = 1$ the
+pair is $[0, 1] \subseteq (-\infty, \rho]$, with extension complexity $1$, which is less than
+$2^{1/(8\rho)}$ for every $\rho \ge 1$. What is proved, and formalized, is
+$\operatorname{xc}(P, \rho Q) \ge 2^{n/(8\rho)} - 1$, and the consequences for CLIQUE in the
+theorem are lower bounds of this form.
+
+**Corollary 6.4.** The corollary is stated for a combinatorial $n$-cube $P$, and its proof
+applies Corollary 6.3 to the $(\rho - 1)$-shift of the slack matrix of $[0, 1]^n$, with
+$\delta_- = \delta_+ = 1$. But the slack matrix of the pair $(P, \rho P)$ is
+$S_{ij} + (\rho - 1)\, b_i$ with the right-hand sides $b_i$ of the inequalities (Section 2.2),
+and for $[0, 1]^n$ the inequalities $x_i \ge 0$ have right-hand side zero. Only the rows of the
+inequalities $x_i \le 1$ are shifted, and Corollary 6.3 does not apply. In general a dilate
+depends on the position of the origin. The shift is the same in all rows for the cube
+$[-1, 1]^n$, where $\delta_- = \delta_+ = 2$. For this cube the argument of the paper is
+correct, and this is the case that is formalized, for all $\rho - 1 \le 1/(2(2n-1)^2)$.
+:::
+
 The unique disjointness matrix has a row and a column for every subset of
 $[n] = \{1, \dots, n\}$. Its entry at $(a, b)$ is $1$ if $a$ and $b$ are disjoint and $0$ if they
 have exactly one common element; the other entries are not prescribed. Every nonnegative matrix
@@ -454,20 +478,17 @@ $\rho - 1 = (4n)^{-2}$ of the paper is in this range.
   and the identity $qr = pt$ directly.
 - Theorem 4.4 is stated for $\rho > 0$. For $n \ge 1$ the entry $\rho - 1$ is nonnegative, so
   $\rho \ge 1$ as in the paper.
-- Theorem 4.5 is stated in the paper as $\operatorname{xc}(P, \rho Q) = 2^{n/8\rho}$. What the
-  argument gives, and what is formalized, is the lower bound $2^{n/(8\rho)} - 1$; the loss of one
-  comes from Theorem 2.7 of the paper, which bounds the extension complexity of a pair by the
-  nonnegative rank of the slack matrix minus one.
+- Theorem 4.5 is formalized as the lower bound $2^{n/(8\rho)} - 1$, with a real exponent; see
+  the erratum above.
 - In Corollaries 6.1 and 6.3 the entries are a family indexed by a finite set; repetitions are
   allowed. In Corollary 6.3 the number $\delta_+$ bounds the crossed entries $M_{a_i b_j}$ with
   $i \ne j$. The paper writes it as a maximum over all pairs of entries of the fooling set, which
   would include the entries of the fooling set themselves.
-- Corollary 6.4 is stated in the paper for a combinatorial $n$-cube, with $\rho - 1 = (4n)^{-2}$
-  and the bound $\sqrt{2}\, n$. A dilate depends on the position of the origin. Here the cube is
-  $[-1, 1]^n$, where all right-hand sides are equal and the slack matrix of the pair is the shift
-  of the slack matrix of the cube; for $[0, 1]^n$ only the rows of the inequalities $x_i \le 1$
-  are shifted. The bound is $\sqrt{2}\, n - 1$, again by the loss of one in the factorization
-  theorem for pairs.
+- Corollary 6.4 is formalized for the cube $[-1, 1]^n$; see the erratum above. The range
+  $\rho - 1 \le 1/(2(2n-1)^2)$ contains the value $(4n)^{-2}$ of the paper. The bound is
+  $\sqrt{2}\, n - 1$ in place of $\sqrt{2}\, n$: the factorization theorem for pairs is used
+  with its loss of one, and the case of equality for pairs of polytopes, which Theorem 2.7 of
+  the paper states, is not formalized.
 :::
 
 ## Coverage

@@ -22,6 +22,27 @@ refer to the arXiv version. Theorem 1 is proved by the argument of Kaibel and We
 [@kaibel2015short], which gives the constant $3/2$.
 :::
 
+:::{admonition} Errata
+:class: warning
+
+**Lemma 11, the number of vertices.** The proof states that the graph $G_n$ has
+$q = 3\,(13n(n-1) + n(3n-2) + n^2 + 4n(n-1))$ vertices. This count takes chains of $3n - 2$
+nodes for the variables $C_{ii}$, as if $C_{ii}$ occurred in $n - 1$ clauses. It occurs in the
+four clauses of each of the $2(n - 1)$ ordered pairs that contain $i$, that is in $8(n - 1)$
+clauses, so its chain has $24n - 23$ nodes; and the gadgets of the $n^2$ variables are joined in
+$n^2 + 1$ nodes, not $n^2$. The directed graph $D_n$ has
+$13n(n-1) + n(24n-23) + (n^2+1) + 4n(n-1) = 42n^2 - 40n + 1$ nodes, and $G_n$ has
+$3\,(42n^2 - 40n + 1)$ vertices. For $n = 2$ this is $267$, where the formula of the paper gives
+$138$. The statement $q = O(n^2)$ of the lemma and Theorem 12 are not affected. The graph that
+is formalized here is a smaller one, with $39n^2 - 15n$ vertices.
+
+**Theorem 7, the case $n = 0$.** The bound
+$\operatorname{xc}(\operatorname{CUT}(n+1)) = \operatorname{xc}(\operatorname{COR}(n)) \ge 2^{Cn}$
+is stated for all $n$. For $n = 0$ both polytopes are single points, with extension complexity
+$0$, which is less than $2^0$; the factorization theorem used in the proof needs a polytope with
+two distinct points. The theorem holds for $n \ge 1$, and this is how it is formalized.
+:::
+
 A polytope with many facets can be the projection of a polyhedron with few. Such a polyhedron is
 an extension of the polytope, and the least number of inequalities of an extension is the
 extension complexity $\operatorname{xc}$ of the polytope. It measures how large a linear program
@@ -653,15 +674,9 @@ separation is Corollary 19 above.
   every pair, where the paper has a variable $C_{ij}$ for every ordered pair and four clauses
   with three literals each. The junctions of the variables are arranged in a cycle. The graph
   then has $q = 39n^2 - 15n$ vertices, and the lemma is stated for $n \ge 1$.
-- The paper gives $q = 3\,(13n(n-1) + n(3n-2) + n^2 + 4n(n-1))$ for its own graph. This count
-  takes chains of $3n - 2$ nodes for the variables $C_{ii}$. Since $C_{ii}$ occurs in
-  $8(n - 1)$ clauses, these chains have $24n - 23$ nodes, and the graph of the paper has
-  $3\,(42n^2 - 40n + 1)$ vertices. The bound $q = O(n^2)$ and Theorem 12 are not affected.
 - The paper derives Theorem 12 by an argument similar to that of Theorem 10. Here the step from
   $q$ vertices to every larger number of vertices is the monotonicity of the extension
   complexity of $\operatorname{TSP}(n)$ in $n$, which is proved by contracting an edge.
-- Theorem 7 is stated for $n \ge 1$. For $n = 0$ the correlation polytope is a point, and its
-  extension complexity is $0$, not at least $2^0$.
 - Equations are free: a polyhedron is cut out of an affine subspace by inequalities, and the
   size of an extension is the number of its inequalities, as in the core.
 - Corollary 17 is proved with the bound $\dim(P) + 1$ in place of $\dim(P) + 2$, for any
