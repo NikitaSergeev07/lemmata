@@ -15,8 +15,10 @@ factorizations of a matrix and their ranks, polyhedra, LP formulations, extensio
 extension complexity, their semidefinite counterparts, optimization problems with their
 formulations and reductions, the common information of a matrix with the calculus of entropies
 it rests on, and symmetric formulations. It proves the facts that every argument in the area
-starts from, among them the standard lower bounds on the nonnegative rank. Entries import these
-definitions instead of restating them.
+starts from, among them the standard lower bounds on the nonnegative rank, and it contains the
+objects that several entries share: the matrix of unique disjointness, the correlation polytope
+and the cut polytope with their lower bounds. Entries import these definitions instead of
+restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -555,7 +557,17 @@ $\operatorname{xc}(P \cap A) \le \operatorname{xc}(P)$ for every affine subspace
 
 In particular a face of a polytope, the set where a valid inequality is tight, has at most the
 extension complexity of the polytope. With the rule for affine images this is the monotonicity
-used in the reductions between polytopes [@fiorini2015exponential, Lemma 9].
+used in the reductions between polytopes [@fiorini2015exponential, Lemma 9]:
+
+```{prf:proposition} Faces and projections
+:label: prop-extended-formulations-core-xc-face-projection
+:nonumber:
+
+$\operatorname{xc}\bigl(\pi(P \cap \{x : g(x) = 0\})\bigr) \le \operatorname{xc}(P)$ for
+every affine function $g$ and every affine map $\pi$.
+```
+
+So a polytope with a face that projects onto $P'$ has at least the extension complexity of $P'$.
 
 ```{prf:proposition} Halfspaces
 :label: prop-extended-formulations-core-xc-halfspace
@@ -777,6 +789,32 @@ $\max_i u_i \cdot \max_j v_j \le m$. The pairing of $W$ with $x y^\top$ is linea
 $y$, so over $0 \le x \le \max_i u_i$ and $0 \le y \le \max_j v_j$ it is largest at vectors with
 entries $0$ or the maximum, where it is $\max_i u_i \cdot \max_j v_j$ times a sum of $W$ over a
 rectangle.
+
+```{prf:theorem} The logarithmic bound
+:label: thm-extended-formulations-core-logarithmic-bound
+:nonumber:
+
+A matrix of LP rank at most $r$ has at most $2^r$ columns with pairwise different zero patterns.
+```
+
+In an LP factorization $M = TU + \mu \mathbb{1}^\top$ with $r$ terms the entry $M_{ij}$ vanishes
+exactly if $\mu_i = 0$ and $T_{ik} = 0$ for all $k$ with $U_{kj} \gt 0$. So the zero pattern of
+the column $j$ is determined by the set of the indices $k$ with $U_{kj} \gt 0$, one of $2^r$
+sets.
+
+```{prf:corollary} The number of vertices
+:label: cor-extended-formulations-core-vertex-count
+:nonumber:
+
+Let a set $K$ have an extension with $r$ inequalities, and let $h_i$ be affine functions that
+are nonnegative on $K$. Then at most $2^r$ points of $K$ have pairwise different sets of tight
+inequalities $h_i(x) = 0$. In particular a polytope with an extension with $r$ inequalities has
+at most $2^r$ vertices.
+```
+
+The LP rank of the slack matrix of the points with respect to the functions $h_i$ is at most
+$r$, and two different vertices of a polytope lie on different sets of facets. This is the
+bound of @goemans2015smallest, who used it for the permutahedron.
 
 ## Farkas' lemma for spectrahedra
 
@@ -1229,6 +1267,293 @@ $\operatorname{xc}_{\mathrm{SDP}}(S \cap S') \le \operatorname{xc}_{\mathrm{SDP}
 ```
 
 The product of two spectrahedra is the spectrahedron of the block diagonal matrices.
+
+## Entrywise squares
+
+```{prf:theorem} Entrywise squares
+:label: thm-extended-formulations-core-psd-rank-square
+:nonumber:
+
+Let $M$ be a real matrix with $M_{ij} = (t_i^\top u_j)^2$ for vectors $t_i, u_j \in \mathbb{R}^r$.
+Then $\operatorname{rank}_{\mathrm{psd}}(M) \le r$.
+```
+
+The matrices $T_i = t_i t_i^\top$ and $U_j = u_j u_j^\top$ are positive semidefinite, and
+$\operatorname{tr}(T_i U_j) = (t_i^\top u_j)^2$. This is the factorization in the proof of
+@fiorini2015exponential [Theorem 16].
+
+```{prf:corollary} Entrywise squares of a matrix of low rank
+:label: cor-extended-formulations-core-psd-rank-square-rank
+:nonumber:
+
+Let $M$ and $N$ be real matrices with finitely many columns and $M_{ij} = N_{ij}^2$ for all $i$
+and $j$. Then $\operatorname{rank}_{\mathrm{psd}}(M) \le \operatorname{rank}(N)$.
+```
+
+A matrix of rank $r$ is a product of two matrices with $r$ columns and $r$ rows.
+
+```{prf:corollary} Polytopes with a 0/1 slack matrix
+:label: cor-extended-formulations-core-xc-psd-zero-one
+:nonumber:
+
+Let $P = \operatorname{conv}\{v_j\} = \{x : h_i(x) \ge 0 \text{ for all } i\}$ for points $v_j$
+and affine functions $h_i$ on a finite-dimensional space, and suppose that every slack
+$h_i(v_j)$ is $0$ or $1$. Then $\operatorname{xc}_{\mathrm{SDP}}(P) \le \dim(P) + 1$.
+```
+
+A 0/1 matrix is its own entrywise square. With a base point $v_0$ among the $v_j$, the slack is
+$h_i(v_j) = h_i(v_0) + \ell_i(v_j - v_0)$ for the linear part $\ell_i$ of $h_i$, and the
+differences $v_j - v_0$ span a space of dimension $\dim(P)$. So the slack matrix has a
+factorization of size $\dim(P) + 1$ [@fiorini2015exponential, Corollary 17].
+
+## Unique disjointness, the correlation polytope and the cut polytope
+
+Most lower bounds on the size of extended formulations start from one matrix and one polytope.
+Fix a set of $n$ elements, say $[n] = \{1, \dots, n\}$. A subset $a \subseteq [n]$ stands for its
+indicator vector in $\{0, 1\}^n$, so that $a^\top b = |a \cap b|$ for two subsets $a$ and $b$.
+
+```{prf:definition} The matrix of unique disjointness
+:label: def-extended-formulations-core-udisj
+:nonumber:
+
+The rows and the columns of the matrix $M = M(n)$ are indexed by the subsets of $[n]$, and
+
+$$
+M_{ab} = (1 - |a \cap b|)^2 = (1 - a^\top b)^2 .
+$$
+```
+
+```{prf:proposition} The entries of the matrix
+:label: prop-extended-formulations-core-udisj-entries
+:nonumber:
+
+The entries of $M$ are nonnegative, $M_{ab} = 1$ if $a$ and $b$ are disjoint, and $M_{ab} = 0$
+if and only if $a$ and $b$ have exactly one common element.
+```
+
+The unique disjointness problem is to tell disjoint sets from sets with exactly one common
+element. A matrix with the entry $1$ at the disjoint pairs and $0$ at the pairs with one common
+element is a unique disjointness matrix; its other entries are not prescribed. The matrix $M$ is
+the one of @fiorini2015exponential.
+
+```{prf:lemma} Sets of disjoint pairs
+:label: lem-extended-formulations-core-disjoint-pairs
+:nonumber:
+
+Let $R$ be a set of pairs $(a, b)$ of disjoint subsets of $[n]$ such that $|a \cap b'| \neq 1$
+for all $(a, b)$ and $(a', b')$ in $R$. Then $|R| \le 2^n$.
+```
+
+This is the heart of the proof of @kaibel2015short [Theorem 1], by induction on $n$. Let $R_1$
+consist of the pairs $(a, b) \in R$ with $n \notin b$ such that $n \in a$ or
+$(a \cup \{n\}, b) \notin R$, and define $R_2$ in the same way with the roles of $a$ and $b$
+exchanged. Removing the element $n$ from both sets of a pair is injective on $R_1$ and on $R_2$,
+and the images satisfy the hypothesis for $[n - 1]$, so $|R_1| + |R_2| \le 2 \cdot 2^{n-1}$. Every
+pair of $R$ lies in $R_1$ or in $R_2$: this is clear if $n \in a \cup b$, and otherwise
+$(a \cup \{n\}, b)$ and $(a, b \cup \{n\})$ cannot both lie in $R$, because
+$(a \cup \{n\}) \cap (b \cup \{n\}) = \{n\}$.
+
+```{prf:proposition} Disjoint pairs and rectangles
+:label: prop-extended-formulations-core-disjoint-pairs-count
+:nonumber:
+
+There are $3^n$ pairs of disjoint subsets of $[n]$, and a rectangle inside the support of $M$
+contains at most $2^n$ of them.
+```
+
+A rectangle inside the support contains no pair of sets with exactly one common element, so the
+disjoint pairs in it satisfy the hypothesis of the lemma.
+
+```{prf:theorem} The nonnegative rank of unique disjointness
+:label: thm-extended-formulations-core-udisj-rank
+:nonumber:
+
+Every cover of the support of $M(n)$ by rectangles inside the support has at least $(3/2)^n$
+rectangles. In particular $\operatorname{rank}_+ M(n) \ge (3/2)^n$.
+```
+
+The weighted covering bound, with weight one on the $3^n$ pairs of disjoint sets, gives
+$3^n \le r \cdot 2^n$ for a cover by $r$ rectangles. This is Theorem 1 of
+@fiorini2015exponential with the constant of @kaibel2015short. Bounds for the shifts
+$M + (\rho - 1)$ and for all unique disjointness matrices are in the entries
+[Common information and unique disjointness](../common-information-unique-disjointness/index.md)
+and
+[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md).
+
+```{prf:proposition} The PSD rank of unique disjointness
+:label: prop-extended-formulations-core-udisj-psd-rank
+:nonumber:
+
+$M_{ab}$ is the square of the product of the vectors $(1, -a)$ and $(1, b)$ of length $n + 1$.
+Hence $\operatorname{rank}_{\mathrm{psd}}(M(n)) \le n + 1$.
+```
+
+So the matrix separates the nonnegative rank from the PSD rank
+[@fiorini2015exponential, Corollary 19].
+
+```{prf:definition} The matrices $b b^\top$
+:label: def-extended-formulations-core-cor-point
+:nonumber:
+
+For $b \subseteq [n]$, the matrix $b b^\top \in \mathbb{R}^{n \times n}$ has the entry $1$ at
+$(i, j)$ if $i$ and $j$ both lie in $b$, and $0$ otherwise.
+```
+
+```{prf:definition} The correlation polytope
+:label: def-extended-formulations-core-cor
+:nonumber:
+
+The *correlation polytope* is the convex hull of these $2^n$ matrices,
+
+$$
+\operatorname{COR}(n) = \operatorname{conv}\{b b^\top : b \in \{0, 1\}^n\}
+  \subseteq \mathbb{R}^{n \times n} .
+$$
+```
+
+```{prf:definition} The relaxation of the correlation polytope
+:label: def-extended-formulations-core-cor-relaxation
+:nonumber:
+
+The polyhedron $Q(n)$ consists of the matrices $x \in \mathbb{R}^{n \times n}$ with
+
+$$
+\langle 2 \operatorname{diag}(a) - a a^\top, x \rangle
+  = 2 \sum_{i \in a} x_{ii} - \sum_{i, j \in a} x_{ij} \le 1
+  \qquad \text{for all } a \subseteq [n] .
+$$
+```
+
+```{prf:lemma} The slack of a vertex
+:label: lem-extended-formulations-core-cor-slack
+:nonumber:
+
+For all $a, b \subseteq [n]$, the slack of the vertex $b b^\top$ in the inequality of $a$ is
+
+$$
+1 - \langle 2 \operatorname{diag}(a) - a a^\top, b b^\top \rangle = M_{ab} .
+$$
+
+In particular $\operatorname{COR}(n) \subseteq Q(n)$.
+```
+
+Indeed $\langle \operatorname{diag}(a), b b^\top \rangle = |a \cap b|$ and
+$\langle a a^\top, b b^\top \rangle = |a \cap b|^2$ [@fiorini2015exponential, Lemma 6].
+
+```{prf:theorem} The correlation polytope
+:label: thm-extended-formulations-core-xc-cor
+:nonumber:
+
+For every $n \ge 1$,
+
+$$
+(3/2)^n \le \operatorname{xc}(\operatorname{COR}(n)) \le 2^n .
+$$
+```
+
+The lower bound is the lower bound from a slack matrix; the inequalities need not describe the
+polytope. The upper bound holds because the polytope has $2^n$ vertices. For $n = 0$ the polytope
+is a single point and its extension complexity is $0$.
+
+```{prf:theorem} Between the correlation polytope and its relaxation
+:label: thm-extended-formulations-core-cor-sandwich
+:nonumber:
+
+Every set $K$ with $\operatorname{COR}(n) \subseteq K \subseteq Q(n)$ has
+$\operatorname{xc}(K) \ge (3/2)^n - 1$, and some such set has
+$\operatorname{xc}_{\mathrm{SDP}}(K) \le n + 1$.
+```
+
+By the factorization theorem for pairs, the least extension complexity of a set between
+$\operatorname{COR}(n)$ and $Q(n)$ is the LP rank of $M$, which is at least the nonnegative rank
+minus one, and the least semidefinite extension complexity is the SDP rank of $M$, which is at
+most the PSD rank.
+
+```{prf:proposition} Dilates of the relaxation
+:label: prop-extended-formulations-core-cor-dilate
+:nonumber:
+
+Let $\rho \gt 0$. The dilate $\rho\, Q(n)$ is the set of the matrices $x$ with
+$\langle 2 \operatorname{diag}(a) - a a^\top, x \rangle \le \rho$ for all $a \subseteq [n]$, the
+slack of the vertex $b b^\top$ in the inequality of $a$ is $M_{ab} + \rho - 1$, and the least
+extension complexity of a set between $\operatorname{COR}(n)$ and $\rho\, Q(n)$ is the LP rank of
+the matrix $M + (\rho - 1)$.
+```
+
+For $\rho \ge 1$ a set between $\operatorname{COR}(n)$ and $\rho\, Q(n)$ is a polyhedral
+approximation of the correlation polytope within the factor $\rho$ for the objective functions of
+the inequalities; this is the setting of Braun, Fiorini, Pokutta and Steurer
+[@braun2015approximation].
+
+```{prf:definition} Cut vectors
+:label: def-extended-formulations-core-cut-vector
+:nonumber:
+
+Let $V$ be the vertex set of a complete graph; its edges are the unordered pairs of distinct
+vertices. The *cut vector* $\chi^{\delta(X)}$ of a set $X \subseteq V$ is the function on the
+edges that is $1$ on the edges with exactly one end in $X$ and $0$ on all others.
+```
+
+```{prf:definition} The cut polytope
+:label: def-extended-formulations-core-cut
+:nonumber:
+
+The *cut polytope* $\operatorname{CUT}(V)$ is the convex hull of the cut vectors of all
+$X \subseteq V$. For $|V| = n$ it is written $\operatorname{CUT}(n)$.
+```
+
+```{prf:theorem} Cut and correlation polytopes
+:label: thm-extended-formulations-core-cut-correlation
+:nonumber:
+
+Let the complete graph have the vertices $0, 1, \dots, n$. There are linear maps $f$ from the
+space of $\operatorname{CUT}(n + 1)$ to $\mathbb{R}^{n \times n}$ and $g$ in the other direction
+with $g \circ f = \mathrm{id}$ and
+
+$$
+f(\operatorname{CUT}(n + 1)) = \operatorname{COR}(n), \qquad
+g(\operatorname{COR}(n)) = \operatorname{CUT}(n + 1) .
+$$
+```
+
+This is the theorem of @desimone1990cut, by the covariance map
+
+$$
+f(x)_{ii} = x_{0i}, \qquad f(x)_{ij} = \tfrac{1}{2}\,(x_{0i} + x_{0j} - x_{ij}) \quad (i \neq j),
+$$
+
+with $g(y)_{0i} = y_{ii}$ and $g(y)_{ij} = y_{ii} + y_{jj} - y_{ij} - y_{ji}$. A cut does not
+change when $X$ is replaced by its complement, so let $b$ be the side of the cut that does not
+contain the vertex $0$. Then $x_{0i} = b_i$ and $x_{ij} = b_i + b_j - 2 b_i b_j$, so $f$ maps the
+cut vector to $b b^\top$, and $g$ maps $b b^\top$ back.
+
+```{prf:proposition} Cut polytopes of smaller graphs
+:label: prop-extended-formulations-core-cut-mono
+:nonumber:
+
+Let $V$ embed into $W$. Restricting a function on the edges of $W$ to the edges inside $V$ is a
+linear map of $\operatorname{CUT}(W)$ onto $\operatorname{CUT}(V)$. In particular
+$\operatorname{xc}(\operatorname{CUT}(V)) \le \operatorname{xc}(\operatorname{CUT}(W))$.
+```
+
+The restriction maps the cut vector of $Y \subseteq W$ to the cut vector of $Y \cap V$.
+
+```{prf:theorem} The cut polytope
+:label: thm-extended-formulations-core-xc-cut
+:nonumber:
+
+For every $n$,
+$\operatorname{xc}(\operatorname{CUT}(n + 1)) = \operatorname{xc}(\operatorname{COR}(n))$, and for
+every $n \ge 2$,
+
+$$
+\operatorname{xc}(\operatorname{CUT}(n)) \ge (3/2)^{n-1} .
+$$
+```
+
+This is Theorem 7 of @fiorini2015exponential with the constant of @kaibel2015short. The entry
+[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
+carries the bound on to stable set polytopes and to the traveling salesman polytope.
 
 ## Optimization problems and reductions
 
@@ -2209,13 +2534,14 @@ The entries on papers about extended formulations import the core.
 
 - **Lower bounds from the nonnegative rank.**
   [Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
-  proves the covering bound for the unique disjointness matrix and derives the lower bounds for
-  the correlation, cut, stable set and traveling salesman polytopes; its matrix and its
-  polytopes are used by the entries below.
+  is the entry of the paper from which the matrix of unique disjointness and the bounds for the
+  correlation and the cut polytope above are taken; it carries them on to stable set polytopes
+  and the traveling salesman polytope and adds one-way quantum protocols.
   [The extension complexity of the knapsack polytope](../knapsack-extension-complexity/index.md)
   projects a face of a knapsack polytope onto the correlation polytope, and
   [Approximation limits of linear programs (beyond hierarchies)](../approximation-limits-linear-programs/index.md)
-  uses the rules for pairs and the factorization theorem for pairs.
+  uses the rules for pairs, the factorization theorem for pairs and the dilates of the
+  relaxation of the correlation polytope.
 - **Common information.**
   [Common information and unique disjointness](../common-information-unique-disjointness/index.md),
   [Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md)
@@ -2234,6 +2560,12 @@ The entries on papers about extended formulations import the core.
   [Strong reductions for extended formulations](../strong-reductions-extended-formulations/index.md)
   applies the formulations of a matrix and the reductions with distortion to fractional
   optimization problems, whose slack matrix has two rows for every instance.
+- **Symmetric formulations.**
+  [An algebraic approach to symmetric extended formulations](../algebraic-symmetric-extended-formulations/index.md)
+  proves lower bounds on the number of inequalities of symmetric extensions in the sense of
+  this page, with the stabilizers of the inequalities and the logarithmic bound; the group
+  theory it needs is in the entry
+  [Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
 
 ## Earlier entries
 

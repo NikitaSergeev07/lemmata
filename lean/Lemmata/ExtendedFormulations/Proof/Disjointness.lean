@@ -1,7 +1,7 @@
 module
 
-public import Lemmata.XCLowerBounds.Statement
-public import Lemmata.XCLowerBounds.Proof.Valid
+public import Lemmata.ExtendedFormulations.Proof.ValidSets
+public import Lemmata.ExtendedFormulations.Proof.Cover
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Algebra.Order.Field.Basic
@@ -9,17 +9,16 @@ public import Mathlib.Algebra.Order.Field.Basic
 @[expose] public section
 
 /-!
-# Rectangle covers of the support of the matrix `M`
+# Rectangle covers of the support of the matrix of unique disjointness
 
-The pairs of disjoint subsets of an `n`-element set number `3 ^ n` and lie in the support of `M`.
+The pairs of disjoint subsets of an `n`-element set number `3 ^ n` and lie in the support of the
+matrix `M` of unique disjointness.
 A rectangle inside the support contains a valid set of disjoint pairs, so at most `2 ^ n` of
 them. Hence a rectangle cover of the support has at least `(3/2) ^ n` rectangles, and the
 nonnegative rank of `M` is at least `(3/2) ^ n`.
 -/
 
-namespace Lemmata.XCLowerBounds
-
-open Lemmata.ExtendedFormulations
+namespace Lemmata.ExtendedFormulations
 
 variable {α : Type*} [DecidableEq α]
 
@@ -69,6 +68,20 @@ theorem card_disjoint_pairs :
   have h2 := Finset.sum_pow_mul_eq_add_pow (1 : ℕ) 2 (Finset.univ : Finset α)
   simp only [one_pow, one_mul, Finset.powerset_univ, Finset.card_univ] at h2
   rw [h2]
+
+/-- 0/1 vectors as subsets. -/
+def vecSet : (α → Bool) ≃ Finset α where
+  toFun a := Finset.univ.filter fun i => a i = true
+  invFun s := fun i => decide (i ∈ s)
+  left_inv a := by
+    funext i
+    simp
+  right_inv s := by
+    ext i
+    simp
+
+theorem mem_vecSet (a : α → Bool) (i : α) : i ∈ vecSet a ↔ a i = true := by
+  simp [vecSet]
 
 namespace Proof
 
@@ -120,7 +133,7 @@ theorem cover_udisj {κ : Type*} [Fintype κ] (A B : κ → Set (Finset α))
       (Finset.univ.filter fun p : Finset α × Finset α => p ∈ A' ×ˢ B' ∧ Disjoint p.1 p.2)
       fun p hp => (Finset.mem_filter.mp hp).2
     exact_mod_cast h1
-  have hbound := weightedCover_bound _ A B w _ hc hw0 hrect
+  have hbound := weight_le_cover hc w hw0 _ hrect
   have e : ∑ p, (support (udisjMatrix α)).indicator w p = (3 : ℝ) ^ Fintype.card α := by
     have e1 : ∑ p, (support (udisjMatrix α)).indicator w p =
         ((Finset.univ.filter fun p : Finset α × Finset α => Disjoint p.1 p.2).card : ℝ) := by
@@ -146,7 +159,7 @@ theorem cover_udisj {κ : Type*} [Fintype κ] (A B : κ → Set (Finset α))
 theorem rectangleCoverNumber_udisj (r : ℕ)
     (h : rectangleCoverNumber (support (udisjMatrix α)) ≤ r) :
     (3 / 2 : ℝ) ^ Fintype.card α ≤ r := by
-  obtain ⟨A, B, hc⟩ := ((rectangleCover_spec.{_, _, 0} _).1 r).mp h
+  obtain ⟨A, B, hc⟩ := rectangleCoverNumber_le_iff.mp h
   have h1 := cover_udisj A B hc
   rw [Fintype.card_fin] at h1
   have h2 : (3 : ℝ) ^ Fintype.card α ≤ r * 2 ^ Fintype.card α := by exact_mod_cast h1
@@ -156,8 +169,8 @@ theorem rectangleCoverNumber_udisj (r : ℕ)
 /-- **The nonnegative rank of `M`** is at least `(3/2) ^ n`. -/
 theorem nonnegRank_udisj (r : ℕ) (h : nonnegRank (udisjMatrix α) ≤ r) :
     (3 / 2 : ℝ) ^ Fintype.card α ≤ r :=
-  rectangleCoverNumber_udisj r ((rectangleCover_bound _).trans h)
+  rectangleCoverNumber_udisj r ((rectangleCoverNumber_le_nonnegRank _).trans h)
 
 end Proof
 
-end Lemmata.XCLowerBounds
+end Lemmata.ExtendedFormulations

@@ -39,10 +39,10 @@ theorem treePolytope_bound : TreePolytopeBound := fun _ _ _ _ hn hsym =>
 
 theorem birkhoff_bound : BirkhoffBound := fun _ _ _ _ hn hsym => Proof.birkhoff_bound hn hsym
 
-theorem log_bound : LogBound := fun M C r hC hr => Proof.card_le_two_pow_of_lpRank M C r hC hr
+theorem log_bound : LogBound := fun M C r hC hr => logarithmic_bound M C r hC hr
 
 theorem vertex_count : VertexCount := fun K h v C r hv hh hC hr =>
-  Proof.card_le_two_pow_of_xc K h v C r hv hh hC hr
+  vertex_count_bound K h v C r hv hh hC hr
 
 theorem polytopeA_symmetric : PolytopeASymmetric := fun n G _ _ =>
   ⟨_, _, _, _, Proof.polytopeA_symmetric n G⟩

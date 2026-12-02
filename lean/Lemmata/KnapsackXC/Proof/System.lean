@@ -19,7 +19,7 @@ knapsack equation with the same solutions in natural numbers.
 
 namespace Lemmata.KnapsackXC
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 section System
 

@@ -39,8 +39,9 @@ exponential in the square root of the dimension. A similar result was found inde
 @avis2015extension.
 
 The proof embeds the correlation polytope, whose extension complexity is at least $(3/2)^n$ by
-the entry
-[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md).
+the theorem of @fiorini2015exponential with the constant of @kaibel2015short; the polytope and
+this bound are in the entry
+[Extended formulations: the core](../extended-formulations-core/index.md).
 A system of equations with 0/1 solutions describes the vertices $b b^\top$ of the correlation
 polytope. The equations are added up with weights that have no integer relation, which gives one
 knapsack equation with the same integer solutions. These solutions span a face of the knapsack

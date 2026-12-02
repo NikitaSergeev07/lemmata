@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Proof.Correlation
+public import Lemmata.ExtendedFormulations.Proof.PSDExtension
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Dimension.Free
@@ -13,13 +13,11 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 If `N = t uᵀ` for vectors `t i` and `u j` of length `r`, the matrices `t i (t i)ᵀ` and
 `u j (u j)ᵀ` are a PSD factorization of the entrywise square of `N`. This bounds the PSD rank of
-the matrix `M` by `n + 1`, and the semidefinite extension complexity of a polytope with a 0/1
-slack matrix by its dimension plus one.
+an entrywise square by the rank, and the semidefinite extension complexity of a polytope with a
+0/1 slack matrix by its dimension plus one.
 -/
 
-namespace Lemmata.XCLowerBounds
-
-open Lemmata.ExtendedFormulations
+namespace Lemmata.ExtendedFormulations
 
 /-- A matrix is the product of two matrices whose common size is its rank. -/
 theorem exists_rank_factorization {I J : Type*} [Fintype J] (N : Matrix I J ℝ) :
@@ -57,26 +55,6 @@ theorem isPSDFactorization_square {I J κ : Type*} [Fintype κ] (M : Matrix I J 
       sq]
     rfl
 
-/-- The entries of the matrix `M` are the squares of the products of the vectors `(1, -a)` and
-`(1, b)`. -/
-theorem udisjMatrix_eq_sq {α : Type*} [DecidableEq α] [Fintype α] (a b : Finset α) :
-    udisjMatrix α a b =
-      (∑ k : Option α, (k.elim (1 : ℝ) fun i => if i ∈ a then -1 else 0) *
-        k.elim (1 : ℝ) fun i => if i ∈ b then 1 else 0) ^ 2 := by
-  rw [Fintype.sum_option]
-  simp only [Option.elim_none, Option.elim_some, mul_one]
-  have e : ∑ i : α, (if i ∈ a then (-1 : ℝ) else 0) * (if i ∈ b then 1 else 0) =
-      -((a ∩ b).card : ℝ) := by
-    rw [← sum_ite_mem_eq_card_inter, ← Finset.sum_neg_distrib,
-      ← Finset.sum_subset (Finset.subset_univ a)]
-    · refine Finset.sum_congr rfl fun i hi => ?_
-      by_cases hb : i ∈ b <;> simp [hi, hb]
-    · intro i _ hi
-      simp [hi]
-  rw [e]
-  unfold udisjMatrix
-  ring
-
 namespace Proof
 
 /-- **Entrywise squares.** If the entries of `M` are the squares of the entries of a matrix with
@@ -84,7 +62,7 @@ a factorization of size `r`, then the PSD rank of `M` is at most `r`. -/
 theorem psdRank_square {I J κ : Type*} [Fintype κ] (M : Matrix I J ℝ) (t : I → κ → ℝ)
     (u : J → κ → ℝ) (h : ∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) :
     psdRank M ≤ Fintype.card κ :=
-  (psdRank_spec M).2 _ _ (isPSDFactorization_square M t u h)
+  (isPSDFactorization_square M t u h).psdRank_le
 
 /-- **Entrywise squares of a matrix of low rank.** -/
 theorem psdRank_square_rank {I J : Type*} [Fintype J] (M N : Matrix I J ℝ)
@@ -93,23 +71,6 @@ theorem psdRank_square_rank {I J : Type*} [Fintype J] (M N : Matrix I J ℝ)
   have h1 := psdRank_square M t u fun i j => by rw [h, hN]
   rwa [Fintype.card_fin] at h1
 
-variable {α : Type*} [DecidableEq α] [Fintype α]
-
-/-- **The PSD rank of the matrix `M`** is at most `n + 1`. -/
-theorem psdRank_udisj : psdRank (udisjMatrix α) ≤ Fintype.card α + 1 := by
-  have h := psdRank_square (udisjMatrix α) _ _ (udisjMatrix_eq_sq (α := α))
-  rw [Fintype.card_option] at h
-  exact_mod_cast h
-
-/-- **Between the correlation polytope and its relaxation**, the semidefinite side. -/
-theorem xcPSDPair_cor :
-    xcPSDPair (corPolytope α) (corRelaxation α) ≤ Fintype.card α + 1 := by
-  have h1 : xcPSDPair (corPolytope α) (corRelaxation α) = sdpRank (udisjMatrix α) := by
-    rw [corRelaxation_eq, corPolytope, psd_sandwich_theorem, slackMatrix_cor]
-  rw [h1]
-  exact ((sdpRank_bounds _).1).trans psdRank_udisj
-
-omit [DecidableEq α] [Fintype α] in
 /-- **Polytopes with a 0/1 slack matrix.** -/
 theorem xcPSD_zero_one {E I J : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
     (h : I → E →ᵃ[ℝ] ℝ) (v : J → E)
@@ -118,8 +79,8 @@ theorem xcPSD_zero_one {E I J : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDi
     xcPSD (convexHull ℝ (Set.range v)) ≤
       Module.finrank ℝ (vectorSpan ℝ (Set.range v)) + 1 := by
   classical
-  rw [yannakakis_sdp h v hP]
-  refine ((sdpRank_bounds _).1).trans ?_
+  rw [Proof.yannakakis_sdp h v hP]
+  refine (sdpRank_le_psdRank _).trans ?_
   set W := vectorSpan ℝ (Set.range v) with hW
   set d := Module.finrank ℝ W with hd
   let b : Module.Basis (Fin d) ℝ W := Module.finBasis ℝ W
@@ -164,4 +125,4 @@ theorem xcPSD_zero_one {E I J : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDi
 
 end Proof
 
-end Lemmata.XCLowerBounds
+end Lemmata.ExtendedFormulations

@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Proof.PSD
+public import Lemmata.XCLowerBounds.Defs
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 

@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.AlgebraicSymmetricEF.Proof.LogBound
+public import Lemmata.AlgebraicSymmetricEF.Defs
 
 @[expose] public section
 
@@ -126,7 +126,7 @@ theorem card_halfPoints :
 /-- **The lower bound for the polytope.** An extension of `𝔸_n` with `r` inequalities has
 `n 2^(n-1) ≤ 2^r`. -/
 theorem polytopeA_lower (n r : ℕ) (hr : xc (polytopeA n) ≤ r) : n * 2 ^ (n - 1) ≤ 2 ^ r := by
-  have h := card_le_two_pow_of_xc (polytopeA n) (boxFn n) (halfPoint (n := n)) Finset.univ r
+  have h := vertex_count_bound (polytopeA n) (boxFn n) (halfPoint (n := n)) Finset.univ r
     halfPoint_mem (fun k x hx => by
       rcases k with i | i
       · rw [boxFn_inl]

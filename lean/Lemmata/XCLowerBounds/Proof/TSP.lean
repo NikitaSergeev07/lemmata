@@ -1,7 +1,6 @@
 module
 
 public import Lemmata.XCLowerBounds.Proof.TSPFace
-public import Lemmata.XCLowerBounds.Proof.Cut
 public import Mathlib.Logic.Equiv.Option
 
 @[expose] public section
@@ -418,7 +417,7 @@ theorem xc_tsp_option {V : Type*} [Fintype V] (hV : 3 ≤ Fintype.card V) :
   have hne : Nonempty V := Fintype.card_pos_iff.mp (by omega)
   obtain ⟨v₀⟩ := hne
   rw [← contract_image hV v₀]
-  exact xc_face_extension _ (contractFace v₀) (contract v₀).toAffineMap
+  exact xc_image_face_le _ (contractFace v₀) (contract v₀).toAffineMap
 
 /-- **More vertices.** The extension complexity of the traveling salesman polytope is monotone
 in the number of vertices, from three vertices on. -/
@@ -444,7 +443,7 @@ polytope of the lifted graph of its formula. -/
 theorem xc_cor_le_tsp {n : ℕ} (hn : 1 ≤ n) :
     xc (corPolytope (Fin n)) ≤ xc (tspPolytope (TNode n × Fin 3)) := by
   rw [← tsp_face_cor hn]
-  exact xc_face_extension _ (liftFace (TArc n)).toAffineMap (tspProj hn).toAffineMap
+  exact xc_image_face_le _ (liftFace (TArc n)).toAffineMap (tspProj hn).toAffineMap
 
 /-- **Traveling salesman polytopes.** For `n ≥ 39` vertices the extension complexity of the
 traveling salesman polytope is at least `(3/2) ^ ⌊√(n/39)⌋`. -/
@@ -468,7 +467,7 @@ theorem xc_tspPolytope {V : Type*} [Fintype V] (hV : 39 ≤ Fintype.card V) (r :
   have h1 : xc (corPolytope (Fin p)) ≤ r :=
     ((xc_cor_le_tsp hp1).trans (xc_tsp_mono hcard3 hcard)).trans h
   have hne : Nonempty (Fin p) := ⟨⟨0, hp1⟩⟩
-  have h2 := xc_corPolytope r h1
+  have h2 := ExtendedFormulations.Proof.xc_corPolytope r h1
   rwa [Fintype.card_fin] at h2
 
 end Proof

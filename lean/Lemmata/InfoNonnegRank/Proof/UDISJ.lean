@@ -15,7 +15,7 @@ disjoint. Hence every such matrix has nonnegative rank at least `(3/2) ^ n`.
 
 namespace Lemmata.InfoNonnegRank
 
-open Real Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Real Lemmata.ExtendedFormulations
 
 variable {α K : Type*} [Fintype α] [DecidableEq α] [Fintype K]
   {M : Matrix (Finset α) (Finset α) ℝ} {T : Matrix (Finset α) K ℝ} {U : Matrix K (Finset α) ℝ}

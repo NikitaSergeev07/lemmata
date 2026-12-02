@@ -22,6 +22,8 @@ the clauses of the pair of `i` and `j`.
 
 namespace Lemmata.XCLowerBounds
 
+open Lemmata.ExtendedFormulations
+
 section Formula
 
 variable {n : ℕ}

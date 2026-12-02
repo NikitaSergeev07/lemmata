@@ -789,7 +789,7 @@ at least the nonnegative rank of these rows, which is at least the number of rec
 to cover their support. There are $\binom{n}{k}\, 2^{n - k}$ pairs of a set $a$ with $k$
 elements and a set $b$ disjoint from it, and by the counting lemma of Kaibel and Weltge
 [@kaibel2015short], proved in the entry
-[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md),
+[Extended formulations: the core](../extended-formulations-core/index.md),
 a rectangle in the support contains at most $2^n$ of them. The Sherali–Adams relaxation of
 level $k$ has $O(n^k)$ inequalities, so for constant $k$ the bound is tight up to a constant
 factor; this upper bound is not formalized.

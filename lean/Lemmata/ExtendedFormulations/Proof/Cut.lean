@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Proof.Correlation
+public import Lemmata.ExtendedFormulations.Proof.Correlation
 public import Mathlib.Analysis.Convex.Hull
 
 @[expose] public section
@@ -13,9 +13,7 @@ isomorphic to the cut polytope of the complete graph on `n + 1` vertices. One ve
 graph is distinguished; a cut is described by the side that does not contain this vertex.
 -/
 
-namespace Lemmata.XCLowerBounds
-
-open Lemmata.ExtendedFormulations
+namespace Lemmata.ExtendedFormulations
 
 variable {α : Type*} [DecidableEq α]
 
@@ -293,16 +291,16 @@ complexity. -/
 theorem xc_cutPolytope_option : xc (cutPolytope (Option α)) = xc (corPolytope α) := by
   refine le_antisymm ?_ ?_
   · rw [← covarianceInv_image_corPolytope]
-    exact xc_image (covarianceInv α).toAffineMap _
+    exact xc_image_le (covarianceInv α).toAffineMap _
   · rw [← covariance_image_cutPolytope]
-    exact xc_image (covariance α).toAffineMap _
+    exact xc_image_le (covariance α).toAffineMap _
 
 omit [Fintype α] [DecidableEq α] in
 /-- **Cut polytopes of smaller graphs.** -/
 theorem xc_cut_mono {V W : Type*} [DecidableEq V] [DecidableEq W] (f : V ↪ W) :
     xc (cutPolytope V) ≤ xc (cutPolytope W) := by
   rw [← funLeft_image_cutPolytope f]
-  exact xc_image (LinearMap.funLeft ℝ ℝ (edgeMap f)).toAffineMap _
+  exact xc_image_le (LinearMap.funLeft ℝ ℝ (edgeMap f)).toAffineMap _
 
 omit [Fintype α] [DecidableEq α] in
 /-- **The cut polytope.** For `n ≥ 2` vertices the extension complexity of the cut polytope is
@@ -323,4 +321,4 @@ theorem xc_cutPolytope {V : Type*} [Fintype V] [DecidableEq V] (hV : 2 ≤ Finty
 
 end Proof
 
-end Lemmata.XCLowerBounds
+end Lemmata.ExtendedFormulations

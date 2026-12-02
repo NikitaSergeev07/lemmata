@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Defs
+public import Lemmata.XCLowerBounds.Correlation
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
@@ -15,8 +15,8 @@ public import Mathlib.Data.Nat.Sqrt
 # Statements
 
 The claims of the entry, stated as propositions about the matrix `udisjMatrix`, the polytopes
-`corPolytope`, `cutPolytope`, `stabPolytope` and `tspPolytope`, quantum protocols (`Defs.lean`)
-and the ranks and extension complexities of the
+`corPolytope` and `cutPolytope` (`Correlation.lean`), the polytopes `stabPolytope` and
+`tspPolytope`, quantum protocols (`Defs.lean`) and the ranks and extension complexities of the
 entry `extended-formulations-core`. A lower bound `b` on a quantity `q` with values in `ℕ∞` is
 stated as: every natural number below `b` is below `q`. The proofs are in `Main.lean`.
 -/

@@ -19,20 +19,6 @@ open Real Lemmata.ExtendedFormulations
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- 0/1 vectors as subsets. -/
-def vecSet : (α → Bool) ≃ Finset α where
-  toFun a := Finset.univ.filter fun i => a i = true
-  invFun s := fun i => decide (i ∈ s)
-  left_inv a := by
-    funext i
-    simp
-  right_inv s := by
-    ext i
-    simp
-
-theorem mem_vecSet (a : α → Bool) (i : α) : i ∈ vecSet a ↔ a i = true := by
-  simp [vecSet]
-
 omit [DecidableEq α] in
 theorem rowW_eq_ite (c a : α → Bool) :
     rowW c a = if ∀ i, ¬(c i = true ∧ a i = true) then 1 else 0 := by

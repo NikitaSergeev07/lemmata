@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Defs
+public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
@@ -16,7 +16,7 @@ set has at most `2 ^ n` elements. The proof removes one element of the ground se
 valid set into two parts on which the removal is injective.
 -/
 
-namespace Lemmata.XCLowerBounds
+namespace Lemmata.ExtendedFormulations
 
 variable {α : Type*} [DecidableEq α]
 
@@ -196,4 +196,4 @@ theorem IsValidSet.card_le (S : Finset α) :
         rw [Finset.card_insert_of_notMem hx, pow_succ]
         ring
 
-end Lemmata.XCLowerBounds
+end Lemmata.ExtendedFormulations

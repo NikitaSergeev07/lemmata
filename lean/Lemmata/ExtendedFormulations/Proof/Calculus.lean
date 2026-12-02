@@ -231,4 +231,14 @@ theorem xcPair_image_le (g : E →ᵃ[ℝ] E') (P Q : Set E) :
   le_iInf₂ fun K hK =>
     (iInf₂_le (g '' K) ⟨Set.image_mono hK.1, Set.image_mono hK.2⟩).trans (Proof.xc_image_le g K)
 
+/-- **Faces and projections.** The image of an affine slice of a set under an affine map has at
+most the extension complexity of the set. -/
+theorem xc_image_face_le (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E') :
+    xc (π '' (P ∩ {x | g x = 0})) ≤ xc P := by
+  have e : P ∩ {x | g x = 0} = P ∩ (zeroLocus fun _ : Unit => g : Set E) := by
+    ext x
+    simp [mem_zeroLocus]
+  rw [e]
+  exact (Proof.xc_image_le π _).trans (Proof.xc_inter_affine_le P _)
+
 end Lemmata.ExtendedFormulations

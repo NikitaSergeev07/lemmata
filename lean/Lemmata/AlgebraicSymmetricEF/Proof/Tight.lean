@@ -22,12 +22,6 @@ variable {G E F κ : Type*} [Group G] [AddCommGroup E] [Module ℝ E] [AddCommGr
   [Module ℝ F] [MulAction G κ] {P : Set E} {L : AffineSubspace ℝ F} {s : κ → F →ᵃ[ℝ] ℝ}
   {π : F →ᵃ[ℝ] E} {ρ : G →* (F ≃ᵃ[ℝ] F)} {η : G →* (E ≃ᵃ[ℝ] E)}
 
-/-- The value of an inequality at a moved point is the value of the moved inequality. -/
-theorem slack_smul (hsym : IsSymmetricExtension G P L s π ρ η) (g : G) (k : κ) {x : F}
-    (hx : x ∈ polyhedron L s) : s k (ρ g x) = s (g⁻¹ • k) x := by
-  have e := hsym.2.2.1 g (g⁻¹ • k) x hx
-  rwa [smul_inv_smul] at e
-
 /-- Let `B` be a convex extreme subset of `P`, invariant under the subgroup `H`, and let `w` be
 a point of a symmetric extension with `π w ∈ B` and `ζ (π w) ∉ B`. Then some inequality `T` of
 the extension is tight at `w` together with all `h • T`, `h ∈ H`, while some `ζ⁻¹ • h • T` is
@@ -134,7 +128,7 @@ theorem exists_tight_row [Fintype κ] (hsym : IsSymmetricExtension G P L s π ρ
     have hterm := (Finset.sum_eq_zero_iff_of_nonneg
       (fun (h' : H) _ => (hstable (h' : G) w hw).2 T)).mp hsum ⟨h⁻¹, H.inv_mem hh⟩
       (Finset.mem_univ _)
-    rw [slack_smul hsym _ T hw] at hterm
+    rw [hsym.slack_smul _ T hw] at hterm
     simpa using hterm
   · have hsum : ∑ _h' : H, (0 : ℝ) < ∑ h' : H, s T (ρ (h' : G) (ρ ζ w)) := by
       rw [hb, map_avg, avg_real] at hTb
@@ -146,7 +140,7 @@ theorem exists_tight_row [Fintype κ] (hsym : IsSymmetricExtension G P L s π ρ
     obtain ⟨h', -, hh'⟩ := Finset.exists_lt_of_sum_lt hsum
     refine ⟨(h' : G)⁻¹, H.inv_mem h'.2, ?_⟩
     have e : s T (ρ (h' : G) (ρ ζ w)) = s (ζ⁻¹ • (h' : G)⁻¹ • T) w := by
-      rw [slack_smul hsym _ T hζw, slack_smul hsym _ _ hw]
+      rw [hsym.slack_smul _ T hζw, hsym.slack_smul _ _ hw]
     rw [e] at hh'
     exact hh'.ne'
 
