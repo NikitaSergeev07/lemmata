@@ -1,0 +1,130 @@
+schema_version: 1
+id: small-index-subgroups
+lean_namespace: Lemmata.SmallIndex
+subject: math.GR
+cross_lists: [math.CO]
+topics: [permutation-groups, extended-formulations]
+note: >-
+  A self-contained proof of the theorem on subgroups of small index in the symmetric and alternating
+  groups (Theorems 5.2A and 5.2B of @dixon1996permutation) in the range $4k \le n$, $n \ge 10$,
+  together with Bochert's bound for permutation groups without three-cycles.
+abstract: >-
+  A subgroup of small index in the symmetric or alternating group of degree $n$ contains a large
+  alternating group. This entry proves the following form. Let $G$ be a group of permutations of $n
+  \ge 10$ points and let $4k \le n$. If $G \cap A_n$ has index less than $\binom{n}{k}$ in the
+  alternating group $A_n$, then some set $W$ of fewer than $k$ points is invariant under $G$, and
+  $G$ contains every even permutation that fixes $W$ pointwise. The hypothesis holds if $G$ has
+  index less than $\binom{n}{k}$ in the symmetric group, and for subgroups of $A_n$ of index less
+  than $\binom{n}{k}$. The general theorem, for $k \le n/2$ and with its exceptions, is Theorems
+  5.2A and 5.2B of Dixon and Mortimer; the form proved here is the one behind lower bounds on
+  symmetric extended formulations, where it is applied to the stabilizer of an inequality. The proof
+  is self-contained on top of Mathlib. Its first ingredient is Bochert's bound, which is formalized
+  as well: a permutation group without three-cycles has a base with at most $n/2$ points, so its
+  index in the symmetric group is at least $\lceil n/2 \rceil!$; this holds in particular for a
+  primitive group that does not contain $A_n$. The second is an analysis of the three-cycles of $G$:
+  the points that are moved by a common three-cycle of $G$ form classes, $G$ contains the
+  alternating group of every class, and $G$ permutes the classes. The third is a count: a group that
+  preserves a partition into $r \ge 2$ blocks of size $s$ has at most $(s!)^r r! \le 2 \lfloor rs/2
+  \rfloor! \lceil rs/2 \rceil!$ elements. A group of small index has an orbit with more than $n - k$
+  points; by Bochert's bound it contains a three-cycle on this orbit, and by the count the class of
+  this three-cycle is the whole orbit.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The arrangement of the proof, its formalization and this page were developed with Claude
+  (Anthropic) under the author's direction and review.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.SmallIndex.IsInvariant
+    kind: definition
+    page: index.md
+    label: def-small-index-subgroups-invariant
+  - name: Lemmata.SmallIndex.FixesPointwise
+    kind: definition
+    page: index.md
+    label: def-small-index-subgroups-fixes
+  - name: Lemmata.SmallIndex.IsBase
+    kind: definition
+    page: index.md
+    label: def-small-index-subgroups-base
+  - name: Lemmata.SmallIndex.Linked
+    kind: definition
+    page: index.md
+    label: def-small-index-subgroups-linked
+  - name: Lemmata.SmallIndex.commutator_threeCycle
+    kind: theorem
+    page: index.md
+    label: lem-small-index-subgroups-commutator
+  - name: Lemmata.SmallIndex.minimal_base
+    kind: theorem
+    page: index.md
+    label: lem-small-index-subgroups-minimal-base
+  - name: Lemmata.SmallIndex.bochert_relative
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-bochert-relative
+  - name: Lemmata.SmallIndex.bochert_bound
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-bochert
+  - name: Lemmata.SmallIndex.bochert_primitive
+    kind: theorem
+    page: index.md
+    label: cor-small-index-subgroups-bochert-primitive
+  - name: Lemmata.SmallIndex.linked_equivalence
+    kind: theorem
+    page: index.md
+    label: prop-small-index-subgroups-linked-equivalence
+  - name: Lemmata.SmallIndex.threeCycle_of_linked
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-three-cycle
+  - name: Lemmata.SmallIndex.even_of_threeCycles
+    kind: theorem
+    page: index.md
+    label: lem-small-index-subgroups-even
+  - name: Lemmata.SmallIndex.alternating_of_linked
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-alternating-class
+  - name: Lemmata.SmallIndex.card_le_of_blocks
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-blocks
+  - name: Lemmata.SmallIndex.wreath_bound
+    kind: theorem
+    page: index.md
+    label: lem-small-index-subgroups-wreath
+  - name: Lemmata.SmallIndex.invariant_set_index
+    kind: theorem
+    page: index.md
+    label: prop-small-index-subgroups-invariant-index
+  - name: Lemmata.SmallIndex.large_orbit
+    kind: theorem
+    page: index.md
+    label: prop-small-index-subgroups-large-orbit
+  - name: Lemmata.SmallIndex.binomial_bounds
+    kind: theorem
+    page: index.md
+    label: lem-small-index-subgroups-binomial
+  - name: Lemmata.SmallIndex.small_index
+    kind: theorem
+    page: index.md
+    label: thm-small-index-subgroups-main
+  - name: Lemmata.SmallIndex.small_index_symmetric
+    kind: theorem
+    page: index.md
+    label: cor-small-index-subgroups-symmetric
+  - name: Lemmata.SmallIndex.small_index_alternating
+    kind: theorem
+    page: index.md
+    label: cor-small-index-subgroups-alternating

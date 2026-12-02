@@ -213,4 +213,32 @@ theorem convexHull_inter_zero (v : J → E) (g : E →ᵃ[ℝ] ℝ) (hg : ∀ j,
 
 end Proof
 
+/-- The extension complexity of a pair does not increase when the outer set grows. -/
+theorem xcPair_mono_right {P Q Q' : Set E} (h : Q ⊆ Q') : xcPair P Q' ≤ xcPair P Q :=
+  le_iInf₂ fun K hK => iInf₂_le K ⟨hK.1, hK.2.trans h⟩
+
+/-- The extension complexity of a pair does not increase when the inner set shrinks. -/
+theorem xcPair_mono_left {P P' Q : Set E} (h : P' ⊆ P) : xcPair P' Q ≤ xcPair P Q :=
+  le_iInf₂ fun K hK => iInf₂_le K ⟨h.trans hK.1, hK.2⟩
+
+/-- A set between `P` and `Q` has extension complexity at least that of the pair. -/
+theorem xcPair_le_xc {P Q K : Set E} (h1 : P ⊆ K) (h2 : K ⊆ Q) : xcPair P Q ≤ xc K :=
+  iInf₂_le K ⟨h1, h2⟩
+
+/-- The extension complexity of a pair does not increase under an affine map. -/
+theorem xcPair_image_le (g : E →ᵃ[ℝ] E') (P Q : Set E) :
+    xcPair (g '' P) (g '' Q) ≤ xcPair P Q :=
+  le_iInf₂ fun K hK =>
+    (iInf₂_le (g '' K) ⟨Set.image_mono hK.1, Set.image_mono hK.2⟩).trans (Proof.xc_image_le g K)
+
+/-- **Faces and projections.** The image of an affine slice of a set under an affine map has at
+most the extension complexity of the set. -/
+theorem xc_image_face_le (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E') :
+    xc (π '' (P ∩ {x | g x = 0})) ≤ xc P := by
+  have e : P ∩ {x | g x = 0} = P ∩ (zeroLocus fun _ : Unit => g : Set E) := by
+    ext x
+    simp [mem_zeroLocus]
+  rw [e]
+  exact (Proof.xc_image_le π _).trans (Proof.xc_inter_affine_le P _)
+
 end Lemmata.ExtendedFormulations

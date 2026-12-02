@@ -47,8 +47,12 @@ seed. At a zero-mass seed value, arbitrary probability marginals may be chosen.
 Both directions, preservation of the full joint law, and the mutual-information
 identity are represented in `Seeds.lean` and `JointSeeds.lean`.
 
-Internally, `entropy` and `commonInformationNat` use natural logarithms;
-`commonInformation` divides by $\log 2$. The deterministic pair seed makes the
+In Lean, `entropy` and `commonInformationNat` are the entropy and the common
+information of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md), with natural
+logarithms, and `commonInformation` divides by $\log 2$; the infimum over product seeds
+displayed above is a theorem about this quantity
+([](#prop-common-information-hsb-core)). The deterministic pair seed makes the
 cost set nonempty, and entropy concavity makes every cost nonnegative. Thus the
 infimum is well defined on the stated domain. Positive global scaling does not
 change $P$ or common information. A product distribution has zero common
@@ -75,6 +79,31 @@ to that least count proves the claim; an infimum inequality in the opposite
 direction would not suffice. The nonnegative-rank definition is reused from the
 [spanning-tree factorization entry](../spanning-tree-min-split/index.md).
 ```
+
+```{prf:proposition} Common information through product seeds
+:label: prop-common-information-hsb-core
+
+For an entrywise nonnegative matrix $M$ that is not zero, the common information of
+$M$ in the sense of the core, divided by $\log 2$, is the infimum
+[](#eq-common-information-hsb-ci) over the finite product seeds of $P=M/Z$.
+```
+
+```{prf:proof} of [](#prop-common-information-hsb-core)
+:nonumber:
+The core defines the common information as the infimum, over the nonnegative
+factorizations of $M$, of the mutual information between the pair of the row
+and the column and the index of the factor. A product seed of the normalized
+matrix with weights $w_z$ and marginals $p_z$, $q_z$ is the factorization with
+the factors $Z w_z p_z$ and $q_z$, and a factorization gives the product seed
+of the previous proof. By the
+[formula of the core for the information of a seed](../extended-formulations-core/index.md#prop-extended-formulations-core-seed-info-formula),
+the cost of the seed is the information of the factorization in both
+directions, so the two infima agree.
+```
+
+So the separations below are statements about the common information of the core,
+and the comparison question is answered for the quantity studied in
+@braun2017information.
 
 ```{prf:definition} Max-entry-normalized HSB
 :label: def-common-information-hsb-hsb

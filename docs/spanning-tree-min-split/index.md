@@ -29,9 +29,23 @@ slack row. “Full” refers to both families of rows, not to an irredundant fac
 ```
 
 Nonnegative rank is the smallest inner dimension of a factorization $M=AB$ with
-$A,B$ entrywise nonnegative. The Lean definition uses extended natural numbers,
-assigning infinity if no such factorization exists; the explicit witness below
-makes the rank finite here.
+$A,B$ entrywise nonnegative. In Lean it is the nonnegative rank of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md), with values
+in the extended natural numbers and the value infinity if no such factorization
+exists; the explicit witness below makes the rank finite here. So the results of the
+core apply to the matrices of this entry and of the entries that build on it.
+
+```{prf:proposition} The rank through bundled factorizations
+:label: prop-spanning-tree-min-split-core
+
+For a real matrix $M$ and a natural number $k$, $\operatorname{rank}_+(M)\le k$ if
+and only if there are $k$ pairs of a nonnegative function on the rows and a
+nonnegative function on the columns whose products sum to $M$.
+```
+
+This bundled form of a nonnegative factorization, a family of $k$ rank-one summands
+instead of a pair of nonnegative matrices, is the form in which the factorizations of
+this entry and of the entries that build on it are constructed.
 
 ```{prf:theorem} Full-slack nonnegative-rank bound
 :label: thm-spanning-tree-min-split
@@ -132,8 +146,9 @@ $$ (eq-spanning-tree-min-split-saving)
 The formalization constructs parents from unique paths in actual `SimpleGraph`
 trees, proves the parent-edge bijection and slack identity, and checks both row
 families. It does not assume an abstract tree-model correctness interface. The
-connection between nonnegative rank and extension complexity, an affine extended
-formulation, and completeness of a polyhedral description are outside this entry.
+connection between nonnegative rank and extension complexity is the factorization
+theorem of the core; an affine extended formulation of the spanning-tree polytope and
+completeness of a polyhedral description are outside this entry.
 No optimality or literature-priority claim is made.
 
 The construction comes from Sebastian Pokutta's spanning-tree extension-complexity

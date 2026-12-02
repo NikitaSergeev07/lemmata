@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.InfoNonnegRank.Defs
+public import Lemmata.InfoNonnegRank.EntropyMass
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 

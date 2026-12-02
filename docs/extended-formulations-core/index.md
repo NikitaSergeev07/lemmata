@@ -15,7 +15,9 @@ factorizations of a matrix and their ranks, polyhedra, LP formulations, extensio
 extension complexity, their semidefinite counterparts, optimization problems with their
 formulations and reductions, the common information of a matrix with the calculus of entropies
 it rests on, and symmetric formulations. It proves the facts that every argument in the area
-starts from, among them the standard lower bounds on the nonnegative rank. Entries import these
+starts from, among them the standard lower bounds on the nonnegative rank, and it contains the
+objects that several entries share: the matrix of unique disjointness, the correlation polytope
+and the cut polytope with their lower bounds, and perfect matchings. Entries import these
 definitions instead of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
@@ -202,6 +204,25 @@ is a nonnegative factorization of the same size.
 A row with a zero entry has $\mu_i = 0$. So the two rows add up to
 $c\, \mathbb{1}^\top = (T_{i_1} + T_{i_2})\, U$, which writes the row of ones as a nonnegative
 combination of the rows of $U$.
+
+```{prf:proposition} Rows with a constant sum
+:label: prop-extended-formulations-core-rows-constant-sum
+:nonumber:
+
+If two rows of $M$ add up to a constant and one of them is not constant, then
+$\operatorname{rank}_{\mathrm{LP}} M = \operatorname{rank}_+ M$.
+```
+
+Here no zero entries are needed. In an LP factorization $M = TU + \mu \mathbb{1}^\top$ the two
+rows give $(T_{i_1} + T_{i_2})\, U = (c - \mu_{i_1} - \mu_{i_2})\, \mathbb{1}^\top$. The constant
+on the right is nonnegative, and it is not zero: otherwise $T_{i_1} U = 0$, and the row $i_1$ of
+$M$ would be the constant $\mu_{i_1}$. So the row of ones is again a nonnegative combination of
+the rows of $U$, and the shift is absorbed as in [](#lem-extended-formulations-core-absorb), with
+$c - \mu_{i_1} - \mu_{i_2}$ in place of $c$. For the slack matrix of a pair this is the case of
+an outer polyhedron with two inequalities $\alpha \le \langle u, x \rangle \le \beta$ for which
+$\langle u, x \rangle$ is not constant on the inner polytope, for example of an outer polytope
+that is a box; then the extension complexity of the pair is the nonnegative rank of the slack
+matrix ([](#thm-extended-formulations-core-sandwich)).
 
 ## The algebra of the two ranks
 
@@ -536,7 +557,17 @@ $\operatorname{xc}(P \cap A) \le \operatorname{xc}(P)$ for every affine subspace
 
 In particular a face of a polytope, the set where a valid inequality is tight, has at most the
 extension complexity of the polytope. With the rule for affine images this is the monotonicity
-used in the reductions between polytopes [@fiorini2015exponential, Lemma 9].
+used in the reductions between polytopes [@fiorini2015exponential, Lemma 9]:
+
+```{prf:proposition} Faces and projections
+:label: prop-extended-formulations-core-xc-face-projection
+:nonumber:
+
+$\operatorname{xc}\bigl(\pi(P \cap \{x : g(x) = 0\})\bigr) \le \operatorname{xc}(P)$ for
+every affine function $g$ and every affine map $\pi$.
+```
+
+So a polytope with a face that projects onto $P'$ has at least the extension complexity of $P'$.
 
 ```{prf:proposition} Halfspaces
 :label: prop-extended-formulations-core-xc-halfspace
@@ -624,6 +655,24 @@ If $x + t d \in \operatorname{conv}\{v_1, \dots, v_n\}$ for all $t \ge 0$, then 
 ```
 
 So the theorem applies to polytopes.
+
+```{prf:proposition} Rules for pairs
+:label: prop-extended-formulations-core-xc-pair-rules
+:nonumber:
+
+Let $P$ and $Q$ be sets in a real vector space.
+
+1. If $P' \subseteq P$ and $Q \subseteq Q'$, then
+   $\operatorname{xc}(P', Q') \le \operatorname{xc}(P, Q)$.
+2. If $P \subseteq K \subseteq Q$, then $\operatorname{xc}(P, Q) \le \operatorname{xc}(K)$.
+3. For every affine map $g$,
+   $\operatorname{xc}(g(P), g(Q)) \le \operatorname{xc}(P, Q)$.
+```
+
+All three follow from the definition of the extension complexity of a pair as an infimum over
+the sets in between, the third together with the rule for images. They are the rules behind
+approximate extended formulations, where the outer set is a dilate of a relaxation
+[@braun2015approximation].
 
 ## Lower bounds on the nonnegative rank
 
@@ -740,6 +789,32 @@ $\max_i u_i \cdot \max_j v_j \le m$. The pairing of $W$ with $x y^\top$ is linea
 $y$, so over $0 \le x \le \max_i u_i$ and $0 \le y \le \max_j v_j$ it is largest at vectors with
 entries $0$ or the maximum, where it is $\max_i u_i \cdot \max_j v_j$ times a sum of $W$ over a
 rectangle.
+
+```{prf:theorem} The logarithmic bound
+:label: thm-extended-formulations-core-logarithmic-bound
+:nonumber:
+
+A matrix of LP rank at most $r$ has at most $2^r$ columns with pairwise different zero patterns.
+```
+
+In an LP factorization $M = TU + \mu \mathbb{1}^\top$ with $r$ terms the entry $M_{ij}$ vanishes
+exactly if $\mu_i = 0$ and $T_{ik} = 0$ for all $k$ with $U_{kj} \gt 0$. So the zero pattern of
+the column $j$ is determined by the set of the indices $k$ with $U_{kj} \gt 0$, one of $2^r$
+sets.
+
+```{prf:corollary} The number of vertices
+:label: cor-extended-formulations-core-vertex-count
+:nonumber:
+
+Let a set $K$ have an extension with $r$ inequalities, and let $h_i$ be affine functions that
+are nonnegative on $K$. Then at most $2^r$ points of $K$ have pairwise different sets of tight
+inequalities $h_i(x) = 0$. In particular a polytope with an extension with $r$ inequalities has
+at most $2^r$ vertices.
+```
+
+The LP rank of the slack matrix of the points with respect to the functions $h_i$ is at most
+$r$, and two different vertices of a polytope lie on different sets of facets. This is the
+bound of @goemans2015smallest, who used it for the permutahedron.
 
 ## Farkas' lemma for spectrahedra
 
@@ -896,6 +971,17 @@ $i_1$, $i_2$ of $M$ have a zero entry each and that $M_{i_1 j} + M_{i_2 j} = c \
 $j$. Then the matrices $A_i + (\mu_i / c)(A_{i_1} + A_{i_2})$ and $B_j$ form a PSD factorization
 of $M$ of the same size.
 ```
+
+```{prf:proposition} Rows with a constant sum, semidefinite case
+:label: prop-extended-formulations-core-rows-constant-sum-sdp
+:nonumber:
+
+If two rows of $M$ add up to a constant and one of them is not constant, then
+$\operatorname{rank}_{\mathrm{SDP}} M = \operatorname{rank}_{\mathrm{psd}} M$.
+```
+
+The argument is that of [](#prop-extended-formulations-core-rows-constant-sum), with
+$\operatorname{tr}((A_{i_1} + A_{i_2}) B_j) = c - \mu_{i_1} - \mu_{i_2}$ for all $j$.
 
 ```{prf:proposition} Transposition and the PSD rank
 :label: prop-extended-formulations-core-psd-transpose
@@ -1182,6 +1268,560 @@ $\operatorname{xc}_{\mathrm{SDP}}(S \cap S') \le \operatorname{xc}_{\mathrm{SDP}
 
 The product of two spectrahedra is the spectrahedron of the block diagonal matrices.
 
+## Entrywise squares
+
+```{prf:theorem} Entrywise squares
+:label: thm-extended-formulations-core-psd-rank-square
+:nonumber:
+
+Let $M$ be a real matrix with $M_{ij} = (t_i^\top u_j)^2$ for vectors $t_i, u_j \in \mathbb{R}^r$.
+Then $\operatorname{rank}_{\mathrm{psd}}(M) \le r$.
+```
+
+The matrices $T_i = t_i t_i^\top$ and $U_j = u_j u_j^\top$ are positive semidefinite, and
+$\operatorname{tr}(T_i U_j) = (t_i^\top u_j)^2$. This is the factorization in the proof of
+@fiorini2015exponential [Theorem 16].
+
+```{prf:corollary} Entrywise squares of a matrix of low rank
+:label: cor-extended-formulations-core-psd-rank-square-rank
+:nonumber:
+
+Let $M$ and $N$ be real matrices with finitely many columns and $M_{ij} = N_{ij}^2$ for all $i$
+and $j$. Then $\operatorname{rank}_{\mathrm{psd}}(M) \le \operatorname{rank}(N)$.
+```
+
+A matrix of rank $r$ is a product of two matrices with $r$ columns and $r$ rows.
+
+```{prf:corollary} Polytopes with a 0/1 slack matrix
+:label: cor-extended-formulations-core-xc-psd-zero-one
+:nonumber:
+
+Let $P = \operatorname{conv}\{v_j\} = \{x : h_i(x) \ge 0 \text{ for all } i\}$ for points $v_j$
+and affine functions $h_i$ on a finite-dimensional space, and suppose that every slack
+$h_i(v_j)$ is $0$ or $1$. Then $\operatorname{xc}_{\mathrm{SDP}}(P) \le \dim(P) + 1$.
+```
+
+A 0/1 matrix is its own entrywise square. With a base point $v_0$ among the $v_j$, the slack is
+$h_i(v_j) = h_i(v_0) + \ell_i(v_j - v_0)$ for the linear part $\ell_i$ of $h_i$, and the
+differences $v_j - v_0$ span a space of dimension $\dim(P)$. So the slack matrix has a
+factorization of size $\dim(P) + 1$ [@fiorini2015exponential, Corollary 17].
+
+## Unique disjointness, the correlation polytope and the cut polytope
+
+Most lower bounds on the size of extended formulations start from one matrix and one polytope.
+Fix a set of $n$ elements, say $[n] = \{1, \dots, n\}$. A subset $a \subseteq [n]$ stands for its
+indicator vector in $\{0, 1\}^n$, so that $a^\top b = |a \cap b|$ for two subsets $a$ and $b$.
+
+```{prf:definition} The matrix of unique disjointness
+:label: def-extended-formulations-core-udisj
+:nonumber:
+
+The rows and the columns of the matrix $M = M(n)$ are indexed by the subsets of $[n]$, and
+
+$$
+M_{ab} = (1 - |a \cap b|)^2 = (1 - a^\top b)^2 .
+$$
+```
+
+```{prf:proposition} The entries of the matrix
+:label: prop-extended-formulations-core-udisj-entries
+:nonumber:
+
+The entries of $M$ are nonnegative, $M_{ab} = 1$ if $a$ and $b$ are disjoint, and $M_{ab} = 0$
+if and only if $a$ and $b$ have exactly one common element.
+```
+
+The unique disjointness problem is to tell disjoint sets from sets with exactly one common
+element. A matrix with the entry $1$ at the disjoint pairs and $0$ at the pairs with one common
+element is a unique disjointness matrix; its other entries are not prescribed. The matrix $M$ is
+the one of @fiorini2015exponential.
+
+```{prf:lemma} Sets of disjoint pairs
+:label: lem-extended-formulations-core-disjoint-pairs
+:nonumber:
+
+Let $R$ be a set of pairs $(a, b)$ of disjoint subsets of $[n]$ such that $|a \cap b'| \neq 1$
+for all $(a, b)$ and $(a', b')$ in $R$. Then $|R| \le 2^n$.
+```
+
+This is the heart of the proof of @kaibel2015short [Theorem 1], by induction on $n$. Let $R_1$
+consist of the pairs $(a, b) \in R$ with $n \notin b$ such that $n \in a$ or
+$(a \cup \{n\}, b) \notin R$, and define $R_2$ in the same way with the roles of $a$ and $b$
+exchanged. Removing the element $n$ from both sets of a pair is injective on $R_1$ and on $R_2$,
+and the images satisfy the hypothesis for $[n - 1]$, so $|R_1| + |R_2| \le 2 \cdot 2^{n-1}$. Every
+pair of $R$ lies in $R_1$ or in $R_2$: this is clear if $n \in a \cup b$, and otherwise
+$(a \cup \{n\}, b)$ and $(a, b \cup \{n\})$ cannot both lie in $R$, because
+$(a \cup \{n\}) \cap (b \cup \{n\}) = \{n\}$.
+
+```{prf:proposition} Disjoint pairs and rectangles
+:label: prop-extended-formulations-core-disjoint-pairs-count
+:nonumber:
+
+There are $3^n$ pairs of disjoint subsets of $[n]$, and a rectangle inside the support of $M$
+contains at most $2^n$ of them.
+```
+
+A rectangle inside the support contains no pair of sets with exactly one common element, so the
+disjoint pairs in it satisfy the hypothesis of the lemma.
+
+```{prf:theorem} The nonnegative rank of unique disjointness
+:label: thm-extended-formulations-core-udisj-rank
+:nonumber:
+
+Every cover of the support of $M(n)$ by rectangles inside the support has at least $(3/2)^n$
+rectangles. In particular $\operatorname{rank}_+ M(n) \ge (3/2)^n$.
+```
+
+The weighted covering bound, with weight one on the $3^n$ pairs of disjoint sets, gives
+$3^n \le r \cdot 2^n$ for a cover by $r$ rectangles. This is Theorem 1 of
+@fiorini2015exponential with the constant of @kaibel2015short. Bounds for the shifts
+$M + (\rho - 1)$ and for all unique disjointness matrices are in the entries
+[Common information and unique disjointness](../common-information-unique-disjointness/index.md)
+and
+[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md).
+
+```{prf:proposition} The PSD rank of unique disjointness
+:label: prop-extended-formulations-core-udisj-psd-rank
+:nonumber:
+
+$M_{ab}$ is the square of the product of the vectors $(1, -a)$ and $(1, b)$ of length $n + 1$.
+Hence $\operatorname{rank}_{\mathrm{psd}}(M(n)) \le n + 1$.
+```
+
+So the matrix separates the nonnegative rank from the PSD rank
+[@fiorini2015exponential, Corollary 19].
+
+```{prf:definition} The matrices $b b^\top$
+:label: def-extended-formulations-core-cor-point
+:nonumber:
+
+For $b \subseteq [n]$, the matrix $b b^\top \in \mathbb{R}^{n \times n}$ has the entry $1$ at
+$(i, j)$ if $i$ and $j$ both lie in $b$, and $0$ otherwise.
+```
+
+```{prf:definition} The correlation polytope
+:label: def-extended-formulations-core-cor
+:nonumber:
+
+The *correlation polytope* is the convex hull of these $2^n$ matrices,
+
+$$
+\operatorname{COR}(n) = \operatorname{conv}\{b b^\top : b \in \{0, 1\}^n\}
+  \subseteq \mathbb{R}^{n \times n} .
+$$
+```
+
+```{prf:definition} The relaxation of the correlation polytope
+:label: def-extended-formulations-core-cor-relaxation
+:nonumber:
+
+The polyhedron $Q(n)$ consists of the matrices $x \in \mathbb{R}^{n \times n}$ with
+
+$$
+\langle 2 \operatorname{diag}(a) - a a^\top, x \rangle
+  = 2 \sum_{i \in a} x_{ii} - \sum_{i, j \in a} x_{ij} \le 1
+  \qquad \text{for all } a \subseteq [n] .
+$$
+```
+
+```{prf:lemma} The slack of a vertex
+:label: lem-extended-formulations-core-cor-slack
+:nonumber:
+
+For all $a, b \subseteq [n]$, the slack of the vertex $b b^\top$ in the inequality of $a$ is
+
+$$
+1 - \langle 2 \operatorname{diag}(a) - a a^\top, b b^\top \rangle = M_{ab} .
+$$
+
+In particular $\operatorname{COR}(n) \subseteq Q(n)$.
+```
+
+Indeed $\langle \operatorname{diag}(a), b b^\top \rangle = |a \cap b|$ and
+$\langle a a^\top, b b^\top \rangle = |a \cap b|^2$ [@fiorini2015exponential, Lemma 6].
+
+```{prf:theorem} The correlation polytope
+:label: thm-extended-formulations-core-xc-cor
+:nonumber:
+
+For every $n \ge 1$,
+
+$$
+(3/2)^n \le \operatorname{xc}(\operatorname{COR}(n)) \le 2^n .
+$$
+```
+
+The lower bound is the lower bound from a slack matrix; the inequalities need not describe the
+polytope. The upper bound holds because the polytope has $2^n$ vertices. For $n = 0$ the polytope
+is a single point and its extension complexity is $0$.
+
+```{prf:theorem} Between the correlation polytope and its relaxation
+:label: thm-extended-formulations-core-cor-sandwich
+:nonumber:
+
+Every set $K$ with $\operatorname{COR}(n) \subseteq K \subseteq Q(n)$ has
+$\operatorname{xc}(K) \ge (3/2)^n - 1$, and some such set has
+$\operatorname{xc}_{\mathrm{SDP}}(K) \le n + 1$.
+```
+
+By the factorization theorem for pairs, the least extension complexity of a set between
+$\operatorname{COR}(n)$ and $Q(n)$ is the LP rank of $M$, which is at least the nonnegative rank
+minus one, and the least semidefinite extension complexity is the SDP rank of $M$, which is at
+most the PSD rank.
+
+```{prf:proposition} Dilates of the relaxation
+:label: prop-extended-formulations-core-cor-dilate
+:nonumber:
+
+Let $\rho \gt 0$. The dilate $\rho\, Q(n)$ is the set of the matrices $x$ with
+$\langle 2 \operatorname{diag}(a) - a a^\top, x \rangle \le \rho$ for all $a \subseteq [n]$, the
+slack of the vertex $b b^\top$ in the inequality of $a$ is $M_{ab} + \rho - 1$, and the least
+extension complexity of a set between $\operatorname{COR}(n)$ and $\rho\, Q(n)$ is the LP rank of
+the matrix $M + (\rho - 1)$.
+```
+
+For $\rho \ge 1$ a set between $\operatorname{COR}(n)$ and $\rho\, Q(n)$ is a polyhedral
+approximation of the correlation polytope within the factor $\rho$ for the objective functions of
+the inequalities; this is the setting of Braun, Fiorini, Pokutta and Steurer
+[@braun2015approximation].
+
+```{prf:definition} Cut vectors
+:label: def-extended-formulations-core-cut-vector
+:nonumber:
+
+Let $V$ be the vertex set of a complete graph; its edges are the unordered pairs of distinct
+vertices. The *cut vector* $\chi^{\delta(X)}$ of a set $X \subseteq V$ is the function on the
+edges that is $1$ on the edges with exactly one end in $X$ and $0$ on all others.
+```
+
+```{prf:definition} The cut polytope
+:label: def-extended-formulations-core-cut
+:nonumber:
+
+The *cut polytope* $\operatorname{CUT}(V)$ is the convex hull of the cut vectors of all
+$X \subseteq V$. For $|V| = n$ it is written $\operatorname{CUT}(n)$.
+```
+
+```{prf:theorem} Cut and correlation polytopes
+:label: thm-extended-formulations-core-cut-correlation
+:nonumber:
+
+Let the complete graph have the vertices $0, 1, \dots, n$. There are linear maps $f$ from the
+space of $\operatorname{CUT}(n + 1)$ to $\mathbb{R}^{n \times n}$ and $g$ in the other direction
+with $g \circ f = \mathrm{id}$ and
+
+$$
+f(\operatorname{CUT}(n + 1)) = \operatorname{COR}(n), \qquad
+g(\operatorname{COR}(n)) = \operatorname{CUT}(n + 1) .
+$$
+```
+
+This is the theorem of @desimone1990cut, by the covariance map
+
+$$
+f(x)_{ii} = x_{0i}, \qquad f(x)_{ij} = \tfrac{1}{2}\,(x_{0i} + x_{0j} - x_{ij}) \quad (i \neq j),
+$$
+
+with $g(y)_{0i} = y_{ii}$ and $g(y)_{ij} = y_{ii} + y_{jj} - y_{ij} - y_{ji}$. A cut does not
+change when $X$ is replaced by its complement, so let $b$ be the side of the cut that does not
+contain the vertex $0$. Then $x_{0i} = b_i$ and $x_{ij} = b_i + b_j - 2 b_i b_j$, so $f$ maps the
+cut vector to $b b^\top$, and $g$ maps $b b^\top$ back.
+
+```{prf:proposition} Cut polytopes of smaller graphs
+:label: prop-extended-formulations-core-cut-mono
+:nonumber:
+
+Let $V$ embed into $W$. Restricting a function on the edges of $W$ to the edges inside $V$ is a
+linear map of $\operatorname{CUT}(W)$ onto $\operatorname{CUT}(V)$. In particular
+$\operatorname{xc}(\operatorname{CUT}(V)) \le \operatorname{xc}(\operatorname{CUT}(W))$.
+```
+
+The restriction maps the cut vector of $Y \subseteq W$ to the cut vector of $Y \cap V$.
+
+```{prf:theorem} The cut polytope
+:label: thm-extended-formulations-core-xc-cut
+:nonumber:
+
+For every $n$,
+$\operatorname{xc}(\operatorname{CUT}(n + 1)) = \operatorname{xc}(\operatorname{COR}(n))$, and for
+every $n \ge 2$,
+
+$$
+\operatorname{xc}(\operatorname{CUT}(n)) \ge (3/2)^{n-1} .
+$$
+```
+
+This is Theorem 7 of @fiorini2015exponential with the constant of @kaibel2015short. The entry
+[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
+carries the bound on to stable set polytopes and to the traveling salesman polytope.
+
+## Perfect matchings
+
+The second family of lower bounds is about matchings. Several entries state their results for
+perfect matchings of a complete graph and for the edges of a matching inside a set of vertices.
+
+```{prf:definition} Perfect matchings
+:label: def-extended-formulations-core-perfect-matching
+:nonumber:
+
+A *perfect matching* of the complete graph on a set $V$ of vertices is given by the map
+$\mu \colon V \to V$ that sends every vertex to its partner. These maps are the involutions
+without fixed points: $\mu(\mu(v)) = v$ and $\mu(v) \ne v$ for all $v$. The edges of the
+matching are the pairs $\{v, \mu(v)\}$.
+```
+
+```{prf:proposition} Perfect matchings exist
+:label: prop-extended-formulations-core-perfect-matching-exists
+:nonumber:
+
+A finite set with an even number of elements has a perfect matching.
+```
+
+```{prf:definition} Crossing edges
+:label: def-extended-formulations-core-crossing
+:nonumber:
+
+For a set $U \subseteq V$, the number $|\delta(U) \cap M|$ of edges of the matching $M$ with
+exactly one endpoint in $U$ is the number of vertices $v \in U$ with $\mu(v) \notin U$.
+```
+
+```{prf:definition} Edges inside a set
+:label: def-extended-formulations-core-inside-edges
+:nonumber:
+
+The number $|E[U] \cap M|$ of edges of $M$ with both endpoints in $U$ is half the number of
+vertices $v \in U$ with $\mu(v) \in U$.
+```
+
+```{prf:lemma} Parity of the crossing edges
+:label: lem-extended-formulations-core-crossing-parity
+:nonumber:
+
+Let $M$ be a perfect matching and $U$ a set of vertices. Then $|\delta(U) \cap M|$ is odd if and
+only if $|U|$ is odd. In particular a set of odd size is crossed by at least one edge.
+```
+
+The vertices of $U$ whose partner lies in $U$ come in pairs.
+
+```{prf:lemma} The edges inside a set
+:label: lem-extended-formulations-core-inside-edges-spec
+:nonumber:
+
+$|E[U] \cap M| = \tfrac{1}{2}\bigl(|U| - |\delta(U) \cap M|\bigr)$ for every matching $M$ and
+every set $U$. Hence a perfect matching has at most $(|U| - 1)/2$ edges inside a set $U$ of odd
+size.
+```
+
+These are the odd set inequalities of Edmonds: the objective function of the complete graph on
+an odd set $U$ has the value $|E[U] \cap M|$, at most $(|U| - 1)/2$, and its slack
+$\tfrac{1}{2}(|\delta(U) \cap M| - 1)$ depends on the crossing edges only. The entry
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md)
+bounds the nonnegative rank of this slack matrix.
+
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-matching-relabel
+:nonumber:
+
+Let $e \colon V \to W$ be a bijection and $\mu$ a perfect matching of the complete graph on $V$.
+Then $e \circ \mu \circ e^{-1}$ is a perfect matching of the complete graph on $W$, and it
+crosses $e(U)$ as often as $\mu$ crosses $U$.
+```
+
+In particular the permutations of $V$ act on the perfect matchings by conjugation.
+
+## Vertex covers and independent sets
+
+The feasible solutions of two more problems that several entries share.
+
+```{prf:definition} Vertex covers
+:label: def-extended-formulations-core-vertex-cover
+:nonumber:
+
+A *vertex cover* of a graph $G$ is a set of vertices that contains an endpoint of every edge.
+```
+
+```{prf:definition} Independent sets
+:label: def-extended-formulations-core-independent-set
+:nonumber:
+
+An *independent set* of a graph $G$ is a set of vertices that contains no edge.
+```
+
+```{prf:proposition} Covers and independent sets
+:label: prop-extended-formulations-core-vertex-cover-compl
+:nonumber:
+
+A set of vertices of a finite graph is a vertex cover if and only if its complement is an
+independent set.
+```
+
+Both sets are the feasible solutions of an optimization problem on a fixed graph $G$, in the
+sense of the [section on problems](#def-extended-formulations-core-fc-lp) below, with one
+instance for every set $W$ of vertices, which stands for the induced subgraph on $W$.
+
+```{prf:definition} The optimum of a vertex cover instance
+:label: def-extended-formulations-core-vertex-cover-opt
+:nonumber:
+
+For a set $W$ of vertices, the cost of a vertex cover $U$ of $G$ is $|U \cap W|$, and
+$\mathrm{OPT}(W)$ is the infimum of the costs of the vertex covers of $G$.
+```
+
+```{prf:definition} The vertex cover problem
+:label: def-extended-formulations-core-fc-vertex-cover
+:nonumber:
+
+The problem $\mathrm{VertexCover}(G)$ has the vertex covers of $G$ as feasible solutions and an
+instance for every set $W$ of vertices, with the cost $|U \cap W|$. Its formulation complexity
+$\operatorname{fc}_+(\mathrm{VertexCover}(G), \rho)$ is the least size of a linear programming
+relaxation with $\mathrm{LP}(W) \ge \mathrm{OPT}(W) / \rho$ for all $W$.
+```
+
+```{prf:definition} The optimum of an independent set instance
+:label: def-extended-formulations-core-independent-set-opt
+:nonumber:
+
+For a set $W$ of vertices, the value of an independent set $I$ of $G$ is $|I \cap W|$, and
+$\mathrm{OPT}(W)$ is the supremum of the values of the independent sets of $G$.
+```
+
+```{prf:definition} The independent set problem
+:label: def-extended-formulations-core-fc-independent-set
+:nonumber:
+
+The problem $\mathrm{IndependentSet}(G)$ has the independent sets of $G$ as feasible solutions
+and an instance for every set $W$ of vertices, with the value $|I \cap W|$. Its formulation
+complexity $\operatorname{fc}_+(\mathrm{IndependentSet}(G), \rho)$ is the least size of a
+linear programming relaxation with $\mathrm{LP}(W) \le \rho\, \mathrm{OPT}(W)$ for all $W$.
+```
+
+For $\rho = 1$ the independent set problem is the stable set problem of $G$ with the objective
+functions of the induced subgraphs, and every extended formulation of the stable set polytope of
+$G$ is a formulation of it.
+
+```{prf:proposition} The optima are attained
+:label: prop-extended-formulations-core-graph-optimum-spec
+:nonumber:
+
+Let $G$ be a graph on finitely many vertices and $W$ a set of vertices. Then some vertex cover
+$U$ has $|U \cap W|$ equal to the optimum of the vertex cover instance, and no vertex cover has
+less; and some independent set $I$ has $|I \cap W|$ equal to the optimum of the independent set
+instance, and no independent set has more.
+```
+
+```{prf:proposition} Larger factors are easier
+:label: prop-extended-formulations-core-graph-factor-monotone
+:nonumber:
+
+For $\rho \le \rho'$, the formulation complexity of the independent set problem for $\rho'$ is
+at most that for $\rho$, and the same holds for vertex cover if $\rho \gt 0$.
+```
+
+The entries
+[No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
+and [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) state their
+results for these problems and for variants of them.
+
+## Incidence vectors and the spanning tree polytope
+
+Several entries work in the *edge space* of the complete graph on a set $V$ of vertices: the
+real vectors indexed by the unordered pairs of vertices. In Lean the pairs $\{a, a\}$ are
+indices too, and all vectors that occur vanish there.
+
+```{prf:definition} Incidence vector
+:label: def-extended-formulations-core-graph-incidence
+:nonumber:
+
+The *incidence vector* $\chi_G$ of a graph $G$ on $V$ has the entry $1$ at the edges of $G$ and
+the entry $0$ at all other unordered pairs of vertices.
+```
+
+```{prf:proposition} The incidence vector
+:label: prop-extended-formulations-core-graph-incidence-spec
+:nonumber:
+
+$\chi_G(\{a, b\}) = 1$ if $a$ and $b$ are adjacent in $G$, and $\chi_G(\{a, b\}) = 0$
+otherwise; in particular $\chi_G(\{a, a\}) = 0$.
+```
+
+```{prf:definition} Spanning tree polytope
+:label: def-extended-formulations-core-spanning-tree-polytope
+:nonumber:
+
+The *spanning tree polytope* of the complete graph on $V$ is the convex hull of the incidence
+vectors of the spanning trees, the connected graphs on $V$ without cycles.
+```
+
+```{prf:definition} The action on the edge space
+:label: def-extended-formulations-core-edge-action
+:nonumber:
+
+The permutations of $V$ act on the edge space by affine maps: the permutation $g$ sends the
+vector $x$ to the vector $g x$ with $(g x)_{\{a, b\}} = x_{\{g^{-1} a,\, g^{-1} b\}}$.
+```
+
+```{prf:proposition} The action on the edge space
+:label: prop-extended-formulations-core-edge-action-spec
+:nonumber:
+
+$(g x)_{\{a, b\}} = x_{\{g^{-1} a,\, g^{-1} b\}}$ for every permutation $g$ of $V$, every
+vector $x$ and all vertices $a$ and $b$.
+```
+
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-graph-incidence-relabel
+:nonumber:
+
+For a permutation $g$ of $V$ and a graph $G$ on $V$, the graph $g(G)$ with the edges
+$\{g(a), g(b)\}$ for the edges $\{a, b\}$ of $G$ has the incidence vector
+$\chi_{g(G)} = g\, \chi_G$. The spanning tree polytope is invariant under the action on the
+edge space.
+```
+
+The image of a spanning tree under a permutation of the vertices is a spanning tree. So the
+spanning tree polytope with this action is a set with a group of affine symmetries, as in the
+section on [symmetric formulations](#def-extended-formulations-core-symmetric-extension) below.
+
+```{prf:lemma} Forests
+:label: lem-extended-formulations-core-forest-edges-inside
+:nonumber:
+
+A forest has at most $|U| - 1$ edges inside a nonempty finite set $U$ of vertices:
+
+$$
+\sum_{e \subseteq U} \chi_G(e) \le |U| - 1
+$$
+
+for every graph $G$ without cycles, on any set of vertices.
+```
+
+The edges of $G$ inside $U$ form a forest on $U$. A forest on a nonempty finite set is contained
+in a spanning tree of the complete graph on this set, and a tree on $m$ vertices has $m - 1$
+edges.
+
+```{prf:proposition} The subtour inequalities are valid
+:label: prop-extended-formulations-core-subtour-inequalities
+:nonumber:
+
+Let $V$ be finite. Every point $x$ of the spanning tree polytope satisfies $x \ge 0$,
+$x_{\{a, a\}} = 0$ for all vertices $a$,
+
+$$
+\sum_{e \subseteq U} x_e \le |U| - 1 \quad \text{for all nonempty } U \subseteq V,
+\qquad \sum_{e} x_e = |V| - 1 .
+$$
+```
+
+These conditions hold for the incidence vectors of spanning trees by the lemma, and they define
+a convex set. By a theorem of Edmonds [@edmonds1971matroids] they describe the spanning tree
+polytope; this converse is not part of this entry. The entries
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
+and
+[An algebraic approach to symmetric extended formulations](../algebraic-symmetric-extended-formulations/index.md)
+prove lower bounds for symmetric formulations of this polytope, and
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md)
+bounds the nonnegative rank of the slack matrix of the inequalities above.
+
 ## Optimization problems and reductions
 
 A formulation need not start from a polytope. Following Braun, Pokutta and Zink
@@ -1389,7 +2029,8 @@ and the three terms are bounded by the rule for Hadamard products, by row scalin
 subadditivity. Nothing is assumed about the signs of the entries: a matrix with a negative entry
 has infinite rank. The slack matrix of a fractional optimization problem [@braun2015strong,
 Section 4] has two rows for every instance, and the two statements for matrices apply to it as
-well.
+well; this is carried out in the entry
+[Strong reductions for extended formulations](../strong-reductions-extended-formulations/index.md).
 
 For optimization problems $\mathcal{P}_1$ and $\mathcal{P}_2$ with signs $\tau_1, \tau_2 \ne 0$
 and guarantees $C_1, S_1$ and $C_2, S_2$, write $\operatorname{fc}(\mathcal{P}_i)$ for the
@@ -1479,7 +2120,75 @@ $\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_1) \le
 
 This is the common case of both mechanisms, in which instances and solutions are translated by
 maps and the slack is scaled and shifted; compare the simple reductions of @braun2014affine
-[Corollary 4.4]. Monotonicity in the guarantees is the case of identity maps.
+[Corollary 4.4], which the entry
+[Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) derives from it in a
+corrected form. Monotonicity in the guarantees is the case of identity maps.
+
+Hardness of approximation is usually transferred from a maximization problem with constant
+guarantees to a problem with an approximation factor. For a maximization problem
+$\mathcal{P}_1$ write $\operatorname{fc}(\mathcal{P}_1, c, s)$ for the formulation complexity
+with completeness guarantee $c$ and soundness guarantee $s$ for all instances: the formulation
+has value at most $c$ at every instance whose values are at most $s$. For a second problem
+$\mathcal{P}_2$ with a bound $\operatorname{opt}_2$ on its values write
+$\operatorname{fc}(\mathcal{P}_2, \rho)$ for the formulation complexity with approximation
+factor $\rho$: the completeness guarantee is $\operatorname{opt}_2 / \rho$ for a minimization
+problem and $\rho \operatorname{opt}_2$ for a maximization problem, and the soundness guarantee
+is $\operatorname{opt}_2$.
+
+```{prf:theorem} Reduction to a minimization problem
+:label: thm-extended-formulations-core-reduction-to-min
+:nonumber:
+
+Let $f \mapsto f^*$ and $t \mapsto t^*$ be maps of the instances and the solutions of a
+maximization problem $\mathcal{P}_1$ to those of a minimization problem $\mathcal{P}_2$, with a
+number $\mu$ and numbers $\zeta(f) \ge 0$ such that for all $f$ and all solutions $t$
+
+$$
+\operatorname{val}_f(t) = \mu - \zeta(f) \operatorname{val}_{f^*}(t^*) .
+$$
+
+Let $\operatorname{opt}_2$ be a lower bound on the values of $\mathcal{P}_2$, and suppose that
+$\zeta(f) \operatorname{opt}_2(f^*) \ge \mu - s$ for every instance $f$ whose values are at
+most $s$. Then for $c, s < \mu$
+
+$$
+\operatorname{fc}(\mathcal{P}_1, c, s)
+  \le \operatorname{fc} \Bigl( \mathcal{P}_2, \frac{\mu - s}{\mu - c} \Bigr) ,
+$$
+
+for LP and for SDP formulations.
+```
+
+```{prf:theorem} Reduction to a maximization problem
+:label: thm-extended-formulations-core-reduction-to-max
+:nonumber:
+
+Let $f \mapsto f^*$ and $t \mapsto t^*$ be maps of the instances and the solutions of a
+maximization problem $\mathcal{P}_1$ to those of a maximization problem $\mathcal{P}_2$, with a
+number $\mu$ and numbers $\zeta(f) \ge 0$ such that for all $f$ and all solutions $t$
+
+$$
+\operatorname{val}_f(t) = \zeta(f) \operatorname{val}_{f^*}(t^*) - \mu .
+$$
+
+Let $\operatorname{opt}_2$ be an upper bound on the values of $\mathcal{P}_2$, and suppose that
+$\zeta(f) \operatorname{opt}_2(f^*) \le \mu + s$ for every instance $f$ whose values are at
+most $s$. Then for $\mu + c \ge 0$ and $\mu + s > 0$
+
+$$
+\operatorname{fc}(\mathcal{P}_1, c, s)
+  \le \operatorname{fc} \Bigl( \mathcal{P}_2, \frac{\mu + c}{\mu + s} \Bigr) ,
+$$
+
+for LP and for SDP formulations.
+```
+
+These are the two forms of the reduction theorem of Bazzi, Fiorini, Pokutta and Svensson
+[@bazzi2019small, Theorem 4.4], in the framework of @braun2014affine. Both are reductions by
+maps: the slack of $\mathcal{P}_1$ is $\zeta(f)$ times the slack of $\mathcal{P}_2$ plus a
+number that is nonnegative because the reduction is exact, which means that an instance with
+small optimum is mapped to an instance with large cost, or with small value in the second
+form.
 
 ## Entropy and mutual information
 
@@ -1731,6 +2440,21 @@ representation will do, the factors need not be the conditional laws. Then
 $I[X; Y \mid Z] = H[X \mid Z] - H[X \mid Y, Z]$, where the first term is the sum of the
 $H[X_i \mid Z]$ and the second is at most the sum of the $H[X_i \mid Y, Z]$.
 
+```{prf:proposition} Information depends only on the joint law
+:label: prop-extended-formulations-core-information-of-law
+:nonumber:
+
+If the triples $(X, Y, Z)$ and $(X', Y', Z')$ of random variables, on two finite probability
+spaces, have the same joint law, then $I[X; Y \mid Z] = I[X'; Y' \mid Z']$. In particular, for
+a map $\Phi$ into a second finite set and random variables $A, B, C$ on that set, the conditional
+mutual information of $A, B, C$ under the law of $\Phi$ is
+$I[A \circ \Phi; B \circ \Phi \mid C \circ \Phi]$.
+```
+
+All entropies in the definition are entropies of marginals of the joint law. The second form
+moves a computation from one probability space to another along any map, which need not be
+injective.
+
 ## Common information
 
 Wyner's common information [@wyner1975common] of two random variables $A$ and $B$ is the least
@@ -1882,6 +2606,62 @@ The common information of the $n \times n$ identity matrix, $n \ge 1$, is $\log 
 Here $I[A; B] = H[A] = \log n$, and the nonnegative rank is $n$: the bound of the theorem is
 attained.
 
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-common-info-relabel
+:nonumber:
+
+Let $M$ be entrywise nonnegative and $\omega$ a nonnegative condition. Renaming the rows, the
+columns and the values of the condition by bijections does not change
+$C[M \mid \omega]$. In particular $C[M]$ does not depend on the names of the rows and columns of
+$M$.
+```
+
+A factorization of the renamed matrix is a renamed factorization, and its seed distribution is
+the image of the original one under a bijection of the probability space.
+
+Without a condition, the information of a seed has a closed form in the rank-one terms of the
+factorization.
+
+```{prf:definition} Entropy mass
+:label: def-extended-formulations-core-entropy-mass
+:nonumber:
+
+The *entropy mass* of a real vector $x$ with sum $s$ is
+$G(x) = -\sum_i x_i \log x_i + s \log s$.
+```
+
+```{prf:proposition} The entropy mass
+:label: prop-extended-formulations-core-entropy-mass
+:nonumber:
+
+For a nonnegative vector $x$ with sum $s > 0$, the entropy mass is $s$ times the entropy of the
+distribution $x / s$.
+```
+
+```{prf:proposition} The information of a seed
+:label: prop-extended-formulations-core-seed-info-formula
+:nonumber:
+
+Let $M = TU$ be a nonnegative factorization of a matrix with sum of entries $w > 0$. Let
+$x_k$ be the $k$-th column of $T$ and $y_k$ the $k$-th row of $U$, with sums $t_k$ and $u_k$.
+Then the seed $\Pi$ of the factorization satisfies
+
+$$
+I[A, B; \Pi] = H[M] - \frac{1}{w} \sum_k \bigl(u_k\, G(x_k) + t_k\, G(y_k)\bigr),
+$$
+
+where $H[M]$ is the entropy of the induced distribution of $M$.
+```
+
+The seed takes the value $k$ with probability $t_k u_k / w$, and given $\Pi = k$ the row and
+the column are independent with the distributions $x_k / t_k$ and $y_k / u_k$. So the subtracted
+term is $H[A, B \mid \Pi]$, and the formula is $I[A, B; \Pi] = H[A, B] - H[A, B \mid \Pi]$.
+The entry
+[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md)
+derives the dual bound on common information from it, and
+[Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
+uses it to compare its product seeds with factorizations.
+
 ## Symmetric formulations
 
 The first lower bounds on extended formulations were for symmetric ones
@@ -1934,9 +2714,12 @@ In a symmetric formulation the group permutes the inequalities, so it maps the p
 itself. The symmetric extensions of @braun2012algebraic [Definition 2.2] ask only that the
 polyhedron, there a polytope, is mapped to itself and that the projection is compatible with the
 actions. An irredundant description of such a polytope, normalized at a point fixed by the
-group, is then permuted by the group; the entry
+group, is then permuted by the group. The entry
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
-contains a reduction of this kind. It is not part of this entry.
+contains a reduction of this kind, for the symmetric group acting on the edge space: there the
+two notions give the
+[same sizes](../spanning-tree-symmetric-ef/index.md#prop-spanning-tree-symmetric-ef-normal-form).
+The reduction is not part of this entry.
 
 ```{prf:proposition} Averaging
 :label: prop-extended-formulations-core-symmetric-average
@@ -2056,25 +2839,150 @@ lower bound follows by exhibiting such a combination outside $P$
 small index, hence are large and have few orbits. For symmetric and alternating groups the
 subgroups of small index contain large alternating groups
 [@dixon1996permutation, Theorems 5.2A and 5.2B];
-this group theory is not part of this entry.
+this group theory is in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
 
-## Entries that state these notions themselves
+## Symmetric SDP formulations
 
-Several entries of the archive predate this core and define what they need:
-[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) defines
-nonnegative factorizations and the nonnegative rank, and
+For semidefinite formulations the group also acts on the index set of the matrices, by
+permuting rows and columns at the same time. The notion and the lemma of this section are those
+of Braun, Brown-Cohen, Huq, Pokutta, Raghavendra, Roy, Weitz and Zink [@braun2017matching], who
+used them to show that the matching problem has no small symmetric SDP. Let a group $G$ act on
+the instances and on the solutions of an optimization problem.
+
+```{prf:definition} Symmetric SDP formulation of a problem
+:label: def-extended-formulations-core-symmetric-sdp-formulation
+:nonumber:
+
+An SDP formulation of the problem, with the spectrahedron $\{x \in L : P(x) \succeq 0\}$, the
+points $p_t$ and the functions $w_f$, is *symmetric* for $G$ if $G$ acts on the index set $K$ of
+the matrices and on the space of the formulation by affine maps $\rho_g$ such that for all
+$g \in G$ and all $x$ in the spectrahedron
+
+- $\rho_g(x) \in L$,
+- $P(\rho_g(x))_{gk, gl} = P(x)_{kl}$ for all $k, l \in K$,
+- $p_{gt} = \rho_g(p_t)$ for all solutions $t$, and
+- $w_{gf}(\rho_g(x)) = w_f(x)$ for all instances $f$ that satisfy the soundness guarantee.
+```
+
+In @braun2017matching [Definition 2.2] the space is the space of the matrices themselves, $P$
+is the identity and $\rho_g$ is the permutation of rows and columns, and such a formulation is
+called $G$-coordinate-symmetric. The four conditions are then the invariance of the affine
+space, the form of the action, and the compatibility with solutions and with functions.
+
+```{prf:theorem} Sums of squares from an SDP factorization
+:label: thm-extended-formulations-core-sum-of-squares-factorization
+:nonumber:
+
+Let $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$ be an SDP factorization with matrices indexed
+by $K$, and let $h_{kl}(j) = (\sqrt{B_j})_{kl}$ be the entries of the positive semidefinite
+square roots of the matrices $B_j$. Then $h_{kl} = h_{lk}$, and for every row $i$ and every
+column $j$
+
+$$
+M_{ij} = \sum_{k, l \in K} \Bigl( \sum_{m \in K} (\sqrt{A_i})_{km}\, h_{ml}(j) \Bigr)^2
+  + \mu_i .
+$$
+
+If a group acts on the columns and on $K$ such that $(B_{gj})_{gk, gl} = (B_j)_{kl}$, then
+$h_{gk, gl}(gj) = h_{kl}(j)$.
+```
+
+The trace of $A B$ is the trace of $(\sqrt{A} \sqrt{B})(\sqrt{A} \sqrt{B})^\top$, the sum of
+the squares of the entries of $\sqrt{A} \sqrt{B}$. A positive semidefinite matrix has only one
+positive semidefinite square root, so the square root of a matrix with permuted rows and columns
+is the square root with permuted rows and columns.
+
+```{prf:theorem} Sums of squares for a symmetric SDP formulation
+:label: thm-extended-formulations-core-symmetric-sdp-sum-of-squares
+:nonumber:
+
+Let an optimization problem have a symmetric SDP formulation of size $d$ for a group $G$. Then
+there is a set $\mathcal{H}$ of at most $\binom{d + 1}{2}$ functions on the solutions, invariant
+under the action $(g \cdot h)(s) = h(g^{-1} s)$ of $G$, such that for every instance $f$ that
+satisfies the soundness guarantee there are functions $q_1, \dots, q_{d^2}$ in the span of
+$\mathcal{H}$ and a constant $\mu_f \ge 0$ with
+
+$$
+\tau\,\bigl(C(f) - \operatorname{val}_f(s)\bigr) = \sum_j q_j(s)^2 + \mu_f
+  \qquad \text{for all solutions } s .
+$$
+```
+
+This is Lemma 2.3 of @braun2017matching. By the factorization theorem the slack matrix of the
+problem has an SDP factorization whose column factors are the matrices $X^s = P(p_s)$ of the
+solutions, and these satisfy $(X^{gs})_{gk, gl} = (X^s)_{kl}$. The set $\mathcal{H}$ consists
+of the functions $s \mapsto (\sqrt{X^s})_{kl}$. The statement does not need that the problem or
+its guarantees are symmetric, and of the four conditions it uses only the second and the third.
+
+## Entries building on the core
+
+The entries on papers about extended formulations import the core.
+
+- **Lower bounds from the nonnegative rank.**
+  [Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
+  is the entry of the paper from which the matrix of unique disjointness and the bounds for the
+  correlation and the cut polytope above are taken; it carries them on to stable set polytopes
+  and the traveling salesman polytope and adds one-way quantum protocols.
+  [The extension complexity of the knapsack polytope](../knapsack-extension-complexity/index.md)
+  projects a face of a knapsack polytope onto the correlation polytope, and
+  [Approximation limits of linear programs (beyond hierarchies)](../approximation-limits-linear-programs/index.md)
+  uses the rules for pairs, the factorization theorem for pairs and the dilates of the
+  relaxation of the correlation polytope.
+- **Common information.**
+  [Common information and unique disjointness](../common-information-unique-disjointness/index.md),
+  [Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md)
+  and
+  [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md)
+  bound the common information of a matrix from below, with the direct sum inequality, and
+  conclude with the bound by the logarithm of the nonnegative rank.
+- **Problems and reductions.** The matching entry and
+  [No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
+  state their results for the formulation complexity of optimization problems and use the
+  reductions by maps and the reductions to problems with an approximation factor.
+  [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md)
+  puts the reductions by maps into the form with sizes and proportional guarantees, shows that
+  this form fails as printed in the paper, and reduces MaxCUT to other constraint satisfaction
+  problems.
+  [Strong reductions for extended formulations](../strong-reductions-extended-formulations/index.md)
+  applies the formulations of a matrix and the reductions with distortion to fractional
+  optimization problems, whose slack matrix has two rows for every instance.
+- **Symmetric formulations.**
+  [An algebraic approach to symmetric extended formulations](../algebraic-symmetric-extended-formulations/index.md)
+  proves lower bounds on the number of inequalities of symmetric extensions in the sense of
+  this page, with the stabilizers of the inequalities and the logarithmic bound; the group
+  theory it needs is in the entry
+  [Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
+
+## Earlier entries
+
+Several entries of the archive predate this core and defined what they needed themselves. They
+now use the notions of this page.
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) states
+its bound for the nonnegative rank defined here and keeps a bundled form of nonnegative
+factorizations, a family of rank-one summands, in which the entries that build on it construct
+their factorizations.
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
-defines linear programs with given dual certificates, for the slack matrix of a minimization
-problem. The affine form of Farkas' lemma above shows that such certificates always exist.
+works with linear programs that carry dual certificates as data, for the slack matrix of a
+minimization problem. It proves with the affine form of Farkas' lemma above that such
+certificates always exist, and takes its rank bound for the matching matrix from
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
-defines the hyperplane separation bound as a number, normalized by the largest entry, and seeds
-and common information for finite matrices directly, in bits and without conditions.
+defines the hyperplane separation bound as a number, normalized by the largest entry. Its
+common information is the one defined here, in bits, and the entry proves that this is the
+infimum over the product seeds of the normalized matrix.
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
-defines PSD factorizations and semidefinite programs with given dual certificates. Farkas' lemma
-for spectrahedra shows that these certificates exist as well.
+assumes a lower bound on the PSD rank defined here and works with semidefinite programs that
+carry dual certificates as data.
+[Exact LP extension complexity of planar Steiner tree polytopes](../planar-steiner-extension-complexity/index.md)
+states its bounds for the extension complexity defined here and proves that it can be computed
+from extensions with a list of equations in a coordinate space.
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
 defines symmetric linear programs for the spanning-tree polytope, with a group action on the
-space but none on the inequalities.
+space but none on the inequalities. Its polytope and its action on the edge space are those of
+this page. It proves that a symmetric extension of this page is such a program, and that such a
+program has the same image as a symmetric extension of this page on a subset of its
+inequalities, so its lower bounds hold for the symmetric extensions of this page.
 
 ## The formal statements at a glance
 

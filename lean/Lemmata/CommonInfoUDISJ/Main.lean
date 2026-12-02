@@ -9,7 +9,7 @@ public section
 
 namespace Lemmata.CommonInfoUDISJ
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 theorem lin_inequality : LinInequality := fun _ h0 h1 => binEntropy_le_sqrt h0 h1
@@ -27,10 +27,10 @@ theorem commonInfoGiven_udisj : CommonInfoGivenUDISJ := fun M ε hM0 h0 h1 =>
   Proof.commonInfo_udisj M ε hM0 h0 h1
 
 theorem nonnegRank_shifted_udisj : NonnegRankShiftedUDISJ := fun M ρ hρ hM0 h0 h1 =>
-  lt_of_forall_le_imp fun r hr => Proof.nonnegRank_shifted_udisj M ρ hρ hM0 h0 h1 r hr
+  natCast_lt_of_forall_le fun r hr => Proof.nonnegRank_shifted_udisj M ρ hρ hM0 h0 h1 r hr
 
 theorem xc_cor_dilate : XcCorDilate := fun ρ hρ k hk =>
-  lt_of_forall_le_imp (fun r hr => sub_le_iff_le_add.mpr (Proof.xcPair_cor_dilate ρ hρ r hr)) k
+  natCast_lt_of_forall_le (fun r hr => sub_le_iff_le_add.mpr (Proof.xcPair_cor_dilate ρ hρ r hr)) k
     (lt_sub_iff_add_lt.mpr hk)
 
 theorem entropy_sqrt : EntropySqrt := fun p hp => entropy_le_sum_sqrt p hp
@@ -43,12 +43,20 @@ theorem foolingSet_info : FoolingSetInfo := fun M a b hpos r hr =>
 
 theorem foolingSet_shift : FoolingSetShift :=
   fun M a b δm δp x α hcard hδm hδ hdiag hcross hfool hx0 hα0 hα hx =>
-    lt_of_forall_le_imp fun r hr =>
+    natCast_lt_of_forall_le fun r hr =>
       Proof.foolingSet_shift M a b δm δp x α hcard hδm hδ hdiag hcross hfool hx0 hα0 hα hx r hr
 
-theorem xc_cube_dilate : XcCubeDilate := fun _ ρ hn hρ1 hρ k hk =>
-  lt_of_forall_le_imp (fun r hr => sub_le_iff_le_add.mpr (Proof.xcPair_cube hn ρ hρ1 hρ r hr)) k
-    (lt_sub_iff_add_lt.mpr hk)
+theorem foolingSet_rowShift : FoolingSetRowShift :=
+  fun M a b δm δp x α y hcard hδm hδ hdiag hcross hfool hy0 hyx hα0 hα hx =>
+    natCast_lt_of_forall_le fun r hr =>
+      Proof.foolingSet_rowShift M a b δm δp x α y hcard hδm hδ hdiag hcross hfool hy0 hyx hα0
+        hα hx r hr
+
+theorem xc_unitCube_dilate : XcUnitCubeDilate := fun _ ρ hn hρ1 hρ =>
+  natCast_lt_of_forall_le fun r hr => Proof.xcPair_unitCube hn ρ hρ1 hρ r hr
+
+theorem xc_cube_dilate : XcCubeDilate := fun _ ρ hn hρ1 hρ =>
+  natCast_lt_of_forall_le fun r hr => Proof.xcPair_cube hn ρ hρ1 hρ r hr
 -- DOCS_END_MAIN
 
 end Lemmata.CommonInfoUDISJ

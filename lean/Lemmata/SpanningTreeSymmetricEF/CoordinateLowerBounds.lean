@@ -15,35 +15,11 @@ symmetry and approximation are defining data. -/
 namespace Lemmata.SpanningTreeSymmetricEF.CoordinateLowerBounds
 open scoped BigOperators
 open SimpleGraph Approximation ApproximationUpper GraphSubsetBounds HamiltonPath PathLabeling PathCertificate
+open Lemmata.ExtendedFormulations (graphIncidence edgeAction edgeRelabel)
 noncomputable section
 
-/-- Vertex permutations act on actual unordered-edge vectors. -/
-def edgeRelabel {N : ℕ} (g : Equiv.Perm (Fin N)) :
-    (Sym2 (Fin N) → ℝ) ≃ₗ[ℝ] (Sym2 (Fin N) → ℝ) where
-  toFun x e := x (e.map g.symm)
-  invFun x e := x (e.map g)
-  left_inv x := by
-    funext e
-    induction e using Sym2.inductionOn with | _ a b => simp
-  right_inv x := by
-    funext e
-    induction e using Sym2.inductionOn with | _ a b => simp
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-/-- Canonical affine action, not an abstract incidence oracle. -/
-def edgeAction (N : ℕ) : Equiv.Perm (Fin N) →*
-    ((Sym2 (Fin N) → ℝ) ≃ᵃ[ℝ] (Sym2 (Fin N) → ℝ)) where
-  toFun g := (edgeRelabel g).toAffineEquiv
-  map_one' := by
-    ext x e
-    induction e using Sym2.inductionOn with | _ a b => rfl
-  map_mul' g h := by
-    ext x e
-    induction e using Sym2.inductionOn with | _ a b => rfl
-
 theorem incidence_equivariant {N : ℕ} (g π : Equiv.Perm (Fin N)) :
-    graphIncidence (graph (π * g⁻¹)) = edgeAction N g (graphIncidence (graph π)) := by
+    graphIncidence (graph (π * g⁻¹)) = edgeAction (Fin N) g (graphIncidence (graph π)) := by
   classical
   funext e
   induction e using Sym2.inductionOn with
@@ -120,7 +96,7 @@ structure ScalarSymmetry {N : ℕ} [MulAction (Equiv.Perm (Fin N)) J]
   rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E)
   slice : ∀ g z, z ∈ Q → rho g z ∈ Q
   slacks : ∀ g j z, slack (g • j) (rho g z) = slack j z
-  projection : ∀ g z, p (rho g z) = edgeAction N g (p z)
+  projection : ∀ g z, p (rho g z) = edgeAction (Fin N) g (p z)
 
 namespace ScalarSymmetry
 variable {N : ℕ} [MulAction (Equiv.Perm (Fin N)) J]
@@ -146,7 +122,7 @@ theorem exists_section (D : ScalarSymmetry Q slack p)
       (∀ π, p (s π) = graphIncidence (graph π)) ∧
       ∀ g π, s (π * g⁻¹) = D.rho g (s π) := by
   letI := inverseRelabelAction N
-  apply EquivariantSection.exists_equivariant_section D.rho (edgeAction N)
+  apply EquivariantSection.exists_equivariant_section D.rho (edgeAction (Fin N))
     (feasible Q slack) (feasible_convex Q slack) D.feasible_stable p
     (fun π => graphIncidence (graph π)) D.projection
   · exact incidence_equivariant

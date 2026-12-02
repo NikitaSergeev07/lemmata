@@ -9,37 +9,9 @@ public import Lemmata.SpanningTreeSymmetricEF.ApproximationUpper
 namespace Lemmata.SpanningTreeSymmetricEF.GraphSubsetBounds
 open scoped BigOperators
 open SimpleGraph ApproximationUpper Approximation
+open Lemmata.ExtendedFormulations (graphIncidence acyclic_subset_card)
 noncomputable section
 variable {V : Type*} [Fintype V] [DecidableEq V]
-
-omit [DecidableEq V] in
-theorem acyclic_card_le [Nonempty V] {G : SimpleGraph V} (hG : G.IsAcyclic) :
-    letI := Classical.decRel G.Adj
-    G.edgeFinset.card + 1 ≤ Fintype.card V := by
-  classical
-  obtain ⟨T, hGT, _, hT⟩ :=
-    (connected_top (V := V)).exists_isTree_le_of_le_of_isAcyclic le_top hG
-  have hh := Finset.card_le_card (edgeFinset_mono hGT)
-  have ht := hT.card_edgeFinset
-  omega
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Every nonempty induced forest has at most |U|-1 edges, even when disconnected. -/
-theorem acyclic_subset_card {G : SimpleGraph V} (hG : G.IsAcyclic)
-    (U : Finset V) (hU : U.Nonempty) :
-    letI := Classical.decRel G.Adj
-    (G.edgeFinset ∩ U.sym2).card + 1 ≤ U.card := by
-  classical
-  let : Nonempty (U : Set V) := by
-    obtain ⟨v, hv⟩ := hU
-    exact ⟨⟨v, hv⟩⟩
-  have hh := acyclic_card_le (hG.induce (U : Set V))
-  have he := congrArg Finset.card (G.map_edgeFinset_induce (s := (U : Set V)))
-  simp only [Finset.card_map] at he
-  have hc : (G.edgeFinset ∩ U.sym2).card = (G.induce (U : Set V)).edgeFinset.card := by
-    convert he.symm using 1 <;> congr 1 <;> ext e <;> simp
-  rw [hc]
-  simpa using hh
 
 /-- The unit objective on all internal unordered pairs of U (diagonal harmless). -/
 def subsetCost (U : Finset V) (e : Sym2 V) : ℝ := if e ∈ U.sym2 then 1 else 0

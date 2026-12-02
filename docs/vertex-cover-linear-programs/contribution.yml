@@ -1,0 +1,179 @@
+schema_version: 1
+id: vertex-cover-linear-programs
+lean_namespace: Lemmata.VertexCoverLP
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations]
+arxiv: "1503.00753"
+note: >-
+  Formalizes the reduction theorem (Theorem 4.4), the reductions in the proofs of Main Theorems 4.10
+  and 6.16 and the linear program of linear size for independent set (Lemma 5.1 and Theorem 5.3) of
+  @bazzi2019small, on top of the framework of the shared entry on extended formulations. The
+  hardness of the constraint satisfaction problems (Theorems 4.8 and 6.14), which rests on
+  Sherali–Adams integrality gaps, is not formalized. Numbers refer to the arXiv version.
+abstract: >-
+  Bazzi, Fiorini, Pokutta and Svensson prove that no linear program of polynomial size approximates
+  vertex cover within a factor $2 - \varepsilon$, and that none approximates independent set within
+  a constant factor. The proof reduces constraint satisfaction problems to vertex cover and
+  independent set on a host graph; the hardness of these constraint satisfaction problems for linear
+  programs comes from Sherali–Adams integrality gaps and is not part of this entry. This entry
+  formalizes the reductions and the upper bound of the paper. A reduction that expresses the value
+  of a maximization problem as $\mu - \zeta \cdot$ cost of a minimization problem, exactly on
+  optimal solutions, turns a linear program with approximation factor $(\mu - s)/(\mu - c)$ for the
+  second problem into one of the same size for the first with completeness $c$ and soundness $s$.
+  The vertices of the host graph $G^*(n, k)$ are the accepting configurations of all predicates of
+  arity $k$ on $n$ Boolean variables with exactly two accepting configurations, two of them adjacent
+  if they disagree on a common variable; it has $2 \binom{n}{k} \binom{2^k}{2}$ vertices. Every
+  vertex cover contains the set of configurations that some assignment does not extend, and these
+  sets count the unsatisfied predicates. Hence a linear program for this constraint satisfaction
+  problem with completeness $1 - \varepsilon$ and soundness $\varepsilon$ is no larger than one
+  approximating vertex cover on $G^*(n, k)$ within $2 - 3 \varepsilon$, or independent set within
+  $1/(2 \varepsilon)$. The same argument reduces a constraint satisfaction problem over an alphabet
+  of $q$ letters to vertex cover in a hypergraph with hyperedges of size $q$, with factors close to
+  $q$. In the other direction, a greedy colouring gives a linear program with $3n + 1$ inequalities
+  that approximates independent set on any graph with $n$ vertices within $2 \sqrt{n}$, since an
+  independent set meets at most $\sqrt{2n}$ colour classes.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.VertexCoverLP.IsVertexCover
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-vertex-cover
+  - name: Lemmata.VertexCoverLP.IsIndependentSet
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-independent-set
+  - name: Lemmata.VertexCoverLP.vertexCoverOpt
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-vertex-cover-opt
+  - name: Lemmata.VertexCoverLP.independentSetOpt
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-independent-set-opt
+  - name: Lemmata.VertexCoverLP.fcVertexCover
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-fc-vertex-cover
+  - name: Lemmata.VertexCoverLP.fcIndependentSet
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-fc-independent-set
+  - name: Lemmata.VertexCoverLP.OneFreeBit
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-one-free-bit
+  - name: Lemmata.VertexCoverLP.Satisfies
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-satisfies
+  - name: Lemmata.VertexCoverLP.cspValue
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-csp-value
+  - name: Lemmata.VertexCoverLP.fcOneFreeBit
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-fc-one-free-bit
+  - name: Lemmata.VertexCoverLP.HostVertex
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-host-vertex
+  - name: Lemmata.VertexCoverLP.hostGraph
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-host-graph
+  - name: Lemmata.VertexCoverLP.IsHyperVertexCover
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-hyper-vertex-cover
+  - name: Lemmata.VertexCoverLP.hyperVertexCoverOpt
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-hyper-opt
+  - name: Lemmata.VertexCoverLP.fcHyperVertexCover
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-fc-hyper-vertex-cover
+  - name: Lemmata.VertexCoverLP.NotEqual
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-not-equal
+  - name: Lemmata.VertexCoverLP.SatisfiesNE
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-satisfies-ne
+  - name: Lemmata.VertexCoverLP.neValue
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-ne-value
+  - name: Lemmata.VertexCoverLP.fcNotEqual
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-fc-not-equal
+  - name: Lemmata.VertexCoverLP.hostHyperedges
+    kind: definition
+    page: index.md
+    label: def-vertex-cover-linear-programs-host-hypergraph
+  - name: Lemmata.VertexCoverLP.reduction_maxMin
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-reduction
+  - name: Lemmata.VertexCoverLP.reduction_maxMax
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-reduction-max
+  - name: Lemmata.VertexCoverLP.optimum_spec
+    kind: theorem
+    page: index.md
+    label: prop-vertex-cover-linear-programs-optimum
+  - name: Lemmata.VertexCoverLP.factor_monotone
+    kind: theorem
+    page: index.md
+    label: prop-vertex-cover-linear-programs-monotone
+  - name: Lemmata.VertexCoverLP.hostGraph_card
+    kind: theorem
+    page: index.md
+    label: prop-vertex-cover-linear-programs-host-card
+  - name: Lemmata.VertexCoverLP.vertexCover_from_oneFreeBit
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-vertex-cover
+  - name: Lemmata.VertexCoverLP.independentSet_from_oneFreeBit
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-independent-set
+  - name: Lemmata.VertexCoverLP.vertexCover_hardness
+    kind: theorem
+    page: index.md
+    label: cor-vertex-cover-linear-programs-hardness
+  - name: Lemmata.VertexCoverLP.greedy_coloring
+    kind: theorem
+    page: index.md
+    label: lem-vertex-cover-linear-programs-greedy
+  - name: Lemmata.VertexCoverLP.independentSet_upper
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-upper
+  - name: Lemmata.VertexCoverLP.hyperVertexCover_from_notEqual
+    kind: theorem
+    page: index.md
+    label: thm-vertex-cover-linear-programs-hyper-vertex-cover
+  - name: Lemmata.VertexCoverLP.hyperVertexCover_hardness
+    kind: theorem
+    page: index.md
+    label: cor-vertex-cover-linear-programs-hyper-hardness

@@ -166,6 +166,23 @@ theorem IsSymmetricExtension.polyhedron_stable [MulAction G κ] {P : Set E}
   rw [e]
   exact hx.2 _
 
+/-- The value of an inequality of a symmetric extension at a moved point is the value of the
+moved inequality at the point. -/
+theorem IsSymmetricExtension.slack_smul [MulAction G κ] {P : Set E} {L : AffineSubspace ℝ F}
+    {s : κ → F →ᵃ[ℝ] ℝ} {π : F →ᵃ[ℝ] E} {ρ : G →* (F ≃ᵃ[ℝ] F)} {η : G →* (E ≃ᵃ[ℝ] E)}
+    (h : IsSymmetricExtension G P L s π ρ η) (g : G) (k : κ) {x : F}
+    (hx : x ∈ polyhedron L s) : s k (ρ g x) = s (g⁻¹ • k) x := by
+  have e := h.2.2.1 g (g⁻¹ • k) x hx
+  rwa [smul_inv_smul] at e
+
+/-- The set of a symmetric extension is mapped into itself by the group. -/
+theorem IsSymmetricExtension.smul_mem [MulAction G κ] {P : Set E} {L : AffineSubspace ℝ F}
+    {s : κ → F →ᵃ[ℝ] ℝ} {π : F →ᵃ[ℝ] E} {ρ : G →* (F ≃ᵃ[ℝ] F)} {η : G →* (E ≃ᵃ[ℝ] E)}
+    (h : IsSymmetricExtension G P L s π ρ η) (g : G) {y : E} (hy : y ∈ P) : η g y ∈ P := by
+  rw [← h.1] at hy ⊢
+  obtain ⟨x, hx, rfl⟩ := hy
+  exact ⟨ρ g x, h.polyhedron_stable g x hx, h.2.2.2 g x hx⟩
+
 /-- **Orbits and stabilizers.** In an action on a finite set, the stabilizer of a point has
 index at most the number of points. -/
 theorem stabilizer_index_le [MulAction G κ] [Fintype κ] (k : κ) :

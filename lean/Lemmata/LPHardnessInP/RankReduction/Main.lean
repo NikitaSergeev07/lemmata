@@ -162,26 +162,22 @@ This proof also treats matrices without a finite factorization. -/
 theorem rank_mono_of_transfer
     (h : ∀ k, NonnegativeFactorization N k → NonnegativeFactorization M k) :
     nonnegativeRank M ≤ nonnegativeRank N := by
-  apply le_sInf
-  rintro _ ⟨k, rfl, ⟨F⟩⟩
+  refine le_nonnegativeRank fun k F => ?_
   exact nonnegativeRank_le (h k F)
 
 /-- Pullback monotonicity of nonnegative rank. -/
 theorem rank_pullback_le (f : I → I') (g : J → J') :
     nonnegativeRank (fun i j => T (f i) (g j)) ≤ nonnegativeRank T := by
-  apply le_sInf
-  rintro _ ⟨k, rfl, ⟨F⟩⟩
+  refine le_nonnegativeRank fun k F => ?_
   exact nonnegativeRank_le (factorPullback F f g)
 
 /-- Nonnegative rank is invariant under transposition. -/
 theorem rank_transpose (M : I → J → ℝ) :
     nonnegativeRank (fun j i => M i j) = nonnegativeRank M := by
   apply le_antisymm
-  · apply le_sInf
-    rintro _ ⟨k, rfl, ⟨F⟩⟩
+  · refine le_nonnegativeRank fun k F => ?_
     exact nonnegativeRank_le (factorTranspose F)
-  · apply le_sInf
-    rintro _ ⟨k, rfl, ⟨F⟩⟩
+  · refine le_nonnegativeRank fun k F => ?_
     exact nonnegativeRank_le (factorTranspose F)
 
 /-- Nonnegative rank is invariant under strictly positive row scaling. -/
@@ -200,8 +196,7 @@ theorem factorizationLowerBound_iff {L : ℕ} :
     FactorizationLowerBound M L ↔ (L : ℕ∞) ≤ nonnegativeRank M := by
   constructor
   · intro h
-    apply le_sInf
-    rintro _ ⟨k, rfl, ⟨F⟩⟩
+    refine le_nonnegativeRank fun k F => ?_
     exact_mod_cast h k F
   · intro h k F
     have h' := h.trans (nonnegativeRank_le F)
@@ -214,13 +209,6 @@ theorem rank_reduction_le (f : I → I') (g : J → J')
     (FB : NonnegativeFactorization B b) :
     nonnegativeRank S ≤ ((a * k + b : ℕ) : ℕ∞) :=
   nonnegativeRank_le (factorReduction FA FT FB f g h)
-
-/-- Whenever a finite factorization exists, the nonnegative rank is attained. -/
-theorem exists_minimal_factorization (F : NonnegativeFactorization M k) :
-    ∃ r : ℕ, nonnegativeRank M = r ∧ Nonempty (NonnegativeFactorization M r) := by
-  let s : Set ℕ∞ := {r | ∃ k : ℕ, r = k ∧ Nonempty (NonnegativeFactorization M k)}
-  have hs : s.Nonempty := ⟨(k : ℕ∞), k, rfl, ⟨F⟩⟩
-  exact csInf_mem hs
 
 /-- The usual rank inequality, with finite factorizations supplied only to
 ensure that each of the three ranks is finite. Their sizes need not be optimal. -/

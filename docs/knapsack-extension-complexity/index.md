@@ -16,6 +16,20 @@ bounds for 0-1 knapsack polytopes (Corollary 3.6) and for unbounded knapsack pol
 3.8). Numbers refer to the preprint of February 2013 on Optimization Online.
 :::
 
+:::{admonition} Errata
+:class: warning
+
+**Corollaries 3.6 and 3.8.** Both are stated as
+$\operatorname{xc}(P) \in \Omega(2^{\sqrt{n}})$ for a knapsack polytope
+$P \subseteq \mathbb{R}^n$. The argument gives $2^{\Omega(\sqrt{n})}$. The knapsack polytope of
+Theorem 3.5 lies in dimension $k = 18n^2$ and has a face that is an extension of
+$\operatorname{COR}(n)$, so its extension complexity is at least that of
+$\operatorname{COR}(n)$, which is $2^{\Omega(n)} = 2^{\Omega(\sqrt{k})}$. A bound of the form
+$c \cdot 2^{\sqrt{k}}$ cannot be obtained in this way, because
+$\operatorname{xc}(\operatorname{COR}(n)) \le 2^n = 2^{\sqrt{k/18}}$. The formal statements have
+the explicit bound $(3/2)^{\lfloor \sqrt{N/2} \rfloor}$ for knapsack polytopes in dimension $N$.
+:::
+
 The 0-1 knapsack problem has a single linear constraint, a pseudo-polynomial algorithm and a
 fully polynomial approximation scheme, and its polytope can be approximated within any factor
 $1 + \varepsilon$ by a polytope with a polynomial number of inequalities
@@ -25,8 +39,9 @@ exponential in the square root of the dimension. A similar result was found inde
 @avis2015extension.
 
 The proof embeds the correlation polytope, whose extension complexity is at least $(3/2)^n$ by
-the entry
-[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md).
+the theorem of @fiorini2015exponential with the constant of @kaibel2015short; the polytope and
+this bound are in the entry
+[Extended formulations: the core](../extended-formulations-core/index.md).
 A system of equations with 0/1 solutions describes the vertices $b b^\top$ of the correlation
 polytope. The equations are added up with weights that have no integer relation, which gives one
 knapsack equation with the same integer solutions. These solutions span a face of the knapsack
@@ -176,10 +191,7 @@ weight $1$.
 - The weights are powers of one transcendental number. Only the absence of integer relations
   between the weights is used.
 - The corollaries have the explicit bound $(3/2)^{\lfloor \sqrt{N/2} \rfloor}$ for every
-  $N \ge 2$. The paper states them as $\Omega(2^{\sqrt{n}})$. Its argument bounds the extension
-  complexity of a knapsack polytope in dimension $k = 18n^2$ from below by that of
-  $\operatorname{COR}(n)$, which is at most $2^n = 2^{\sqrt{k/18}}$, so it gives a bound of the
-  form $2^{\Omega(\sqrt{k})}$.
+  $N \ge 2$, in place of the asymptotic bound of the paper.
 - The unbounded knapsack polytope is the convex hull of the feasible vectors of nonnegative
   integers.
 :::

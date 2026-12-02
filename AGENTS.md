@@ -305,6 +305,14 @@ The informal proof.
   **without internet**, so every cited work must be in the file; `tools/check.sh` renders
   offline to catch anything that would need the network. Tidy a fetched entry (titles can
   contain HTML such as `<i>b</i>`; write `$b$`) and keep its `doi`.
+- **Letters as letters, math as `$…$`, in `references.bib`.** Write names and words with
+  their letters (`Håstad`, `Gábor`, `Erdős`), not LaTeX commands (`H{\aa}stad`): the site
+  does not render them all, and `validate` refuses them, saying what to write instead
+  (`node tools/lemmata.mjs bib --write` converts the file; `doi` writes new entries so).
+  Math goes between `$…$` and is typeset as on the page (`$n^{1-\varepsilon}$`,
+  `$O(n\log n)$`). Outside math, the shown fields (author, title, journal, …) may use only
+  `\textit`, `\emph`, `\textbf`, `\textsc`, `\textsuperscript`, `\textsubscript` and the
+  escapes `\& \% \# \_ \$`; others (`\mbox`, `\LaTeX`, `\url`) do not render as in LaTeX.
 - Never paste Lean into Markdown by hand; always `literalinclude`.
 - Refer to results by label: `[](#thm-implication-composition)`. Labels from other entries work.
 - Other environments: `prf:lemma`, `prf:definition`, `prf:corollary`, `prf:proposition`.

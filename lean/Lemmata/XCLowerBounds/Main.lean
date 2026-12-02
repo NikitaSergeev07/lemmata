@@ -1,8 +1,6 @@
 module
 
 public import Lemmata.XCLowerBounds.Statement
-public import Lemmata.XCLowerBounds.Proof.Cut
-public import Lemmata.XCLowerBounds.Proof.PSD
 public import Lemmata.XCLowerBounds.Proof.Stable
 public import Lemmata.XCLowerBounds.Proof.TSP
 public import Lemmata.XCLowerBounds.Proof.Quantum
@@ -13,7 +11,8 @@ public import Lemmata.XCLowerBounds.Proof.Quantum
 # Exponential lower bounds for polytopes in combinatorial optimization
 
 Each theorem proves the proposition of the same name in `Statement.lean`. The proofs are in
-`Proof/`.
+`Proof/`; the results on the matrix `M`, the correlation polytope, the cut polytope, faces and
+entrywise squares are proved in the entry `extended-formulations-core`.
 -/
 
 namespace Lemmata.XCLowerBounds
@@ -24,38 +23,35 @@ open Lemmata.ExtendedFormulations
 /-- A valid set of pairs of disjoint subsets of an `n`-element set has at most `2 ^ n`
 elements. -/
 theorem disjoint_pairs_bound : DisjointPairsBound := fun R h1 h2 =>
-  Proof.disjoint_pairs_bound R h1 h2
+  ExtendedFormulations.disjoint_pairs_bound R h1 h2
 
 /-- The rectangle covering number of the support of `M` is at least `(3/2) ^ n`. -/
 theorem rectangleCover_udisj : RectangleCoverUDISJ := fun k hk =>
-  lt_of_forall_le_imp Proof.rectangleCoverNumber_udisj k hk
+  (ExtendedFormulations.nonnegRank_udisj k hk).1
 
 /-- The nonnegative rank of `M` is at least `(3/2) ^ n`. -/
 theorem nonnegRank_udisj : NonnegRankUDISJ := fun k hk =>
-  lt_of_forall_le_imp Proof.nonnegRank_udisj k hk
+  (ExtendedFormulations.nonnegRank_udisj k hk).2
 
 /-- The matrix `M` is a slack matrix of the correlation polytope. -/
-theorem cor_slack : CorSlack := ⟨Proof.cor_slack, corPolytope_subset_corRelaxation⟩
+theorem cor_slack : CorSlack := ExtendedFormulations.cor_slack
 
 /-- The extension complexity of the correlation polytope is between `(3/2) ^ n` and `2 ^ n`. -/
-theorem xc_corPolytope : XcCorPolytope :=
-  ⟨fun k hk => lt_of_forall_le_imp Proof.xc_corPolytope k hk, Proof.xc_corPolytope_le⟩
+theorem xc_corPolytope : XcCorPolytope := ExtendedFormulations.xc_corPolytope
 
 /-- The cut polytope on `n + 1` vertices and the correlation polytope of an `n`-element set
 are linearly isomorphic. -/
-theorem cut_correlation : CutCorrelation := Proof.cut_correlation
+theorem cut_correlation : CutCorrelation := ExtendedFormulations.cut_correlation
 
 /-- The extension complexity of the cut polytope is monotone in the vertex set. -/
-theorem xc_cut_mono : XcCutMono := fun f => Proof.xc_cut_mono f
+theorem xc_cut_mono : XcCutMono := fun f => (ExtendedFormulations.xc_cut_mono f).2
 
 /-- The extension complexity of the cut polytope on `n` vertices is at least
 `(3/2) ^ (n - 1)`. -/
-theorem xc_cutPolytope : XcCutPolytope :=
-  ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
-    lt_of_forall_le_imp (Proof.xc_cutPolytope hV) k hk⟩
+theorem xc_cutPolytope : XcCutPolytope := ExtendedFormulations.xc_cutPolytope
 
 /-- A projection of a face has at most the extension complexity of the set. -/
-theorem xc_face_extension : XcFaceExtension := fun P g π => Proof.xc_face_extension P g π
+theorem xc_face_extension : XcFaceExtension := fun P g π => xc_face_projection P g π
 
 /-- The extension complexity of the stable set polytope is monotone under induced subgraphs. -/
 theorem xc_stab_mono : XcStabMono := fun _ _ f => Proof.xc_stab_mono f
@@ -70,7 +66,7 @@ theorem stab_face_cor : StabFaceCor := fun n =>
 least `(3/2) ^ ⌊√(n/2)⌋`. -/
 theorem xc_stabPolytope : XcStabPolytope := fun n hn => by
   obtain ⟨G, hG⟩ := Proof.xc_stabPolytope n hn
-  exact ⟨G, fun k hk => lt_of_forall_le_imp hG k hk⟩
+  exact ⟨G, fun k hk => natCast_lt_of_forall_le hG k hk⟩
 
 /-- The extension complexity of the traveling salesman polytope is monotone in the number of
 vertices. -/
@@ -87,25 +83,26 @@ theorem tsp_face_cor : TSPFaceCor := fun n hn =>
 /-- The extension complexity of the traveling salesman polytope on `n` vertices is at least
 `(3/2) ^ ⌊√(n/39)⌋`. -/
 theorem xc_tspPolytope : XcTSPPolytope := fun hV k hk =>
-  lt_of_forall_le_imp (Proof.xc_tspPolytope hV) k hk
+  natCast_lt_of_forall_le (Proof.xc_tspPolytope hV) k hk
 
 /-- The PSD rank of an entrywise square is at most the size of a factorization. -/
-theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h
+theorem psdRank_square : PSDRankSquare := fun M t u h =>
+  ExtendedFormulations.psdRank_square M t u h
 
 /-- The PSD rank of an entrywise square is at most the rank. -/
-theorem psdRank_square_rank : PSDRankSquareRank := fun M N h => Proof.psdRank_square_rank M N h
+theorem psdRank_square_rank : PSDRankSquareRank := fun M N h =>
+  ExtendedFormulations.psdRank_square_rank M N h
 
 /-- The PSD rank of `M` is at most `n + 1`. -/
-theorem psdRank_udisj : PSDRankUDISJ := Proof.psdRank_udisj
+theorem psdRank_udisj : PSDRankUDISJ := ExtendedFormulations.psdRank_udisj.2
 
 /-- A polytope with a 0/1 slack matrix has a small semidefinite extension. -/
-theorem xcPSD_zero_one : XcPSDZeroOne := fun h v hP h01 => Proof.xcPSD_zero_one h v hP h01
+theorem xcPSD_zero_one : XcPSDZeroOne := fun h v hP h01 =>
+  ExtendedFormulations.xcPSD_zero_one h v hP h01
 
 /-- Between the correlation polytope and its relaxation: linear extensions are large, and a
 semidefinite extension is small. -/
-theorem cor_sandwich : CorSandwich :=
-  ⟨fun k hk => not_le.mp fun hx => absurd (Proof.xcPair_cor k hx) (not_le.mpr hk),
-    Proof.xcPSDPair_cor⟩
+theorem cor_sandwich : CorSandwich := ExtendedFormulations.cor_sandwich
 /-- A one-way quantum protocol that computes a matrix in expectation is a PSD factorization. -/
 theorem quantumProtocol_factorization : QuantumProtocolFactorization :=
   fun M ρ E val hp hM => Proof.quantumProtocol_factorization M ρ E val hp hM

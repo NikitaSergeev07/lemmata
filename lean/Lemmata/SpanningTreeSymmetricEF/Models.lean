@@ -14,9 +14,10 @@ noncomputable section
 /-- The same actual tree type as in the published full-slack entry. -/
 abbrev Tree (n : ℕ) := SpanningTreeMinSplit.Tree n
 
-/-- The actual spanning-tree polytope, embedded with zero diagonal coordinates. -/
-def treePolytope (n : ℕ) : Set (Sym2 (Fin n) → ℝ) :=
-  convexHull ℝ (Set.range (SpanningTreeMinSplit.edgeValue (n := n)))
+/-- The actual spanning-tree polytope, embedded with zero diagonal coordinates: the spanning
+tree polytope of the entry `extended-formulations-core` for the vertex set `Fin n`. -/
+abbrev treePolytope (n : ℕ) : Set (Sym2 (Fin n) → ℝ) :=
+  ExtendedFormulations.spanningTreePolytope (Fin n)
 
 /-- The generic formulation library and the published graph model have identical
 scalar incidence vectors; this is a proved identity, not an interface input. -/
@@ -30,10 +31,23 @@ theorem incidence_eq_source {n : ℕ} (T : Tree n) :
 theorem treePolytope_eq_source (n : ℕ) :
     treePolytope n = convexHull ℝ
       (Set.range (ApproximationUpper.treeIncidence (V := Fin n))) := by
-  unfold treePolytope
+  unfold treePolytope ExtendedFormulations.spanningTreePolytope
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨T, hT, rfl⟩
+    exact ⟨⟨T, hT⟩, rfl⟩
+  · rintro ⟨T, rfl⟩
+    exact ⟨T.1, T.2, rfl⟩
+
+/-- **The polytope through the published trees.** The spanning tree polytope is the convex hull
+of the incidence vectors of the trees of the entry `spanning-tree-min-split`. -/
+theorem treePolytope_eq_edgeValue (n : ℕ) :
+    treePolytope n = convexHull ℝ (Set.range (SpanningTreeMinSplit.edgeValue (n := n))) := by
+  rw [treePolytope_eq_source]
   congr 2
   funext T
-  exact incidence_eq_source T
+  exact (incidence_eq_source T).symm
 
 /-- A finite affine LP presentation with a genuine vertex-group action.
 Only feasibility-level covariance is required; lineality, redundant rows and
@@ -47,7 +61,7 @@ structure SymmetricLP (n : ℕ) (E J : Type*) [AddCommGroup E] [Module ℝ E]
   stable : ∀ g z, z ∈ CoordinateLowerBounds.feasible slice slack →
     action g z ∈ CoordinateLowerBounds.feasible slice slack
   covariant : ∀ g z, z ∈ CoordinateLowerBounds.feasible slice slack →
-    project (action g z) = CoordinateLowerBounds.edgeAction n g (project z)
+    project (action g z) = ExtendedFormulations.edgeAction (Fin n) g (project z)
 
 namespace SymmetricLP
 variable {n : ℕ} {E J : Type*} [AddCommGroup E] [Module ℝ E] [Fintype J]

@@ -28,3 +28,7 @@ exports:
     kind: theorem
     page: index.md
     label: thm-sdp-hardness-in-p-odd-cut
+  - name: Lemmata.SDPHardnessInP.psdLowerBound_iff
+    kind: theorem
+    page: index.md
+    label: prop-sdp-hardness-in-p-core

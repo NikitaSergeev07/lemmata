@@ -17,7 +17,7 @@ complexity of the entry `extended-formulations-core`. The proofs are in `Main.le
 
 namespace Lemmata.KnapsackXC
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 universe u v
 

@@ -1,0 +1,224 @@
+schema_version: 1
+id: affine-reductions-lp-sdp
+lean_namespace: Lemmata.AffineReductions
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations]
+arxiv: "1410.8816"
+note: >-
+  Formalizes Remark 3.6, the lower bounds of Examples 3.10 and 3.11, Corollary 4.4 in corrected
+  form, and the reductions of Theorem 5.3, Corollaries 6.4, 6.6 and 6.8 and Theorem 6.11 of
+  @braun2014affine, on top of the framework of the shared entry on extended formulations. The
+  hardness of MaxCUT for linear programs (Theorem 4.5) is not formalized. Numbers refer to the arXiv
+  version.
+abstract: >-
+  Braun, Pokutta and Zink measure the size of linear and semidefinite programs for an optimization
+  problem by its formulation complexity, which does not depend on an encoding as a polytope, and
+  show that reductions transfer lower bounds on it. This entry formalizes their simple reductions,
+  the reductions built on them and two lower bounds. A simple reduction maps the instances $f$ and
+  the solutions $s$ of one problem to those of another such that the value of the image is $\alpha
+  \operatorname{val}_f(s) + \mu |f|$ and the size of the image of $f$ is $\nu |f|$. Then a program
+  for the second problem with completeness guarantee $\frac{\alpha \tau + \mu}{\nu} |g|$ is a
+  program for the first with completeness guarantee $\tau |f|$, and for exact reductions the
+  soundness guarantees transform in the same way. The paper prints this corollary with $\nu =
+  |\alpha| + \mu$ and without the division by $\nu$. In that form it fails; the entry has a
+  machine-checked counterexample. With the corrected corollary the entry proves, for linear and
+  semidefinite programs and all guarantees $\tau$, $\sigma$: MaxCUT with guarantees $(\tau, \sigma)$
+  is no harder than Max-2-XOR and Max-2-CSP with $(\tau, \sigma)$, Max-2-CONJSAT and MaxDICUT with
+  $(\tau/2, \sigma/2)$, Max-$k$-SAT for $k \ge 2$ with $((1+\tau)/2, (1+\sigma)/2)$, Min-2-CNF
+  deletion with $((1-\tau)/2, (1-\sigma)/2)$ and MinUnCUT with $(1-\tau, 1-\sigma)$; and MaxCUT on
+  graphs of maximum degree $\Delta$ is no harder than vertex cover with $(1-\tau/2, 1-\sigma/2)$ and
+  independent set with $(\tau/2, \sigma/2)$ on the induced subgraphs of degree at most $2\Delta - 1$
+  of a conflict graph with $n(n-1)$ vertices. The hardness of MaxCUT itself, due to Chan, Lee,
+  Raghavendra and Steurer, is not formalized. Without assumptions, linear programs for independent
+  sets in the uniform model with approximation factor $\rho$ need $2^{n\rho/8} - 1$ inequalities,
+  and maximizing nonnegative $k$-juntas on $n$ variables needs $\binom{n}{k}/2^k$.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the entry
+  Common information and unique disjointness.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.AffineReductions.satCount
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-max-csp
+  - name: Lemmata.AffineReductions.unsatCount
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-min-csp
+  - name: Lemmata.AffineReductions.scaled
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-scaled
+  - name: Lemmata.AffineReductions.fcMax
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-max
+  - name: Lemmata.AffineReductions.fcMaxSDP
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-max-sdp
+  - name: Lemmata.AffineReductions.fcMin
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-min
+  - name: Lemmata.AffineReductions.fcMinSDP
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-min-sdp
+  - name: Lemmata.AffineReductions.cutHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-maxcut
+  - name: Lemmata.AffineReductions.xorHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-xor
+  - name: Lemmata.AffineReductions.binaryHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-binary
+  - name: Lemmata.AffineReductions.conjHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-conj
+  - name: Lemmata.AffineReductions.satHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-sat
+  - name: Lemmata.AffineReductions.dicutHolds
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-dicut
+  - name: Lemmata.AffineReductions.edgeDegree
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-edge-degree
+  - name: Lemmata.AffineReductions.fcMaxCutDeg
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-maxcut-deg
+  - name: Lemmata.AffineReductions.fcMaxCutDegSDP
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-maxcut-deg-sdp
+  - name: Lemmata.AffineReductions.InducedDegreeLE
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-induced-degree
+  - name: Lemmata.AffineReductions.fcVertexCoverDeg
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-vertex-cover
+  - name: Lemmata.AffineReductions.fcVertexCoverDegSDP
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-vertex-cover-sdp
+  - name: Lemmata.AffineReductions.fcIndependentSetDeg
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-independent-set
+  - name: Lemmata.AffineReductions.fcIndependentSetDegSDP
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-fc-independent-set-sdp
+  - name: Lemmata.AffineReductions.conflictGraph
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-conflict-graph
+  - name: Lemmata.AffineReductions.indepValue
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-indep-value
+  - name: Lemmata.AffineReductions.indepOpt
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-indep-opt
+  - name: Lemmata.AffineReductions.Junta
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-junta
+  - name: Lemmata.AffineReductions.juntaMax
+    kind: definition
+    page: index.md
+    label: def-affine-reductions-lp-sdp-junta-max
+  - name: Lemmata.AffineReductions.simple_reduction
+    kind: theorem
+    page: index.md
+    label: cor-affine-reductions-lp-sdp-simple
+  - name: Lemmata.AffineReductions.simple_reduction_exact
+    kind: theorem
+    page: index.md
+    label: prop-affine-reductions-lp-sdp-exact
+  - name: Lemmata.AffineReductions.printed_corollary_fails
+    kind: theorem
+    page: index.md
+    label: prop-affine-reductions-lp-sdp-printed
+  - name: Lemmata.AffineReductions.maxCut_le_maxXor
+    kind: theorem
+    page: index.md
+    label: prop-affine-reductions-lp-sdp-cut-xor
+  - name: Lemmata.AffineReductions.maxXor_le_maxBinary
+    kind: theorem
+    page: index.md
+    label: cor-affine-reductions-lp-sdp-binary
+  - name: Lemmata.AffineReductions.maxXor_le_maxConj
+    kind: theorem
+    page: index.md
+    label: cor-affine-reductions-lp-sdp-conj
+  - name: Lemmata.AffineReductions.maxCut_le_maxSat
+    kind: theorem
+    page: index.md
+    label: cor-affine-reductions-lp-sdp-sat
+  - name: Lemmata.AffineReductions.maxCut_le_maxDicut
+    kind: theorem
+    page: index.md
+    label: cor-affine-reductions-lp-sdp-dicut
+  - name: Lemmata.AffineReductions.maxCut_le_minCnf
+    kind: theorem
+    page: index.md
+    label: thm-affine-reductions-lp-sdp-min-cnf
+  - name: Lemmata.AffineReductions.maxCut_le_minUncut
+    kind: theorem
+    page: index.md
+    label: thm-affine-reductions-lp-sdp-min-uncut
+  - name: Lemmata.AffineReductions.card_conflictGraph
+    kind: theorem
+    page: index.md
+    label: prop-affine-reductions-lp-sdp-conflict-card
+  - name: Lemmata.AffineReductions.maxCutDeg_le_maxCut
+    kind: theorem
+    page: index.md
+    label: prop-affine-reductions-lp-sdp-maxcut-deg
+  - name: Lemmata.AffineReductions.vertexCover_from_maxCut
+    kind: theorem
+    page: index.md
+    label: thm-affine-reductions-lp-sdp-vertex-cover
+  - name: Lemmata.AffineReductions.independentSet_from_maxCut
+    kind: theorem
+    page: index.md
+    label: thm-affine-reductions-lp-sdp-independent-set
+  - name: Lemmata.AffineReductions.rank_of_row_zeros
+    kind: theorem
+    page: index.md
+    label: rem-affine-reductions-lp-sdp-row-zeros
+  - name: Lemmata.AffineReductions.independentSet_uniform
+    kind: theorem
+    page: index.md
+    label: ex-affine-reductions-lp-sdp-independent-set
+  - name: Lemmata.AffineReductions.junta_lowerBound
+    kind: theorem
+    page: index.md
+    label: ex-affine-reductions-lp-sdp-juntas

@@ -13,6 +13,16 @@ public import Lemmata.ExtendedFormulations.Proof.SeedLaw
 public import Lemmata.ExtendedFormulations.Proof.Symmetric
 public import Lemmata.ExtendedFormulations.Proof.Union
 public import Lemmata.ExtendedFormulations.Proof.PSDRankBound
+public import Lemmata.ExtendedFormulations.Proof.Relabel
+public import Lemmata.ExtendedFormulations.Proof.Cut
+public import Lemmata.ExtendedFormulations.Proof.LogBound
+public import Lemmata.ExtendedFormulations.Proof.PSDSquare
+public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
+public import Lemmata.ExtendedFormulations.Proof.Matching
+public import Lemmata.ExtendedFormulations.Proof.SeedFormula
+public import Lemmata.ExtendedFormulations.Proof.SpanningTree
+public import Lemmata.ExtendedFormulations.Proof.Binomial
+public import Lemmata.ExtendedFormulations.Proof.GraphProblems
 
 @[expose] public section
 
@@ -57,6 +67,10 @@ theorem lpRank_bounds : LPRankBounds := fun M =>
 /-- Two rows with zeros and constant sum absorb the shift of an LP factorization. -/
 theorem absorb_shift : AbsorbShift := fun _ _ _ _ h _ _ _ hc hsum hz₁ hz₂ =>
   h.absorb hc hsum hz₁ hz₂
+
+/-- Two rows with constant sum, one of them not constant: the LP rank is the nonnegative rank. -/
+theorem lpRank_eq_nonnegRank : LPRankEqNonnegRank := fun M _ _ _ hsum ⟨_, _, hne⟩ =>
+  Proof.lpRank_eq_nonnegRank_of_rows M hsum hne
 
 /-- Neither rank increases when rows and columns are selected. -/
 theorem rank_submatrix : RankSubmatrix := fun M f g =>
@@ -109,6 +123,9 @@ theorem xc_image : XcImage := fun g P => Proof.xc_image_le g P
 /-- The extension complexity does not increase under slicing by an affine subspace. -/
 theorem xc_slice : XcSlice := fun P A => Proof.xc_inter_affine_le P A
 
+/-- A projection of a face has at most the extension complexity of the set. -/
+theorem xc_face_projection : XcFaceProjection := fun P g π => xc_image_face_le P g π
+
 /-- Intersecting with a halfspace costs at most one inequality. -/
 theorem xc_halfspace : XcHalfspace := fun P g => Proof.xc_inter_halfspace_le P g
 
@@ -134,6 +151,11 @@ theorem xc_convexHull_union : XcConvexHullUnion := fun P₁ P₂ h₁ h₂ =>
 /-- The convex hull of finitely many points contains no half-line. -/
 theorem convexHull_no_halfLine : ConvexHullNoHalfLine := fun v x d h =>
   Proof.convexHull_no_halfLine v x d h
+
+/-- Monotonicity, sets in between and affine images for pairs. -/
+theorem xcPair_rules : XcPairRules := fun P Q =>
+  ⟨fun _ _ hP hQ => (xcPair_mono_right hQ).trans (xcPair_mono_left hP),
+    fun _ h1 h2 => xcPair_le_xc h1 h2, fun g => xcPair_image_le g P Q⟩
 
 /-- The rank is at most the nonnegative rank. -/
 theorem rank_le_nonnegRank : RankLeNonnegRank := fun M => Proof.rank_le_nonnegRank M
@@ -196,6 +218,115 @@ theorem weightedCover_bound : WeightedCoverBound := fun _ _ _ w c hc hw hrect =>
 theorem hyperplane_separation : HyperplaneSeparation := fun _ _ _ W _ _ h hm0 hm hW =>
   Proof.hyperplane_separation h W hm0 hm hW
 
+/-- A matrix of LP rank `r` has at most `2^r` columns with different zero patterns. -/
+theorem logarithmic_bound : LogarithmicBound := fun M C r hC hr =>
+  Proof.card_le_two_pow_of_lpRank M C r hC hr
+
+/-- A set with an extension with `r` inequalities has at most `2^r` vertices. -/
+theorem vertex_count_bound : VertexCountBound := fun K h v C r hv hh hC hr =>
+  Proof.card_le_two_pow_of_xc K h v C r hv hh hC hr
+
+/-- The entries of the matrix of unique disjointness. -/
+theorem udisj_entries : UdisjEntries := fun a b =>
+  ⟨udisjMatrix_nonneg a b, udisjMatrix_of_disjoint, by
+    have h := udisjMatrix_ne_zero_iff a b
+    constructor
+    · intro h0
+      by_contra h1
+      exact (h.mpr h1) h0
+    · intro h1
+      by_contra h0
+      exact (h.mp h0) h1⟩
+
+/-- A valid set of pairs of disjoint subsets of an `n`-element set has at most `2 ^ n`
+elements. -/
+theorem disjoint_pairs_bound : DisjointPairsBound := fun R h1 h2 =>
+  Proof.disjoint_pairs_bound R h1 h2
+
+/-- There are `3 ^ n` disjoint pairs, and a rectangle in the support contains at most `2 ^ n`. -/
+theorem disjoint_pairs_count : DisjointPairsCount :=
+  ⟨card_disjoint_pairs, fun A B h R hR => Proof.card_disjoint_in_rectangle A B h R hR⟩
+
+/-- The nonnegative rank of the matrix of unique disjointness is at least `(3/2) ^ n`. -/
+theorem nonnegRank_udisj : NonnegRankUdisj := fun k hk =>
+  ⟨natCast_lt_of_forall_le Proof.rectangleCoverNumber_udisj k hk,
+    natCast_lt_of_forall_le Proof.nonnegRank_udisj k hk⟩
+
+/-- The matrix of unique disjointness is a slack matrix of the correlation polytope. -/
+theorem cor_slack : CorSlack := ⟨Proof.cor_slack, corPolytope_subset_corRelaxation⟩
+
+/-- The extension complexity of the correlation polytope is between `(3/2) ^ n` and `2 ^ n`. -/
+theorem xc_corPolytope : XcCorPolytope :=
+  ⟨fun k hk => natCast_lt_of_forall_le Proof.xc_corPolytope k hk, Proof.xc_corPolytope_le⟩
+
+/-- The cut polytope on `n + 1` vertices and the correlation polytope of an `n`-element set
+are linearly isomorphic. -/
+theorem cut_correlation : CutCorrelation := Proof.cut_correlation
+
+/-- The extension complexity of the cut polytope is monotone in the vertex set. -/
+theorem xc_cut_mono : XcCutMono := fun f =>
+  ⟨⟨LinearMap.funLeft ℝ ℝ (edgeMap f), fun _ _ _ _ _ => rfl, funLeft_image_cutPolytope f⟩,
+    Proof.xc_cut_mono f⟩
+
+/-- The extension complexity of the cut polytope on `n` vertices is at least
+`(3/2) ^ (n - 1)`. -/
+theorem xc_cutPolytope : XcCutPolytope :=
+  ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
+    natCast_lt_of_forall_le (Proof.xc_cutPolytope hV) k hk⟩
+
+/-- A finite set with an even number of elements has a perfect matching. -/
+theorem perfectMatching_exists : PerfectMatchingExists := fun h => exists_isPerfectMatching h
+
+/-- The number of crossing edges of a perfect matching has the parity of the set. -/
+theorem crossing_parity : CrossingParity := fun _ hμ U =>
+  ⟨odd_crossing_iff hμ U, fun hU => one_le_crossing hμ hU⟩
+
+/-- The edges inside a set and the crossing edges account for its vertices. -/
+theorem insideEdges_spec : InsideEdgesSpec := fun μ U =>
+  ⟨insideEdges_eq μ U, fun hμ hU => insideEdges_le hμ hU⟩
+
+/-- Perfect matchings and their crossing numbers are transported along bijections. -/
+theorem matching_relabel : MatchingRelabel := fun e μ =>
+  ⟨fun hμ => hμ.conjMap e, fun U => crossing_conjMap e μ U⟩
+
+/-- The complement of a vertex cover is an independent set, and conversely. -/
+theorem vertexCover_compl : VertexCoverCompl := fun G U => by
+  constructor
+  · intro h a ha b hb hab
+    rw [Finset.mem_compl] at ha hb
+    exact (h a b hab).elim ha hb
+  · intro h a b hab
+    by_contra hne
+    rw [not_or] at hne
+    exact h a (Finset.mem_compl.mpr hne.1) b (Finset.mem_compl.mpr hne.2) hab
+
+/-- The optima of the vertex cover and independent set instances are attained. -/
+theorem graphOptimum_spec : GraphOptimumSpec := fun G W =>
+  ⟨⟨fun U hU => vertexCoverOpt_le G W ⟨U, hU⟩, exists_vertexCover_eq G W⟩,
+    fun I hI => le_independentSetOpt G W ⟨I, hI⟩, exists_independentSet_eq G W⟩
+
+/-- Larger approximation factors do not increase the formulation complexities. -/
+theorem graphFactor_monotone : GraphFactorMonotone := fun G _ _ h =>
+  ⟨fun hρ => fcVertexCover_anti G hρ h, fcIndependentSet_anti G h⟩
+
+/-- The entries of the incidence vector of a graph. -/
+theorem graphIncidence_spec : GraphIncidenceSpec := fun _ _ _ =>
+  ⟨fun h => graphIncidence_of_mem h, fun h => graphIncidence_of_notMem h⟩
+
+/-- The action of the permutations of the vertices on the edge space. -/
+theorem edgeAction_spec : EdgeActionSpec := fun _ _ _ _ => rfl
+
+/-- Incidence vectors and the spanning tree polytope under a permutation of the vertices. -/
+theorem graphIncidence_relabel : GraphIncidenceRelabel := fun g =>
+  ⟨fun G => graphIncidence_map g G, fun _ hx => edgeAction_mem_spanningTreePolytope g hx⟩
+
+/-- A forest has at most `|U| - 1` edges inside a nonempty finite set `U`. -/
+theorem forest_edges_inside : ForestEdgesInside := fun _ hG U hU =>
+  sum_graphIncidence_sym2_le hG U hU
+
+/-- The subtour inequalities hold on the spanning tree polytope. -/
+theorem subtour_inequalities : SubtourInequalities := fun _ hx => spanningTreePolytope_valid hx
+
 /-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
 theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw
 
@@ -225,6 +356,10 @@ theorem psdRank_submatrix : PSDRankSubmatrix := fun M f g =>
 /-- Two rows with zeros and constant sum absorb the shift of an SDP factorization. -/
 theorem absorb_shift_sdp : AbsorbShiftSDP := fun _ _ _ _ h _ _ _ hc hsum hz₁ hz₂ =>
   h.absorb hc hsum hz₁ hz₂
+
+/-- Two rows with constant sum, one of them not constant: the SDP rank is the PSD rank. -/
+theorem sdpRank_eq_psdRank : SDPRankEqPSDRank := fun M _ _ _ hsum ⟨_, _, hne⟩ =>
+  Proof.sdpRank_eq_psdRank_of_rows M hsum hne
 
 /-- A matrix and its transpose have the same PSD rank. -/
 theorem psdRank_transpose : PSDRankTranspose := fun M => Proof.psdRank_transpose M
@@ -308,6 +443,37 @@ theorem xcPSD_product : XcPSDProduct := fun S S' => Proof.xcPSD_prod_le S S'
 /-- The semidefinite extension complexity of an intersection is at most the sum. -/
 theorem xcPSD_intersection : XcPSDIntersection := fun S S' => Proof.xcPSD_inter_le S S'
 
+/-- The PSD rank of an entrywise square is at most the size of a factorization. -/
+theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h
+
+/-- The PSD rank of an entrywise square is at most the rank. -/
+theorem psdRank_square_rank : PSDRankSquareRank := fun M N h => Proof.psdRank_square_rank M N h
+
+/-- A polytope with a 0/1 slack matrix has a small semidefinite extension. -/
+theorem xcPSD_zero_one : XcPSDZeroOne := fun h v hP h01 => Proof.xcPSD_zero_one h v hP h01
+
+/-- The PSD rank of the matrix of unique disjointness is at most `n + 1`. -/
+theorem psdRank_udisj : PSDRankUdisj := ⟨udisjMatrix_eq_sq, Proof.psdRank_udisj⟩
+
+/-- Between the correlation polytope and its relaxation: linear extensions are large, and a
+semidefinite extension is small. -/
+theorem cor_sandwich : CorSandwich :=
+  ⟨fun k hk => not_le.mp fun hx => absurd (Proof.xcPair_cor k hx) (not_le.mpr hk),
+    Proof.xcPSDPair_cor⟩
+
+/-- The dilates of the relaxation of the correlation polytope. -/
+theorem cor_dilate : CorDilate := fun ρ hρ =>
+  ⟨by
+    rw [smul_corRelaxation_eq hρ]
+    ext x
+    simp only [Set.mem_ofPred_eq, corSlackDilate_apply, sub_nonneg],
+  fun a b => by
+    have h := congrFun (congrFun (slackMatrix_cor_dilate (α := _) ρ) a) b
+    change corSlackDilate ρ a (corPoint b) = _ at h
+    rw [corSlackDilate_apply] at h
+    exact h,
+  Proof.xcPair_cor_dilate_eq hρ⟩
+
 /-- Shifts and row scaling increase neither the LP rank nor the SDP rank. -/
 theorem row_operations : RowOperations := fun M t ht =>
   ⟨Proof.lpRank_shift_le M t ht, Proof.sdpRank_shift_le M t ht,
@@ -364,6 +530,16 @@ theorem problem_reduction : ProblemReduction :=
 theorem map_reduction : MapReduction :=
   fun _ _ hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h =>
     Proof.map_reduction hτ₁ hτ₂ val₁ C₁ Sd₁ val₂ C₂ Sd₂ inst sol ρ σ h
+
+/-- From completeness and soundness to an approximation factor of a minimization problem. -/
+theorem reduction_to_min : ReductionToMin :=
+  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
+    Proof.reduction_to_min val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
+
+/-- From completeness and soundness to an approximation factor of a maximization problem. -/
+theorem reduction_to_max : ReductionToMax :=
+  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
+    Proof.reduction_to_max val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
 
 /-- The entropy of a distribution lies between zero and the logarithm of the number of points. -/
 theorem entropy_bounds : EntropyBounds := fun _ hp => ⟨entropy_nonneg hp, entropy_le_log_card hp⟩
@@ -434,6 +610,11 @@ theorem conditioning_average : ConditioningAverage := fun _ hP X Y Z =>
 /-- The entropy of a product distribution. -/
 theorem entropy_product : EntropyProduct := fun _ _ hp hq => entropy_prod hp hq
 
+/-- Conditional mutual information depends only on the joint law. -/
+theorem information_of_law : InformationOfLaw := fun P =>
+  ⟨fun P' X Y Z X' Y' Z' h => condMutualInfo_eq_of_law P P' X Y Z X' Y' Z' h,
+    fun Φ A B C => condMutualInfo_law_comp P Φ A B C⟩
+
 /-- The condition, the row and the column of a seed have a law that depends only on the matrix
 and the condition. -/
 theorem seed_marginal : SeedMarginal := fun _ ω _ _ h z a b => law_seedLaw_condition ω h z a b
@@ -465,6 +646,16 @@ theorem commonInfo_bounds : CommonInfoBounds := fun _ hM => Proof.commonInfo_bou
 
 /-- The common information of an identity matrix. -/
 theorem commonInfo_identity : CommonInfoIdentity := Proof.commonInfo_one
+
+/-- The common information does not depend on the names of rows, columns and conditions. -/
+theorem commonInfo_relabel : CommonInfoRelabel := fun M ω hM hω eΛ eI eJ =>
+  ⟨commonInfoGiven_reindex M ω hM hω eΛ eI eJ, commonInfo_submatrix M hM eI eJ⟩
+
+/-- The entropy mass is the total mass times the entropy of the normalized vector. -/
+theorem entropyMass_spec : EntropyMassSpec := fun x hx hs => entropyMass_eq x hx hs
+
+/-- The information of a seed in terms of the entropy masses of its rank-one terms. -/
+theorem seedInfo_formula : SeedInfoFormula := fun _ _ _ h hW => seedInfo_trivial_eq h hW
 
 /-- Averaging the left factor and the shift over a finite group. -/
 theorem symmetric_average : SymmetricAverage := fun _ _ _ _ h hM hU =>
@@ -504,6 +695,15 @@ theorem symmetric_certificate_matrix : SymmetricCertificateMatrix :=
 theorem symmetric_certificate : SymmetricCertificate :=
   fun P L s π ρ η v c blocks hext hv hvG hc hblocks hsum =>
     Proof.symmetric_certificate P L s π ρ η hext v hv hvG c hc blocks hblocks hsum
+
+/-- Every row of a matrix with an SDP factorization is a sum of squares of linear combinations
+of the entries of the square roots of the column factors. -/
+theorem sum_of_squares_factorization : SumOfSquaresFactorization :=
+  fun M A B μ hf hB => Proof.sumOfSquares_factorization M A B μ hf hB
+
+/-- A symmetric SDP formulation gives sums of squares over a small invariant set of functions. -/
+theorem symmetric_sdp_sum_of_squares : SymmetricSDPSumOfSquares :=
+  fun τ val C Sd L P p w ρ h => Proof.symmetric_sdp_sumOfSquares τ val C Sd L P p w ρ h
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations

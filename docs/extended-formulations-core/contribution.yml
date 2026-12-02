@@ -5,27 +5,27 @@ subject: math.CO
 cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations, nonnegative-rank, common-information]
 abstract: >-
-  The shared foundation of the archive's entries on extended formulations. It defines nonnegative
-  and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions of
-  a set and the extension complexity, also for pairs of nested sets, and the semidefinite
-  counterparts: PSD and SDP factorizations and ranks, spectrahedra, SDP formulations and PSD
-  extensions. Rows and columns are indexed by arbitrary sets, equations are free, and sizes count
-  inequalities or sizes of matrices. It proves Farkas' lemma for finitely many linear functionals
-  over an ordered field, its affine form, linear programming duality with attainment, and a Farkas
-  lemma for spectrahedra that needs no strictly feasible point. From these it derives the
-  factorization theorem in three forms, for linear and semidefinite formulations: the LP rank of a
-  matrix is the least size of an LP formulation; the extension complexity of a pair is the LP rank
-  of the slack matrix; and for a polytope with two distinct points it is the nonnegative rank of any
-  slack matrix, which is Yannakakis' theorem. For optimization problems with completeness and
-  soundness guarantees, the formulation complexity is the corresponding rank of the slack matrix
-  and, for every linear encoding, the extension complexity of a pair; affine reductions and
-  reductions with distortion bound it. The entry proves the rules for complexities and ranks under
-  the usual operations and the standard lower bounds on the nonnegative rank: the rank, rectangle
-  coverings with fooling sets and weights, and hyperplane separation. It also develops entropy and
-  mutual information for finite random variables, with the direct sum inequality, and common
-  information given a condition, which is at most the logarithm of the nonnegative rank. For
-  formulations that are symmetric under a group it proves the factorization theorem and the
-  certificate of Braun and Pokutta.
+  The shared foundation of the entries on extended formulations. It defines nonnegative and LP
+  factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions and the
+  extension complexity, also for nested pairs, and the semidefinite counterparts: PSD and SDP
+  factorizations and ranks, spectrahedra, SDP formulations and PSD extensions. Index sets are
+  arbitrary, equations are free; sizes count inequalities or matrix sizes. It proves Farkas' lemma
+  over an ordered field, its affine form, LP duality, and a Farkas lemma for spectrahedra without a
+  strictly feasible point. From these it derives the factorization theorem in three forms, for
+  linear and semidefinite formulations: the LP rank of a matrix is the least size of an LP
+  formulation; the extension complexity of a pair is the LP rank of the slack matrix; and for a
+  polytope with two distinct points it is the nonnegative rank of any slack matrix (Yannakakis'
+  theorem). For optimization problems with completeness and soundness guarantees, the formulation
+  complexity is the corresponding rank of the slack matrix and, for every linear encoding, the
+  extension complexity of a pair; affine reductions and reductions with distortion bound it. The
+  entry proves the rules for complexities and ranks and the standard lower bounds on the nonnegative
+  rank: the rank, rectangle coverings with fooling sets and weights, and hyperplane separation. It
+  contains shared objects: the unique disjointness matrix, with nonnegative rank at least $(3/2)^n$
+  and PSD rank at most $n + 1$, the correlation, cut and spanning tree polytopes, perfect matchings,
+  vertex covers. It develops entropy and mutual information for finite random variables, with the
+  direct sum inequality, and common information given a condition, at most the logarithm of the
+  nonnegative rank. For formulations that are symmetric under a group it proves the factorization
+  theorem, the certificate of Braun and Pokutta, and sums of squares for symmetric SDP formulations.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -106,6 +106,78 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-fooling-set
+  - name: Lemmata.ExtendedFormulations.udisjMatrix
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-udisj
+  - name: Lemmata.ExtendedFormulations.corPoint
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cor-point
+  - name: Lemmata.ExtendedFormulations.corPolytope
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cor
+  - name: Lemmata.ExtendedFormulations.corRelaxation
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cor-relaxation
+  - name: Lemmata.ExtendedFormulations.cutVector
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cut-vector
+  - name: Lemmata.ExtendedFormulations.cutPolytope
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-cut
+  - name: Lemmata.ExtendedFormulations.IsPerfectMatching
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-perfect-matching
+  - name: Lemmata.ExtendedFormulations.crossing
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-crossing
+  - name: Lemmata.ExtendedFormulations.insideEdges
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-inside-edges
+  - name: Lemmata.ExtendedFormulations.IsVertexCover
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-vertex-cover
+  - name: Lemmata.ExtendedFormulations.IsIndependentSet
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-independent-set
+  - name: Lemmata.ExtendedFormulations.vertexCoverOpt
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-vertex-cover-opt
+  - name: Lemmata.ExtendedFormulations.independentSetOpt
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-independent-set-opt
+  - name: Lemmata.ExtendedFormulations.fcVertexCover
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-vertex-cover
+  - name: Lemmata.ExtendedFormulations.fcIndependentSet
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-independent-set
+  - name: Lemmata.ExtendedFormulations.graphIncidence
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-graph-incidence
+  - name: Lemmata.ExtendedFormulations.spanningTreePolytope
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-spanning-tree-polytope
+  - name: Lemmata.ExtendedFormulations.edgeAction
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-edge-action
   - name: Lemmata.ExtendedFormulations.spectrahedron
     kind: definition
     page: index.md
@@ -222,6 +294,10 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-common-info
+  - name: Lemmata.ExtendedFormulations.entropyMass
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-entropy-mass
   - name: Lemmata.ExtendedFormulations.IsInvariantMatrix
     kind: definition
     page: index.md
@@ -238,6 +314,10 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-symmetric-extension
+  - name: Lemmata.ExtendedFormulations.IsSymmetricSDPFormulationOf
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-symmetric-sdp-formulation
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -278,6 +358,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-extended-formulations-core-absorb
+  - name: Lemmata.ExtendedFormulations.lpRank_eq_nonnegRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rows-constant-sum
   - name: Lemmata.ExtendedFormulations.formulation_factorization
     kind: theorem
     page: index.md
@@ -330,6 +414,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-xc-slice
+  - name: Lemmata.ExtendedFormulations.xc_face_projection
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-face-projection
   - name: Lemmata.ExtendedFormulations.xc_halfspace
     kind: theorem
     page: index.md
@@ -362,6 +450,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-convex-hull-no-half-line
+  - name: Lemmata.ExtendedFormulations.xcPair_rules
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-pair-rules
   - name: Lemmata.ExtendedFormulations.rank_le_nonnegRank
     kind: theorem
     page: index.md
@@ -426,6 +518,98 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-hyperplane-separation
+  - name: Lemmata.ExtendedFormulations.logarithmic_bound
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-logarithmic-bound
+  - name: Lemmata.ExtendedFormulations.vertex_count_bound
+    kind: theorem
+    page: index.md
+    label: cor-extended-formulations-core-vertex-count
+  - name: Lemmata.ExtendedFormulations.udisj_entries
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-udisj-entries
+  - name: Lemmata.ExtendedFormulations.disjoint_pairs_bound
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-disjoint-pairs
+  - name: Lemmata.ExtendedFormulations.disjoint_pairs_count
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-disjoint-pairs-count
+  - name: Lemmata.ExtendedFormulations.nonnegRank_udisj
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-udisj-rank
+  - name: Lemmata.ExtendedFormulations.cor_slack
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-cor-slack
+  - name: Lemmata.ExtendedFormulations.xc_corPolytope
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-xc-cor
+  - name: Lemmata.ExtendedFormulations.cut_correlation
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-cut-correlation
+  - name: Lemmata.ExtendedFormulations.xc_cut_mono
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-cut-mono
+  - name: Lemmata.ExtendedFormulations.xc_cutPolytope
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-xc-cut
+  - name: Lemmata.ExtendedFormulations.perfectMatching_exists
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-perfect-matching-exists
+  - name: Lemmata.ExtendedFormulations.crossing_parity
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-crossing-parity
+  - name: Lemmata.ExtendedFormulations.insideEdges_spec
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-inside-edges-spec
+  - name: Lemmata.ExtendedFormulations.matching_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-matching-relabel
+  - name: Lemmata.ExtendedFormulations.vertexCover_compl
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-vertex-cover-compl
+  - name: Lemmata.ExtendedFormulations.graphOptimum_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-optimum-spec
+  - name: Lemmata.ExtendedFormulations.graphFactor_monotone
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-factor-monotone
+  - name: Lemmata.ExtendedFormulations.graphIncidence_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-incidence-spec
+  - name: Lemmata.ExtendedFormulations.edgeAction_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-edge-action-spec
+  - name: Lemmata.ExtendedFormulations.graphIncidence_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-incidence-relabel
+  - name: Lemmata.ExtendedFormulations.forest_edges_inside
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-forest-edges-inside
+  - name: Lemmata.ExtendedFormulations.subtour_inequalities
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-subtour-inequalities
   - name: Lemmata.ExtendedFormulations.sdp_farkas
     kind: theorem
     page: index.md
@@ -458,6 +642,10 @@ exports:
     kind: theorem
     page: index.md
     label: lem-extended-formulations-core-absorb-sdp
+  - name: Lemmata.ExtendedFormulations.sdpRank_eq_psdRank
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-rows-constant-sum-sdp
   - name: Lemmata.ExtendedFormulations.psdRank_transpose
     kind: theorem
     page: index.md
@@ -550,6 +738,30 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-xc-psd-intersection
+  - name: Lemmata.ExtendedFormulations.psdRank_square
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-psd-rank-square
+  - name: Lemmata.ExtendedFormulations.psdRank_square_rank
+    kind: theorem
+    page: index.md
+    label: cor-extended-formulations-core-psd-rank-square-rank
+  - name: Lemmata.ExtendedFormulations.xcPSD_zero_one
+    kind: theorem
+    page: index.md
+    label: cor-extended-formulations-core-xc-psd-zero-one
+  - name: Lemmata.ExtendedFormulations.psdRank_udisj
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-udisj-psd-rank
+  - name: Lemmata.ExtendedFormulations.cor_sandwich
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-cor-sandwich
+  - name: Lemmata.ExtendedFormulations.cor_dilate
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-cor-dilate
   - name: Lemmata.ExtendedFormulations.row_operations
     kind: theorem
     page: index.md
@@ -598,6 +810,14 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-map-reduction
+  - name: Lemmata.ExtendedFormulations.reduction_to_min
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-reduction-to-min
+  - name: Lemmata.ExtendedFormulations.reduction_to_max
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-reduction-to-max
   - name: Lemmata.ExtendedFormulations.entropy_bounds
     kind: theorem
     page: index.md
@@ -662,6 +882,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-entropy-product
+  - name: Lemmata.ExtendedFormulations.information_of_law
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-information-of-law
   - name: Lemmata.ExtendedFormulations.seed_marginal
     kind: theorem
     page: index.md
@@ -694,6 +918,18 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-common-info-identity
+  - name: Lemmata.ExtendedFormulations.commonInfo_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-relabel
+  - name: Lemmata.ExtendedFormulations.entropyMass_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-entropy-mass
+  - name: Lemmata.ExtendedFormulations.seedInfo_formula
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-seed-info-formula
   - name: Lemmata.ExtendedFormulations.symmetric_average
     kind: theorem
     page: index.md
@@ -730,3 +966,11 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-symmetric-certificate
+  - name: Lemmata.ExtendedFormulations.sum_of_squares_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sum-of-squares-factorization
+  - name: Lemmata.ExtendedFormulations.symmetric_sdp_sum_of_squares
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-sdp-sum-of-squares

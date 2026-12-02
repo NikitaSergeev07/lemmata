@@ -5,6 +5,8 @@ public import Lemmata.SpanningTreeSymmetricEF.UpperLP
 public import Lemmata.SpanningTreeSymmetricEF.EdgeCoordinates
 public import Lemmata.SpanningTreeSymmetricEF.PSDModels
 public import Lemmata.SpanningTreeSymmetricEF.NonnegativeOuter
+public import Lemmata.SpanningTreeSymmetricEF.SmallIndex
+public import Lemmata.SpanningTreeSymmetricEF.CoreComparison
 
 @[expose] public section
 
@@ -41,7 +43,65 @@ theorem fixed_factor_lp_lower (smallIndex : SmallIndexK3Criterion) (hn : 13 ≤ 
   PolyhedralNormalForm.affine_lp_size_lower_of_fixed_factor
     L.slice L.slack L.project L.action L.stable L.covariant smallIndex hn β hβ hlarge
     ((L.approximates_iff_source β).mp happrox)
+
+/-- The small-index criterion holds: it is the case `k = 3` of the theorem on subgroups of
+small index, proved in the entry `small-index-subgroups`. -/
+theorem small_index_criterion : SmallIndexK3Criterion := smallIndexK3Criterion
+
+/-- The Hamilton-path threshold for every finite affine-symmetric LP, without hypotheses. -/
+theorem symmetric_lp_threshold (hn : 13 ≤ n) (L : SymmetricLP n E J)
+    (hrows : Fintype.card J < n.choose 3) (β : ℝ) (happrox : L.Approximates β) :
+    (3 / 2 : ℝ) * (1 - 1 / (n : ℝ)) ≤ β :=
+  hamilton_threshold small_index_criterion hn L hrows β happrox
+
+/-- An exact affine-symmetric LP has at least `C(n, 3)` inequalities, without hypotheses. -/
+theorem symmetric_lp_exact_lower (hn : 13 ≤ n) (L : SymmetricLP n E J) (hexact : L.Exact) :
+    n.choose 3 ≤ Fintype.card J :=
+  exact_lp_lower small_index_criterion hn L hexact
+
+/-- The lower bound for every fixed factor below 3/2, without hypotheses. -/
+theorem symmetric_lp_fixed_factor_lower (hn : 13 ≤ n) (L : SymmetricLP n E J) (β : ℝ)
+    (hβ : β < 3 / 2) (hlarge : 3 / (3 - 2 * β) < (n : ℝ)) (happrox : L.Approximates β) :
+    n.choose 3 ≤ Fintype.card J :=
+  fixed_factor_lp_lower small_index_criterion hn L β hβ hlarge happrox
 end LinearLowerBounds
+
+section CoreComparison
+variable {n : ℕ} {E J : Type*} [AddCommGroup E] [Module ℝ E] [Fintype J]
+
+open Lemmata.ExtendedFormulations (IsSymmetricExtension edgeAction spanningTreePolytope)
+
+/-- A symmetric extension in the sense of the entry `extended-formulations-core`, for the
+symmetric group and its action on the edge space, is a symmetric LP with the same affine
+subspace, inequalities, projection and action, and its image is the extended set. -/
+theorem symmetric_extension_is_symmetric_lp [MulAction (Equiv.Perm (Fin n)) J]
+    (P : Set (Sym2 (Fin n) → ℝ)) (Q : AffineSubspace ℝ E) (s : J → E →ᵃ[ℝ] ℝ)
+    (π : E →ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) (ρ : Equiv.Perm (Fin n) →* (E ≃ᵃ[ℝ] E))
+    (h : IsSymmetricExtension (Equiv.Perm (Fin n)) P Q s π ρ (edgeAction (Fin n))) :
+    ∃ L : SymmetricLP n E J,
+      L.slice = Q ∧ L.slack = s ∧ L.project = π ∧ L.action = ρ ∧ L.image = P :=
+  ⟨SymmetricLP.ofExtension h, rfl, rfl, rfl, rfl, SymmetricLP.ofExtension_image h⟩
+
+/-- A symmetric LP with a feasible point has the same image as a symmetric extension in the
+sense of the core whose inequalities are indexed by a subset of the inequalities of the LP. -/
+theorem symmetric_lp_normal_form (L : SymmetricLP n E J) (hne : L.image.Nonempty) :
+    ∃ (rows : Finset J) (_ : MulAction (Equiv.Perm (Fin n)) rows)
+      (Q : AffineSubspace ℝ (E × (rows → ℝ))) (s : rows → (E × (rows → ℝ)) →ᵃ[ℝ] ℝ)
+      (π : (E × (rows → ℝ)) →ᵃ[ℝ] (Sym2 (Fin n) → ℝ))
+      (ρ : Equiv.Perm (Fin n) →* ((E × (rows → ℝ)) ≃ᵃ[ℝ] (E × (rows → ℝ)))),
+      IsSymmetricExtension (Equiv.Perm (Fin n)) L.image Q s π ρ (edgeAction (Fin n)) :=
+  L.exists_symmetric_extension hne
+
+/-- A symmetric extension of the spanning tree polytope in the sense of the core, for the
+symmetric group, has at least `C(n, 3)` inequalities. -/
+theorem symmetric_extension_lower (hn : 13 ≤ n) [MulAction (Equiv.Perm (Fin n)) J]
+    (Q : AffineSubspace ℝ E) (s : J → E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] (Sym2 (Fin n) → ℝ))
+    (ρ : Equiv.Perm (Fin n) →* (E ≃ᵃ[ℝ] E))
+    (h : IsSymmetricExtension (Equiv.Perm (Fin n)) (spanningTreePolytope (Fin n)) Q s π ρ
+      (edgeAction (Fin n))) :
+    n.choose 3 ≤ Fintype.card J :=
+  symmetric_lp_exact_lower hn (SymmetricLP.ofExtension h) (SymmetricLP.ofExtension_image h)
+end CoreComparison
 
 /-- Literal row count, symmetry and sharp approximation factor of one concrete LP. -/
 theorem symmetric_lp_upper (n : ℕ) (hn : 3 ≤ n) :

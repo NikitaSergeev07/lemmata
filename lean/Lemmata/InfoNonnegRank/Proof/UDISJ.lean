@@ -15,7 +15,7 @@ disjoint. Hence every such matrix has nonnegative rank at least `(3/2) ^ n`.
 
 namespace Lemmata.InfoNonnegRank
 
-open Real Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Real Lemmata.ExtendedFormulations
 
 variable {α K : Type*} [Fintype α] [DecidableEq α] [Fintype K]
   {M : Matrix (Finset α) (Finset α) ℝ} {T : Matrix (Finset α) K ℝ} {U : Matrix K (Finset α) ℝ}
@@ -64,7 +64,7 @@ theorem seedInfo_disjoint_ge (h0 : ∀ a b, Disjoint a b → M a b = 1)
         rintro ⟨⟨⟩, a₁, b₁⟩ ⟨⟨⟩, a₂, b₂⟩ h
         simp only [Prod.mk.injEq, and_true] at h
         rw [h.1, h.2]
-      have hl := Lemmata.CommonInfoUDISJ.law_comp_injective P
+      have hl := law_comp_injective P
         (fun x => (x.1, x.2.1, x.2.2.1)) hinj (u, a, b)
       rw [hPdef, law_seedLaw_condition _ h, sum_disjointCondition h0] at hl
       refine hl.trans ?_

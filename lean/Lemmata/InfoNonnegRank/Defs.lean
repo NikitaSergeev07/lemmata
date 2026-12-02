@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.CommonInfoUDISJ.Main
+public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 @[expose] public section
@@ -8,8 +8,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 /-!
 # Information-theoretic approximations of the nonnegative rank: definitions
 
-The condition that the row set and the column set are disjoint, the disjointness matrix, tensor
-powers of matrices and the entropy mass of a nonnegative vector.
+The condition that the row set and the column set are disjoint, the disjointness matrix and
+tensor powers of matrices.
 -/
 
 namespace Lemmata.InfoNonnegRank
@@ -28,10 +28,5 @@ def disjMatrix (α : Type*) [DecidableEq α] : Matrix (Finset α) (Finset α) �
 columns, and the entry is the product of the entries of the components. -/
 def tensorPower {I J : Type*} (M : Matrix I J ℝ) (n : ℕ) : Matrix (Fin n → I) (Fin n → J) ℝ :=
   fun a b => ∏ i, M (a i) (b i)
-
-/-- The **entropy mass** of a nonnegative vector: the entropy of the normalized vector times the
-total mass, `∑ -x i log (x i) + (∑ x i) log (∑ x i)`. -/
-noncomputable def entropyMass {ι : Type*} [Fintype ι] (x : ι → ℝ) : ℝ :=
-  ∑ i, Real.negMulLog (x i) - Real.negMulLog (∑ i, x i)
 
 end Lemmata.InfoNonnegRank

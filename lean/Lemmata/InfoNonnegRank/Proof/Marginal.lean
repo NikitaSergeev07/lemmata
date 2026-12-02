@@ -24,25 +24,6 @@ section Push
 variable {I J K I'' J'' Λ σ : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype I'']
   [Fintype J''] [Fintype Λ]
 
-/-- The joint law of a function of the row and the column, the seed and the condition. -/
-theorem law_fun_seed_condition [DecidableEq σ] (P : Λ × I × J × K → ℝ) (S : I → J → σ) (s : σ)
-    (k : K) (c : Λ) :
-    law P (fun x => (S x.2.1 x.2.2.1, x.2.2.2, x.1)) (s, k, c) =
-      ∑ a, ∑ b, if S a b = s then P (c, a, b, k) else 0 := by
-  classical
-  simp only [law, Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff,
-    Fintype.sum_prod_type, Prod.mk.injEq]
-  rw [Finset.sum_eq_single c]
-  · refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro k' _ hk'
-      simp [hk']
-    · simp
-  · intro z _ hz
-    simp [hz]
-  · simp
-
 variable [DecidableEq I] [DecidableEq J] (pI : I'' → I) (pJ : J'' → J)
 
 /-- The sums of the rows of the first factor over the fibres of `pI`. -/
@@ -94,20 +75,6 @@ theorem sum_pushCol (U : Matrix K J'' ℝ) (k : K) : ∑ b, pushCol pJ U k b = �
   refine Finset.sum_congr rfl fun b'' _ => ?_
   rw [Finset.sum_ite_eq]
   simp
-
-omit [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] in
-/-- The total weight of the seed distribution without condition, as a sum over the seed. -/
-theorem sum_seedWeight_trivial_eq (T : Matrix I'' K ℝ) (U : Matrix K J'' ℝ) :
-    ∑ x, seedWeight (trivialCondition (I := I'') (J := J'')) T U x =
-      ∑ k, (∑ a, T a k) * ∑ b, U k b := by
-  have h1 : ∀ (z : Unit) (a : I'') (b : J''), trivialCondition z a b = (1 : ℝ) := fun _ _ _ => rfl
-  rw [sum_seedWeight]
-  simp only [h1, one_mul, Finset.univ_unique, Finset.sum_singleton]
-  calc ∑ a, ∑ b, ∑ k, T a k * U k b = ∑ a, ∑ k, ∑ b, T a k * U k b :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    _ = ∑ k, ∑ a, ∑ b, T a k * U k b := Finset.sum_comm
-    _ = ∑ k, (∑ a, T a k) * ∑ b, U k b :=
-        Finset.sum_congr rfl fun k _ => (Finset.sum_mul_sum _ _ _ _).symm
 
 /-- The total weight of the seed distribution does not change. -/
 theorem sum_seedWeight_push (T : Matrix I'' K ℝ) (U : Matrix K J'' ℝ) :
@@ -229,7 +196,7 @@ theorem condMutualInfo_blocks (h : IsNonnegFactorization (M ⊗ₖ N) T U) :
     simp only [Prod.mk.injEq, and_true] at h
     obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
     rw [h1, h2, h3, h4]
-  have hl := Lemmata.CommonInfoUDISJ.law_comp_injective
+  have hl := law_comp_injective
     (seedLaw (trivialCondition (I := I × I') (J := J × J')) T U)
     (fun x => (x.1, x.2.1, x.2.2.1)) hinj ((), (a, a'), (b, b'))
   rw [law_seedLaw_condition _ h] at hl

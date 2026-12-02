@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.InfoNonnegRank.Proof.Formula
+public import Lemmata.InfoNonnegRank.Proof.Marginal
 
 @[expose] public section
 
@@ -20,17 +20,6 @@ open Real Lemmata.ExtendedFormulations
 section Mass
 
 variable {ι : Type*} [Fintype ι]
-
-theorem entropyMass_zero : entropyMass (fun _ : ι => (0 : ℝ)) = 0 := by
-  simp [entropyMass]
-
-/-- The entropy mass of a nonnegative vector with positive sum is the sum times the entropy of
-the normalized vector. -/
-theorem entropyMass_eq (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : 0 < ∑ i, x i) :
-    entropyMass x = (∑ i, x i) * entropy fun i => x i / ∑ j, x j := by
-  rw [entropy_div x hx hs rfl, entropyMass, negMulLog]
-  field_simp
-  ring
 
 /-- A nonnegative vector with sum zero is zero. -/
 theorem eq_zero_of_sum_eq_zero (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : ∑ i, x i = 0) (i : ι) :

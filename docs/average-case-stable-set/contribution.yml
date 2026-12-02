@@ -1,0 +1,73 @@
+schema_version: 1
+id: average-case-stable-set
+lean_namespace: Lemmata.AverageCaseSTAB
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations]
+arxiv: "1311.4001"
+note: >-
+  Formalizes Lemma 4.2 of @braun2016average, the lower bound on the formulation complexity of the
+  stable set problem of a graph that contains a subdivided clique as an induced subgraph, with
+  equation (10) for the complete graph and the upper bound by the number of stable sets from the
+  proof of Theorem 4.6, on top of the shared entry on extended formulations. The probabilistic
+  results are not formalized yet. Numbers refer to the arXiv version.
+abstract: >-
+  Braun, Fiorini and Pokutta study the number of inequalities that a linear program needs for random
+  instances of the maximum stable set problem. In the non-uniform model the graph $G$ is fixed, the
+  feasible solutions are its stable sets, and there is an objective function $S \mapsto |S \cap
+  V(H)|$ for every induced subgraph $H$, with guarantee $\alpha(H)$; the formulation complexity
+  $\operatorname{fc}(\mathrm{STAB}(G))$ is the least number of inequalities of a linear program for
+  this problem, and every extended formulation of the stable set polytope of $G$ gives one. This
+  entry formalizes the deterministic reduction behind the lower bounds of the paper for the random
+  graph $G(n, p)$. Let $K_t^\sim$ be the subdivision of the complete graph $K_t$ in which every edge
+  is replaced by a path with $2\ell + 3$ edges, for an even $\ell$. It has $t + (\ell + 1) t (t -
+  1)$ vertices and stability number $1 + (\ell + 1)\binom{t}{2}$. If $G$ contains $K_t^\sim$ as an
+  induced subgraph, then $\operatorname{fc}(\mathrm{STAB}(G)) \ge (3/2)^t - 2$. For the proof, every
+  set $b$ of vertices of $K_t$ is extended to a stable set $S(b)$ of the subdivision, and every
+  nonempty set $a$ gives two induced subgraphs, the subdivision of the clique on $a$ and the
+  matching of the middle vertices of its paths. The sum of the two slacks at $S(b)$ is $(1 - |a \cap
+  b|)^2$, the matrix of unique disjointness without one row, and the counting argument of Kaibel and
+  Weltge bounds the number of terms of an LP factorization of the slack matrix. The entry also
+  contains the bound of the formulation complexity by the number of stable sets, which the paper
+  uses for its upper bound. The probabilistic statements, on the existence of the subdivisions in
+  $G(n, p)$ and on random families of graphs in the uniform model, are not formalized yet.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.AverageCaseSTAB.GadgetVertex
+    kind: definition
+    page: index.md
+    label: def-average-case-stable-set-gadget-vertex
+  - name: Lemmata.AverageCaseSTAB.gadget
+    kind: definition
+    page: index.md
+    label: def-average-case-stable-set-gadget
+  - name: Lemmata.AverageCaseSTAB.few_stable_sets
+    kind: theorem
+    page: index.md
+    label: prop-average-case-stable-set-few-stable-sets
+  - name: Lemmata.AverageCaseSTAB.gadget_card
+    kind: theorem
+    page: index.md
+    label: prop-average-case-stable-set-gadget-card
+  - name: Lemmata.AverageCaseSTAB.gadget_stability
+    kind: theorem
+    page: index.md
+    label: prop-average-case-stable-set-gadget-stability
+  - name: Lemmata.AverageCaseSTAB.gadget_lower_bound
+    kind: theorem
+    page: index.md
+    label: lem-average-case-stable-set-gadget-lower-bound

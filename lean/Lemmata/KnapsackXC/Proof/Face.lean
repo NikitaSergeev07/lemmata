@@ -14,7 +14,7 @@ polytope.
 
 namespace Lemmata.KnapsackXC
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 section Face
 

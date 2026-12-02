@@ -159,6 +159,6 @@ theorem ProductSeed.cost_points {P : I → J → ℝ}
     (hP : IsProbability (Function.uncurry P)) :
     (ProductSeed.points hP).cost = entropy (Function.uncurry P) := by
   classical
-  simp [ProductSeed.points, ProductSeed.cost, ProductSeed.ofFintype, entropy, apply_ite]
+  simp [ProductSeed.points, ProductSeed.cost, ProductSeed.ofFintype, entropy_def, apply_ite]
 
 end Lemmata.CommonInformationHsb

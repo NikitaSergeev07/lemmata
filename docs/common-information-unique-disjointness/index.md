@@ -19,6 +19,42 @@ shifts and to the cube (Lemma 2.5, Corollaries 6.1, 6.3 and 6.4). Numbers refer 
 the full version, ECCC report TR13-056.
 :::
 
+:::{admonition} Errata
+:class: warning
+
+**Theorem 4.5.** The theorem states $\operatorname{xc}(P, \rho Q) = 2^{n/8\rho}$ for
+$P = \operatorname{COR}(n)$ and the relaxation $Q = Q(n)$. This cannot hold as an equality: the
+right side is in general not an integer. The argument gives a lower bound, with a loss of one:
+Theorem 2.7 bounds the extension complexity of a pair from below by the nonnegative rank of its
+slack matrix minus one, and $Q$ is not a polytope. The loss cannot be dropped. For $n = 1$ the
+pair is $[0, 1] \subseteq (-\infty, \rho]$, with extension complexity $1$, which is less than
+$2^{1/(8\rho)}$ for every $\rho \ge 1$. What is proved, and formalized, is
+$\operatorname{xc}(P, \rho Q) \ge 2^{n/(8\rho)} - 1$, and the consequences for CLIQUE in the
+theorem are lower bounds of this form.
+
+**Corollary 6.4.** The corollary is stated for a combinatorial $n$-cube $P$: every
+$\rho$-approximate extended formulation of $P$ with $\rho - 1 = (4n)^{-2}$ has size at least
+$\sqrt{2}\, n$. This fails for $n = 3$. Let $T$ be the tetrahedron with the vertices
+$(1,1,1)$, $(1,-1,-1)$, $(-1,1,-1)$, $(-1,-1,1)$, and let
+$P = T \cap \{x : |x_1| \le 1 - \varepsilon\}$ with $\varepsilon = 1/145$, which cuts off two
+opposite edges of $T$. Then $P$ has eight vertices and six facets, all of them quadrilaterals,
+and is a combinatorial $3$-cube. For $\rho = 1 + 1/144$ one has $\rho\,(1 - \varepsilon) = 1$,
+so $P \subseteq T \subseteq \rho P$, and $T$ has four facets, fewer than
+$3 \sqrt{2} \approx 4.24$. A dilate depends on the position of the origin and on the shape of the
+polytope, not only on its faces. The title of the corollary and its proof are about the cube
+$[0, 1]^n$, and for this cube the statement is correct.
+
+The proof applies Corollary 6.3 to the $(\rho - 1)$-shift of the slack matrix of $[0, 1]^n$,
+with $\delta_- = \delta_+ = 1$. But the slack matrix of the pair $(P, \rho P)$ is
+$S_{ij} + (\rho - 1)\, b_i$ with the right-hand sides $b_i$ of the inequalities (Section 2.2),
+and for $[0, 1]^n$ the inequalities $x_i \ge 0$ have right-hand side zero. Only the rows of the
+inequalities $x_i \le 1$ are shifted, so the matrix is not a $(\rho - 1)$-shift and Corollary
+6.3 does not apply as stated. Its proof does: the estimate holds when the rows are shifted by
+different amounts between $0$ and $\rho - 1$
+([](#cor-common-information-unique-disjointness-fooling-row-shift)). With this form Corollary
+6.4 is formalized for $[0, 1]^n$, for all $\rho - 1 \le 1/(4(2n-1)^2)$.
+:::
+
 The unique disjointness matrix has a row and a column for every subset of
 $[n] = \{1, \dots, n\}$. Its entry at $(a, b)$ is $1$ if $a$ and $b$ are disjoint and $0$ if they
 have exactly one common element; the other entries are not prescribed. Every nonnegative matrix
@@ -412,6 +448,69 @@ and $|\delta_+ - \delta_-| \le \delta_+$ show that this is at most
 $\log_2 (m/\alpha) / (m - 1)$. There are $m(m - 1)$ ordered pairs, so Corollary 6.1 gives
 $\ln \operatorname{rank}_+ \ge \ln m - \ln 2 \cdot \log_2(m/\alpha) = \ln \alpha$.
 
+```{prf:corollary} Fooling sets and shifts by rows
+:label: cor-common-information-unique-disjointness-fooling-row-shift
+:nonumber:
+
+Let the fooling set, $\delta_-$, $\delta_+$ and $\alpha$ be as in Corollary 6.3, and let $y$ be
+a vector indexed by the rows of $M$ with
+
+$$
+0 \le y_a \le \frac{\delta_-^2}{\delta_+}
+  \Bigl(\frac{\log_2 (m / \alpha)}{m - 1}\Bigr)^2 \qquad \text{for all rows } a .
+$$
+
+Then the matrix with the entries $M_{ab} + y_a$ has nonnegative rank at least $\alpha$.
+```
+
+This is the form that approximations of a polytope need. If $S$ is the slack matrix of a
+polytope $P = \{x : Ax \le b\}$ that contains the origin, the slack matrix of $P$ in its dilate
+$\rho P$ is $S_{ij} + (\rho - 1)\, b_i$: the row of an inequality is shifted by $\rho - 1$ times
+its right-hand side, and not at all if the inequality is tight at the origin. For the proof let
+$x$ be the bound on the shifts and let $u = y_{a_i}$, $v = y_{a_j}$ for two entries of the
+fooling set with $M_{a_i b_j} = 0$. The square of the term of Corollary 6.1 is at most
+$u (\delta_+ + v) / ((\delta_- + u)(\delta_- + v))$, and the claim is
+
+$$
+\kappa^2 (\delta_- + u)(\delta_- + v) - u\, (\delta_+ + v) \ge 0
+\qquad \text{with} \qquad \kappa = \frac{\log_2 (m / \alpha)}{m - 1}
+$$
+
+for $0 \le u, v \le x$. The left side is affine in $u$ and affine in $v$, so it suffices to
+check the four corners. At $u = 0$ it is nonnegative, at $(x, x)$ this is the estimate of
+Corollary 6.3, and at $(x, 0)$ it is at least $\kappa^2 \delta_-^2 - x\, \delta_+ \ge 0$.
+
+```{prf:definition} The unit cube
+:label: def-common-information-unique-disjointness-unit-cube
+:nonumber:
+
+The unit cube is $[0, 1]^n = \{x \in \mathbb{R}^n : 0 \le x_i \le 1 \text{ for all } i\}$.
+```
+
+```{prf:corollary} Approximations of the unit cube
+:label: cor-common-information-unique-disjointness-unit-cube
+:enumerator: 6.4
+
+For $n \ge 1$ and $1 \le \rho \le 1 + \frac{1}{4 (2n - 1)^2}$,
+
+$$
+\operatorname{xc}\bigl([0, 1]^n, \rho\, [0, 1]^n\bigr) \ge \sqrt{2}\, n .
+$$
+```
+
+The slack matrix of the unit cube has a row for each of the $2n$ inequalities $x_i \le 1$ and
+$x_i \ge 0$ and a column for each vertex, with entries $0$ and $1$. In the slack matrix of the
+cube in its dilate by $\rho$ the rows of the inequalities $x_i \le 1$ are shifted by $\rho - 1$
+and the rows of the inequalities $x_i \ge 0$ are not. Pair the inequality $x_i \le 1$ with the
+vertex whose coordinates are $1$ before position $i$ and $0$ from $i$ on, and the inequality
+$x_i \ge 0$ with the vertex whose coordinates are $0$ before position $i$ and $1$ from $i$ on.
+These $2n$ entries are a fooling set with $\delta_- = \delta_+ = 1$. For
+$\alpha = \sqrt{2}\, n$ one has $\log_2 (2n/\alpha) = 1/2$, and the condition on the shifts
+becomes $\rho - 1 \le 1 / (4 (2n - 1)^2)$. The value $\rho - 1 = (4n)^{-2}$ of the paper is in
+this range. The slacks of the two inequalities of one coordinate add up to the constant $\rho$,
+so by the core the extension complexity of the pair is the nonnegative rank of its slack
+matrix, without a loss of one.
+
 ```{prf:definition} The cube
 :label: def-common-information-unique-disjointness-cube
 :nonumber:
@@ -421,23 +520,20 @@ The cube is $[-1, 1]^n = \{x \in \mathbb{R}^n : |x_i| \le 1 \text{ for all } i\}
 
 ```{prf:corollary} Approximations of the cube
 :label: cor-common-information-unique-disjointness-cube
-:enumerator: 6.4
+:nonumber:
 
 For $n \ge 1$ and $1 \le \rho \le 1 + \frac{1}{2 (2n - 1)^2}$,
 
 $$
-\operatorname{xc}\bigl([-1, 1]^n, \rho\, [-1, 1]^n\bigr) \ge \sqrt{2}\, n - 1 .
+\operatorname{xc}\bigl([-1, 1]^n, \rho\, [-1, 1]^n\bigr) \ge \sqrt{2}\, n .
 $$
 ```
 
-The slack matrix of the cube has a row for each of the $2n$ inequalities $x_i \le 1$ and
-$-x_i \le 1$ and a column for each vertex, with entries $0$ and $2$; the slack matrix of the
-cube in its dilate by $\rho$ is its shift by $\rho - 1$. Pair the inequality $x_i \le 1$ with the
-vertex whose coordinates are $1$ before position $i$ and $-1$ from $i$ on, and the inequality
-$-x_i \le 1$ with the negative of this vertex. These $2n$ entries are a fooling set with
-$\delta_- = \delta_+ = 2$. For $\alpha = \sqrt{2}\, n$ one has $\log_2 (2n/\alpha) = 1/2$, and
-the condition of Corollary 6.3 becomes $\rho - 1 \le 1 / (2 (2n - 1)^2)$. The value
-$\rho - 1 = (4n)^{-2}$ of the paper is in this range.
+For the cube $[-1, 1]^n$ all right-hand sides are $1$, the slack matrix has the entries $0$ and
+$2$, and the slack matrix of the cube in its dilate is its shift by $\rho - 1$, so that
+Corollary 6.3 applies as stated. The fooling set is the one above, with the coordinates $-1$ in
+place of $0$, and $\delta_- = \delta_+ = 2$. The condition of Corollary 6.3 becomes
+$\rho - 1 \le 1 / (2 (2n - 1)^2)$.
 
 :::{note}
 **Differences from the paper.**
@@ -454,26 +550,23 @@ $\rho - 1 = (4n)^{-2}$ of the paper is in this range.
   and the identity $qr = pt$ directly.
 - Theorem 4.4 is stated for $\rho > 0$. For $n \ge 1$ the entry $\rho - 1$ is nonnegative, so
   $\rho \ge 1$ as in the paper.
-- Theorem 4.5 is stated in the paper as $\operatorname{xc}(P, \rho Q) = 2^{n/8\rho}$. What the
-  argument gives, and what is formalized, is the lower bound $2^{n/(8\rho)} - 1$; the loss of one
-  comes from Theorem 2.7 of the paper, which bounds the extension complexity of a pair by the
-  nonnegative rank of the slack matrix minus one.
+- Theorem 4.5 is formalized as the lower bound $2^{n/(8\rho)} - 1$, with a real exponent; see
+  the erratum above.
 - In Corollaries 6.1 and 6.3 the entries are a family indexed by a finite set; repetitions are
   allowed. In Corollary 6.3 the number $\delta_+$ bounds the crossed entries $M_{a_i b_j}$ with
   $i \ne j$. The paper writes it as a maximum over all pairs of entries of the fooling set, which
   would include the entries of the fooling set themselves.
-- Corollary 6.4 is stated in the paper for a combinatorial $n$-cube, with $\rho - 1 = (4n)^{-2}$
-  and the bound $\sqrt{2}\, n$. A dilate depends on the position of the origin. Here the cube is
-  $[-1, 1]^n$, where all right-hand sides are equal and the slack matrix of the pair is the shift
-  of the slack matrix of the cube; for $[0, 1]^n$ only the rows of the inequalities $x_i \le 1$
-  are shifted. The bound is $\sqrt{2}\, n - 1$, again by the loss of one in the factorization
-  theorem for pairs.
+- Corollary 6.4 is formalized for the cube $[0, 1]^n$ of its title, with the form of Corollary
+  6.3 for shifts by rows; see the erratum above. The range $\rho - 1 \le 1/(4(2n-1)^2)$ is the
+  one in the proof of the paper and contains the value $(4n)^{-2}$ of the statement. The entry
+  also has the cube $[-1, 1]^n$, to which Corollary 6.3 applies as stated.
 :::
 
 ## Coverage
 
 This entry covers Lemmas 2.4, 2.5 and 3.5, Theorem 4.1, the first claim of Theorem 4.4, Theorem
-4.5 and Corollaries 6.1, 6.3 and 6.4. The framework is in the core: Facts 2.1 and 2.2 (entropy
+4.5 and Corollaries 6.1, 6.3 and 6.4, the last one for the cube $[0, 1]^n$. The framework is in
+the core: Facts 2.1 and 2.2 (entropy
 and mutual information), Definitions 3.1 and 3.3 (common information, induced distribution),
 Lemma 3.4 (the bound by the nonnegative rank) and Theorem 2.7 (the factorization theorem for
 pairs). Not covered so far are the upper bounds of Proposition 4.3 with the second claim of

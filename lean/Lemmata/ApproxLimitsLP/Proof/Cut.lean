@@ -17,7 +17,7 @@ image of the correlation polytope, and linear maps commute with dilation.
 
 namespace Lemmata.ApproxLimitsLP
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 section Correlation
@@ -96,7 +96,7 @@ theorem xcPair_cor_self (ρ : ℝ) (hρ : 0 ≤ ρ) (r : ℕ)
     ((lpRank_bounds _).2).trans (by
       push_cast
       exact add_le_add_left (hle.trans h) 1)
-  have h3 := Lemmata.XCLowerBounds.Proof.nonnegRank_udisj (r + 1) h2
+  have h3 := ExtendedFormulations.Proof.nonnegRank_udisj (r + 1) h2
   exact_mod_cast h3
 
 end Proof

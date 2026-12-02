@@ -25,8 +25,8 @@ theorem normalize_scale {c : ℝ} (hc : c ≠ 0) (M : I → J → ℝ) :
 /-- Common information in nats is invariant under positive global scaling. -/
 theorem commonInformationNat_scale {c : ℝ} (hc : 0 < c) (M : I → J → ℝ) :
     commonInformationNat (fun i j => c * M i j) = commonInformationNat M := by
-  unfold commonInformationNat admissibleCosts
-  rw [normalize_scale hc.ne']
+  exact (ExtendedFormulations.commonInfo_scale (M : Matrix I J ℝ)
+    (ExtendedFormulations.trivialCondition (I := I) (J := J)) c hc).1
 
 /-- Common information in bits is invariant under positive global scaling. -/
 theorem commonInformation_scale {c : ℝ} (hc : 0 < c) (M : I → J → ℝ) :
@@ -108,8 +108,11 @@ theorem commonInformationNat_rankOne {u : I → ℝ} {v : J → ℝ}
   have hn := normalize_eq_self hm
   have he : commonInformationNat (fun i j => u i * v j) =
       commonInformationNat (fun i j => (u i / ∑ a, u a) * (v j / ∑ b, v b)) := by
-    unfold commonInformationNat admissibleCosts
-    rw [hn, normalize_product]
+    have hc : 0 < ((∑ a, u a) * ∑ b, v b)⁻¹ := inv_pos.mpr (mul_pos hu1 hv1)
+    rw [← commonInformationNat_scale hc (fun i j => u i * v j)]
+    congr 1
+    funext i j
+    field_simp
   rw [he]
   exact commonInformationNat_product hp hq
 

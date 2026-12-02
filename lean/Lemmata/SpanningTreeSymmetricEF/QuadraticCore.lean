@@ -11,6 +11,7 @@ below are instantiated by all nonroot vertices or vertices above the root. -/
 namespace Lemmata.SpanningTreeSymmetricEF.QuadraticCore
 open scoped BigOperators Classical
 open Matrix FormulationStructure QuadraticAlgebra QuadraticValues ApproximationUpper
+open Lemmata.ExtendedFormulations (graphIncidence)
 noncomputable section
 variable {V J : Type*} [Fintype V] [DecidableEq V] [Fintype J] [DecidableEq J]
 

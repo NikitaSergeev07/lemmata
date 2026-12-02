@@ -17,7 +17,7 @@ dimension.
 
 namespace Lemmata.KnapsackXC
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 section FaceImage
 
@@ -191,9 +191,9 @@ theorem xc_cor_le_knapsack (n : ℕ) (hn : 1 ≤ n) :
   rw [kFace_eq] at h1 h2
   refine ⟨kWeight w, kCap w, kWeight_pos hw, kCap_pos hw hn, ?_, ?_⟩
   · rw [← h1]
-    exact xc_face_extension _ (kSlack w) (kProj n).toAffineMap
+    exact xc_face_projection _ (kSlack w) (kProj n).toAffineMap
   · rw [← h2]
-    exact xc_face_extension _ (kSlack w) (kProj n).toAffineMap
+    exact xc_face_projection _ (kSlack w) (kProj n).toAffineMap
 
 /-- The knapsack inequality is valid for both knapsack polytopes. -/
 theorem knapsack_valid {V : Type*} [Fintype V] (a : V → ℝ) (b : ℝ) :

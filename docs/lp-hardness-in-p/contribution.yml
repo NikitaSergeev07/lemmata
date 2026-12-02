@@ -16,14 +16,20 @@ abstract: >-
   For parity matching, Lean also proves the new charging argument and
   finite shifted-rank bound from explicit partition and entropy hypotheses
   of Jia, Svensson, and Yuan. The concrete constructions, optimum identities,
-  and transfers to formulation size are formalized; the earlier source
-  theorems and the existence of affine Farkas certificates remain external.
+  and transfers to formulation size are formalized. For the first three
+  problems the two inputs of the transfers are theorems of the archive:
+  the rank theorem is taken from the entry on relaxation schemes for the
+  matching polytope and the affine Farkas certificates from the core of
+  the entries on extended formulations, so these bounds hold without
+  hypotheses. The source assertions for parity matching remain external.
 ai_use: >-
   The exposition and Lean formalization were developed with OpenAI Codex.
-  The published matching rank theorem, the earlier parity partition and
-  entropy assertions, and affine Farkas certificate existence remain
-  external. The new parity extension is formalized conditionally on precise
-  hypotheses; no custom axioms are introduced.
+  The earlier parity partition and entropy assertions remain external. The
+  new parity extension is formalized conditionally on precise hypotheses;
+  no custom axioms are introduced. The unconditional bounds for matching,
+  joins and odd cuts, which use the entries on relaxation schemes for the
+  matching polytope and on the core of extended formulations, were added
+  with Claude (Anthropic).
 acknowledgements: >-
   Research reported in this paper was partially supported by the Berlin Mathematics
   Research Center MATH$^+$ (EXC-2046/2, project ID 390685689), funded by the Deutsche
@@ -125,3 +131,23 @@ exports:
     kind: theorem
     page: index.md
     label: prop-lp-hardness-in-p-padding
+  - name: Lemmata.LPHardnessInP.Unconditional.shifted_crossing_rank
+    kind: theorem
+    page: index.md
+    label: thm-lp-hardness-in-p-source-rank
+  - name: Lemmata.LPHardnessInP.Unconditional.exists_certifiedLP
+    kind: theorem
+    page: index.md
+    label: prop-lp-hardness-in-p-certificates
+  - name: Lemmata.LPHardnessInP.Unconditional.matching_lp_exponential
+    kind: theorem
+    page: index.md
+    label: thm-lp-hardness-in-p-matching-exponential
+  - name: Lemmata.LPHardnessInP.Unconditional.vjoin_lp_exponential
+    kind: theorem
+    page: index.md
+    label: thm-lp-hardness-in-p-join-exponential
+  - name: Lemmata.LPHardnessInP.Unconditional.oddCut_lp_exponential
+    kind: theorem
+    page: index.md
+    label: thm-lp-hardness-in-p-odd-cut-exponential

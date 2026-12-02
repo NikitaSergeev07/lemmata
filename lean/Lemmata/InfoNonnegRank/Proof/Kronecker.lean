@@ -21,14 +21,6 @@ open scoped Kronecker
 variable {I J K I' J' K' : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype I'] [Fintype J']
   [Fintype K']
 
-/-- The total weight of the seed distribution without condition is the sum of the entries of
-the matrix. -/
-theorem sum_seedWeight_trivial {M : Matrix I J ℝ} {T : Matrix I K ℝ}
-    {U : Matrix K J ℝ} (h : IsNonnegFactorization M T U) :
-    ∑ x, seedWeight (trivialCondition (I := I) (J := J)) T U x = ∑ a, ∑ b, M a b := by
-  rw [sum_seedWeight_of_factorization _ h]
-  simp [trivialCondition]
-
 /-- The sum of the entries of a Kronecker product. -/
 theorem sum_kronecker (M : Matrix I J ℝ) (N : Matrix I' J' ℝ) :
     ∑ p, ∑ q, (M ⊗ₖ N) p q = (∑ a, ∑ b, M a b) * ∑ a', ∑ b', N a' b' := by
@@ -99,7 +91,7 @@ theorem seedInfo_kronecker (h : IsNonnegFactorization M T U) (h' : IsNonnegFacto
     (fun _ => rfl) (fun _ => rfl)
     ((fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.2.2.2, w.2.2.2.2)) ∘ kronEquiv)
     ((fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.1, w.2.1)) ∘ kronEquiv)
-  have e2 := Lemmata.CommonInfoUDISJ.condMutualInfo_congr_cond h0
+  have e2 := condMutualInfo_congr_cond h0
     (Z := fun x : Unit × (I × I') × (J × J') × (K × K') => x.1)
     (Z' := (fun w : (Unit × I × J × K) × (Unit × I' × J' × K') => (w.1.1, w.2.1)) ∘ kronEquiv)
     (fun u => (u, u)) Prod.fst (fun _ => rfl) (fun _ => rfl)

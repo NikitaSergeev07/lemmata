@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Proof.Correlation
+public import Lemmata.XCLowerBounds.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Nat.Sqrt
@@ -113,9 +113,6 @@ end General
 
 /-! ### The graph `H_n` -/
 
-/-- The pairs `i < j` of elements of `Fin n`: the edges of the complete graph. -/
-abbrev OrdPair (n : ℕ) := {p : Fin n × Fin n // p.1 < p.2}
-
 /-- The vertices of the graph `H_n`: a pair `(i, s)` stands for `b i = s`, and a triple
 `(p, s, s')` for a pair `p = (i, j)` with `i < j` stands for `b i = s` and `b j = s'`. -/
 abbrev StabVertex (n : ℕ) := (Fin n × Bool) ⊕ (OrdPair n × Bool × Bool)
@@ -142,58 +139,6 @@ def stabGadget (n : ℕ) : SimpleGraph (StabVertex n) where
     rintro (a | e) h
     · exact h.2 rfl
     · exact h.2 rfl⟩
-
-/-- The number of pairs `i < j`. -/
-theorem card_ordPair (n : ℕ) : 2 * Fintype.card (OrdPair n) + n = n * n := by
-  classical
-  have h1 : Fintype.card (OrdPair n) =
-      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2).card :=
-    Fintype.card_subtype _
-  have h2 : (Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1).card =
-      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2).card := by
-    refine Finset.card_bij (fun p _ => p.swap) ?_ ?_ ?_
-    · intro p hp
-      simpa using hp
-    · intro p _ q _ h
-      exact Prod.swap_injective h
-    · intro p hp
-      exact ⟨p.swap, by simpa using hp, Prod.swap_swap p⟩
-  have h3 : (Finset.univ.filter fun p : Fin n × Fin n => p.1 = p.2).card = n := by
-    have e : (Finset.univ.filter fun p : Fin n × Fin n => p.1 = p.2) =
-        Finset.univ.image fun i : Fin n => (i, i) := by
-      ext p
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-      constructor
-      · intro h
-        exact ⟨p.1, Prod.ext rfl h⟩
-      · rintro ⟨i, rfl⟩
-        rfl
-    rw [e, Finset.card_image_of_injective _ (fun i j h => (Prod.ext_iff.mp h).1),
-      Finset.card_univ, Fintype.card_fin]
-  have h4 : (Finset.univ : Finset (Fin n × Fin n)).card =
-      (Finset.univ.filter fun p : Fin n × Fin n => p.1 < p.2).card +
-        (Finset.univ.filter fun p : Fin n × Fin n => p.2 < p.1).card +
-          (Finset.univ.filter fun p : Fin n × Fin n => p.1 = p.2).card := by
-    rw [← Finset.card_union_of_disjoint, ← Finset.card_union_of_disjoint]
-    · congr 1
-      ext p
-      simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and, true_iff]
-      rcases lt_trichotomy p.1 p.2 with h | h | h
-      · exact Or.inl (Or.inl h)
-      · exact Or.inr h
-      · exact Or.inl (Or.inr h)
-    · rw [Finset.disjoint_left]
-      intro p hp hq
-      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-      rcases hp with hp | hp
-      · exact absurd hq hp.ne
-      · exact absurd hq.symm hp.ne
-    · rw [Finset.disjoint_left]
-      intro p hp hq
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq
-      exact absurd hq (not_lt.mpr hp.le)
-  rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, h2, h3, ← h1] at h4
-  omega
 
 /-- The graph `H_n` has `2 n ^ 2` vertices. -/
 theorem card_stabVertex (n : ℕ) : Fintype.card (StabVertex n) = 2 * n ^ 2 := by
@@ -449,17 +394,6 @@ end Gadget
 
 namespace Proof
 
-/-- **Faces and projections.** The image of an affine slice of a set under an affine map has at
-most the extension complexity of the set. -/
-theorem xc_face_extension {E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E']
-    [Module ℝ E'] (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E') :
-    xc (π '' (P ∩ {x | g x = 0})) ≤ xc P := by
-  have e : P ∩ {x | g x = 0} = P ∩ (zeroLocus fun _ : Unit => g : Set E) := by
-    ext x
-    simp [mem_zeroLocus]
-  rw [e]
-  exact (xc_image π _).trans (xc_slice P _)
-
 /-- **Induced subgraphs.** The extension complexity of the stable set polytope of an induced
 subgraph is at most that of the graph. -/
 theorem xc_stab_mono {V W : Type*} [DecidableEq V] [DecidableEq W] {G : SimpleGraph V}
@@ -490,7 +424,7 @@ theorem stab_face_cor (n : ℕ) :
 theorem xc_cor_le_stab (n : ℕ) :
     xc (corPolytope (Fin n)) ≤ xc (stabPolytope (stabGadget n)) := by
   rw [← stab_face_cor n]
-  exact xc_face_extension _ (stabFace n) (stabProj n).toAffineMap
+  exact xc_image_face_le _ (stabFace n) (stabProj n).toAffineMap
 
 /-- **Stable set polytopes.** For every `n ≥ 2` there is a graph on `n` vertices whose stable set
 polytope has extension complexity at least `(3/2) ^ ⌊√(n/2)⌋`. -/
@@ -512,7 +446,7 @@ theorem xc_stabPolytope (n : ℕ) (hn : 2 ≤ n) :
   have h1 : xc (corPolytope (Fin p)) ≤ r :=
     ((xc_cor_le_stab p).trans (xc_stab_mono (SimpleGraph.Embedding.map f (stabGadget p)))).trans hr
   have hne : Nonempty (Fin p) := ⟨⟨0, hp1⟩⟩
-  have h2 := xc_corPolytope r h1
+  have h2 := ExtendedFormulations.Proof.xc_corPolytope r h1
   rwa [Fintype.card_fin] at h2
 
 end Proof

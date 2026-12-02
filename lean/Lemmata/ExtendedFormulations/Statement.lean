@@ -6,6 +6,13 @@ public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.CommonInformation
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
+public import Lemmata.ExtendedFormulations.Defs.Correlation
+public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
+public import Lemmata.ExtendedFormulations.Defs.Matching
+public import Lemmata.ExtendedFormulations.Defs.Graphs
+public import Lemmata.ExtendedFormulations.Defs.GraphProblems
+public import Lemmata.ExtendedFormulations.Defs.SpanningTree
+public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -16,6 +23,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Scalar
 
 @[expose] public section
 
@@ -27,6 +36,8 @@ depends on a proof.
 -/
 
 namespace Lemmata.ExtendedFormulations
+
+open scoped Pointwise
 
 open scoped Kronecker
 open Matrix
@@ -121,6 +132,12 @@ def AbsorbShift : Prop :=
     ∀ (i₁ i₂ : I) (c : ℝ), 0 < c → (∀ j, M i₁ j + M i₂ j = c) → (∃ j, M i₁ j = 0) →
       (∃ j, M i₂ j = 0) →
       IsNonnegFactorization M (fun i k => T i k + μ i * ((T i₁ k + T i₂ k) / c)) U
+
+/-- **Rows with a constant sum.** If two rows of `M` add up to a constant and one of them is not
+constant, the LP rank of `M` is its nonnegative rank. No zero entries are needed. -/
+def LPRankEqNonnegRank : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (i₁ i₂ : I) (c : ℝ),
+    (∀ j, M i₁ j + M i₂ j = c) → (∃ j₁ j₂, M i₁ j₁ ≠ M i₁ j₂) → lpRank M = nonnegRank M
 
 /-- **Submatrices.** Neither rank increases when rows and columns are selected, and possibly
 repeated, by arbitrary maps. -/
@@ -250,6 +267,13 @@ def XcSlice : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (P : Set E) (A : AffineSubspace ℝ E),
     xc (P ∩ A) ≤ xc P
 
+/-- **Faces and projections.** The image under an affine map of the part of a set where an affine
+function vanishes has at most the extension complexity of the set. In particular this holds for
+a projection of a face. -/
+def XcFaceProjection : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E'), xc (π '' (P ∩ {x | g x = 0})) ≤ xc P
+
 /-- **Halfspaces.** Intersecting with a halfspace costs at most one inequality. -/
 def XcHalfspace : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (P : Set E) (g : E →ᵃ[ℝ] ℝ),
@@ -297,6 +321,16 @@ points for all `t ≥ 0`, then `d = 0`. -/
 def ConvexHullNoHalfLine : Prop :=
   ∀ {E : Type u} {J : Type v} [AddCommGroup E] [Module ℝ E] [Fintype J] (v : J → E) (x d : E),
     (∀ t : ℝ, 0 ≤ t → x + t • d ∈ convexHull ℝ (Set.range v)) → d = 0
+
+/-- **Rules for pairs.** The extension complexity of a pair `(P, Q)` does not increase when `P`
+shrinks or `Q` grows, it is at most the extension complexity of every set between `P` and `Q`,
+and it does not increase under affine maps. -/
+def XcPairRules : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (P Q : Set E),
+    (∀ P' Q' : Set E, P' ⊆ P → Q ⊆ Q' → xcPair P' Q' ≤ xcPair P Q) ∧
+    (∀ K : Set E, P ⊆ K → K ⊆ Q → xcPair P Q ≤ xc K) ∧
+    ∀ g : E →ᵃ[ℝ] E', xcPair (g '' P) (g '' Q) ≤ xcPair P Q
 
 /-! ### The algebra of the nonnegative rank -/
 
@@ -415,6 +449,203 @@ def HyperplaneSeparation : Prop :=
     (∀ (A : Finset I) (B : Finset J), ∑ i ∈ A, ∑ j ∈ B, W i j ≤ α) →
       ∑ i, ∑ j, W i j * M i j ≤ α * m * Fintype.card κ
 
+/-- **The logarithmic bound.** A matrix of LP rank at most `r` has at most `2^r` columns with
+pairwise different zero patterns. -/
+def LogarithmicBound : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (C : Finset J) (r : ℕ),
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, M i j = 0 ↔ M i j' = 0) → j = j') → lpRank M ≤ r →
+    C.card ≤ 2 ^ r
+
+/-- **The number of vertices.** Let the set `K` contain the points `v j`, and let the affine
+functions `h i` be nonnegative on `K`. If `K` has an extension with `r` inequalities, then at
+most `2^r` of the points have pairwise different sets of tight inequalities `h i`. In particular
+a polytope with an extension with `r` inequalities has at most `2^r` vertices. -/
+def VertexCountBound : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E] (K : Set E)
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E) (C : Finset J) (r : ℕ),
+    (∀ j, v j ∈ K) → (∀ i, ∀ x ∈ K, 0 ≤ h i x) →
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, h i (v j) = 0 ↔ h i (v j') = 0) → j = j') → xc K ≤ r →
+    C.card ≤ 2 ^ r
+
+/-! ### Unique disjointness and the correlation polytope -/
+
+/-- **The entries of the matrix of unique disjointness.** They are nonnegative, they are one for
+disjoint sets, and they vanish exactly for the sets with one common element. -/
+def UdisjEntries : Prop :=
+  ∀ {α : Type u} [DecidableEq α] (a b : Finset α),
+    0 ≤ udisjMatrix α a b ∧ (Disjoint a b → udisjMatrix α a b = 1) ∧
+      (udisjMatrix α a b = 0 ↔ (a ∩ b).card = 1)
+
+/-- **Sets of disjoint pairs.** Let `R` be a set of pairs of disjoint subsets of an `n`-element
+set such that for any two pairs `(a, b)` and `(a', b')` of `R` the intersection `a ∩ b'` does not
+have exactly one element. Then `R` has at most `2 ^ n` elements. -/
+def DisjointPairsBound : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (R : Finset (Finset α × Finset α)),
+    (∀ p ∈ R, Disjoint p.1 p.2) → (∀ p ∈ R, ∀ q ∈ R, (p.1 ∩ q.2).card ≠ 1) →
+      R.card ≤ 2 ^ Fintype.card α
+
+/-- **Disjoint pairs and rectangles.** An `n`-element set has `3 ^ n` pairs of disjoint subsets,
+and a rectangle inside the support of the matrix of unique disjointness contains at most `2 ^ n`
+of them. -/
+def DisjointPairsCount : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (Finset.univ.filter fun p : Finset α × Finset α => Disjoint p.1 p.2).card =
+        3 ^ Fintype.card α ∧
+      ∀ (A B : Set (Finset α)), A ×ˢ B ⊆ support (udisjMatrix α) →
+        ∀ R : Finset (Finset α × Finset α), (∀ p ∈ R, p ∈ A ×ˢ B ∧ Disjoint p.1 p.2) →
+          R.card ≤ 2 ^ Fintype.card α
+
+/-- **The nonnegative rank of unique disjointness.** For an `n`-element set, the rectangle
+covering number of the support of the matrix of unique disjointness, and hence its nonnegative
+rank, is at least `(3/2) ^ n`. -/
+def NonnegRankUdisj : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (k : ℕ), (k : ℝ) < (3 / 2) ^ Fintype.card α →
+    (k : ℕ∞) < rectangleCoverNumber (support (udisjMatrix α)) ∧
+      (k : ℕ∞) < nonnegRank (udisjMatrix α)
+
+/-- **The slack matrix of the correlation polytope.** The slack of the vertex `b bᵀ` in the
+inequality `⟨2 diag(a) - a aᵀ, x⟩ ≤ 1` is the entry of the matrix of unique disjointness at
+`(a, b)`. In particular the inequalities are valid for the correlation polytope. -/
+def CorSlack : Prop :=
+  ∀ {α : Type u} [DecidableEq α],
+    (∀ a b : Finset α,
+      1 - (2 * ∑ i ∈ a, corPoint b i i - ∑ i ∈ a, ∑ j ∈ a, corPoint b i j) =
+        udisjMatrix α a b) ∧
+    corPolytope α ⊆ corRelaxation α
+
+/-- **The correlation polytope.** For a set with `n ≥ 1` elements, the extension complexity of
+the correlation polytope is at least `(3/2) ^ n` and at most `2 ^ n`. -/
+def XcCorPolytope : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nonempty α],
+    (∀ k : ℕ, (k : ℝ) < (3 / 2) ^ Fintype.card α → (k : ℕ∞) < xc (corPolytope α)) ∧
+    xc (corPolytope α) ≤ 2 ^ Fintype.card α
+
+/-- **Cut and correlation polytopes are linearly isomorphic.** Let `Option α` be the vertex set,
+with one vertex more than `α`. There are linear maps `f` and `g` between the space of the cut
+polytope and the space of the correlation polytope with `g ∘ f = id` that map the two polytopes
+onto each other. -/
+def CutCorrelation : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    ∃ (f : ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ) →ₗ[ℝ] Matrix α α ℝ)
+      (g : Matrix α α ℝ →ₗ[ℝ] ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ)),
+      (∀ x, g (f x) = x) ∧ f '' cutPolytope (Option α) = corPolytope α ∧
+        g '' corPolytope α = cutPolytope (Option α)
+
+/-- **Cut polytopes of smaller graphs.** If the vertex set `V` embeds into `W`, restricting a
+function on the edges of the complete graph on `W` to the edges between vertices of `V` maps
+the cut polytope on `W` onto the cut polytope on `V`. Hence the extension complexity of the cut
+polytope on `V` is at most that of the cut polytope on `W`. -/
+def XcCutMono : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (f : V ↪ W),
+    (∃ π : (({e : Sym2 W // ¬e.IsDiag} → ℝ) →ₗ[ℝ] ({e : Sym2 V // ¬e.IsDiag} → ℝ)),
+      (∀ x u v (h : ¬(s(u, v)).IsDiag) (h' : ¬(s(f u, f v)).IsDiag),
+        π x ⟨s(u, v), h⟩ = x ⟨s(f u, f v), h'⟩) ∧ π '' cutPolytope W = cutPolytope V) ∧
+    xc (cutPolytope V) ≤ xc (cutPolytope W)
+
+/-- **The cut polytope.** The cut polytope of the complete graph on `n + 1` vertices has the
+extension complexity of the correlation polytope of an `n`-element set, and for `n ≥ 2` vertices
+the extension complexity of the cut polytope is at least `(3/2) ^ (n - 1)`. -/
+def XcCutPolytope : Prop :=
+  (∀ {α : Type u} [Fintype α] [DecidableEq α],
+    xc (cutPolytope (Option α)) = xc (corPolytope α)) ∧
+  ∀ {V : Type u} [Fintype V] [DecidableEq V], 2 ≤ Fintype.card V →
+    ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ (Fintype.card V - 1) → (k : ℕ∞) < xc (cutPolytope V)
+
+/-! ### Perfect matchings -/
+
+/-- **Perfect matchings exist.** A finite set with an even number of elements has a perfect
+matching. -/
+def PerfectMatchingExists : Prop :=
+  ∀ {V : Type u} [Fintype V], Even (Fintype.card V) → ∃ μ : V → V, IsPerfectMatching μ
+
+/-- **Parity of the crossing edges.** A set is crossed by an odd number of edges of a perfect
+matching exactly when it has an odd number of elements. In particular a set of odd size is
+crossed by at least one edge of every perfect matching. -/
+def CrossingParity : Prop :=
+  ∀ {V : Type u} [DecidableEq V] (μ : V → V), IsPerfectMatching μ → ∀ U : Finset V,
+    (Odd (crossing μ U) ↔ Odd U.card) ∧ (Odd U.card → 1 ≤ crossing μ U)
+
+/-- **The edges inside a set.** The edges of a matching inside `U` and its crossing edges account
+for the vertices of `U`: `|E[U] ∩ M| = (|U| - |δ(U) ∩ M|) / 2`. Hence a perfect matching has at
+most `(|U| - 1) / 2` edges inside a set `U` of odd size. -/
+def InsideEdgesSpec : Prop :=
+  ∀ {V : Type u} [DecidableEq V] (μ : V → V) (U : Finset V),
+    insideEdges μ U = ((U.card : ℝ) - crossing μ U) / 2 ∧
+      (IsPerfectMatching μ → Odd U.card → insideEdges μ U ≤ ((U.card : ℝ) - 1) / 2)
+
+/-- **Relabelling.** A perfect matching transported along a bijection of the vertices is a
+perfect matching, and the transported matching crosses the image of a set as often as the
+matching crosses the set. -/
+def MatchingRelabel : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (e : V ≃ W) (μ : V → V),
+    (IsPerfectMatching μ → IsPerfectMatching fun w => e (μ (e.symm w))) ∧
+      ∀ U : Finset V, crossing (fun w => e (μ (e.symm w))) (U.map e.toEmbedding) = crossing μ U
+
+/-! ### Vertex covers and independent sets -/
+
+/-- **Covers and independent sets.** A set of vertices of a finite graph is a vertex cover if and
+only if its complement is an independent set. -/
+def VertexCoverCompl : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (U : Finset V),
+    IsVertexCover G U ↔ IsIndependentSet G Uᶜ
+
+/-- **The optima.** On a finite graph the optimum of a vertex cover instance is the least cost
+of a vertex cover, and the optimum of an independent set instance is the largest value of an
+independent set. -/
+def GraphOptimumSpec : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (W : Finset V),
+    ((∀ U : Finset V, IsVertexCover G U → vertexCoverOpt G W ≤ ((U ∩ W).card : ℝ)) ∧
+      ∃ U : Finset V, IsVertexCover G U ∧ ((U ∩ W).card : ℝ) = vertexCoverOpt G W) ∧
+    ((∀ I : Finset V, IsIndependentSet G I → ((I ∩ W).card : ℝ) ≤ independentSetOpt G W) ∧
+      ∃ I : Finset V, IsIndependentSet G I ∧ ((I ∩ W).card : ℝ) = independentSetOpt G W)
+
+/-- **Larger factors are easier.** The formulation complexities of vertex cover and of
+independent set do not increase with the approximation factor. -/
+def GraphFactorMonotone : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (ρ ρ' : ℝ), ρ ≤ ρ' →
+    (0 < ρ → fcVertexCover G ρ' ≤ fcVertexCover G ρ) ∧
+      fcIndependentSet G ρ' ≤ fcIndependentSet G ρ
+
+/-! ### Incidence vectors and the spanning tree polytope -/
+
+/-- **The incidence vector.** The incidence vector of a graph has entry `1` at the edges and
+entry `0` at all other unordered pairs of vertices, among them the pairs `{a, a}`. -/
+def GraphIncidenceSpec : Prop :=
+  ∀ {V : Type u} (G : SimpleGraph V) (a b : V),
+    (G.Adj a b → graphIncidence G s(a, b) = 1) ∧ (¬G.Adj a b → graphIncidence G s(a, b) = 0)
+
+/-- **The action on the edge space.** A permutation `g` of the vertices sends the vector `x`
+to the vector with the entry `x {g⁻¹ a, g⁻¹ b}` at the pair `{a, b}`. -/
+def EdgeActionSpec : Prop :=
+  ∀ {V : Type u} (g : Equiv.Perm V) (x : Sym2 V → ℝ) (a b : V),
+    edgeAction V g x s(a, b) = x s(g⁻¹ a, g⁻¹ b)
+
+/-- **Relabelling.** The incidence vector of the image of a graph under a permutation of the
+vertices is the image of the incidence vector under the action on the edge space, and the
+spanning tree polytope is invariant under this action. -/
+def GraphIncidenceRelabel : Prop :=
+  ∀ {V : Type u} (g : Equiv.Perm V),
+    (∀ G : SimpleGraph V,
+      graphIncidence (G.map g.toEmbedding) = edgeAction V g (graphIncidence G)) ∧
+    ∀ x ∈ spanningTreePolytope V, edgeAction V g x ∈ spanningTreePolytope V
+
+/-- **Forests.** A forest has at most `|U| - 1` edges inside a nonempty finite set `U` of
+vertices: the sum of the entries of its incidence vector over the pairs inside `U` is at most
+`|U| - 1`. -/
+def ForestEdgesInside : Prop :=
+  ∀ {V : Type u} (G : SimpleGraph V), G.IsAcyclic → ∀ U : Finset V, U.Nonempty →
+    ∑ e ∈ U.sym2, graphIncidence G e ≤ (U.card : ℝ) - 1
+
+/-- **The subtour inequalities are valid.** A point of the spanning tree polytope of the
+complete graph on a finite set `V` is nonnegative, vanishes at the pairs `{a, a}`, has sum at
+most `|U| - 1` over the pairs inside every nonempty set `U` of vertices, and has sum
+`|V| - 1`. -/
+def SubtourInequalities : Prop :=
+  ∀ {V : Type u} [Fintype V] (x : Sym2 V → ℝ), x ∈ spanningTreePolytope V →
+    (∀ e, 0 ≤ x e) ∧ (∀ a, x s(a, a) = 0) ∧
+      (∀ U : Finset V, U.Nonempty → ∑ e ∈ U.sym2, x e ≤ (U.card : ℝ) - 1) ∧
+      ∑ e, x e = (Fintype.card V : ℝ) - 1
+
 /-! ### Farkas' lemma for spectrahedra -/
 
 /-- **Farkas' lemma for spectrahedra.** Let `G` be an affine map into the real matrices indexed by
@@ -486,6 +717,12 @@ def AbsorbShiftSDP : Prop :=
     ∀ (i₁ i₂ : I) (c : ℝ), 0 < c → (∀ j, M i₁ j + M i₂ j = c) → (∃ j, M i₁ j = 0) →
       (∃ j, M i₂ j = 0) →
       IsPSDFactorization M (fun i => A i + (μ i / c) • (A i₁ + A i₂)) B
+
+/-- **Rows with a constant sum, semidefinite case.** If two rows of `M` add up to a constant and
+one of them is not constant, the SDP rank of `M` is its PSD rank. -/
+def SDPRankEqPSDRank : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (i₁ i₂ : I) (c : ℝ),
+    (∀ j, M i₁ j + M i₂ j = c) → (∃ j₁ j₂, M i₁ j₁ ≠ M i₁ j₂) → sdpRank M = psdRank M
 
 /-- **Transposition.** A matrix and its transpose have the same PSD rank. -/
 def PSDRankTranspose : Prop :=
@@ -667,6 +904,66 @@ def XcPSDIntersection : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S S' : Set E),
     xcPSD (S ∩ S') ≤ xcPSD S + xcPSD S'
 
+/-! ### Entrywise squares -/
+
+/-- **Entrywise squares.** If the entries of `M` are the squares of the entries of a matrix with
+a factorization of size `r`, then the PSD rank of `M` is at most `r`. -/
+def PSDRankSquare : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ) (t : I → κ → ℝ)
+    (u : J → κ → ℝ),
+    (∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) → psdRank M ≤ Fintype.card κ
+
+/-- **Entrywise squares of a matrix of low rank.** If the entries of `M` are the squares of the
+entries of `N`, then the PSD rank of `M` is at most the rank of `N`. -/
+def PSDRankSquareRank : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype J] (M N : Matrix I J ℝ),
+    (∀ i j, M i j = N i j ^ 2) → psdRank M ≤ N.rank
+
+/-- **Polytopes with a 0/1 slack matrix.** If the convex hull of the points `v j` is the set
+`{x | ∀ i, 0 ≤ h i x}` and all slacks `h i (v j)` are zero or one, then the semidefinite
+extension complexity of the convex hull is at most its dimension plus one. -/
+def XcPSDZeroOne : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} →
+    (∀ i j, h i (v j) = 0 ∨ h i (v j) = 1) →
+      xcPSD (convexHull ℝ (Set.range v)) ≤ Module.finrank ℝ (vectorSpan ℝ (Set.range v)) + 1
+
+/-- **The PSD rank of unique disjointness.** For an `n`-element set the entries of the matrix of
+unique disjointness are the squares of the products of the vectors `(1, -a)` and `(1, b)`, and
+its PSD rank is at most `n + 1`. -/
+def PSDRankUdisj : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (∀ a b : Finset α, udisjMatrix α a b =
+      (∑ k : Option α, (k.elim (1 : ℝ) fun i => if i ∈ a then -1 else 0) *
+        k.elim (1 : ℝ) fun i => if i ∈ b then 1 else 0) ^ 2) ∧
+    psdRank (udisjMatrix α) ≤ Fintype.card α + 1
+
+/-- **Between the correlation polytope and its relaxation.** Every set between the correlation
+polytope of an `n`-element set and its relaxation has extension complexity at least
+`(3/2) ^ n - 1`, and some set between them has semidefinite extension complexity at most
+`n + 1`. -/
+def CorSandwich : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (∀ k : ℕ, (k : ℝ) + 1 < (3 / 2) ^ Fintype.card α →
+      (k : ℕ∞) < xcPair (corPolytope α) (corRelaxation α)) ∧
+    xcPSDPair (corPolytope α) (corRelaxation α) ≤ Fintype.card α + 1
+
+/-- **Dilates of the relaxation.** For `ρ > 0` the dilate by `ρ` of the relaxation of the
+correlation polytope is the set of the inequalities `⟨2 diag(a) - a aᵀ, x⟩ ≤ ρ`, and the slack of
+the vertex `b bᵀ` in the inequality of `a` is the entry at `(a, b)` of the matrix of unique
+disjointness plus `ρ - 1`. Hence the extension complexity of the pair of the correlation polytope
+and the dilate is the LP rank of the shifted matrix. -/
+def CorDilate : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (ρ : ℝ), 0 < ρ →
+    ρ • corRelaxation α =
+        {x | ∀ a : Finset α, 2 * ∑ i ∈ a, x i i - ∑ i ∈ a, ∑ j ∈ a, x i j ≤ ρ} ∧
+      (∀ a b : Finset α,
+        ρ - (2 * ∑ i ∈ a, corPoint b i i - ∑ i ∈ a, ∑ j ∈ a, corPoint b i j) =
+          udisjMatrix α a b + (ρ - 1)) ∧
+      xcPair (corPolytope α) (ρ • corRelaxation α) =
+        lpRank (fun a b => udisjMatrix α a b + (ρ - 1) : Matrix (Finset α) (Finset α) ℝ)
+
 /-! ### Problems and reductions -/
 
 /-- **Shifts and row scaling.** Adding a nonnegative number to all entries of each row, and
@@ -845,6 +1142,42 @@ def MapReduction : Prop :=
       fcLP τ₁ val₁ C₁ Sd₁ ≤ fcLP τ₂ val₂ C₂ Sd₂ ∧
         fcSDP τ₁ val₁ C₁ Sd₁ ≤ fcSDP τ₂ val₂ C₂ Sd₂
 
+/-- **Reduction to a minimization problem.** Let the value of a maximization problem be
+`μ - ζ f * cost`, where the cost is that of a minimization problem at the image of the instance
+`f` and of the solution, with `ζ f ≥ 0`, and let `opt₂` be a lower bound on the costs. Assume
+that the reduction is exact: every instance `f` whose values are at most `s` is mapped to an
+instance with `ζ f * opt₂ ≥ μ - s`. Then an LP or SDP formulation of the minimization problem
+with approximation factor `(μ - s) / (μ - c)` gives one of the same size for the maximization
+problem with completeness `c` and soundness `s`. -/
+def ReductionToMin : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (val₁ : Inst₁ → Sol₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (opt₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂) (sol : Sol₁ → Sol₂)
+    (μ : ℝ) (ζ : Inst₁ → ℝ) (c s : ℝ), c < μ → s < μ → (∀ f, 0 ≤ ζ f) →
+    (∀ g u, opt₂ g ≤ val₂ g u) → (∀ f t, val₁ f t = μ - ζ f * val₂ (inst f) (sol t)) →
+    (∀ f, (∀ t, val₁ f t ≤ s) → μ - s ≤ ζ f * opt₂ (inst f)) →
+      fcLP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcLP (-1) val₂ (fun g => opt₂ g / ((μ - s) / (μ - c))) opt₂ ∧
+        fcSDP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcSDP (-1) val₂ (fun g => opt₂ g / ((μ - s) / (μ - c))) opt₂
+
+/-- **Reduction to a maximization problem.** Let the value of a maximization problem be
+`ζ f * value - μ`, where the value is that of a second maximization problem at the image of the
+instance `f` and of the solution, with `ζ f ≥ 0`, and let `opt₂` be an upper bound on the
+values. Assume that the reduction is exact: every instance `f` whose values are at most `s` is
+mapped to an instance with `ζ f * opt₂ ≤ μ + s`. Then an LP or SDP formulation of the second
+problem with approximation factor `(μ + c) / (μ + s)` gives one of the same size for the first
+problem with completeness `c` and soundness `s`. -/
+def ReductionToMax : Prop :=
+  ∀ {Inst₁ : Type u} {Sol₁ : Type v} {Inst₂ : Type w} {Sol₂ : Type x} (val₁ : Inst₁ → Sol₁ → ℝ)
+    (val₂ : Inst₂ → Sol₂ → ℝ) (opt₂ : Inst₂ → ℝ) (inst : Inst₁ → Inst₂) (sol : Sol₁ → Sol₂)
+    (μ : ℝ) (ζ : Inst₁ → ℝ) (c s : ℝ), 0 ≤ μ + c → 0 < μ + s → (∀ f, 0 ≤ ζ f) →
+    (∀ g u, val₂ g u ≤ opt₂ g) → (∀ f t, val₁ f t = ζ f * val₂ (inst f) (sol t) - μ) →
+    (∀ f, (∀ t, val₁ f t ≤ s) → ζ f * opt₂ (inst f) ≤ μ + s) →
+      fcLP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcLP 1 val₂ (fun g => (μ + c) / (μ + s) * opt₂ g) opt₂ ∧
+        fcSDP 1 val₁ (fun _ => c) (fun _ => s) ≤
+          fcSDP 1 val₂ (fun g => (μ + c) / (μ + s) * opt₂ g) opt₂
+
 /-! ### Finite probability and information -/
 
 /-- **Entropy.** The entropy of a distribution on a finite type lies between zero and the
@@ -999,6 +1332,20 @@ def EntropyProduct : Prop :=
     ∑ a, p a = 1 → ∑ b, q b = 1 →
       entropy (fun x : α × β => p x.1 * q x.2) = entropy p + entropy q
 
+/-- **Information depends only on the joint law.** If two triples of random variables, on two
+finite probability spaces, have the same joint law, they have the same conditional mutual
+information. In particular, the conditional mutual information under the law of a map `Φ` is
+that of the random variables composed with `Φ`. -/
+def InformationOfLaw : Prop :=
+  ∀ {Ω : Type u} {Ω' : Type v} {α : Type w} {β : Type x} {γ : Type y} [Fintype Ω] [Fintype Ω']
+    [Fintype α] [Fintype β] [Fintype γ] (P : Ω → ℝ),
+    (∀ (P' : Ω' → ℝ) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (X' : Ω' → α) (Y' : Ω' → β)
+      (Z' : Ω' → γ),
+      law P (fun ω => (X ω, Y ω, Z ω)) = law P' (fun ω => (X' ω, Y' ω, Z' ω)) →
+        condMutualInfo P X Y Z = condMutualInfo P' X' Y' Z') ∧
+    ∀ (Φ : Ω → Ω') (A : Ω' → α) (B : Ω' → β) (C : Ω' → γ),
+      condMutualInfo (law P Φ) A B C = condMutualInfo P (A ∘ Φ) (B ∘ Φ) (C ∘ Φ)
+
 /-! ### Common information -/
 
 /-- **A seed refines the matrix.** Under the seed distribution of a nonnegative factorization of
@@ -1077,6 +1424,39 @@ def CommonInfoBounds : Prop :=
 def CommonInfoIdentity : Prop :=
   ∀ {I : Type u} [Fintype I] [DecidableEq I] [Nonempty I],
     commonInfo (1 : Matrix I I ℝ) = Real.log (Fintype.card I)
+
+/-- **Relabelling.** The common information of an entrywise nonnegative matrix given a
+nonnegative condition does not change when the rows, the columns and the values of the condition
+are renamed. In particular the common information of the matrix does not depend on the names of
+its rows and columns. -/
+def CommonInfoRelabel : Prop :=
+  ∀ {I : Type u} {J : Type v} {Λ : Type w} {I' : Type x} {J' : Type y} {Λ' : Type z}
+    [Fintype I] [Fintype J] [Fintype Λ] [Fintype I'] [Fintype J'] [Fintype Λ']
+    (M : Matrix I J ℝ) (ω : Λ → Matrix I J ℝ), (∀ a b, 0 ≤ M a b) → (∀ z a b, 0 ≤ ω z a b) →
+    ∀ (eΛ : Λ' ≃ Λ) (eI : I' ≃ I) (eJ : J' ≃ J),
+      commonInfoGiven (M.submatrix eI eJ) (fun z => (ω (eΛ z)).submatrix eI eJ) =
+          commonInfoGiven M ω ∧
+        commonInfo (M.submatrix eI eJ) = commonInfo M
+
+/-- **The entropy mass.** For a nonnegative vector with positive sum, the entropy mass is the sum
+times the entropy of the normalized vector. -/
+def EntropyMassSpec : Prop :=
+  ∀ {ι : Type u} [Fintype ι] (x : ι → ℝ), (∀ i, 0 ≤ x i) → 0 < ∑ i, x i →
+    entropyMass x = (∑ i, x i) * entropy fun i => x i / ∑ j, x j
+
+/-- **The information of a seed.** For a nonnegative factorization `M = T U` of a nonzero
+matrix, with column sums `t k = ∑ a, T a k` and row sums `u k = ∑ b, U k b`, the information of
+its seed is the entropy of the induced distribution of `M` minus
+`(∑ k, (u k * G (T · k) + t k * G (U k ·))) / ∑ M`, where `G` is the entropy mass. The subtracted
+term is the conditional entropy of the row and the column given the seed. -/
+def SeedInfoFormula : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} [Fintype I] [Fintype J] [Fintype K]
+    (M : Matrix I J ℝ) (T : Matrix I K ℝ) (U : Matrix K J ℝ), IsNonnegFactorization M T U →
+    0 < ∑ a, ∑ b, M a b →
+      seedInfo (trivialCondition (I := I) (J := J)) T U =
+        entropy (inducedLaw M) -
+          (∑ k, ((∑ b, U k b) * entropyMass (fun a => T a k) +
+            (∑ a, T a k) * entropyMass fun b => U k b)) / ∑ a, ∑ b, M a b
 
 /-! ### Symmetric formulations -/
 
@@ -1197,5 +1577,43 @@ def SymmetricCertificate : Prop :=
     (∀ k j j', blocks k j = blocks k j' → ∃ g ∈ MulAction.stabilizer G k, g • j = j') →
     (∀ k b, 0 ≤ ∑ j, (blocks k ⁻¹' {b}).indicator c j) →
       ∑ j, c j • v j ∈ P
+
+/-! ### Symmetric SDP formulations -/
+
+/-- **Sums of squares from an SDP factorization.** Let `M i j = tr (A i * B j) + μ i` be an SDP
+factorization of size `|κ|`, and let a group act on the columns and on `κ` such that the matrix
+of a moved column is the matrix of the column with rows and columns permuted. Then there are
+functions `h k l` of the columns, symmetric in `k` and `l`, with `B j = h(j) * h(j)` as matrices,
+which the group permutes like the entries of the matrices `B j`, such that every row of `M` is a
+sum of `|κ|²` squares of linear combinations of these functions, plus the constant `μ i`. The
+functions are the entries of the positive semidefinite square roots of the matrices `B j`. -/
+def SumOfSquaresFactorization : Prop :=
+  ∀ {G : Type u} {I : Type v} {J : Type w} {κ : Type x} [Group G] [MulAction G J]
+    [MulAction G κ] [Fintype κ] (M : Matrix I J ℝ) (A : I → Matrix κ κ ℝ)
+    (B : J → Matrix κ κ ℝ) (μ : I → ℝ), IsSDPFactorization M A B μ →
+    (∀ (g : G) (j : J) (k l : κ), B (g • j) (g • k) (g • l) = B j k l) →
+    ∃ h : κ → κ → J → ℝ,
+      (∀ k l j, h k l j = h l k j) ∧
+      (∀ j k l, B j k l = ∑ m, h k m j * h m l j) ∧
+      (∀ (g : G) k l j, h (g • k) (g • l) (g • j) = h k l j) ∧
+      ∀ i, ∃ c : κ → κ → ℝ, ∀ j, M i j = ∑ k, ∑ l, (∑ m, c k m * h m l j) ^ 2 + μ i
+
+/-- **Sums of squares for a symmetric SDP formulation.** Let an optimization problem have a
+symmetric SDP formulation of size `d` for a group `G`. Then there is a set `H` of at most
+`(d + 1 choose 2)` functions on the solutions, invariant under the action
+`(g • h) s = h (g⁻¹ • s)` of `G`, such that for every instance `f` that satisfies the soundness
+guarantee, the slack `τ * (C f - val f s)` is a sum of squares of functions in the span of `H`
+plus a nonnegative constant. -/
+def SymmetricSDPSumOfSquares : Prop :=
+  ∀ {G : Type u} {Inst : Type v} {Sol : Type w} {F : Type x} {κ : Type y} [Group G]
+    [MulAction G Inst] [MulAction G Sol] [MulAction G κ] [AddCommGroup F] [Module ℝ F]
+    [Fintype κ] (τ : ℝ) (val : Inst → Sol → ℝ) (C Sd : Inst → ℝ) (L : AffineSubspace ℝ F)
+    (P : F →ᵃ[ℝ] Matrix κ κ ℝ) (p : Sol → F) (w : Inst → F →ᵃ[ℝ] ℝ) (ρ : G →* (F ≃ᵃ[ℝ] F)),
+    IsSymmetricSDPFormulationOf G τ val C Sd L P p w ρ →
+    ∃ H : Set (Sol → ℝ), H.Finite ∧ H.ncard ≤ (Fintype.card κ + 1).choose 2 ∧
+      (∀ (g : G), ∀ h ∈ H, (fun s => h (g⁻¹ • s)) ∈ H) ∧
+      ∀ f, IsSoundInstance τ val Sd f →
+        ∃ (q : κ → κ → Sol → ℝ) (μ : ℝ), 0 ≤ μ ∧ (∀ k l, q k l ∈ Submodule.span ℝ H) ∧
+          ∀ s, τ * (C f - val f s) = ∑ k, ∑ l, q k l s ^ 2 + μ
 
 end Lemmata.ExtendedFormulations
