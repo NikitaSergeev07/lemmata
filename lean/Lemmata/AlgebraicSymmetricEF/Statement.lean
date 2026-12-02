@@ -1,0 +1,93 @@
+module
+
+public import Lemmata.AlgebraicSymmetricEF.Defs
+
+@[expose] public section
+
+/-!
+# An algebraic approach to symmetric extended formulations: the statements
+
+The orbits of the inequalities of a small symmetric extension, the quadratic lower bound, and
+its application to the permutahedron.
+-/
+
+namespace Lemmata.AlgebraicSymmetricEF
+
+open Lemmata.ExtendedFormulations
+open Equiv Equiv.Perm
+
+universe u v w
+
+/-- **Orbits of the inequalities.** Let the alternating group of degree `n ≥ 10` act on a set
+with fewer than `n (n - 1) / 2` elements, such as the inequalities of a symmetric extension of
+this size. Then the stabilizer of every element is the whole group or the stabilizer of a point,
+and every orbit has one element or `n` elements. -/
+def FacetOrbits : Prop :=
+  ∀ {n : ℕ} {κ : Type u} [Fintype κ] [MulAction (alternatingGroup (Fin n)) κ],
+    10 ≤ n → 2 * Fintype.card κ < n * (n - 1) → ∀ k : κ,
+      (MulAction.stabilizer (alternatingGroup (Fin n)) k = ⊤ ∨
+        ∃ i : Fin n, MulAction.stabilizer (alternatingGroup (Fin n)) k =
+          MulAction.stabilizer (alternatingGroup (Fin n)) i) ∧
+      ((MulAction.orbit (alternatingGroup (Fin n)) k).ncard = 1 ∨
+        (MulAction.orbit (alternatingGroup (Fin n)) k).ncard = n)
+
+/-- **The quadratic lower bound.** Let `P` have a symmetric extension for the alternating group
+of degree `n ≥ 10`, and let `J` be a set of numbers `j` with `1 ≤ j < n`. For every `j ∈ J` let
+`H j` be a subgroup with the segment orbits for `j`, let `ζ j` be an exchange for `j`, let `B j`
+be a convex extreme subset of `P` that `H j` maps into itself, and let `v j` be a point that
+lies in all the sets `B i`, `i ∈ J`, while `ζ j` moves `v j` out of `B j`. Then the extension has
+at least `n |J| / 2` inequalities. -/
+def QuadraticLowerBound : Prop :=
+  ∀ {n : ℕ} {E : Type u} {F : Type v} {κ : Type w} [AddCommGroup E] [Module ℝ E]
+    [AddCommGroup F] [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup (Fin n)) κ]
+    (P : Set E) (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ) (π : F →ᵃ[ℝ] E)
+    (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)) (η : alternatingGroup (Fin n) →* (E ≃ᵃ[ℝ] E))
+    (J : Finset ℕ) (H : ℕ → Subgroup (alternatingGroup (Fin n)))
+    (ζ : ℕ → alternatingGroup (Fin n)) (B : ℕ → Set E) (v : ℕ → E),
+    10 ≤ n → IsSymmetricExtension (alternatingGroup (Fin n)) P L s π ρ η →
+    (∀ j ∈ J, 1 ≤ j ∧ j < n) → (∀ j ∈ J, HasSegmentOrbits (H j) j) →
+    (∀ j ∈ J, IsExchange (ζ j) j) → (∀ j ∈ J, Convex ℝ (B j)) →
+    (∀ j ∈ J, IsExtreme ℝ P (B j)) → (∀ j ∈ J, ∀ h ∈ H j, ∀ x ∈ B j, η h x ∈ B j) →
+    (∀ j ∈ J, ∀ i ∈ J, v j ∈ B i) → (∀ j ∈ J, η (ζ j) (v j) ∉ B j) →
+    n * J.card ≤ 2 * Fintype.card κ
+
+/-- **The quadratic lower bound for faces given by inequalities.** Let `P` have a symmetric
+extension for the alternating group of degree `n ≥ 10`, and let `J` be a set of numbers `j` with
+`1 ≤ j < n`. For every `j ∈ J` let `H j` be a subgroup with the segment orbits for `j`, let
+`ζ j` be an exchange for `j`, let `f j` be an affine function that is nonnegative on `P` and
+whose set of zeros in `P` is mapped into itself by `H j`, and let `v j` be a point of `P` at
+which all the functions `f i`, `i ∈ J`, vanish, while `f j` does not vanish at `ζ j • v j`. Then
+the extension has at least `n |J| / 2` inequalities. -/
+def QuadraticLowerBoundFaces : Prop :=
+  ∀ {n : ℕ} {E : Type u} {F : Type v} {κ : Type w} [AddCommGroup E] [Module ℝ E]
+    [AddCommGroup F] [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup (Fin n)) κ]
+    (P : Set E) (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ) (π : F →ᵃ[ℝ] E)
+    (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)) (η : alternatingGroup (Fin n) →* (E ≃ᵃ[ℝ] E))
+    (J : Finset ℕ) (H : ℕ → Subgroup (alternatingGroup (Fin n)))
+    (ζ : ℕ → alternatingGroup (Fin n)) (f : ℕ → E →ᵃ[ℝ] ℝ) (v : ℕ → E),
+    10 ≤ n → IsSymmetricExtension (alternatingGroup (Fin n)) P L s π ρ η →
+    (∀ j ∈ J, 1 ≤ j ∧ j < n) → (∀ j ∈ J, HasSegmentOrbits (H j) j) →
+    (∀ j ∈ J, IsExchange (ζ j) j) → (∀ j ∈ J, ∀ x ∈ P, 0 ≤ f j x) →
+    (∀ j ∈ J, ∀ h ∈ H j, ∀ x ∈ P, f j x = 0 → f j (η h x) = 0) → (∀ j ∈ J, v j ∈ P) →
+    (∀ j ∈ J, ∀ i ∈ J, f i (v j) = 0) → (∀ j ∈ J, f j (η (ζ j) (v j)) ≠ 0) →
+    n * J.card ≤ 2 * Fintype.card κ
+
+/-- **Subgroups and exchanges exist.** For `n ≥ 5`, the segment group for `j` has the segment
+orbits for `j`, and for `1 ≤ j < n` there is an exchange for `j`. -/
+def SegmentChoices : Prop :=
+  ∀ (n j : ℕ), 5 ≤ n → HasSegmentOrbits (segmentGroup n j) j ∧
+    (1 ≤ j → j < n → ∃ ζ : alternatingGroup (Fin n), IsExchange ζ j)
+
+/-- **The permutahedron.** For `n ≥ 10`, every symmetric extension of the permutahedron for the
+alternating group, which acts by permuting the coordinates, has at least `n (n - 1) / 2`
+inequalities. -/
+def PermutahedronBound : Prop :=
+  ∀ {n : ℕ} {F : Type u} {κ : Type v} [AddCommGroup F] [Module ℝ F] [Fintype κ]
+    [MulAction (alternatingGroup (Fin n)) κ] (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
+    (π : F →ᵃ[ℝ] (Fin n → ℝ)) (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)),
+    10 ≤ n →
+    IsSymmetricExtension (alternatingGroup (Fin n)) (permutahedron n) L s π ρ
+      (coordAction (alternatingGroup (Fin n)) (Fin n)) →
+    n * (n - 1) ≤ 2 * Fintype.card κ
+
+end Lemmata.AlgebraicSymmetricEF

@@ -1,0 +1,295 @@
+---
+title: "An algebraic approach to symmetric extended formulations"
+numbering:
+  headings: false
+---
+
+```{include} ../_generated/provenance/algebraic-symmetric-extended-formulations.md
+```
+
+:::{note}
+This entry formalizes results of the paper *An algebraic approach to symmetric extended
+formulations* by Gábor Braun and Sebastian Pokutta [@braun2012algebraic], with the conference
+version [@braun2012symmetric]: the description of the orbits of the inequalities of a small
+symmetric extension (Theorem 6.1), the quadratic lower bound for symmetric extensions
+(Theorem 6.2), and its application to the permutahedron (Corollary 6.5). The framework of the
+paper, with symmetric extensions, invariant sections and the lower bound for symmetric extensions
+through affine combinations of the vertices (Definitions 2.1 to 2.4, Lemma 2.5 and Theorem 5.1),
+is part of the entry [Extended formulations: the core](../extended-formulations-core/index.md),
+and the theorem on subgroups of small index (Lemma 2.8) is proved in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
+Numbers refer to the arXiv version.
+:::
+
+:::{admonition} Errata
+:class: warning
+
+**Lemma 2.8.** The lemma quotes the theorem of Dixon and Mortimer on subgroups $G$ of the
+alternating group $A_n$ with $|A_n : G| \lt \binom{n}{k}$, $k \le n/2$, with two alternatives:
+(1) $G$ contains $A([n] \setminus W)$ for an invariant set $W$ with $|W| \lt k$, or (2)
+$|A_n : G| = \frac{1}{2}\binom{n}{n/2}$, $n$ is even, $G$ contains $A_{n/2} \times A_{n/2}$,
+"and $k = n/2$". The last condition is not part of the theorem, and with it the lemma is false:
+for $n = 10$ and $k = 4$, the even permutations that preserve a partition of the ten points into
+two sets of five form a transitive group of index $126 \lt \binom{10}{4} = 210$, so (1) fails,
+and (2) fails because $k \ne 5$. The paper uses the lemma only for $k \lt n/4$, where
+alternative (2) cannot occur, so nothing else is affected. The entry on subgroups of small
+index proves the lemma for $4k \le n$ and $n \ge 10$, with alternative (1) only.
+
+**Theorem 6.1.** The theorem has no condition on $n$, but its proof applies Lemma 2.8, which
+needs $n \ge 10$, and the theorem fails for small $n$. The group $A_5$ acts transitively on its
+six Sylow $5$-subgroups, hence on the coordinates of $\mathbb{R}^6$, and the simplex spanned by
+the unit vectors is an $A_5$-polytope and a symmetric extension of itself. It has
+$6 \lt \frac{5 \cdot 4}{2}$ facets, and they form one orbit of size $6$, not of size $5$ or $1$.
+In the same way subgroups of index $15$ in $A_7$ and in $A_8$ give counterexamples for $n = 7$
+and $n = 8$. The theorem is formalized for $n \ge 10$, and so are Theorem 6.2 and
+Corollary 6.5, whose proofs depend on it; for these two and $n \lt 10$ the entry makes no claim.
+In the proof, the set $W_j$ is invariant under the stabilizer of the facet $j$, not under $A_n$.
+
+**The choice of $\zeta_j$ after Remark 6.4.** The paper names the transposition
+$\zeta_j = (j\ j{+}1)$ as a canonical choice in the applications of Theorem 6.2. A transposition
+is odd, and the theorem needs $\zeta_j \in A_n$. For $n \ge 5$ one can take the product of
+$(j\ j{+}1)$ with a transposition of two further points that both lie in $[j-1]$ or both lie
+outside $[j+1]$; such a permutation is even and still satisfies
+$\zeta_j^{-1}([j]) = [j-1] \cup \{j+1\}$. The proofs of the corollaries only use this property
+([](#prop-algebraic-symmetric-extended-formulations-choices)).
+:::
+
+An extended formulation of a polytope $P$ is symmetric if the symmetries of $P$ lift to the
+extension. Yannakakis [@yannakakis1991expressing] showed that symmetric formulations of the
+matching polytope and of the traveling salesman polytope have exponential size, long before
+general lower bounds were known, and Kaibel, Pashkovich and Theis [@kaibel2012symmetry] showed
+that symmetry can force formulations to be much larger. Braun and Pokutta recast the arguments
+behind these results in terms of group actions. Two statements carry them: a lower bound through
+affine combinations of the vertices whose coefficients sum to a nonnegative number over every
+orbit of a stabilizer (Theorem 5.1), and a lower bound of order $n^2$ for polytopes with a chain
+of faces that the symmetry breaks in a controlled way (Theorem 6.2). The first is proved in the
+core; this entry is about the second.
+
+## Symmetric extensions
+
+The notions are those of the core. A group $G$ acts by affine maps on the space of the set $P$.
+A *symmetric extension* of $P$ for $G$ consists of a polyhedron $Q$, given by finitely many
+inequalities in an affine subspace, with an affine map $p$ such that $p(Q) = P$, an action of
+$G$ by affine maps on the space of $Q$ and an action of $G$ on the inequalities, such that the
+elements of $G$ permute the inequalities on $Q$ and $p$ is compatible with the two actions
+([](../extended-formulations-core/index.md#def-extended-formulations-core-symmetric-extension)).
+Its size is the number of inequalities. In the paper the inequalities are the facets of $Q$, and
+$G$ acts on them because it maps $Q$ to itself.
+
+Throughout, $G$ is the alternating group $A_n$ of the points $1, \dots, n$.
+
+## Orbits of the inequalities
+
+```{prf:theorem} Orbits of the inequalities
+:label: thm-algebraic-symmetric-extended-formulations-orbits
+:enumerator: 6.1
+
+Let $n \ge 10$, and let $A_n$ act on a set with fewer than $n(n-1)/2$ elements, such as the set
+of the inequalities of a symmetric extension of this size. Then the stabilizer of every element
+is $A_n$ or the stabilizer of one of the points $1, \dots, n$. Hence every orbit is a single
+element or a copy of the $n$ points, and has $1$ or $n$ elements.
+```
+
+The stabilizer of an element $T$ has index at most the number of elements, which is less than
+$\binom{n}{2}$. By the theorem on subgroups of small index for $k = 2$ there is a set $W$ with
+at most one point that the stabilizer maps to itself, such that the stabilizer contains all even
+permutations fixing $W$ pointwise. For $W = \emptyset$ the stabilizer is $A_n$. For $W = \{i\}$
+it fixes $i$ and contains all even permutations that fix $i$, so it is the stabilizer of $i$.
+
+## The quadratic lower bound
+
+For $1 \le j \lt n$, the first $j$ points are $1, \dots, j$.
+
+```{prf:definition} Segment orbits
+:label: def-algebraic-symmetric-extended-formulations-segment-orbits
+:nonumber:
+
+A subgroup $H$ of $A_n$ has the segment orbits for $j$ if its orbits on the points are
+$\{1, \dots, j\}$ and $\{j+1, \dots, n\}$.
+```
+
+```{prf:definition} Exchanges
+:label: def-algebraic-symmetric-extended-formulations-exchange
+:nonumber:
+
+An even permutation $\zeta$ is an exchange for $j$ if
+$\zeta^{-1}(\{1, \dots, j\}) = \{1, \dots, j-1\} \cup \{j+1\}$.
+```
+
+```{prf:theorem} The quadratic lower bound
+:label: thm-algebraic-symmetric-extended-formulations-quadratic
+:enumerator: 6.2
+
+Let $n \ge 10$, let $A_n$ act by affine maps on the space of a set $P$, and let
+$J \subseteq \{1, \dots, n-1\}$ have $k$ elements. For every $j \in J$ let $H_j$ be a subgroup of
+$A_n$ with the segment orbits for $j$, and let there be
+
+1. a face $F_j$ of $P$ that is invariant under $H_j$, and
+2. an exchange $\zeta_j$ for $j$ and a point $v_j$ that lies in all the faces $F_i$, $i \in J$,
+   such that $\zeta_j v_j \notin F_j$.
+
+Then every symmetric extension of $P$ for $A_n$ has at least $nk/2$ inequalities.
+```
+
+In the formal statement a face is a convex subset $F$ of $P$ that is extreme: if a point of $F$
+lies in the interior of a segment with ends in $P$, both ends lie in $F$. The faces of a
+polytope have this property.
+
+The proof follows the paper. Let $v$ be the average of the points $v_j$. It lies in all the
+faces, and $\zeta_j v \notin F_j$ for all $j$, because $\zeta_j v$ is the average of the points
+$\zeta_j v_i$ of $P$ and $F_j$ is extreme. Take a point $w$ of the extension $Q$ over $v$.
+Write $x[H]$ for the average of the points $h x$, $h \in H$, and consider
+
+$$
+w_{\varepsilon, j} = (1 + \varepsilon)\, w[H_j] - \varepsilon\, (\zeta_j w)[H_j], \qquad
+v_{\varepsilon, j} = (1 + \varepsilon)\, v[H_j] - \varepsilon\, (\zeta_j v)[H_j] .
+$$
+
+The point $v[H_j]$ lies in $F_j$ and $(\zeta_j v)[H_j]$ does not, so $v_{\varepsilon, j}$, which
+lies beyond $v[H_j]$ on the line through the two points, is not in $P$. As $w_{\varepsilon, j}$
+is mapped to $v_{\varepsilon, j}$, it is not in $Q$ and violates an inequality $T$. For small
+$\varepsilon$ this is only possible if $T$ is tight at $w[H_j]$ and not tight at
+$(\zeta_j w)[H_j]$, which means
+
+$$
+h T \text{ is tight at } w \text{ for all } h \in H_j, \qquad
+\zeta_j^{-1} h T \text{ is not tight at } w \text{ for some } h \in H_j .
+$$
+
+Now suppose that there are fewer than $n(n-1)/2$ inequalities; otherwise there is nothing to
+prove. By Theorem 6.1 the orbit of $T$ is a point or a copy of the $n$ points, and the first is
+impossible, as then $T$ would be tight and not tight at $w$. In a copy $T_1, \dots, T_n$ of the
+points let $Z$ be the set of the indices $i$ with $T_i$ tight at $w$. The two conditions say
+that $Z$ contains the orbit of $H_j$ through the index of $T$, and that it does not contain the
+image of this orbit under $\zeta_j^{-1}$. So either
+
+$$
+\{1, \dots, j\} \subseteq Z \text{ and } j + 1 \notin Z, \qquad \text{or} \qquad
+\{j+1, \dots, n\} \subseteq Z \text{ and } j \notin Z .
+$$
+
+For a given set $Z$ each of the two cases holds for at most one $j$. So every orbit of size $n$
+serves at most two elements of $J$, there are at least $k/2$ such orbits, and at least $nk/2$
+inequalities.
+
+In applications the faces are given by valid inequalities.
+
+```{prf:theorem} The quadratic lower bound for faces given by inequalities
+:label: thm-algebraic-symmetric-extended-formulations-quadratic-faces
+:nonumber:
+
+Let $n \ge 10$, $J$ and the subgroups $H_j$ be as in Theorem 6.2. For every $j \in J$ let $f_j$
+be an affine function with $f_j \ge 0$ on $P$ such that $H_j$ maps the set
+$\{x \in P : f_j(x) = 0\}$ to itself, let $\zeta_j$ be an exchange for $j$, and let $v_j \in P$
+be a point with $f_i(v_j) = 0$ for all $i \in J$ and $f_j(\zeta_j v_j) \ne 0$. Then every
+symmetric extension of $P$ for $A_n$ has at least $nk/2$ inequalities.
+```
+
+The zeros in $P$ of an affine function that is nonnegative on $P$ form a convex extreme subset.
+
+```{prf:definition} Segment groups
+:label: def-algebraic-symmetric-extended-formulations-segment-group
+:nonumber:
+
+The segment group for $j$ consists of the even permutations that map $\{1, \dots, j\}$ to
+itself.
+```
+
+```{prf:proposition} Subgroups and exchanges exist
+:label: prop-algebraic-symmetric-extended-formulations-choices
+:nonumber:
+
+Let $n \ge 5$. The segment group for $j$ has the segment orbits for $j$, and for $1 \le j \lt n$
+there is an exchange for $j$.
+```
+
+Two points $i \ne i'$ on the same side of $j$ are exchanged by the transposition $(i\ i')$, and
+the transposition $(j\ j{+}1)$ maps $\{1, \dots, j\}$ to $\{1, \dots, j-1\} \cup \{j+1\}$. Both
+are odd. Outside any two points there are at least three further points, two of which lie on the
+same side of $j$, and multiplying by their transposition gives an even permutation with the same
+property.
+
+## The permutahedron
+
+```{prf:definition} Vertices of the permutahedron
+:label: def-algebraic-symmetric-extended-formulations-perm-vertex
+:nonumber:
+
+For a permutation $\sigma$ of the points, $x^\sigma \in \mathbb{R}^n$ is the vector with the
+coordinates $x^\sigma_i = \sigma(i)$.
+```
+
+```{prf:definition} The permutahedron
+:label: def-algebraic-symmetric-extended-formulations-permutahedron
+:nonumber:
+
+The permutahedron $P_{\mathrm{perm}}(n)$ is the convex hull of the vectors $x^\sigma$, the
+vectors that arise from $(1, 2, \dots, n)$ by permuting the coordinates.
+```
+
+The alternating group acts on $\mathbb{R}^n$ by permuting the coordinates, and it maps the
+permutahedron to itself.
+
+```{prf:corollary} The permutahedron
+:label: cor-algebraic-symmetric-extended-formulations-permutahedron
+:enumerator: 6.5
+
+For $n \ge 10$, every symmetric extension of the permutahedron $P_{\mathrm{perm}}(n)$ for $A_n$
+has at least $n(n-1)/2$ inequalities.
+```
+
+Take $J = \{1, \dots, n-1\}$, the segment groups, arbitrary exchanges $\zeta_j$, the functions
+
+$$
+f_j(x) = \sum_{i=1}^{j} x_i - \frac{j(j+1)}{2}
+$$
+
+and $v_j = (1, 2, \dots, n)$ for all $j$. The sum of $j$ coordinates of a vertex is a sum of $j$
+different positive integers, so $f_j \ge 0$ on the permutahedron. The function $f_j$ is invariant
+under the segment group for $j$, it vanishes at $(1, 2, \dots, n)$, and
+
+$$
+f_j\bigl(\zeta_j (1, 2, \dots, n)\bigr) = \sum_{i \in \zeta_j^{-1}(\{1, \dots, j\})} i
+ - \frac{j(j+1)}{2} = 1 .
+$$
+
+The bound is of the right order: the Birkhoff polytope is a symmetric extension of the
+permutahedron with $n^2$ inequalities. The bound is due to Pashkovich [@pashkovich2014tight];
+without symmetry the permutahedron has an extension with $O(n \log n)$ inequalities.
+
+:::{note}
+**Differences from the paper.** The paper works with polytopes and counts facets. Here a
+symmetric extension is a polyhedron given by inequalities, with an action of the group on the
+inequalities as part of the data, and the size is the number of inequalities; an extension by a
+polytope with the action on its facets is a special case. Theorem 6.1 is stated for every action
+of $A_n$ on a small set, and says in addition that the stabilizer is $A_n$ or the stabilizer of
+a point, which is what "a copy of the $n$ points" means. In Theorem 6.2 the faces are convex
+extreme subsets, the points $v_j$ need not be vertices, and the set $P$ need not be a polytope.
+The points are numbered from $0$ in the formal statements, so the first $j$ points are
+$0, \dots, j-1$, an exchange for $j$ satisfies
+$\zeta^{-1}(\{0, \dots, j-1\}) = \{0, \dots, j-2\} \cup \{j\}$, and the vertex $x^\sigma$ has the
+coordinates $\sigma(i) + 1$. The condition $n \ge 10$ is explained in the errata.
+:::
+
+## Coverage
+
+This entry covers Theorems 6.1 and 6.2 and Corollary 6.5 of the paper, for $n \ge 10$. The
+framework of Section 2 and Theorem 5.1 are in the core: symmetric extensions (Definitions 2.1
+and 2.2), equivariant sections (Definition 2.4 and Lemma 2.5, the second part), the bound on
+the index of a stabilizer (Lemma 2.6 and Observation 2.7), and the lower bound through affine
+combinations of the vertices (Theorem 5.1). Lemma 2.8 is the entry on subgroups of small index.
+Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the other
+applications of Theorem 6.2 (Corollaries 6.6 to 6.8 and 6.10), the polytope of Section 4,
+weakly symmetric extensions (Proposition 2.10) and the semidefinite version of Theorem 5.1
+(Section 7).
+
+## The formal statements at a glance
+
+```{literalinclude} ../../lean/Lemmata/AlgebraicSymmetricEF/Main.lean
+:language: lean
+:start-after: -- DOCS_BEGIN_MAIN
+:end-before: -- DOCS_END_MAIN
+```
+
+```{include} ../_generated/verification/algebraic-symmetric-extended-formulations.md
+```
