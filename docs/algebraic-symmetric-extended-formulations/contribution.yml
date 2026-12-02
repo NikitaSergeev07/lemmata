@@ -8,9 +8,10 @@ arxiv: "1206.6318"
 note: >-
   Formalizes the description of the orbits of the inequalities of a small symmetric extension
   (Theorem 6.1), the quadratic lower bound for symmetric extensions (Theorem 6.2) and its
-  application to the permutahedron (Corollary 6.5) of @braun2012algebraic, for degree at least 10,
-  on top of the shared entry on extended formulations and the entry on subgroups of small index.
-  Numbers refer to the arXiv version.
+  applications to the permutahedron, the cardinality indicating polytope and the Birkhoff polytope
+  (Corollaries 6.5, 6.6 and 6.8) of @braun2012algebraic, for degree at least 10, on top of the
+  shared entry on extended formulations and the entry on subgroups of small index. Numbers refer to
+  the arXiv version.
 abstract: >-
   Braun and Pokutta recast Yannakakis' technique for lower bounds on symmetric extended formulations
   in terms of group actions. An extension of a polytope $P$ is symmetric for a group $G$ of
@@ -26,10 +27,10 @@ abstract: >-
   invariant under a subgroup with the orbits $\{1, \dots, j\}$ and $\{j+1, \dots, n\}$, an even
   permutation $\zeta_j$ with $\zeta_j^{-1}(\{1, \dots, j\}) = \{1, \dots, j-1\} \cup \{j+1\}$, and a
   point $v_j$ of all the faces $F_i$ with $\zeta_j v_j \notin F_j$. Then every symmetric extension
-  of $P$ has at least $nk/2$ inequalities. As an application, every symmetric extension of the
-  permutahedron, the convex hull of the permutations of $(1, 2, \dots, n)$, has at least $n(n-1)/2$
-  inequalities. The paper states these results without a condition on $n$; the first fails for $n =
-  5$, $7$ and $8$.
+  of $P$ has at least $nk/2$ inequalities. As applications, every symmetric extension of the
+  permutahedron, of the cardinality indicating polytope and of the Birkhoff polytope, with $A_n$
+  permuting the columns, has at least $n(n-1)/2$ inequalities. The paper states these results
+  without a condition on $n$; the first fails for $n = 5$, $7$ and $8$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -67,6 +68,30 @@ exports:
     kind: definition
     page: index.md
     label: def-algebraic-symmetric-extended-formulations-permutahedron
+  - name: Lemmata.AlgebraicSymmetricEF.cardVertex
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-card-vertex
+  - name: Lemmata.AlgebraicSymmetricEF.cardPolytope
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-card-polytope
+  - name: Lemmata.AlgebraicSymmetricEF.cardAction
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-card-action
+  - name: Lemmata.AlgebraicSymmetricEF.permMatrix
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-perm-matrix
+  - name: Lemmata.AlgebraicSymmetricEF.birkhoff
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-birkhoff
+  - name: Lemmata.AlgebraicSymmetricEF.colAction
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-col-action
   - name: Lemmata.AlgebraicSymmetricEF.facet_orbits
     kind: theorem
     page: index.md
@@ -87,3 +112,11 @@ exports:
     kind: theorem
     page: index.md
     label: cor-algebraic-symmetric-extended-formulations-permutahedron
+  - name: Lemmata.AlgebraicSymmetricEF.cardPolytope_bound
+    kind: theorem
+    page: index.md
+    label: cor-algebraic-symmetric-extended-formulations-cardinality
+  - name: Lemmata.AlgebraicSymmetricEF.birkhoff_bound
+    kind: theorem
+    page: index.md
+    label: cor-algebraic-symmetric-extended-formulations-birkhoff

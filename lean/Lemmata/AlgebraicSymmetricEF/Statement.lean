@@ -8,7 +8,8 @@ public import Lemmata.AlgebraicSymmetricEF.Defs
 # An algebraic approach to symmetric extended formulations: the statements
 
 The orbits of the inequalities of a small symmetric extension, the quadratic lower bound, and
-its application to the permutahedron.
+its applications to the permutahedron, the cardinality indicating polytope and the Birkhoff
+polytope.
 -/
 
 namespace Lemmata.AlgebraicSymmetricEF
@@ -88,6 +89,29 @@ def PermutahedronBound : Prop :=
     10 ≤ n →
     IsSymmetricExtension (alternatingGroup (Fin n)) (permutahedron n) L s π ρ
       (coordAction (alternatingGroup (Fin n)) (Fin n)) →
+    n * (n - 1) ≤ 2 * Fintype.card κ
+
+/-- **The cardinality indicating polytope.** For `n ≥ 10`, every symmetric extension of the
+cardinality indicating polytope for the alternating group, which permutes the first `n`
+coordinates, has at least `n (n - 1) / 2` inequalities. -/
+def CardPolytopeBound : Prop :=
+  ∀ {n : ℕ} {F : Type u} {κ : Type v} [AddCommGroup F] [Module ℝ F] [Fintype κ]
+    [MulAction (alternatingGroup (Fin n)) κ] (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
+    (π : F →ᵃ[ℝ] ((Fin n → ℝ) × (Fin (n + 1) → ℝ)))
+    (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)),
+    10 ≤ n →
+    IsSymmetricExtension (alternatingGroup (Fin n)) (cardPolytope n) L s π ρ (cardAction n) →
+    n * (n - 1) ≤ 2 * Fintype.card κ
+
+/-- **The Birkhoff polytope.** For `n ≥ 10`, every symmetric extension of the Birkhoff polytope
+for the alternating group, which permutes the columns, has at least `n (n - 1) / 2`
+inequalities. -/
+def BirkhoffBound : Prop :=
+  ∀ {n : ℕ} {F : Type u} {κ : Type v} [AddCommGroup F] [Module ℝ F] [Fintype κ]
+    [MulAction (alternatingGroup (Fin n)) κ] (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
+    (π : F →ᵃ[ℝ] Matrix (Fin n) (Fin n) ℝ) (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)),
+    10 ≤ n →
+    IsSymmetricExtension (alternatingGroup (Fin n)) (birkhoff n) L s π ρ (colAction n) →
     n * (n - 1) ≤ 2 * Fintype.card κ
 
 end Lemmata.AlgebraicSymmetricEF

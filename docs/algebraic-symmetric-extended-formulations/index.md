@@ -12,7 +12,8 @@ This entry formalizes results of the paper *An algebraic approach to symmetric e
 formulations* by Gábor Braun and Sebastian Pokutta [@braun2012algebraic], with the conference
 version [@braun2012symmetric]: the description of the orbits of the inequalities of a small
 symmetric extension (Theorem 6.1), the quadratic lower bound for symmetric extensions
-(Theorem 6.2), and its application to the permutahedron (Corollary 6.5). The framework of the
+(Theorem 6.2), and its applications to the permutahedron, the cardinality indicating polytope
+and the Birkhoff polytope (Corollaries 6.5, 6.6 and 6.8). The framework of the
 paper, with symmetric extensions, invariant sections and the lower bound for symmetric extensions
 through affine combinations of the vertices (Definitions 2.1 to 2.4, Lemma 2.5 and Theorem 5.1),
 is part of the entry [Extended formulations: the core](../extended-formulations-core/index.md),
@@ -41,8 +42,8 @@ six Sylow $5$-subgroups, hence on the coordinates of $\mathbb{R}^6$, and the sim
 the unit vectors is an $A_5$-polytope and a symmetric extension of itself. It has
 $6 \lt \frac{5 \cdot 4}{2}$ facets, and they form one orbit of size $6$, not of size $5$ or $1$.
 In the same way subgroups of index $15$ in $A_7$ and in $A_8$ give counterexamples for $n = 7$
-and $n = 8$. The theorem is formalized for $n \ge 10$, and so are Theorem 6.2 and
-Corollary 6.5, whose proofs depend on it; for these two and $n \lt 10$ the entry makes no claim.
+and $n = 8$. The theorem is formalized for $n \ge 10$, and so are Theorem 6.2 and its
+corollaries, whose proofs depend on it; for these and $n \lt 10$ the entry makes no claim.
 In the proof, the set $W_j$ is invariant under the stabilizer of the facet $j$, not under $A_n$.
 
 **The choice of $\zeta_j$ after Remark 6.4.** The paper names the transposition
@@ -257,6 +258,95 @@ The bound is of the right order: the Birkhoff polytope is a symmetric extension 
 permutahedron with $n^2$ inequalities. The bound is due to Pashkovich [@pashkovich2014tight];
 without symmetry the permutahedron has an extension with $O(n \log n)$ inequalities.
 
+## The cardinality indicating polytope
+
+```{prf:definition} Vertices of the cardinality indicating polytope
+:label: def-algebraic-symmetric-extended-formulations-card-vertex
+:nonumber:
+
+For a set $S \subseteq \{1, \dots, n\}$, the vertex of $S$ is the vector
+$(\chi_S, e_{|S|}) \in \mathbb{R}^n \times \mathbb{R}^{n+1}$, where $\chi_S$ is the indicator
+vector of $S$ and $e_0, \dots, e_n$ are the unit vectors of $\mathbb{R}^{n+1}$.
+```
+
+```{prf:definition} The cardinality indicating polytope
+:label: def-algebraic-symmetric-extended-formulations-card-polytope
+:nonumber:
+
+The cardinality indicating polytope $P_{\mathrm{card}}(n)$ is the convex hull of the vectors
+$(x, e_{|x|})$ for $x \in \{0, 1\}^n$, where $|x|$ is the number of ones of $x$.
+```
+
+```{prf:definition} The action on the cardinality indicating polytope
+:label: def-algebraic-symmetric-extended-formulations-card-action
+:nonumber:
+
+The alternating group acts on $\mathbb{R}^n \times \mathbb{R}^{n+1}$ by permuting the first $n$
+coordinates; the last $n + 1$ coordinates are fixed.
+```
+
+```{prf:corollary} The cardinality indicating polytope
+:label: cor-algebraic-symmetric-extended-formulations-cardinality
+:enumerator: 6.6
+
+For $n \ge 10$, every symmetric extension of the cardinality indicating polytope
+$P_{\mathrm{card}}(n)$ for $A_n$ has at least $n(n-1)/2$ inequalities.
+```
+
+A vector with $k$ ones has at most $\min(k, j)$ ones among its first $j$ coordinates, so
+
+$$
+f_j(x, z) = \sum_{m=0}^{n} \min(m, j)\, z_m - \sum_{i=1}^{j} x_i
+$$
+
+is nonnegative on the polytope, and it is invariant under the segment group for $j$. Let $v_j$
+be the vertex of the set $\{1, \dots, j\}$. Then $f_i(v_j) = \min(j, i) - \min(i, j) = 0$ for all
+$i$. An exchange $\zeta_j$ maps $v_j$ to the vertex of a set with $j$ elements, of which
+$j - 1$ are among the first $j$ points, so $f_j(\zeta_j v_j) = j - (j - 1) = 1$. Here the points
+$v_j$ depend on $j$, and the proof of Theorem 6.2 uses their average.
+
+## The Birkhoff polytope
+
+```{prf:definition} Permutation matrices
+:label: def-algebraic-symmetric-extended-formulations-perm-matrix
+:nonumber:
+
+The permutation matrix of a permutation $\sigma$ has the entry $1$ in row $r$ and column
+$\sigma(r)$ for every $r$, and the entry $0$ elsewhere.
+```
+
+```{prf:definition} The Birkhoff polytope
+:label: def-algebraic-symmetric-extended-formulations-birkhoff
+:nonumber:
+
+The Birkhoff polytope $P_{\mathrm{birk}}(n)$ is the convex hull of the $n \times n$
+permutation matrices.
+```
+
+```{prf:definition} The action on the columns
+:label: def-algebraic-symmetric-extended-formulations-col-action
+:nonumber:
+
+The alternating group acts on the $n \times n$ matrices by permuting the columns:
+$(g x)_{r, c} = x_{r, g^{-1} c}$.
+```
+
+```{prf:corollary} The Birkhoff polytope
+:label: cor-algebraic-symmetric-extended-formulations-birkhoff
+:enumerator: 6.8
+
+For $n \ge 10$, every symmetric extension of the Birkhoff polytope $P_{\mathrm{birk}}(n)$ for
+$A_n$, acting on the columns, has at least $n(n-1)/2$ inequalities.
+```
+
+Take $f_j(x) = \sum_{i=1}^{j} x_{j+1, i}$, the sum of the first $j$ entries of row $j + 1$, and
+let $v$ be the identity matrix for all $j$. The functions are nonnegative on the polytope and
+vanish at $v$, and $f_j$ is invariant under the segment group for $j$, which permutes the first
+$j$ columns among themselves. The matrix $\zeta_j v$ has its one of row $j + 1$ in column
+$\zeta_j(j + 1)$, which is one of the first $j$ columns because
+$j + 1 \in \zeta_j^{-1}(\{1, \dots, j\})$. So $f_j(\zeta_j v) = 1$. The Birkhoff polytope has $n^2$
+facets, so up to a constant factor it is its own smallest symmetric extension.
+
 :::{note}
 **Differences from the paper.** The paper works with polytopes and counts facets. Here a
 symmetric extension is a polyhedron given by inequalities, with an action of the group on the
@@ -273,13 +363,14 @@ coordinates $\sigma(i) + 1$. The condition $n \ge 10$ is explained in the errata
 
 ## Coverage
 
-This entry covers Theorems 6.1 and 6.2 and Corollary 6.5 of the paper, for $n \ge 10$. The
+This entry covers Theorems 6.1 and 6.2 and Corollaries 6.5, 6.6 and 6.8 of the paper, for
+$n \ge 10$. The
 framework of Section 2 and Theorem 5.1 are in the core: symmetric extensions (Definitions 2.1
 and 2.2), equivariant sections (Definition 2.4 and Lemma 2.5, the second part), the bound on
 the index of a stabilizer (Lemma 2.6 and Observation 2.7), and the lower bound through affine
 combinations of the vertices (Theorem 5.1). Lemma 2.8 is the entry on subgroups of small index.
 Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the other
-applications of Theorem 6.2 (Corollaries 6.6 to 6.8 and 6.10), the polytope of Section 4,
+applications of Theorem 6.2 (Corollaries 6.7 and 6.10), the polytope of Section 4,
 weakly symmetric extensions (Proposition 2.10) and the semidefinite version of Theorem 5.1
 (Section 7).
 
