@@ -244,7 +244,7 @@ gives the general case, the second statement of Lemma 3.2 of the paper.
 Let the rows and columns be the subsets of $[n]$. A rank-one term of a nonnegative completion of
 the unique disjointness matrix is positive on a rectangle that contains no pair with exactly one
 common element. The counting lemma of Kaibel and Weltge, which is in the entry
-[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md),
+[Extended formulations: the core](../extended-formulations-core/index.md),
 bounds the number of disjoint pairs in such a rectangle by $2^n$.
 
 ```{prf:lemma} Recoding disjoint sets

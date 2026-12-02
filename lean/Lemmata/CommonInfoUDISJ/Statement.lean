@@ -17,7 +17,7 @@ so the bounds of the paper, which are in bits, appear with the factor `log 2`.
 
 namespace Lemmata.CommonInfoUDISJ
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 universe u v w

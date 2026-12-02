@@ -104,11 +104,11 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- The subsets of `α` as 0/1 vectors indexed by `Fin n`, for `n` the number of elements. -/
 noncomputable def finVec (α : Type*) [Fintype α] [DecidableEq α] :
     (Fin (Fintype.card α) → Bool) ≃ Finset α :=
-  ((Fintype.equivFin α).arrowCongr (Equiv.refl Bool)).symm.trans Lemmata.CommonInfoUDISJ.vecSet
+  ((Fintype.equivFin α).arrowCongr (Equiv.refl Bool)).symm.trans vecSet
 
 theorem mem_finVec (a : Fin (Fintype.card α) → Bool) (x : α) :
     x ∈ finVec α a ↔ a (Fintype.equivFin α x) = true := by
-  rw [finVec, Equiv.trans_apply, Lemmata.CommonInfoUDISJ.mem_vecSet]
+  rw [finVec, Equiv.trans_apply, mem_vecSet]
   rfl
 
 /-- The entries of the tensor powers of the disjointness matrix of one element. -/

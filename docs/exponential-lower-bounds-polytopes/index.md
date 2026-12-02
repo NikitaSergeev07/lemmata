@@ -64,6 +64,13 @@ $\operatorname{xc}_{\mathrm{SDP}}$, are defined in the entry
 factorization theorem and the rectangle covering bound. They are Theorems 3, 4 and 13 of the
 paper.
 
+Other entries start from the matrix $M$, the correlation polytope and the cut polytope as well.
+Their definitions and the proofs of the results on them are therefore part of the core, together
+with the rule for faces and projections and the PSD factorizations of entrywise squares
+(Theorems 1, 5 and 7, Lemma 6, the first part of Lemma 9, Theorem 16 and Corollaries 17 and 19).
+This page states these results under the numbers of the paper, and proves the results on stable
+set polytopes, on the traveling salesman polytope and on quantum protocols.
+
 ## A matrix with a large rectangle covering bound
 
 Fix a set of $n$ elements, say $[n] = \{1, \dots, n\}$. A subset $a \subseteq [n]$ stands for its

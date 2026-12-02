@@ -16,7 +16,7 @@ extension complexity `xcPair P (ρ • Q)` of such pairs.
 
 namespace Lemmata.ApproxLimitsLP
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 universe u v w

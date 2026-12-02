@@ -17,7 +17,7 @@ nonnegative `k`-juntas contains the rows of the sets with `k` elements of the ma
 
 namespace Lemmata.AffineReductions
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 variable {n : ℕ}
 
@@ -127,7 +127,7 @@ theorem cover_udisjRows {n k : ℕ} {κ : Type*} [Fintype κ]
       rw [hQ, Finset.mem_filter] at hq
       exact ⟨⟨⟨q.1, hq.2.1.1, rfl⟩, hq.2.1.2⟩, hq.2.2⟩
     have h1 : (Q.map emb).card ≤ 2 ^ Fintype.card (Fin n) :=
-      XCLowerBounds.Proof.card_disjoint_in_rectangle (Subtype.val '' A') B' hsub (Q.map emb) hR
+      disjoint_pairs_count.2 (Subtype.val '' A') B' hsub (Q.map emb) hR
     rw [Finset.card_map, Fintype.card_fin] at h1
     exact_mod_cast h1
   have hbound := weightedCover_bound _ A B w _ hc hw0 hrect

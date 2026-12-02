@@ -39,8 +39,7 @@ contributors:
 ai_use: >-
   The formalization and this page were developed with Claude (Anthropic) under the author's
   direction and review, on top of the shared entry Extended formulations: the core and the entries
-  on exponential lower bounds for polytopes, on common information and unique disjointness and on
-  vertex cover.
+  on common information and unique disjointness and on vertex cover.
 acknowledgements: >-
   This research was conducted in the context of the Agentic AI in Mathematics
   (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$

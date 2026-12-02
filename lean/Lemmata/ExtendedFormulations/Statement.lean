@@ -6,6 +6,7 @@ public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.CommonInformation
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
+public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
@@ -16,6 +17,8 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Scalar
 
 @[expose] public section
 
@@ -27,6 +30,8 @@ depends on a proof.
 -/
 
 namespace Lemmata.ExtendedFormulations
+
+open scoped Pointwise
 
 open scoped Kronecker
 open Matrix
@@ -256,6 +261,13 @@ def XcSlice : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (P : Set E) (A : AffineSubspace ℝ E),
     xc (P ∩ A) ≤ xc P
 
+/-- **Faces and projections.** The image under an affine map of the part of a set where an affine
+function vanishes has at most the extension complexity of the set. In particular this holds for
+a projection of a face. -/
+def XcFaceProjection : Prop :=
+  ∀ {E : Type u} {E' : Type v} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
+    (P : Set E) (g : E →ᵃ[ℝ] ℝ) (π : E →ᵃ[ℝ] E'), xc (π '' (P ∩ {x | g x = 0})) ≤ xc P
+
 /-- **Halfspaces.** Intersecting with a halfspace costs at most one inequality. -/
 def XcHalfspace : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (P : Set E) (g : E →ᵃ[ℝ] ℝ),
@@ -430,6 +442,108 @@ def HyperplaneSeparation : Prop :=
     IsNonnegFactorization M T U → 0 ≤ m → (∀ i j, M i j ≤ m) →
     (∀ (A : Finset I) (B : Finset J), ∑ i ∈ A, ∑ j ∈ B, W i j ≤ α) →
       ∑ i, ∑ j, W i j * M i j ≤ α * m * Fintype.card κ
+
+/-- **The logarithmic bound.** A matrix of LP rank at most `r` has at most `2^r` columns with
+pairwise different zero patterns. -/
+def LogarithmicBound : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (C : Finset J) (r : ℕ),
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, M i j = 0 ↔ M i j' = 0) → j = j') → lpRank M ≤ r →
+    C.card ≤ 2 ^ r
+
+/-- **The number of vertices.** Let the set `K` contain the points `v j`, and let the affine
+functions `h i` be nonnegative on `K`. If `K` has an extension with `r` inequalities, then at
+most `2^r` of the points have pairwise different sets of tight inequalities `h i`. In particular
+a polytope with an extension with `r` inequalities has at most `2^r` vertices. -/
+def VertexCountBound : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E] (K : Set E)
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E) (C : Finset J) (r : ℕ),
+    (∀ j, v j ∈ K) → (∀ i, ∀ x ∈ K, 0 ≤ h i x) →
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, h i (v j) = 0 ↔ h i (v j') = 0) → j = j') → xc K ≤ r →
+    C.card ≤ 2 ^ r
+
+/-! ### Unique disjointness and the correlation polytope -/
+
+/-- **The entries of the matrix of unique disjointness.** They are nonnegative, they are one for
+disjoint sets, and they vanish exactly for the sets with one common element. -/
+def UdisjEntries : Prop :=
+  ∀ {α : Type u} [DecidableEq α] (a b : Finset α),
+    0 ≤ udisjMatrix α a b ∧ (Disjoint a b → udisjMatrix α a b = 1) ∧
+      (udisjMatrix α a b = 0 ↔ (a ∩ b).card = 1)
+
+/-- **Sets of disjoint pairs.** Let `R` be a set of pairs of disjoint subsets of an `n`-element
+set such that for any two pairs `(a, b)` and `(a', b')` of `R` the intersection `a ∩ b'` does not
+have exactly one element. Then `R` has at most `2 ^ n` elements. -/
+def DisjointPairsBound : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (R : Finset (Finset α × Finset α)),
+    (∀ p ∈ R, Disjoint p.1 p.2) → (∀ p ∈ R, ∀ q ∈ R, (p.1 ∩ q.2).card ≠ 1) →
+      R.card ≤ 2 ^ Fintype.card α
+
+/-- **Disjoint pairs and rectangles.** An `n`-element set has `3 ^ n` pairs of disjoint subsets,
+and a rectangle inside the support of the matrix of unique disjointness contains at most `2 ^ n`
+of them. -/
+def DisjointPairsCount : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (Finset.univ.filter fun p : Finset α × Finset α => Disjoint p.1 p.2).card =
+        3 ^ Fintype.card α ∧
+      ∀ (A B : Set (Finset α)), A ×ˢ B ⊆ support (udisjMatrix α) →
+        ∀ R : Finset (Finset α × Finset α), (∀ p ∈ R, p ∈ A ×ˢ B ∧ Disjoint p.1 p.2) →
+          R.card ≤ 2 ^ Fintype.card α
+
+/-- **The nonnegative rank of unique disjointness.** For an `n`-element set, the rectangle
+covering number of the support of the matrix of unique disjointness, and hence its nonnegative
+rank, is at least `(3/2) ^ n`. -/
+def NonnegRankUdisj : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (k : ℕ), (k : ℝ) < (3 / 2) ^ Fintype.card α →
+    (k : ℕ∞) < rectangleCoverNumber (support (udisjMatrix α)) ∧
+      (k : ℕ∞) < nonnegRank (udisjMatrix α)
+
+/-- **The slack matrix of the correlation polytope.** The slack of the vertex `b bᵀ` in the
+inequality `⟨2 diag(a) - a aᵀ, x⟩ ≤ 1` is the entry of the matrix of unique disjointness at
+`(a, b)`. In particular the inequalities are valid for the correlation polytope. -/
+def CorSlack : Prop :=
+  ∀ {α : Type u} [DecidableEq α],
+    (∀ a b : Finset α,
+      1 - (2 * ∑ i ∈ a, corPoint b i i - ∑ i ∈ a, ∑ j ∈ a, corPoint b i j) =
+        udisjMatrix α a b) ∧
+    corPolytope α ⊆ corRelaxation α
+
+/-- **The correlation polytope.** For a set with `n ≥ 1` elements, the extension complexity of
+the correlation polytope is at least `(3/2) ^ n` and at most `2 ^ n`. -/
+def XcCorPolytope : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] [Nonempty α],
+    (∀ k : ℕ, (k : ℝ) < (3 / 2) ^ Fintype.card α → (k : ℕ∞) < xc (corPolytope α)) ∧
+    xc (corPolytope α) ≤ 2 ^ Fintype.card α
+
+/-- **Cut and correlation polytopes are linearly isomorphic.** Let `Option α` be the vertex set,
+with one vertex more than `α`. There are linear maps `f` and `g` between the space of the cut
+polytope and the space of the correlation polytope with `g ∘ f = id` that map the two polytopes
+onto each other. -/
+def CutCorrelation : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    ∃ (f : ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ) →ₗ[ℝ] Matrix α α ℝ)
+      (g : Matrix α α ℝ →ₗ[ℝ] ({e : Sym2 (Option α) // ¬e.IsDiag} → ℝ)),
+      (∀ x, g (f x) = x) ∧ f '' cutPolytope (Option α) = corPolytope α ∧
+        g '' corPolytope α = cutPolytope (Option α)
+
+/-- **Cut polytopes of smaller graphs.** If the vertex set `V` embeds into `W`, restricting a
+function on the edges of the complete graph on `W` to the edges between vertices of `V` maps
+the cut polytope on `W` onto the cut polytope on `V`. Hence the extension complexity of the cut
+polytope on `V` is at most that of the cut polytope on `W`. -/
+def XcCutMono : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (f : V ↪ W),
+    (∃ π : (({e : Sym2 W // ¬e.IsDiag} → ℝ) →ₗ[ℝ] ({e : Sym2 V // ¬e.IsDiag} → ℝ)),
+      (∀ x u v (h : ¬(s(u, v)).IsDiag) (h' : ¬(s(f u, f v)).IsDiag),
+        π x ⟨s(u, v), h⟩ = x ⟨s(f u, f v), h'⟩) ∧ π '' cutPolytope W = cutPolytope V) ∧
+    xc (cutPolytope V) ≤ xc (cutPolytope W)
+
+/-- **The cut polytope.** The cut polytope of the complete graph on `n + 1` vertices has the
+extension complexity of the correlation polytope of an `n`-element set, and for `n ≥ 2` vertices
+the extension complexity of the cut polytope is at least `(3/2) ^ (n - 1)`. -/
+def XcCutPolytope : Prop :=
+  (∀ {α : Type u} [Fintype α] [DecidableEq α],
+    xc (cutPolytope (Option α)) = xc (corPolytope α)) ∧
+  ∀ {V : Type u} [Fintype V] [DecidableEq V], 2 ≤ Fintype.card V →
+    ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ (Fintype.card V - 1) → (k : ℕ∞) < xc (cutPolytope V)
 
 /-! ### Farkas' lemma for spectrahedra -/
 
@@ -688,6 +802,66 @@ sum. -/
 def XcPSDIntersection : Prop :=
   ∀ {E : Type u} [AddCommGroup E] [Module ℝ E] (S S' : Set E),
     xcPSD (S ∩ S') ≤ xcPSD S + xcPSD S'
+
+/-! ### Entrywise squares -/
+
+/-- **Entrywise squares.** If the entries of `M` are the squares of the entries of a matrix with
+a factorization of size `r`, then the PSD rank of `M` is at most `r`. -/
+def PSDRankSquare : Prop :=
+  ∀ {I : Type u} {J : Type v} {κ : Type w} [Fintype κ] (M : Matrix I J ℝ) (t : I → κ → ℝ)
+    (u : J → κ → ℝ),
+    (∀ i j, M i j = (∑ k, t i k * u j k) ^ 2) → psdRank M ≤ Fintype.card κ
+
+/-- **Entrywise squares of a matrix of low rank.** If the entries of `M` are the squares of the
+entries of `N`, then the PSD rank of `M` is at most the rank of `N`. -/
+def PSDRankSquareRank : Prop :=
+  ∀ {I : Type u} {J : Type v} [Fintype J] (M N : Matrix I J ℝ),
+    (∀ i j, M i j = N i j ^ 2) → psdRank M ≤ N.rank
+
+/-- **Polytopes with a 0/1 slack matrix.** If the convex hull of the points `v j` is the set
+`{x | ∀ i, 0 ≤ h i x}` and all slacks `h i (v j)` are zero or one, then the semidefinite
+extension complexity of the convex hull is at most its dimension plus one. -/
+def XcPSDZeroOne : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E]
+    [FiniteDimensional ℝ E] (h : I → E →ᵃ[ℝ] ℝ) (v : J → E),
+    convexHull ℝ (Set.range v) = {x | ∀ i, 0 ≤ h i x} →
+    (∀ i j, h i (v j) = 0 ∨ h i (v j) = 1) →
+      xcPSD (convexHull ℝ (Set.range v)) ≤ Module.finrank ℝ (vectorSpan ℝ (Set.range v)) + 1
+
+/-- **The PSD rank of unique disjointness.** For an `n`-element set the entries of the matrix of
+unique disjointness are the squares of the products of the vectors `(1, -a)` and `(1, b)`, and
+its PSD rank is at most `n + 1`. -/
+def PSDRankUdisj : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (∀ a b : Finset α, udisjMatrix α a b =
+      (∑ k : Option α, (k.elim (1 : ℝ) fun i => if i ∈ a then -1 else 0) *
+        k.elim (1 : ℝ) fun i => if i ∈ b then 1 else 0) ^ 2) ∧
+    psdRank (udisjMatrix α) ≤ Fintype.card α + 1
+
+/-- **Between the correlation polytope and its relaxation.** Every set between the correlation
+polytope of an `n`-element set and its relaxation has extension complexity at least
+`(3/2) ^ n - 1`, and some set between them has semidefinite extension complexity at most
+`n + 1`. -/
+def CorSandwich : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α],
+    (∀ k : ℕ, (k : ℝ) + 1 < (3 / 2) ^ Fintype.card α →
+      (k : ℕ∞) < xcPair (corPolytope α) (corRelaxation α)) ∧
+    xcPSDPair (corPolytope α) (corRelaxation α) ≤ Fintype.card α + 1
+
+/-- **Dilates of the relaxation.** For `ρ > 0` the dilate by `ρ` of the relaxation of the
+correlation polytope is the set of the inequalities `⟨2 diag(a) - a aᵀ, x⟩ ≤ ρ`, and the slack of
+the vertex `b bᵀ` in the inequality of `a` is the entry at `(a, b)` of the matrix of unique
+disjointness plus `ρ - 1`. Hence the extension complexity of the pair of the correlation polytope
+and the dilate is the LP rank of the shifted matrix. -/
+def CorDilate : Prop :=
+  ∀ {α : Type u} [Fintype α] [DecidableEq α] (ρ : ℝ), 0 < ρ →
+    ρ • corRelaxation α =
+        {x | ∀ a : Finset α, 2 * ∑ i ∈ a, x i i - ∑ i ∈ a, ∑ j ∈ a, x i j ≤ ρ} ∧
+      (∀ a b : Finset α,
+        ρ - (2 * ∑ i ∈ a, corPoint b i i - ∑ i ∈ a, ∑ j ∈ a, corPoint b i j) =
+          udisjMatrix α a b + (ρ - 1)) ∧
+      xcPair (corPolytope α) (ρ • corRelaxation α) =
+        lpRank (fun a b => udisjMatrix α a b + (ρ - 1) : Matrix (Finset α) (Finset α) ℝ)
 
 /-! ### Problems and reductions -/
 

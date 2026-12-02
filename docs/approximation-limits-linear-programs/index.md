@@ -112,9 +112,8 @@ $\langle T_a, z \rangle \ge 0$ holds on the correlation polytope, and since it i
 holds on every dilate. A set $K$ between the polytope and its dilate therefore satisfies these
 inequalities and contains the vertices $u u^\top$ with $u = (1, \chi^b)$, whose slack is
 $(1 - |a \cap b|)^2$. By the slack matrix bound of the core, $\operatorname{xc}(K)$ is at least
-the LP rank of the matrix $M$ of the entry
-[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md),
-whose nonnegative rank is at least $(3/2)^n$.
+the LP rank of the matrix $M$ of unique disjointness of @fiorini2015exponential, whose
+nonnegative rank is at least $(3/2)^n$; the matrix and this bound are in the core.
 
 ```{prf:proposition} Dilates of the cut polytope
 :label: prop-approximation-limits-linear-programs-cut

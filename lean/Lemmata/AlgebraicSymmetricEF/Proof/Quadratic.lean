@@ -21,15 +21,6 @@ variable {n : ℕ} {E F κ : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGrou
   {s : κ → F →ᵃ[ℝ] ℝ} {π : F →ᵃ[ℝ] E} {ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)}
   {η : alternatingGroup (Fin n) →* (E ≃ᵃ[ℝ] E)}
 
-omit [Fintype κ] in
-/-- The set of a symmetric extension is mapped into itself by the group. -/
-theorem smul_mem_of_symmetric {G : Type*} [Group G] [MulAction G κ] {ρ : G →* (F ≃ᵃ[ℝ] F)}
-    {η : G →* (E ≃ᵃ[ℝ] E)} (hsym : IsSymmetricExtension G P L s π ρ η) (g : G) {y : E}
-    (hy : y ∈ P) : η g y ∈ P := by
-  rw [← hsym.1] at hy ⊢
-  obtain ⟨x, hx, rfl⟩ := hy
-  exact ⟨ρ g x, hsym.polyhedron_stable g x hx, hsym.2.2.2 g x hx⟩
-
 /-- **The quadratic lower bound**, for faces given as convex extreme subsets. -/
 theorem quadratic_lower_bound (hn : 10 ≤ n)
     (hsym : IsSymmetricExtension (alternatingGroup (Fin n)) P L s π ρ η) (J : Finset ℕ)
@@ -56,7 +47,7 @@ theorem quadratic_lower_bound (hn : 10 ≤ n)
     rw [h1] at hcon
     have h2 := mem_of_avg_mem_extreme hPconv (hBext j hj)
       (x := fun i : {j // j ∈ J} => η (ζ j) (v i))
-      (fun i => smul_mem_of_symmetric hsym (ζ j) ((hBext i i.2).subset (hv i i.2 i i.2)))
+      (fun i => hsym.smul_mem (ζ j) ((hBext i i.2).subset (hv i i.2 i i.2)))
       hcon ⟨j, hj⟩
     exact hvζ j hj h2
   have hvbarP : vbar ∈ P := (hBext j₀ hj₀).subset (hvbarB j₀ hj₀)
@@ -110,7 +101,7 @@ theorem quadratic_lower_bound_faces (hn : 10 ≤ n)
   refine quadratic_lower_bound hn hsym J hJ H ζ (fun j => {x | x ∈ P ∧ f j x = 0}) v hH hζ
     (fun j hj => (isExtreme_zero_set hPconv (f j) (hf j hj)).1)
     (fun j hj => (isExtreme_zero_set hPconv (f j) (hf j hj)).2)
-    (fun j hj h hh x hx => ⟨smul_mem_of_symmetric hsym h hx.1, hfinv j hj h hh x hx.1 hx.2⟩)
+    (fun j hj h hh x hx => ⟨hsym.smul_mem h hx.1, hfinv j hj h hh x hx.1 hx.2⟩)
     (fun j hj i hi => ⟨hvP j hj, hv j hj i hi⟩) (fun j hj hcon => hvζ j hj hcon.2)
 
 /-- **Orbit sizes.** If the alternating group of degree `n ≥ 10` acts on a set with fewer than

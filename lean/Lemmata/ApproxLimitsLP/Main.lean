@@ -8,7 +8,7 @@ public section
 
 namespace Lemmata.ApproxLimitsLP
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 theorem dilate_slack : DilateSlack := fun w b v ρ hρ =>

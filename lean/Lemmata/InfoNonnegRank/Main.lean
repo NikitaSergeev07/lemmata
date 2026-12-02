@@ -10,7 +10,7 @@ public section
 
 namespace Lemmata.InfoNonnegRank
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 theorem external_internal : ExternalInternal := fun P A B S hP h =>

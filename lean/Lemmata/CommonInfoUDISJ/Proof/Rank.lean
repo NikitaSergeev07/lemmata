@@ -17,41 +17,10 @@ dilates of its relaxation.
 
 namespace Lemmata.CommonInfoUDISJ
 
-open Real Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Real Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 variable {α : Type*} [DecidableEq α]
-
-/-- The slack of the inequality of the set `a` in the dilate by `ρ` of the relaxation. -/
-def corSlackDilate (ρ : ℝ) (a : Finset α) : Matrix α α ℝ →ᵃ[ℝ] ℝ :=
-  corSlack a + AffineMap.const ℝ (Matrix α α ℝ) (ρ - 1)
-
-omit [DecidableEq α] in
-theorem corSlackDilate_apply (ρ : ℝ) (a : Finset α) (x : Matrix α α ℝ) :
-    corSlackDilate ρ a x = ρ - (2 * ∑ i ∈ a, x i i - ∑ i ∈ a, ∑ j ∈ a, x i j) := by
-  simp only [corSlackDilate, AffineMap.coe_add, Pi.add_apply, corSlack_apply,
-    AffineMap.const_apply]
-  ring
-
-/-- The dilate of the relaxation is the set where the shifted slacks are nonnegative. -/
-theorem smul_corRelaxation_eq {ρ : ℝ} (hρ : 0 < ρ) :
-    ρ • corRelaxation α = {x | ∀ a, 0 ≤ corSlackDilate ρ a x} := by
-  ext x
-  rw [Set.mem_smul_set_iff_inv_smul_mem₀ hρ.ne']
-  simp only [corRelaxation, Set.mem_ofPred_eq, corSlackDilate_apply, sub_nonneg, Matrix.smul_apply,
-    smul_eq_mul, ← Finset.mul_sum]
-  refine forall_congr' fun a => ?_
-  rw [show 2 * (ρ⁻¹ * ∑ i ∈ a, x i i) - ρ⁻¹ * ∑ i ∈ a, ∑ j ∈ a, x i j =
-    ρ⁻¹ * (2 * ∑ i ∈ a, x i i - ∑ i ∈ a, ∑ j ∈ a, x i j) by ring, inv_mul_le_iff₀ hρ, mul_one]
-
-/-- The slack matrix of the correlation polytope in the dilate of its relaxation is the shifted
-matrix of unique disjointness. -/
-theorem slackMatrix_cor_dilate (ρ : ℝ) :
-    slackMatrix (corSlackDilate (α := α) ρ) corPoint = fun a b => udisjMatrix α a b + (ρ - 1) := by
-  ext a b
-  change corSlackDilate ρ a (corPoint b) = _
-  simp only [corSlackDilate, AffineMap.coe_add, Pi.add_apply, corSlack_corPoint,
-    AffineMap.const_apply]
 
 variable [Fintype α]
 
@@ -104,10 +73,7 @@ theorem xcPair_cor_dilate (ρ : ℝ) (hρ : 1 ≤ ρ) (r : ℕ)
     (h : xcPair (corPolytope α) (ρ • corRelaxation α) ≤ r) :
     (2 : ℝ) ^ ((Fintype.card α : ℝ) / (8 * ρ)) ≤ r + 1 := by
   have hρ0 : 0 < ρ := by linarith
-  have h1 : xcPair (corPolytope α) (ρ • corRelaxation α) =
-      lpRank (fun a b => udisjMatrix α a b + (ρ - 1) : Matrix (Finset α) (Finset α) ℝ) := by
-    rw [smul_corRelaxation_eq hρ0, corPolytope, sandwich_theorem, slackMatrix_cor_dilate]
-  rw [h1] at h
+  rw [(cor_dilate ρ hρ0).2.2] at h
   have h2 : nonnegRank (fun a b => udisjMatrix α a b + (ρ - 1) : Matrix (Finset α) (Finset α) ℝ) ≤
       ((r + 1 : ℕ) : ℕ∞) :=
     ((lpRank_bounds _).2).trans (by

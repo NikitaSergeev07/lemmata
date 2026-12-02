@@ -18,7 +18,7 @@ formulation with factor `n`.
 
 namespace Lemmata.ApproxLimitsLP
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 variable {α : Type*}

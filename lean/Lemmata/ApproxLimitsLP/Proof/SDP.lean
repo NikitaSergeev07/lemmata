@@ -14,7 +14,7 @@ so every polyhedron that approximates it well has exponential extension complexi
 
 namespace Lemmata.ApproxLimitsLP
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 open scoped Pointwise
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
@@ -43,9 +43,9 @@ theorem corForm_eq (a : Finset α) (y : Matrix α α ℝ) :
 `ρ` of the relaxation. -/
 theorem l1Neighbourhood_subset {S : Set (Matrix α α ℝ)} (hS : S ⊆ corRelaxation α) {ρ : ℝ}
     (hρ : 1 ≤ ρ) : l1Neighbourhood S (ρ - 1) ⊆ ρ • corRelaxation α := by
-  rw [Lemmata.CommonInfoUDISJ.smul_corRelaxation_eq (by linarith)]
+  rw [smul_corRelaxation_eq (by linarith)]
   rintro x ⟨x₀, hx₀, hdist⟩ a
-  rw [Lemmata.CommonInfoUDISJ.corSlackDilate_apply, sub_nonneg]
+  rw [corSlackDilate_apply, sub_nonneg]
   have h0 : 2 * ∑ i ∈ a, x₀ i i - ∑ i ∈ a, ∑ j ∈ a, x₀ i j ≤ 1 := hS hx₀ a
   rw [corForm_eq] at h0 ⊢
   have hterm : ∀ i j, (if i = j then (1 : ℝ) else -1) * x i j ≤
@@ -78,7 +78,7 @@ extension of size `n + 1`. -/
 theorem exists_spectrahedron :
     ∃ S : Set (Matrix α α ℝ), corPolytope α ⊆ S ∧ S ⊆ corRelaxation α ∧
       xcPSD S ≤ Fintype.card α + 1 := by
-  have h := Lemmata.XCLowerBounds.Proof.xcPSDPair_cor (α := α)
+  have h := ExtendedFormulations.Proof.xcPSDPair_cor (α := α)
   by_contra hno
   push Not at hno
   have h1 : ((Fintype.card α + 1 : ℕ) : ℕ∞) + 1 ≤

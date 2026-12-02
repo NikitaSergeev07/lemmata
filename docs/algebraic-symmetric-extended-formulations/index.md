@@ -163,7 +163,10 @@ at most $2^r$ vertices.
 
 The LP rank of the slack matrix of the points with respect to the functions $h_i$ is at most
 $r$ ([](../extended-formulations-core/index.md#thm-extended-formulations-core-slack-lower-bound-lp)).
-Two different vertices of a polytope lie on different sets of facets.
+Two different vertices of a polytope lie on different sets of facets. Both lemmas are general
+facts about the LP rank and are proved in the core
+([](../extended-formulations-core/index.md#thm-extended-formulations-core-logarithmic-bound) and
+[](../extended-formulations-core/index.md#cor-extended-formulations-core-vertex-count)).
 
 ```{prf:corollary} The extension complexity of $\mathbb{A}_n$
 :label: cor-algebraic-symmetric-extended-formulations-polytope-a-bounds

@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.AlgebraicSymmetricEF.Defs
+public import Lemmata.ExtendedFormulations.Proof.Sandwich
 
 @[expose] public section
 
@@ -14,9 +14,7 @@ with `r` inequalities has at most `2^r` points with pairwise different sets of t
 inequalities.
 -/
 
-namespace Lemmata.AlgebraicSymmetricEF.Proof
-
-open Lemmata.ExtendedFormulations
+namespace Lemmata.ExtendedFormulations.Proof
 
 variable {I J : Type*}
 
@@ -70,6 +68,6 @@ theorem card_le_two_pow_of_xc {E : Type*} [AddCommGroup E] [Module ℝ E] (K : S
     (hC : ∀ j ∈ C, ∀ j' ∈ C, (∀ i, h i (v j) = 0 ↔ h i (v j') = 0) → j = j')
     (hr : xc K ≤ r) : C.card ≤ 2 ^ r :=
   card_le_two_pow_of_lpRank (slackMatrix h v) C r hC
-    ((slack_lower_bound_lp K h v hv hh).trans hr)
+    ((lpRank_slackMatrix_le_xc h v hv hh).trans hr)
 
-end Lemmata.AlgebraicSymmetricEF.Proof
+end Lemmata.ExtendedFormulations.Proof

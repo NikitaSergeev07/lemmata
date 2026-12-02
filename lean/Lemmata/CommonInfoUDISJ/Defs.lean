@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.XCLowerBounds.Main
+public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 @[expose] public section

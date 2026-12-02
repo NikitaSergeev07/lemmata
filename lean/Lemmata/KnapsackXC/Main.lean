@@ -14,7 +14,7 @@ Each theorem proves the proposition of the same name in `Statement.lean`. The pr
 
 namespace Lemmata.KnapsackXC
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 /-- There are positive real weights without integer relations. -/

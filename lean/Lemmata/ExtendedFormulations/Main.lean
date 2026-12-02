@@ -14,6 +14,9 @@ public import Lemmata.ExtendedFormulations.Proof.Symmetric
 public import Lemmata.ExtendedFormulations.Proof.Union
 public import Lemmata.ExtendedFormulations.Proof.PSDRankBound
 public import Lemmata.ExtendedFormulations.Proof.Relabel
+public import Lemmata.ExtendedFormulations.Proof.Cut
+public import Lemmata.ExtendedFormulations.Proof.LogBound
+public import Lemmata.ExtendedFormulations.Proof.PSDSquare
 
 @[expose] public section
 
@@ -114,6 +117,9 @@ theorem xc_image : XcImage := fun g P => Proof.xc_image_le g P
 /-- The extension complexity does not increase under slicing by an affine subspace. -/
 theorem xc_slice : XcSlice := fun P A => Proof.xc_inter_affine_le P A
 
+/-- A projection of a face has at most the extension complexity of the set. -/
+theorem xc_face_projection : XcFaceProjection := fun P g π => xc_image_face_le P g π
+
 /-- Intersecting with a halfspace costs at most one inequality. -/
 theorem xc_halfspace : XcHalfspace := fun P g => Proof.xc_inter_halfspace_le P g
 
@@ -205,6 +211,62 @@ theorem weightedCover_bound : WeightedCoverBound := fun _ _ _ w c hc hw hrect =>
 /-- The hyperplane separation bound. -/
 theorem hyperplane_separation : HyperplaneSeparation := fun _ _ _ W _ _ h hm0 hm hW =>
   Proof.hyperplane_separation h W hm0 hm hW
+
+/-- A matrix of LP rank `r` has at most `2^r` columns with different zero patterns. -/
+theorem logarithmic_bound : LogarithmicBound := fun M C r hC hr =>
+  Proof.card_le_two_pow_of_lpRank M C r hC hr
+
+/-- A set with an extension with `r` inequalities has at most `2^r` vertices. -/
+theorem vertex_count_bound : VertexCountBound := fun K h v C r hv hh hC hr =>
+  Proof.card_le_two_pow_of_xc K h v C r hv hh hC hr
+
+/-- The entries of the matrix of unique disjointness. -/
+theorem udisj_entries : UdisjEntries := fun a b =>
+  ⟨udisjMatrix_nonneg a b, udisjMatrix_of_disjoint, by
+    have h := udisjMatrix_ne_zero_iff a b
+    constructor
+    · intro h0
+      by_contra h1
+      exact (h.mpr h1) h0
+    · intro h1
+      by_contra h0
+      exact (h.mp h0) h1⟩
+
+/-- A valid set of pairs of disjoint subsets of an `n`-element set has at most `2 ^ n`
+elements. -/
+theorem disjoint_pairs_bound : DisjointPairsBound := fun R h1 h2 =>
+  Proof.disjoint_pairs_bound R h1 h2
+
+/-- There are `3 ^ n` disjoint pairs, and a rectangle in the support contains at most `2 ^ n`. -/
+theorem disjoint_pairs_count : DisjointPairsCount :=
+  ⟨card_disjoint_pairs, fun A B h R hR => Proof.card_disjoint_in_rectangle A B h R hR⟩
+
+/-- The nonnegative rank of the matrix of unique disjointness is at least `(3/2) ^ n`. -/
+theorem nonnegRank_udisj : NonnegRankUdisj := fun k hk =>
+  ⟨natCast_lt_of_forall_le Proof.rectangleCoverNumber_udisj k hk,
+    natCast_lt_of_forall_le Proof.nonnegRank_udisj k hk⟩
+
+/-- The matrix of unique disjointness is a slack matrix of the correlation polytope. -/
+theorem cor_slack : CorSlack := ⟨Proof.cor_slack, corPolytope_subset_corRelaxation⟩
+
+/-- The extension complexity of the correlation polytope is between `(3/2) ^ n` and `2 ^ n`. -/
+theorem xc_corPolytope : XcCorPolytope :=
+  ⟨fun k hk => natCast_lt_of_forall_le Proof.xc_corPolytope k hk, Proof.xc_corPolytope_le⟩
+
+/-- The cut polytope on `n + 1` vertices and the correlation polytope of an `n`-element set
+are linearly isomorphic. -/
+theorem cut_correlation : CutCorrelation := Proof.cut_correlation
+
+/-- The extension complexity of the cut polytope is monotone in the vertex set. -/
+theorem xc_cut_mono : XcCutMono := fun f =>
+  ⟨⟨LinearMap.funLeft ℝ ℝ (edgeMap f), fun _ _ _ _ _ => rfl, funLeft_image_cutPolytope f⟩,
+    Proof.xc_cut_mono f⟩
+
+/-- The extension complexity of the cut polytope on `n` vertices is at least
+`(3/2) ^ (n - 1)`. -/
+theorem xc_cutPolytope : XcCutPolytope :=
+  ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
+    natCast_lt_of_forall_le (Proof.xc_cutPolytope hV) k hk⟩
 
 /-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
 theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw
@@ -321,6 +383,37 @@ theorem xcPSD_product : XcPSDProduct := fun S S' => Proof.xcPSD_prod_le S S'
 
 /-- The semidefinite extension complexity of an intersection is at most the sum. -/
 theorem xcPSD_intersection : XcPSDIntersection := fun S S' => Proof.xcPSD_inter_le S S'
+
+/-- The PSD rank of an entrywise square is at most the size of a factorization. -/
+theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h
+
+/-- The PSD rank of an entrywise square is at most the rank. -/
+theorem psdRank_square_rank : PSDRankSquareRank := fun M N h => Proof.psdRank_square_rank M N h
+
+/-- A polytope with a 0/1 slack matrix has a small semidefinite extension. -/
+theorem xcPSD_zero_one : XcPSDZeroOne := fun h v hP h01 => Proof.xcPSD_zero_one h v hP h01
+
+/-- The PSD rank of the matrix of unique disjointness is at most `n + 1`. -/
+theorem psdRank_udisj : PSDRankUdisj := ⟨udisjMatrix_eq_sq, Proof.psdRank_udisj⟩
+
+/-- Between the correlation polytope and its relaxation: linear extensions are large, and a
+semidefinite extension is small. -/
+theorem cor_sandwich : CorSandwich :=
+  ⟨fun k hk => not_le.mp fun hx => absurd (Proof.xcPair_cor k hx) (not_le.mpr hk),
+    Proof.xcPSDPair_cor⟩
+
+/-- The dilates of the relaxation of the correlation polytope. -/
+theorem cor_dilate : CorDilate := fun ρ hρ =>
+  ⟨by
+    rw [smul_corRelaxation_eq hρ]
+    ext x
+    simp only [Set.mem_ofPred_eq, corSlackDilate_apply, sub_nonneg],
+  fun a b => by
+    have h := congrFun (congrFun (slackMatrix_cor_dilate (α := _) ρ) a) b
+    change corSlackDilate ρ a (corPoint b) = _ at h
+    rw [corSlackDilate_apply] at h
+    exact h,
+  Proof.xcPair_cor_dilate_eq hρ⟩
 
 /-- Shifts and row scaling increase neither the LP rank nor the SDP rank. -/
 theorem row_operations : RowOperations := fun M t ht =>

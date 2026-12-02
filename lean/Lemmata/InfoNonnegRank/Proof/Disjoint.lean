@@ -17,7 +17,7 @@ row and column on the disjoint pairs is at most `n log 2`, while without the see
 
 namespace Lemmata.InfoNonnegRank
 
-open Real Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Real Lemmata.ExtendedFormulations
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
@@ -43,7 +43,7 @@ theorem card_support_disjoint (p q : Finset α → ℝ)
     (h : ∀ a b, (a ∩ b).card = 1 → p a * q b = 0) :
     (Finset.univ.filter fun t : Finset α × Finset α =>
       Disjoint t.1 t.2 ∧ p t.1 * q t.2 ≠ 0).card ≤ 2 ^ Fintype.card α := by
-  refine Lemmata.XCLowerBounds.Proof.disjoint_pairs_bound _
+  refine ExtendedFormulations.Proof.disjoint_pairs_bound _
     (fun t ht => (Finset.mem_filter.mp ht).2.1) fun t ht s hs hcard => ?_
   have h1 := (Finset.mem_filter.mp ht).2.2
   have h2 := (Finset.mem_filter.mp hs).2.2

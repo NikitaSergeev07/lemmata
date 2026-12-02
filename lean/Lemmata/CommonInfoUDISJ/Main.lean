@@ -9,7 +9,7 @@ public section
 
 namespace Lemmata.CommonInfoUDISJ
 
-open Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
+open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 theorem lin_inequality : LinInequality := fun _ h0 h1 => binEntropy_le_sqrt h0 h1
