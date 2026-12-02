@@ -3,6 +3,7 @@ module
 public import Lemmata.AffineReductions.Statement
 public import Lemmata.AffineReductions.Proof.Printed
 public import Lemmata.AffineReductions.Proof.CSP
+public import Lemmata.AffineReductions.Proof.Conflict
 
 public section
 
@@ -56,6 +57,16 @@ theorem maxCut_le_maxDicut : MaxCutMaxDicut := fun _ τ σ => Proof.maxCut_le_ma
 theorem maxCut_le_minCnf : MaxCutMinCnf := fun _ τ σ => Proof.maxCut_le_minCnf τ σ
 
 theorem maxCut_le_minUncut : MaxCutMinUncut := fun _ τ σ => Proof.maxCut_le_minUncut τ σ
+
+theorem card_conflictGraph : ConflictGraphCard := fun n => Proof.card_conflictGraph n
+
+theorem maxCutDeg_le_maxCut : MaxCutDegMaxCut := fun n Δ τ σ => Proof.maxCutDeg_le_maxCut n Δ τ σ
+
+theorem vertexCover_from_maxCut : VertexCoverFromMaxCut := fun n Δ τ σ =>
+  Proof.vertexCover_from_maxCut n Δ τ σ
+
+theorem independentSet_from_maxCut : IndependentSetFromMaxCut := fun n Δ τ σ =>
+  Proof.independentSet_from_maxCut n Δ τ σ
 -- DOCS_END_MAIN
 
 end Lemmata.AffineReductions

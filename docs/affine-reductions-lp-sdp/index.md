@@ -12,10 +12,12 @@ This entry formalizes results of the paper *Affine reductions for LPs and SDPs* 
 Sebastian Pokutta and Daniel Zink [@braun2014affine; @braun2019affine], whose conference version
 is *Inapproximability of combinatorial problems via small LPs and SDPs*
 [@braun2015inapproximability]: the corollary on simple reductions between optimization problems
-(Corollary 4.4), in a corrected form, and the reductions from MaxCUT and Max-2-XOR to Max-2-CSP,
-Max-2-CONJSAT, Max-$k$-SAT, MaxDICUT, Min-2-CNF deletion and MinUnCUT (Corollaries 6.4, 6.6 and
-6.8 and Theorem 6.11). The framework of the paper (Sections 2 to 4: optimization problems,
-formulation complexity, the factorization theorem and affine reductions) is part of the entry
+(Corollary 4.4), in a corrected form, the reductions from MaxCUT on graphs of bounded degree to
+vertex cover and independent set (Theorem 5.3), and the reductions from MaxCUT and Max-2-XOR to
+Max-2-CSP, Max-2-CONJSAT, Max-$k$-SAT, MaxDICUT, Min-2-CNF deletion and MinUnCUT (Corollaries
+6.4, 6.6 and 6.8 and Theorem 6.11). The framework of the paper (Sections 2 to 4: optimization
+problems, formulation complexity, the factorization theorem and affine reductions) is part of the
+entry
 [Extended formulations: the core](../extended-formulations-core/index.md). Numbers refer to the
 arXiv version.
 :::
@@ -44,6 +46,13 @@ $\frac{1 + \varepsilon}{2}$ and $\frac{3/2 - \varepsilon}{2}$ times the size.
 reduction is printed as $t(f) = C_2(f_1) + \mu(f_1) - \sum_f b_{f_1, f}\, C(f)$. It is
 $t(f_1) = C_1(f_1) - \mu(f_1) - \sum_f b_{f_1, f}\, C_2(f)$, which is nonnegative by the
 condition on the completeness guarantees in Definition 4.1.
+
+**Theorem 5.3, the proof.** The proof for vertex cover ends with the complexity
+$\operatorname{fc}(\mathrm{VertexCover}(G)_{2\Delta - 1}, 3/2 - 2\varepsilon,
+1 + 2\varepsilon)$. The guarantees that the reduction gives are those written out at the
+beginning of the proof and in the statement, $(1/2 + \varepsilon/2)\, |V(H)|$ for completeness
+and $(3/4 - \varepsilon/2)\, |V(H)|$ for soundness. In terms of the number of edges of the
+MaxCUT instance these are $1 + \varepsilon$ and $3/2 - \varepsilon$, in this order.
 
 **Theorem 6.11, the proof.** For Min-2-CNF deletion the proof replaces the constraint
 $x_i \oplus x_j = 1$ of an edge by the clauses $x_i \lor \neg x_j$ and $\neg x_i \lor x_j$. Both
@@ -463,12 +472,179 @@ for LP and SDP formulation complexity.
 The violated constraints $x_i \oplus x_j = 1$ are the edges that are not cut, so $\alpha = -1$,
 $\mu = 1$ and $\nu = 1$.
 
+## Vertex cover and independent set
+
+Vertex cover is not a constraint satisfaction problem, and it was the first problem of this kind
+with a lower bound for linear programs: the factor $3/2$ here was later improved to $2$ by
+Bazzi, Fiorini, Pokutta and Svensson [@bazzi2019small], see the entry
+[No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md).
+The paper fixes one graph $G$ and takes its induced subgraphs as instances. The source problem
+is MaxCUT on graphs of bounded degree, for which Theorem 4.5 also holds, so that the instances
+of vertex cover have bounded degree as well.
+
+```{prf:definition} Degrees
+:label: def-affine-reductions-lp-sdp-edge-degree
+:nonumber:
+
+The degree of a vertex $v$ in a graph on $n$ vertices with the edge set $L$ is the number of
+edges of $L$ that contain $v$.
+```
+
+```{prf:definition} MaxCUT on graphs of bounded degree
+:label: def-affine-reductions-lp-sdp-fc-maxcut-deg
+:enumerator: 2.4
+
+$\mathrm{MaxCUT}_\Delta$ is the restriction of MaxCUT to the graphs of maximum degree at most
+$\Delta$, and $\operatorname{fc}_{\mathrm{LP}}(\mathrm{MaxCUT}_\Delta, \tau, \sigma)$ is its LP
+formulation complexity with the guarantees $\tau\, |E|$ and $\sigma\, |E|$.
+```
+
+```{prf:definition} MaxCUT on graphs of bounded degree, semidefinite case
+:label: def-affine-reductions-lp-sdp-fc-maxcut-deg-sdp
+:nonumber:
+
+$\operatorname{fc}_{\mathrm{SDP}}(\mathrm{MaxCUT}_\Delta, \tau, \sigma)$ is the SDP formulation
+complexity of $\mathrm{MaxCUT}_\Delta$ with the same guarantees.
+```
+
+```{prf:definition} Induced subgraphs of bounded degree
+:label: def-affine-reductions-lp-sdp-induced-degree
+:nonumber:
+
+A set $W$ of vertices of a graph $G$ induces a subgraph of maximum degree at most $\Delta$ if
+every vertex of $W$ has at most $\Delta$ neighbours in $W$.
+```
+
+```{prf:definition} Vertex cover
+:label: def-affine-reductions-lp-sdp-fc-vertex-cover
+:enumerator: 5.1
+
+For a graph $G$, the feasible solutions of $\mathrm{VertexCover}(G)_\Delta$ are the vertex
+covers $U$ of $G$, and the instances are the sets $W$ of vertices that induce a subgraph of
+maximum degree at most $\Delta$, with the cost $|U \cap W|$, which is to be minimized.
+$\operatorname{fc}_{\mathrm{LP}}(\mathrm{VertexCover}(G)_\Delta, \tau, \sigma)$ is its LP
+formulation complexity with the guarantees $\tau\, |W|$ and $\sigma\, |W|$.
+```
+
+```{prf:definition} Vertex cover, semidefinite case
+:label: def-affine-reductions-lp-sdp-fc-vertex-cover-sdp
+:nonumber:
+
+$\operatorname{fc}_{\mathrm{SDP}}(\mathrm{VertexCover}(G)_\Delta, \tau, \sigma)$ is the SDP
+formulation complexity of $\mathrm{VertexCover}(G)_\Delta$ with the same guarantees.
+```
+
+```{prf:definition} Independent set
+:label: def-affine-reductions-lp-sdp-fc-independent-set
+:enumerator: 5.2
+
+The feasible solutions of $\mathrm{IndependentSet}(G)_\Delta$ are the independent sets $I$ of
+$G$, and the instances are the sets $W$ of vertices that induce a subgraph of maximum degree at
+most $\Delta$, with the value $|I \cap W|$, which is to be maximized.
+$\operatorname{fc}_{\mathrm{LP}}(\mathrm{IndependentSet}(G)_\Delta, \tau, \sigma)$ is its LP
+formulation complexity with the guarantees $\tau\, |W|$ and $\sigma\, |W|$.
+```
+
+```{prf:definition} Independent set, semidefinite case
+:label: def-affine-reductions-lp-sdp-fc-independent-set-sdp
+:nonumber:
+
+$\operatorname{fc}_{\mathrm{SDP}}(\mathrm{IndependentSet}(G)_\Delta, \tau, \sigma)$ is the SDP
+formulation complexity of $\mathrm{IndependentSet}(G)_\Delta$ with the same guarantees.
+```
+
+Every vertex cover of $G$ meets $W$ in a vertex cover of the induced subgraph, and every vertex
+cover of the induced subgraph arises in this way, so the optimum of the instance $W$ is the
+vertex cover number of the induced subgraph; in the same way for independent sets.
+
+```{prf:definition} The conflict graph
+:label: def-affine-reductions-lp-sdp-conflict-graph
+:nonumber:
+
+The vertices of the conflict graph $G_n$ are the partial assignments of two variables $x_i$,
+$x_j$ with $i \lt j$ that satisfy $x_i \oplus x_j = 1$: for every pair there are two of them,
+$(x_i, x_j) = (1, 0)$ and $(x_i, x_j) = (0, 1)$. Two vertices are adjacent if they give
+different values to some variable.
+```
+
+```{prf:proposition} The size of the conflict graph
+:label: prop-affine-reductions-lp-sdp-conflict-card
+:nonumber:
+
+The conflict graph $G_n$ has $n (n - 1)$ vertices.
+```
+
+```{prf:proposition} Bounded degree is a restriction
+:label: prop-affine-reductions-lp-sdp-maxcut-deg
+:nonumber:
+
+For all $n$, $\Delta$, $\tau$ and $\sigma$,
+$\operatorname{fc}(\mathrm{MaxCUT}_\Delta, \tau, \sigma) \le
+\operatorname{fc}(\mathrm{MaxCUT}, \tau, \sigma)$ for LP and SDP formulation complexity.
+```
+
+```{prf:theorem} Vertex cover
+:label: thm-affine-reductions-lp-sdp-vertex-cover
+:enumerator: 5.3
+
+For all $n$, $\Delta$, $\tau$ and $\sigma$,
+
+$$
+\operatorname{fc}(\mathrm{MaxCUT}_\Delta, \tau, \sigma) \le
+\operatorname{fc}\bigl(\mathrm{VertexCover}(G_n)_{2\Delta - 1}, 1 - \tfrac{\tau}{2},
+  1 - \tfrac{\sigma}{2}\bigr)
+$$
+
+for LP and SDP formulation complexity.
+```
+
+A graph $K$ on the $n$ variables is mapped to the set $H(K)$ of the partial assignments of its
+edges, with $|H(K)| = 2\, |E(K)|$, and an assignment $s$ to the set $\gamma(s)$ of the partial
+assignments that $s$ does not extend. Two partial assignments that $s$ extends are not adjacent,
+so $\gamma(s)$ is a vertex cover. For a cut edge $s$ extends exactly one of the two partial
+assignments, and for an edge that is not cut none, so
+
+$$
+|\gamma(s) \cap H(K)| = 2\, |E(K)| - \operatorname{val}_K(s) ,
+$$
+
+which is [](#cor-affine-reductions-lp-sdp-simple) with $\alpha = -1$, $\mu = 2$ and $\nu = 2$.
+The reduction is exact: the complement of a vertex cover $U$ consists of pairwise non-adjacent
+partial assignments, which have a common extension $s$, and then $\gamma(s) \subseteq U$. For
+the degrees, a partial assignment of the edge $\{i, j\}$ is adjacent to the other partial
+assignment of this edge and to exactly one partial assignment of every other edge of $K$ at $i$
+or at $j$. This gives at most $2\Delta - 1$ neighbours in $H(K)$.
+
+```{prf:theorem} Independent set
+:label: thm-affine-reductions-lp-sdp-independent-set
+:enumerator: 5.3
+
+For all $n$, $\Delta$, $\tau$ and $\sigma$,
+
+$$
+\operatorname{fc}(\mathrm{MaxCUT}_\Delta, \tau, \sigma) \le
+\operatorname{fc}\bigl(\mathrm{IndependentSet}(G_n)_{2\Delta - 1}, \tfrac{\tau}{2},
+  \tfrac{\sigma}{2}\bigr)
+$$
+
+for LP and SDP formulation complexity.
+```
+
+Here an assignment $s$ is mapped to the set of the partial assignments that it extends, an
+independent set that meets $H(K)$ in $\operatorname{val}_K(s)$ vertices, so $\alpha = 1$,
+$\mu = 0$ and $\nu = 2$. Every independent set has a common extension and is contained in the
+image of this extension.
+
+## The guarantees of the paper
+
 With the guarantees $\tau = 1 - \varepsilon$ and $\sigma = 1/2 + \varepsilon$ of Theorem 4.5 for
 MaxCUT, the reductions give the following guarantees and approximation factors, which are those
 of the paper with $\varepsilon / 2$ in place of $\varepsilon$ where the size doubles.
 
 | Problem | Completeness | Soundness | Factor |
 |---|---|---|---|
+| Vertex cover | $1/2 + \varepsilon/2$ | $3/4 - \varepsilon/2$ | $3/2 - O(\varepsilon)$ |
+| Independent set | $1/2 - \varepsilon/2$ | $1/4 + \varepsilon/2$ | $1/2 + O(\varepsilon)$ |
 | Max-2-CSP | $1 - \varepsilon$ | $1/2 + \varepsilon$ | $1/2 + O(\varepsilon)$ |
 | Max-2-CONJSAT, MaxDICUT | $1/2 - \varepsilon/2$ | $1/4 + \varepsilon/2$ | $1/2 + O(\varepsilon)$ |
 | Max-$k$-SAT, $k \ge 2$ | $1 - \varepsilon/2$ | $3/4 + \varepsilon/2$ | $3/4 + O(\varepsilon)$ |
@@ -496,24 +672,27 @@ same way, with $c_{\mathrm{GW}}$ in place of $1/2$.
   empty clause included), ordered pairs for arcs. The constraints of Max-2-CSP are indexed by
   the functions themselves.
 - Max-$k$-XOR (Definition 2.3) is defined for $k = 2$ only, the case used in the reductions.
+- Vertex covers and independent sets are those of the entry on vertex cover. A vertex of the
+  conflict graph is a pair $i \lt j$ with a bit, the value of $x_i$. The degree bound of an
+  instance $W$ counts the neighbours inside $W$.
 - The results are inequalities between formulation complexities for all $\tau$ and $\sigma$.
   The paper states their consequences for the guarantees of Theorem 4.5 and Conjecture 4.6.
 :::
 
 ## Coverage
 
-This entry covers Corollary 4.4 in corrected form, Definitions 2.2, 2.3 (for $k = 2$), 2.4, 6.3,
-6.5, 6.7 and 6.9 with Example 6.10, and Corollaries 6.4, 6.6 and 6.8 and Theorem 6.11 as
-reductions. The framework is in the core: Definitions 2.1, 2.5 and 2.8 (optimization problems
-and their LP and SDP formulations), Definitions 3.1 to 3.3, Lemma 3.4 and Theorem 3.5 (the
-slack matrix, LP and SDP factorizations, the affine form of Farkas' lemma and the factorization
-theorem), and Definition 4.1, Proposition 4.2 and Remark 4.3 (affine reductions). The matching
-problem of Example 3.9 is the subject of the entry
+This entry covers Corollary 4.4 in corrected form, Definitions 2.2, 2.3 (for $k = 2$), 2.4, 5.1,
+5.2, 6.3, 6.5, 6.7 and 6.9 with Example 6.10, and Theorem 5.3, Corollaries 6.4, 6.6 and 6.8 and
+Theorem 6.11 as reductions. The framework is in the core: Definitions 2.1, 2.5 and 2.8
+(optimization problems and their LP and SDP formulations), Definitions 3.1 to 3.3, Lemma 3.4
+and Theorem 3.5 (the slack matrix, LP and SDP factorizations, the affine form of Farkas' lemma
+and the factorization theorem), and Definition 4.1, Proposition 4.2 and Remark 4.3 (affine
+reductions). The matching problem of Example 3.9 is the subject of the entry
 [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 Not covered so far are Theorem 4.5, the hardness of MaxCUT and Max-$k$-XOR for linear programs,
 which rests on Sherali–Adams integrality gaps, and Conjecture 4.6; the examples on independent
-sets, juntas and Hamiltonian cycles (Examples 3.10, 3.11 and 4.7); vertex cover and independent
-set in graphs of bounded degree (Section 5); Max-MULTI-$k$-CUT (Corollary 6.2), whose reduction
+sets, juntas and Hamiltonian cycles (Examples 3.10, 3.11 and 4.7); Max-MULTI-$k$-CUT
+(Corollary 6.2), whose reduction
 uses a gadget of Papadimitriou and Yannakakis; and the rounding of approximate slack matrices
 (Section 7).
 
