@@ -70,6 +70,19 @@ rows or columns transfer such factorizations without increasing their size.
 The endpoint $\rho=1$ is excluded: $q_n$ itself has an edge-indexed diagonal
 factorization of order $\binom n2$.
 
+```{prf:proposition} Agreement with the core
+:label: prop-sdp-hardness-in-p-core
+
+For a real matrix $A$ and a natural number $L$, every PSD factorization of $A$
+has size at least $L$ if and only if $L$ is at most the PSD rank of $A$ in the
+sense of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md).
+```
+
+So the hypothesis of the theorems below, which is stated for all
+factorizations, is a lower bound on the PSD rank of the core, and the rules
+of the core for the PSD rank apply to it.
+
 ## From SDP certificates to PSD factors
 
 The formal model `CertifiedSDP` includes PSD matrices $Y_i$ and numbers

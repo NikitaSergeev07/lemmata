@@ -54,3 +54,7 @@ exports:
     kind: theorem
     page: index.md
     label: thm-common-information-hsb-polynomial
+  - name: Lemmata.CommonInformationHsb.commonInformation_eq_core
+    kind: theorem
+    page: index.md
+    label: prop-common-information-hsb-core

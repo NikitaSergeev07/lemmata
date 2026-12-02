@@ -2208,10 +2208,12 @@ that entry now proves this and takes its rank bound for the matching matrix from
 [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
 defines the hyperplane separation bound as a number, normalized by the largest entry, and seeds
-and common information for finite matrices directly, in bits and without conditions.
+and common information for finite matrices directly, in bits and without conditions; it proves
+that its common information is the one defined here, divided by $\log 2$.
 [SDP hardness of approximation via shifted matching reductions](../sdp-hardness-in-p/index.md)
-defines PSD factorizations and semidefinite programs with given dual certificates. Farkas' lemma
-for spectrahedra shows that these certificates exist as well.
+defines PSD factorizations and semidefinite programs with given dual certificates, and proves
+that a lower bound on the sizes of its PSD factorizations is a lower bound on the PSD rank
+defined here. Farkas' lemma for spectrahedra shows that these certificates exist as well.
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
 defines symmetric linear programs for the spanning-tree polytope, with a group action on the
 space but none on the inequalities.

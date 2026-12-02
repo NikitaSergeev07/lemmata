@@ -76,6 +76,32 @@ direction would not suffice. The nonnegative-rank definition is reused from the
 [spanning-tree factorization entry](../spanning-tree-min-split/index.md).
 ```
 
+```{prf:proposition} Agreement with the core
+:label: prop-common-information-hsb-core
+
+For an entrywise nonnegative matrix $M$ that is not zero, $\mathbb C[M]$ is the
+common information of $M$ in the sense of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md),
+which is measured in nats, divided by $\log 2$.
+```
+
+```{prf:proof} of [](#prop-common-information-hsb-core)
+:nonumber:
+The core defines the common information as the infimum, over the nonnegative
+factorizations of $M$, of the mutual information between the pair of the row
+and the column and the index of the factor. A product seed of the normalized
+matrix with weights $w_z$ and marginals $p_z$, $q_z$ is the factorization with
+the factors $Z w_z p_z$ and $q_z$, and a factorization gives the product seed
+of the previous proof. By the formula for the information of a seed in
+[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md),
+the cost of the seed is the information of the factorization in both
+directions, so the two infima agree.
+```
+
+So the separations below hold for the common information of the core, and the
+comparison question is answered for the quantity studied in
+@braun2017information.
+
 ```{prf:definition} Max-entry-normalized HSB
 :label: def-common-information-hsb-hsb
 
