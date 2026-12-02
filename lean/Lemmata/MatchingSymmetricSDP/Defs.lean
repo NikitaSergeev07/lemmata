@@ -134,6 +134,16 @@ noncomputable def symm (S : Finset V) :
     MvPolynomial (Edge V) ℝ →ₗ[ℝ] MvPolynomial (Edge V) ℝ :=
   ∑ σ : Perm {v // v ∈ S}, (permPoly (Perm.ofSubtype σ)).toLinearMap
 
+/-- **A lower bound on the degree of sum of squares refutations for odd cliques.** The complete
+graph on an odd number `m` of vertices has no perfect matching, so the matching constraints have
+no common zero. A sum of squares refutation of degree `D` is an identity that writes a positive
+constant plus a sum of squares as a derivation of degree `D` from the matching constraints. The
+bound says that every such refutation for `m` vertices has degree at least `lb m`. By a theorem
+of Grigoriev it holds for a function `lb` that grows linearly; here it is a hypothesis. -/
+def OddCliqueDegreeBound (lb : ℕ → ℕ) : Prop :=
+  ∀ m : ℕ, Odd m → ∀ (N : ℕ) (G : Fin N → MvPolynomial (Edge (Fin m)) ℝ) (c : ℝ) (D : ℕ),
+    0 < c → C c + ∑ i, G i ^ 2 ∈ derivations (Finset.univ : Finset (Fin m)) D → lb m ≤ D
+
 end Polynomials
 
 variable [Fintype V] [DecidableEq V]

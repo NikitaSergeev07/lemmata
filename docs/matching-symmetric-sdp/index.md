@@ -13,9 +13,12 @@ Gábor Braun, Jonah Brown-Cohen, Arefin Huq, Sebastian Pokutta, Prasad Raghavend
 Benjamin Weitz and Daniel Zink [@braun2017matching]: the lemma on even permutations between
 perfect matchings (Lemma 3.1), the proposition that the functions of a small symmetric set of
 functions on perfect matchings are juntas (Proposition 3.3), the first step of the proof of
-the main theorem, which combines the proposition with the sum of squares lemma (Lemma 2.3), and
+the main theorem, which combines the proposition with the sum of squares lemma (Lemma 2.3),
 the theorem on low-degree derivations in the ideal of the perfect matchings (Theorem 3.9) with
-the lemmas it rests on (Lemmas 3.7 and 3.8). The
+the lemmas it rests on (Lemmas 3.7 and 3.8), and the main theorem (Theorem 3.10). The proof of
+the main theorem uses a lower bound of Grigoriev on the degree of Positivstellensatz calculus
+refutations (Theorem 3.11), which is not formalized: the main theorem is stated with this bound
+as a hypothesis, and the reduction to it without any hypothesis. The
 framework of symmetric SDP formulations (Definition 2.2) and Lemma 2.3 are part of the entry
 [Extended formulations: the core](../extended-formulations-core/index.md), and the theorem on
 subgroups of small index (Lemma 3.2) is proved in the entry
@@ -59,8 +62,8 @@ matching problem and the alternating group, the functions of a small invariant s
 each depends only on the edges of the matching inside a small set of vertices. So the slack has
 a sum of squares certificate of low degree. The third step shows that the slack of an odd set
 has no such certificate; it rests on a theorem on low-degree derivations in the ideal of the
-perfect matchings (Theorem 3.9) and on a degree lower bound of Grigoriev. This entry covers the
-first two steps and Theorem 3.9.
+perfect matchings (Theorem 3.9) and on a degree lower bound of Grigoriev [@grigoriev2001linear].
+This entry covers all steps of the paper. The bound of Grigoriev enters as a hypothesis.
 
 ## The perfect matching problem
 
@@ -269,6 +272,17 @@ These polynomials form a subspace $D_d(S)$. In the notation of the paper,
 $F \simeq_{(\mathcal{P}, d)} G$ means $F - G \in D_d(S)$.
 ```
 
+```{prf:proposition} The degree of a term
+:label: prop-matching-symmetric-sdp-derivations-literal
+:nonumber:
+
+For a clique $S$ with at least two vertices, $D_d(S)$ is the set of the combinations
+$\sum_i q_i p_i$ of matching constraints $p_i$ of $S$ with $\deg(q_i p_i) \le d$ for all $i$.
+```
+
+This is the definition of the paper. The polynomial ring has no zero divisors, and for a clique
+with at least two vertices a constraint that is not zero has exactly the degree of its type.
+
 ```{prf:proposition} Derivations vanish at the perfect matchings
 :label: prop-matching-symmetric-sdp-derivations-vanish
 :nonumber:
@@ -403,6 +417,118 @@ $\sigma$ of $S$, a product of transpositions. Summing over $\sigma$ and using th
 symmetrized polynomials, $|S|!\, F$ is congruent to a constant, which is zero because $F$
 vanishes at a perfect matching.
 
+## The main theorem
+
+The certificate of the theorem on sums of squares of juntas is an identity between functions on
+the perfect matchings. The first step makes it an identity between polynomials.
+
+```{prf:proposition} Juntas are polynomials of low degree
+:label: prop-matching-symmetric-sdp-junta-polynomial
+:nonumber:
+
+A junta of size less than $k$ on the perfect matchings of the complete graph is the restriction
+of a polynomial of degree at most $k - 1$ in the edge variables.
+```
+
+Let the junta $h$ depend only on the edges inside $W$, and let $M$ be a perfect matching with
+partner map $\mu$. The product over $w \in W$ of $x_{w \mu(w)}$, if $\mu(w) \in W$, and of
+$\sum_{v \notin W} x_{wv}$ otherwise, has degree $|W|$, and its value at a perfect matching is
+$1$ if it has the same edges inside $W$ as $M$ and $0$ otherwise. A combination of these
+products with the values of $h$ represents $h$. The paper uses the sharper bound $k/2$, which
+holds because a matching has at most $|W|/2$ edges inside $W$; the bound $k - 1$ changes the
+constants below but not the form of the result.
+
+So in the certificate for an odd set $U$, the functions $q_j$ are polynomials $Q_j$ of degree at
+most $k - 1$, and the polynomial
+
+$$
+\frac{|U| - 1 + \varepsilon}{2} - \sum_{e \in E[U]} x_e - \sum_j Q_j^2 - c
+$$
+
+of degree at most $2k - 2$ vanishes on the perfect matchings. By the theorem on low-degree
+derivations it lies in $D_{4k-5}$ of the complete graph on $n$ vertices.
+
+The second step moves this identity to a graph without perfect matchings. Let $m$ be odd with
+$2m \le n$. Split the vertices into two copies $S$ and $T$ of an $m$-element set and $n - 2m$
+further vertices, which are matched in pairs once and for all, and let $U = S$. Substitute the
+variable of an edge inside $S$ or inside $T$ by the variable of the corresponding edge of the
+complete graph $K_m$, the variable of an edge of the fixed pairs by $1$, and all other variables
+by $0$. This substitution maps every matching constraint of $K_n$ to a matching constraint of
+$K_m$ or to zero, so it maps $D_d(K_n)$ into $D_d(K_m)$. It maps the polynomial above to
+$\frac{m - 1 + \varepsilon}{2} - \sum_e x_e - \sum_j \tilde{Q}_j^2 - c$, and the sum of the
+degree constraints of $K_m$ shows $\sum_e x_e - \frac{m}{2} \in D_1(K_m)$. What remains is a
+refutation.
+
+```{prf:theorem} From a small symmetric SDP to a refutation for odd cliques
+:label: thm-matching-symmetric-sdp-refutation
+:nonumber:
+
+Let $n \ge 10$ be even, $2 \le k$ with $4k \le n$, and $\varepsilon \lt 1$, and let the perfect
+matching problem on $n$ vertices with the guarantee $\max f + \varepsilon/2$ have an
+$A_n$-symmetric SDP formulation of size $d$ with $\binom{d+1}{2} \lt \binom{n}{k}$. Then for
+every odd $m$ with $2m \le n$ there are polynomials $G_1, \dots, G_N$ in the edge variables of
+$K_m$ and a constant $c' \gt 0$ with
+
+$$
+c' + \sum_i G_i^2 \in D_{4k-5}(K_m) .
+$$
+```
+
+Here $c' = \frac{1 - \varepsilon}{2} + c$. The left-hand side is positive at every real point,
+and the right-hand side vanishes at every perfect matching of $K_m$; there is no contradiction,
+because $K_m$ has no perfect matching. The identity is a proof of this fact in the sum of
+squares proof system, a *refutation* of the matching constraints of $K_m$, of degree $4k - 5$.
+This statement needs no hypothesis.
+
+```{prf:definition} A degree bound for refutations on odd cliques
+:label: def-matching-symmetric-sdp-odd-clique-bound
+:nonumber:
+
+A function $\ell$ on the natural numbers is a *degree bound for odd cliques* if for every odd
+$m$, every constant $c \gt 0$ and all polynomials $G_1, \dots, G_N$ in the edge variables of
+$K_m$: if $c + \sum_i G_i^2 \in D_D(K_m)$, then $D \ge \ell(m)$.
+```
+
+@grigoriev2001linear [Corollary 2] proved that every refutation of the principle
+$\mathrm{MOD}_2^m$ in the Positivstellensatz calculus has degree $\Omega(m)$. For odd $m$ this
+principle says that $m$ points cannot be partitioned into pairs, its equations are the matching
+constraints of $K_m$, and an identity as above is a refutation in this calculus. So there is a
+degree bound for odd cliques that grows linearly in $m$. This is Theorem 3.11 of the paper; it
+is not formalized here.
+
+```{prf:theorem} The matching problem has no small symmetric SDP
+:label: thm-matching-symmetric-sdp-main
+:enumerator: 3.10
+
+Let $\ell$ be a degree bound for odd cliques. Let $n \ge 10$ be even, $m$ odd with $2m \le n$,
+and $2 \le k$ with $4k \le n$ and $4k - 5 \lt \ell(m)$, and let $\varepsilon \lt 1$. Then every
+$A_n$-symmetric SDP formulation of the perfect matching problem on $n$ vertices with the
+guarantee $\max f + \varepsilon/2$ has a size $d$ with
+
+$$
+\binom{n}{k} \le \binom{d+1}{2} .
+$$
+```
+
+```{prf:corollary} Exponential size
+:label: cor-matching-symmetric-sdp-exponential
+:nonumber:
+
+Let $t \ge 1$ be such that $m \mapsto \lfloor m/t \rfloor$ is a degree bound for odd cliques.
+Then for every even $n \ge \max(10, 8t + 2)$ and every $\varepsilon \lt 1$, every
+$A_n$-symmetric SDP formulation of the perfect matching problem on $n$ vertices with the
+guarantee $\max f + \varepsilon/2$ has a size $d$ with
+
+$$
+2^{\lfloor n/(8t) \rfloor} \le (d + 1)^2 .
+$$
+```
+
+Take $m$ to be $n/2$ or $n/2 - 1$, whichever is odd, and
+$k = \lfloor \lfloor m/t \rfloor / 4 \rfloor + 1$; then $\binom{n}{k} \ge 2^k$ and
+$\binom{d+1}{2} \le (d+1)^2$. With the theorem of Grigoriev this is the main theorem of the
+paper: the size is at least $2^{\alpha n}$ for a constant $\alpha \gt 0$.
+
 :::{note}
 **Differences from the paper.** The objective functions here are those of the complete graphs
 on the sets of odd size, not all functions $f_F$. A symmetric SDP formulation of the problem of
@@ -429,16 +555,25 @@ followed by the same symmetrization as for larger degrees. The paper states the 
 claim for all permutations and proves it for transpositions by the reduction sketched above; the
 contraction of a coefficient along an edge is the step "we may assume that $L'_{bv}$ does not
 contain variables incident to $a$, $b$, $u$, $v$".
+
+The main theorem of the paper is unconditional, since it quotes the theorem of Grigoriev; here
+the degree bound is a hypothesis, and the reduction to it is a theorem of its own. Juntas are
+represented by polynomials of degree at most $k - 1$ in place of $k/2$, so the refutation has
+degree $4k - 5$ where the paper has $2k - 1$, and the constant in the exponent is smaller. The
+paper takes $m$ to be $n/2$ or $n/2 - 1$; here $m$ is any odd number with $2m \le n$. The paper
+assumes $0 \le \varepsilon \lt 1$; only $\varepsilon \lt 1$ is used. The translation of the
+additive guarantee $\max f + \varepsilon/2$ into the approximation factor
+$1 - \varepsilon/(n-1)$ at the end of the paper's proof is not formalized.
 :::
 
 ## Coverage
 
-This entry covers Lemma 3.1, Proposition 3.3, the first step of the proof of Theorem 3.10,
-Lemmas 3.7 and 3.8 and Theorem 3.9. Definition 2.2 and Lemma 2.3 are in the core, and Lemma 3.2
-is the entry on subgroups of small index. Lemmas 3.4 to 3.6 are not formalized; the proof of
-Lemma 3.7 here does not use them. Not yet covered are the main theorem (Theorem 3.10), which
-also needs the degree lower bound of Grigoriev (Theorem 3.11), and the results on the traveling
-salesman problem (Section 4).
+This entry covers Lemma 3.1, Proposition 3.3, Lemmas 3.7 and 3.8, Theorem 3.9 and the main
+theorem (Theorem 3.10) with the degree bound of Grigoriev (Theorem 3.11) as a hypothesis.
+Definition 2.2 and Lemma 2.3 are in the core, and Lemma 3.2 is the entry on subgroups of small
+index. Lemmas 3.4 to 3.6 are not formalized; the proof of Lemma 3.7 here does not use them. Not
+covered are the theorem of Grigoriev, the approximation factor $1 - \varepsilon/(n-1)$, and
+the results on the traveling salesman problem (Section 4).
 
 ## The formal statements at a glance
 

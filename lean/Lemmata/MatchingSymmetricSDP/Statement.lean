@@ -118,4 +118,76 @@ def DerivationTheorem : Prop :=
     (∀ μ : V → V, IsPerfectMatching μ → MvPolynomial.eval (edgeIndicator μ) F = 0) →
       F ∈ derivations Finset.univ (2 * F.totalDegree - 1)
 
+/-- **The two ways to count the degree agree.** For a clique `S` with at least two vertices, the
+derivations of degree `d` are the linear combinations of the products `q p` of a polynomial `q`
+and a matching constraint `p` of `S` with `deg (q p) ≤ d`, as in the paper. -/
+def DerivationsLiteral : Prop :=
+  ∀ {V : Type u} [DecidableEq V] (S : Finset V) (d : ℕ), 2 ≤ S.card →
+    derivations S d = Submodule.span ℝ {f | ∃ q p,
+      (p ∈ quadConstraints S ∨ p ∈ linConstraints S) ∧ (q * p).totalDegree ≤ d ∧ f = q * p}
+
+/-! ### The main theorem -/
+
+/-- **Juntas are polynomials of low degree.** A junta of size less than `k` on the perfect
+matchings is the restriction of a polynomial of degree at most `k - 1` in the edge variables. -/
+def JuntaPolynomial : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (k : ℕ)
+    (h : {μ : V → V // IsPerfectMatching μ} → ℝ), IsJunta k h →
+    ∃ H : MvPolynomial (Edge V) ℝ, H.totalDegree ≤ k - 1 ∧
+      ∀ M : {μ : V → V // IsPerfectMatching μ}, MvPolynomial.eval (edgeIndicator M.1) H = h M
+
+/-- **From a small symmetric SDP to a refutation for odd cliques.** Let `n ≥ 10` be even, let
+`2 ≤ k` with `4k ≤ n`, and let the perfect matching problem on `n` vertices with the guarantee
+`max f + ε / 2`, `ε < 1`, have a symmetric SDP formulation of size `d` for the alternating group
+with `(d + 1 choose 2) < C(n, k)`. Then for every odd `m` with `2m ≤ n` there are polynomials
+`G_1, …, G_N` in the edge variables of the complete graph on `m` vertices and a constant `c > 0`
+such that `c + ∑ G_i²` has a derivation of degree `4k - 5` from the matching constraints of this
+graph. -/
+def SymmetricSDPRefutation : Prop :=
+  ∀ {V : Type u} {F : Type v} {κ : Type w} [Fintype V] [DecidableEq V] [AddCommGroup F]
+    [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup V) κ] (ε : ℝ) (k m : ℕ)
+    (L : AffineSubspace ℝ F) (P : F →ᵃ[ℝ] Matrix κ κ ℝ)
+    (p : {μ : V → V // IsPerfectMatching μ} → F)
+    (w : {U : Finset V // Odd U.card} → F →ᵃ[ℝ] ℝ) (ρ : alternatingGroup V →* (F ≃ᵃ[ℝ] F)),
+    ε < 1 → 10 ≤ Fintype.card V → Even (Fintype.card V) → Odd m → 2 * m ≤ Fintype.card V →
+    2 ≤ k → 4 * k ≤ Fintype.card V →
+    (Fintype.card κ + 1).choose 2 < (Fintype.card V).choose k →
+    IsSymmetricMatchingSDP ε L P p w ρ →
+      ∃ (N : ℕ) (G : Fin N → MvPolynomial (Edge (Fin m)) ℝ) (c : ℝ), 0 < c ∧
+        MvPolynomial.C c + ∑ i, G i ^ 2 ∈ derivations (Finset.univ : Finset (Fin m)) (4 * k - 5)
+
+/-- **The matching problem has no small symmetric SDP, given a degree bound for odd cliques.**
+Assume that every sum of squares refutation of the matching constraints of the odd clique on `m`
+vertices has degree at least `lb m`. Let `n ≥ 10` be even, `m` odd with `2m ≤ n`, and `2 ≤ k`
+with `4k ≤ n` and `4k - 5 < lb m`. Then every symmetric SDP formulation, for the alternating
+group, of the perfect matching problem on `n` vertices with the guarantee `max f + ε / 2`,
+`ε < 1`, has a size `d` with `C(n, k) ≤ (d + 1 choose 2)`. -/
+def SymmetricSDPBound : Prop :=
+  ∀ (lb : ℕ → ℕ), OddCliqueDegreeBound lb →
+    ∀ {V : Type u} {F : Type v} {κ : Type w} [Fintype V] [DecidableEq V] [AddCommGroup F]
+      [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup V) κ] (ε : ℝ) (k m : ℕ)
+      (L : AffineSubspace ℝ F) (P : F →ᵃ[ℝ] Matrix κ κ ℝ)
+      (p : {μ : V → V // IsPerfectMatching μ} → F)
+      (w : {U : Finset V // Odd U.card} → F →ᵃ[ℝ] ℝ) (ρ : alternatingGroup V →* (F ≃ᵃ[ℝ] F)),
+      ε < 1 → 10 ≤ Fintype.card V → Even (Fintype.card V) → Odd m →
+      2 * m ≤ Fintype.card V → 2 ≤ k → 4 * k ≤ Fintype.card V → 4 * k - 5 < lb m →
+      IsSymmetricMatchingSDP ε L P p w ρ →
+        (Fintype.card V).choose k ≤ (Fintype.card κ + 1).choose 2
+
+/-- **Exponential size.** Assume that every sum of squares refutation of the matching constraints
+of the odd clique on `m` vertices has degree at least `m / t`, for a fixed `t ≥ 1`. Then for
+even `n ≥ max (10, 8t + 2)`, every symmetric SDP formulation, for the alternating group, of the
+perfect matching problem on `n` vertices with the guarantee `max f + ε / 2`, `ε < 1`, has a size
+`d` with `2 ^ (n / (8t)) ≤ (d + 1)²`. -/
+def SymmetricSDPExponential : Prop :=
+  ∀ (t : ℕ), 1 ≤ t → OddCliqueDegreeBound (fun m => m / t) →
+    ∀ {V : Type u} {F : Type v} {κ : Type w} [Fintype V] [DecidableEq V] [AddCommGroup F]
+      [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup V) κ] (ε : ℝ)
+      (L : AffineSubspace ℝ F) (P : F →ᵃ[ℝ] Matrix κ κ ℝ)
+      (p : {μ : V → V // IsPerfectMatching μ} → F)
+      (w : {U : Finset V // Odd U.card} → F →ᵃ[ℝ] ℝ) (ρ : alternatingGroup V →* (F ≃ᵃ[ℝ] F)),
+      ε < 1 → 10 ≤ Fintype.card V → Even (Fintype.card V) → 8 * t + 2 ≤ Fintype.card V →
+      IsSymmetricMatchingSDP ε L P p w ρ →
+        2 ^ (Fintype.card V / (8 * t)) ≤ (Fintype.card κ + 1) ^ 2
+
 end Lemmata.MatchingSymmetricSDP

@@ -1000,10 +1000,14 @@ public import Lemmata.MatchingSymmetricSDP.Proof.DerivationTheorem
 public import Lemmata.MatchingSymmetricSDP.Proof.Derivations
 public import Lemmata.MatchingSymmetricSDP.Proof.EvenPermutation
 public import Lemmata.MatchingSymmetricSDP.Proof.Junta
+public import Lemmata.MatchingSymmetricSDP.Proof.JuntaPoly
+public import Lemmata.MatchingSymmetricSDP.Proof.Literal
+public import Lemmata.MatchingSymmetricSDP.Proof.MainTheorem
 public import Lemmata.MatchingSymmetricSDP.Proof.Matchings
 public import Lemmata.MatchingSymmetricSDP.Proof.Polynomials
 public import Lemmata.MatchingSymmetricSDP.Proof.Reduction
 public import Lemmata.MatchingSymmetricSDP.Proof.Restriction
+public import Lemmata.MatchingSymmetricSDP.Proof.Substitution
 public import Lemmata.MatchingSymmetricSDP.Proof.SumOfSquares
 public import Lemmata.MatchingSymmetricSDP.Proof.Symmetrization
 public import Lemmata.MatchingSymmetricSDP.Proof.Transposition

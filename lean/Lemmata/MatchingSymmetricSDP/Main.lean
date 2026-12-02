@@ -3,6 +3,8 @@ module
 public import Lemmata.MatchingSymmetricSDP.Statement
 public import Lemmata.MatchingSymmetricSDP.Proof.SumOfSquares
 public import Lemmata.MatchingSymmetricSDP.Proof.DerivationTheorem
+public import Lemmata.MatchingSymmetricSDP.Proof.MainTheorem
+public import Lemmata.MatchingSymmetricSDP.Proof.Literal
 
 @[expose] public section
 
@@ -55,14 +57,31 @@ theorem derivation_theorem_clique : DerivationTheoremClique := fun S F hS hF hva
 
 /-- A polynomial that vanishes on the perfect matchings of the complete graph has a derivation of
 degree `2 deg F - 1`. -/
-theorem derivation_theorem : DerivationTheorem := fun {V} _ _ F hV hvan => by
-  refine mem_derivations_of_eval_eq_zero F.totalDegree Finset.univ
-    (by rwa [Finset.card_univ]) F ?_ le_rfl fun μ hμ => hvan μ ⟨hμ.1, fun v =>
-      (hμ.2.1 v (Finset.mem_univ v)).2⟩
-  have h : edgesIn (Finset.univ : Finset V) = (Set.univ : Set (Edge V)) :=
-    Set.eq_univ_of_forall fun e x _ => Finset.mem_univ x
-  rw [h, MvPolynomial.supported_univ]
-  exact Algebra.mem_top
+theorem derivation_theorem : DerivationTheorem := fun F hV hvan =>
+  mem_derivations_univ_of_eval_eq_zero hV F hvan
+
+/-- For cliques with at least two vertices the degree of a derivation is the one of the paper. -/
+theorem derivations_literal : DerivationsLiteral := fun _ d hS => derivations_eq_span_mul hS d
+
+/-- A junta is the restriction of a polynomial of low degree. -/
+theorem junta_polynomial : JuntaPolynomial := fun _ _ hh => exists_poly_of_isJunta hh
+
+/-- A small symmetric SDP formulation of the matching problem gives a sum of squares refutation
+of low degree for odd cliques. -/
+theorem symmetric_sdp_refutation : SymmetricSDPRefutation :=
+  fun ε k m L P p w ρ hε hn hV hm hmn hk2 hk hlt hsdp =>
+    exists_refutation_of_sdp ε k m L P p w ρ hε hn hV hm hmn hk2 hk hlt hsdp
+
+/-- The matching problem has no small symmetric SDP, given a degree bound for odd cliques. -/
+theorem symmetric_sdp_bound : SymmetricSDPBound :=
+  fun lb hlb _ _ _ _ _ _ _ _ _ ε k m L P p w ρ hε hn hV hm hmn hk2 hk hkm hsdp =>
+    choose_le_of_oddCliqueDegreeBound lb hlb ε k m L P p w ρ hε hn hV hm hmn hk2 hk hkm hsdp
+
+/-- With a linear degree bound for odd cliques, symmetric SDP formulations of the matching
+problem have exponential size. -/
+theorem symmetric_sdp_exponential : SymmetricSDPExponential :=
+  fun t ht hlb _ _ _ _ _ _ _ _ _ ε L P p w ρ hε hn hV hnt hsdp =>
+    two_pow_le_of_oddCliqueDegreeBound t ht hlb ε L P p w ρ hε hn hV hnt hsdp
 -- DOCS_END_MAIN
 
 end Lemmata.MatchingSymmetricSDP

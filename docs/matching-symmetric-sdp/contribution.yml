@@ -6,32 +6,33 @@ cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations, permutation-groups]
 arxiv: "1504.00703"
 note: >-
-  Formalizes Lemma 3.1, Proposition 3.3, the first step of the proof of Theorem 3.10, Lemmas 3.7 and
-  3.8 and Theorem 3.9 of @braun2017matching, on top of the symmetric SDP formulations and the sum of
-  squares lemma of the shared entry on extended formulations and of the entry on subgroups of small
-  index. Numbers refer to the arXiv version.
+  Formalizes Lemma 3.1, Proposition 3.3, Lemmas 3.7 and 3.8, Theorem 3.9 and the main theorem
+  (Theorem 3.10) of @braun2017matching, the last with the degree bound of Grigoriev (Theorem 3.11)
+  as a hypothesis, on top of the symmetric SDP formulations and the sum of squares lemma of the
+  shared entry on extended formulations and of the entry on subgroups of small index. Numbers refer
+  to the arXiv version.
 abstract: >-
   A semidefinite program for a combinatorial problem is symmetric if the symmetries of the problem
   act on it by permuting rows and columns of its matrices. Braun, Brown-Cohen, Huq, Pokutta,
   Raghavendra, Roy, Weitz and Zink showed that no symmetric SDP of subexponential size approximates
   the perfect matching problem within a factor $1 - \varepsilon/(n-1)$. This entry formalizes the
-  steps of the proof that are due to the paper. The feasible solutions are the perfect matchings of
-  the complete graph on $n$ vertices, the objective functions count the edges of the matching inside
-  a set $U$ of odd size, and the completeness guarantee is $(|U| - 1 + \varepsilon)/2$. The
-  alternating group $A_n$ acts on the vertices. Two perfect matchings with the same edges inside a
-  set $W$ of fewer than $n/2$ vertices are mapped to each other by an even permutation that fixes
-  $W$ pointwise. With the theorem on subgroups of small index this shows that for $n \ge 10$ and $4k
-  \le n$ every function of an $A_n$-invariant set of fewer than $\binom{n}{k}$ functions on the
-  perfect matchings is a junta: it depends only on the edges inside a set of fewer than $k$
-  vertices. Hence, if the problem has an $A_n$-symmetric SDP formulation of size $d$ with
-  $\binom{d+1}{2} \lt \binom{n}{k}$, the slack of every odd set is a sum of squares of linear
-  combinations of such juntas plus a nonnegative constant. The paper states the junta property for
-  all $k \lt n/2$; it fails for $k$ close to $n/2$, and the entry gives a counterexample. The second
-  part is about polynomials in the edge variables: a polynomial of degree $d$ that vanishes on all
-  perfect matchings of the complete graph on an even number of vertices is a combination of the
+  proof up to a degree lower bound of Grigoriev, which it takes as a hypothesis. The feasible
+  solutions are the perfect matchings of the complete graph on $n$ vertices, the objective functions
+  count the edges inside a set $U$ of odd size, and the completeness guarantee is $(|U| - 1 +
+  \varepsilon)/2$. For $n \ge 10$ and $4k \le n$, every function of an $A_n$-invariant set of fewer
+  than $\binom{n}{k}$ functions on the perfect matchings is a junta: it depends only on the edges
+  inside a set of fewer than $k$ vertices. Hence an $A_n$-symmetric SDP formulation of size $d$ with
+  $\binom{d+1}{2} \lt \binom{n}{k}$ writes the slack of every odd set as a sum of squares of
+  combinations of juntas plus a nonnegative constant. The paper states the junta property for all $k
+  \lt n/2$; it fails for $k$ close to $n/2$, and the entry gives a counterexample. The second
+  ingredient is about polynomials in the edge variables: a polynomial of degree $d$ that vanishes on
+  all perfect matchings of the complete graph on an even number of vertices is a combination of the
   matching constraints $x_{uv} x_{uw}$, $\sum_u x_{uv} - 1$ and $x_{uv}^2 - x_{uv}$ in which every
-  term has degree at most $2d - 1$. The last step of the proof, which combines the two parts with a
-  degree lower bound of Grigoriev, is not yet covered.
+  term has degree at most $2d - 1$. Together they give, without any hypothesis: for even $n$,
+  $\varepsilon \lt 1$ and odd $m$ with $2m \le n$, such a formulation yields a sum of squares
+  refutation of degree $4k - 5$ of the matching constraints of $K_m$. If every such refutation has
+  degree at least $\lfloor m/t \rfloor$, as the theorem of Grigoriev asserts for a constant $t$, the
+  size satisfies $2^{\lfloor n/(8t) \rfloor} \le (d+1)^2$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -105,6 +106,10 @@ exports:
     kind: definition
     page: index.md
     label: def-matching-symmetric-sdp-symm
+  - name: Lemmata.MatchingSymmetricSDP.OddCliqueDegreeBound
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-odd-clique-bound
   - name: Lemmata.MatchingSymmetricSDP.even_permutation
     kind: theorem
     page: index.md
@@ -141,3 +146,23 @@ exports:
     kind: theorem
     page: index.md
     label: thm-matching-symmetric-sdp-derivation
+  - name: Lemmata.MatchingSymmetricSDP.derivations_literal
+    kind: theorem
+    page: index.md
+    label: prop-matching-symmetric-sdp-derivations-literal
+  - name: Lemmata.MatchingSymmetricSDP.junta_polynomial
+    kind: theorem
+    page: index.md
+    label: prop-matching-symmetric-sdp-junta-polynomial
+  - name: Lemmata.MatchingSymmetricSDP.symmetric_sdp_refutation
+    kind: theorem
+    page: index.md
+    label: thm-matching-symmetric-sdp-refutation
+  - name: Lemmata.MatchingSymmetricSDP.symmetric_sdp_bound
+    kind: theorem
+    page: index.md
+    label: thm-matching-symmetric-sdp-main
+  - name: Lemmata.MatchingSymmetricSDP.symmetric_sdp_exponential
+    kind: theorem
+    page: index.md
+    label: cor-matching-symmetric-sdp-exponential
