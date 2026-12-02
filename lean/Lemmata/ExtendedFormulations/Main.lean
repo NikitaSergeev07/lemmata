@@ -18,6 +18,7 @@ public import Lemmata.ExtendedFormulations.Proof.Cut
 public import Lemmata.ExtendedFormulations.Proof.LogBound
 public import Lemmata.ExtendedFormulations.Proof.PSDSquare
 public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
+public import Lemmata.ExtendedFormulations.Proof.Matching
 
 @[expose] public section
 
@@ -268,6 +269,21 @@ theorem xc_cut_mono : XcCutMono := fun f =>
 theorem xc_cutPolytope : XcCutPolytope :=
   ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
     natCast_lt_of_forall_le (Proof.xc_cutPolytope hV) k hk⟩
+
+/-- A finite set with an even number of elements has a perfect matching. -/
+theorem perfectMatching_exists : PerfectMatchingExists := fun h => exists_isPerfectMatching h
+
+/-- The number of crossing edges of a perfect matching has the parity of the set. -/
+theorem crossing_parity : CrossingParity := fun _ hμ U =>
+  ⟨odd_crossing_iff hμ U, fun hU => one_le_crossing hμ hU⟩
+
+/-- The edges inside a set and the crossing edges account for its vertices. -/
+theorem insideEdges_spec : InsideEdgesSpec := fun μ U =>
+  ⟨insideEdges_eq μ U, fun hμ hU => insideEdges_le hμ hU⟩
+
+/-- Perfect matchings and their crossing numbers are transported along bijections. -/
+theorem matching_relabel : MatchingRelabel := fun e μ =>
+  ⟨fun hμ => hμ.conjMap e, fun U => crossing_conjMap e μ U⟩
 
 /-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
 theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw

@@ -20,30 +20,11 @@ open scoped Matrix
 
 variable {V : Type*} [DecidableEq V]
 
-/-- The edges inside `U` and the crossing edges account for the vertices of `U`. -/
-theorem insideEdges_eq (μ : V → V) (U : Finset V) :
-    insideEdges μ U = ((U.card : ℝ) - crossing μ U) / 2 := by
-  have h := Finset.card_filter_add_card_filter_not (s := U) (fun v => μ v ∈ U)
-  have h2 : ((U.filter fun v => μ v ∈ U).card : ℝ) =
-      (U.card : ℝ) - ((U.filter fun v => μ v ∉ U).card : ℝ) := by
-    rw [← h]
-    push_cast
-    ring
-  unfold insideEdges crossing
-  rw [h2]
-
 /-- **The slack depends on the crossing edges only.** -/
 theorem slack_eq (ε : ℝ) (μ : V → V) (U : Finset V) :
     ((U.card : ℝ) - 1 + ε) / 2 - insideEdges μ U = ((crossing μ U : ℝ) - 1 + ε) / 2 := by
   rw [insideEdges_eq]
   ring
-
-/-- A perfect matching has at most `(|U| - 1) / 2` edges inside a set `U` of odd size. -/
-theorem insideEdges_le {μ : V → V} (hμ : IsPerfectMatching μ) {U : Finset V} (hU : Odd U.card) :
-    insideEdges μ U ≤ ((U.card : ℝ) - 1) / 2 := by
-  rw [insideEdges_eq]
-  have h : (1 : ℝ) ≤ crossing μ U := by exact_mod_cast one_le_crossing hμ hU
-  linarith
 
 /-- The entries of the slack matrix are nonnegative. -/
 theorem matchingSlack_nonneg {ε : ℝ} (hε : 0 ≤ ε) (μ : {μ : V → V // IsPerfectMatching μ})

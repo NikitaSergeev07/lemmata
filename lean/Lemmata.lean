@@ -417,6 +417,7 @@ public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Formulation
 public import Lemmata.ExtendedFormulations.Defs.Information
+public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Lemmata.ExtendedFormulations.Defs.PSD
 public import Lemmata.ExtendedFormulations.Defs.Problem
 public import Lemmata.ExtendedFormulations.Defs.Rank
@@ -439,6 +440,7 @@ public import Lemmata.ExtendedFormulations.Proof.Formulation
 public import Lemmata.ExtendedFormulations.Proof.Information
 public import Lemmata.ExtendedFormulations.Proof.Laws
 public import Lemmata.ExtendedFormulations.Proof.LogBound
+public import Lemmata.ExtendedFormulations.Proof.Matching
 public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.PSDExtension
@@ -976,6 +978,7 @@ public import Lemmata.LazyCG.Proof
 public import Lemmata.LazyCG.Statement
 public import Lemmata.MatchingSchemes.Defs
 public import Lemmata.MatchingSchemes.Main
+public import Lemmata.MatchingSchemes.PerfectMatching
 public import Lemmata.MatchingSchemes.Proof.Blocks
 public import Lemmata.MatchingSchemes.Proof.Canon
 public import Lemmata.MatchingSchemes.Proof.CommonInfo

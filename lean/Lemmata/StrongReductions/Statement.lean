@@ -13,7 +13,8 @@ case of a constant denominator. The matching problem on a 3-regular graph.
 
 namespace Lemmata.StrongReductions
 
-open Lemmata.ExtendedFormulations Lemmata.MatchingSchemes
+open Lemmata.ExtendedFormulations
+open Lemmata.MatchingSchemes hiding IsPerfectMatching crossing insideEdges
 open Matrix
 
 universe u v w x

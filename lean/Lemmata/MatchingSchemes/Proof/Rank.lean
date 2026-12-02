@@ -108,7 +108,7 @@ theorem nonnegRank_canon_le {V : Type*} [Fintype V] [DecidableEq V] (ε : ℝ) (
   have e : (Pos m q × Bool) ⊕ Fin l ≃ V := Fintype.equivOfCardEq hc
   let f : {μ : Pos m q × Bool → Pos m q × Bool // IsPerfectMatching μ} →
       {μ : V → V // IsPerfectMatching μ} :=
-    fun μ => ⟨conj e (Sum.map μ.1 ν), (μ.2.sumMap hν).conj e⟩
+    fun μ => ⟨conjMap e (Sum.map μ.1 ν), (μ.2.sumMap hν).conjMap e⟩
   let g : {S : Finset (Pos m q × Bool) // Odd S.card} → {S : Finset V // Odd S.card} :=
     fun S => ⟨(S.1.map Function.Embedding.inl).map e.toEmbedding, by
       rw [Finset.card_map, Finset.card_map]
@@ -116,7 +116,7 @@ theorem nonnegRank_canon_le {V : Type*} [Fintype V] [DecidableEq V] (ε : ℝ) (
   have hsub : matchingSlack (Pos m q × Bool) ε = (matchingSlack V ε).submatrix f g := by
     funext μ S
     simp only [matchingSlack, Matrix.submatrix_apply, f, g]
-    rw [crossing_conj, crossing_sumMap_inl]
+    rw [crossing_conjMap, crossing_sumMap_inl]
   rw [hsub]
   exact (rank_submatrix _ f g).1
 

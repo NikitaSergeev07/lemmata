@@ -20,10 +20,10 @@ abstract: >-
   encoding, the extension complexity of a pair; affine reductions and reductions with distortion
   bound it. The entry proves the rules for complexities and ranks and the standard lower bounds on
   the nonnegative rank: the rank, rectangle coverings with fooling sets and weights, and hyperplane
-  separation. It contains shared objects: the matrix of unique disjointness, with nonnegative rank
-  at least $(3/2)^n$ and PSD rank at most $n + 1$, the correlation polytope and the cut polytope. It
-  develops entropy and mutual information for finite random variables, with the direct sum
-  inequality, and common information given a condition, at most the logarithm of the nonnegative
+  separation. It contains shared objects: the unique disjointness matrix, with nonnegative rank at
+  least $(3/2)^n$ and PSD rank at most $n + 1$, the correlation and cut polytopes, and perfect
+  matchings. It develops entropy and mutual information for finite random variables, with the direct
+  sum inequality, and common information given a condition, at most the logarithm of the nonnegative
   rank. For formulations that are symmetric under a group it proves the factorization theorem, the
   certificate of Braun and Pokutta, and sums of squares for symmetric SDP formulations.
 contributors:
@@ -130,6 +130,18 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-cut
+  - name: Lemmata.ExtendedFormulations.IsPerfectMatching
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-perfect-matching
+  - name: Lemmata.ExtendedFormulations.crossing
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-crossing
+  - name: Lemmata.ExtendedFormulations.insideEdges
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-inside-edges
   - name: Lemmata.ExtendedFormulations.spectrahedron
     kind: definition
     page: index.md
@@ -510,6 +522,22 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-xc-cut
+  - name: Lemmata.ExtendedFormulations.perfectMatching_exists
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-perfect-matching-exists
+  - name: Lemmata.ExtendedFormulations.crossing_parity
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-crossing-parity
+  - name: Lemmata.ExtendedFormulations.insideEdges_spec
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-inside-edges-spec
+  - name: Lemmata.ExtendedFormulations.matching_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-matching-relabel
   - name: Lemmata.ExtendedFormulations.sdp_farkas
     kind: theorem
     page: index.md

@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.MatchingSchemes.Defs
+public import Lemmata.MatchingSchemes.PerfectMatching
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Fintype.Card

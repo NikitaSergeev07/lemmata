@@ -101,7 +101,8 @@ theorem odd_card_colC (hq : Even q) (hm : 0 < m) (t' : Fin m → Bool) :
 /-- The row of the slack matrix that belongs to a frame and the matchings of the blocks. -/
 def rowOf (z : Equiv.Perm (Pos m q) × (Fin m → Bool)) (x : Fin m → BMatch q × Bool) :
     {μ : Pos m q × Bool → Pos m q × Bool // IsPerfectMatching μ} :=
-  ⟨pull z.1 (asm fun j => (x j).1.1), (isPerfectMatching_asm fun j => (x j).1.2).pull z.1⟩
+  ⟨pull z.1 (asm fun j => (x j).1.1),
+    isPerfectMatching_pull (isPerfectMatching_asm fun j => (x j).1.2) z.1⟩
 
 /-- The column of the slack matrix that belongs to a frame and the bits of the blocks. -/
 def colOf (hq : Even q) (hm : 0 < m) (z : Equiv.Perm (Pos m q) × (Fin m → Bool))

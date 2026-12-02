@@ -16,7 +16,8 @@ matching that leave `U`, up to a nonnegative constant.
 
 namespace Lemmata.StrongReductions
 
-open Lemmata.ExtendedFormulations Lemmata.MatchingSchemes
+open Lemmata.ExtendedFormulations
+open Lemmata.MatchingSchemes hiding IsPerfectMatching crossing insideEdges
 
 namespace Proof
 
