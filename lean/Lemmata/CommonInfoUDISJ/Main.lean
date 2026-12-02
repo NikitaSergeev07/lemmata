@@ -46,9 +46,17 @@ theorem foolingSet_shift : FoolingSetShift :=
     natCast_lt_of_forall_le fun r hr =>
       Proof.foolingSet_shift M a b δm δp x α hcard hδm hδ hdiag hcross hfool hx0 hα0 hα hx r hr
 
-theorem xc_cube_dilate : XcCubeDilate := fun _ ρ hn hρ1 hρ k hk =>
-  natCast_lt_of_forall_le (fun r hr => sub_le_iff_le_add.mpr (Proof.xcPair_cube hn ρ hρ1 hρ r hr)) k
-    (lt_sub_iff_add_lt.mpr hk)
+theorem foolingSet_rowShift : FoolingSetRowShift :=
+  fun M a b δm δp x α y hcard hδm hδ hdiag hcross hfool hy0 hyx hα0 hα hx =>
+    natCast_lt_of_forall_le fun r hr =>
+      Proof.foolingSet_rowShift M a b δm δp x α y hcard hδm hδ hdiag hcross hfool hy0 hyx hα0
+        hα hx r hr
+
+theorem xc_unitCube_dilate : XcUnitCubeDilate := fun _ ρ hn hρ1 hρ =>
+  natCast_lt_of_forall_le fun r hr => Proof.xcPair_unitCube hn ρ hρ1 hρ r hr
+
+theorem xc_cube_dilate : XcCubeDilate := fun _ ρ hn hρ1 hρ =>
+  natCast_lt_of_forall_le fun r hr => Proof.xcPair_cube hn ρ hρ1 hρ r hr
 -- DOCS_END_MAIN
 
 end Lemmata.CommonInfoUDISJ

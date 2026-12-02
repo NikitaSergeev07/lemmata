@@ -146,11 +146,32 @@ def FoolingSetShift : Prop :=
     x ≤ δm ^ 2 / δp * (Real.logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1)) ^ 2 →
       ∀ k : ℕ, (k : ℝ) < α → (k : ℕ∞) < nonnegRank (fun i j => M i j + x : Matrix I J ℝ)
 
-/-- **Approximations of the cube.** For `n ≥ 1` and `1 ≤ ρ ≤ 1 + 1 / (2 (2n - 1)²)`, every
-polyhedron between the cube `[-1, 1]^n` and its dilate by `ρ` has extension complexity at least
-`√2 · n - 1`. -/
+/-- **Fooling sets and shifts by rows.** Let `(a i, b i)` be a fooling set of `m ≥ 2` entries of
+a matrix `M` as in `FoolingSetShift`, and let the row `i` of `M` be shifted by `y i`, where
+`0 ≤ y i ≤ x` and `x ≤ δm² / δp · (log₂ (m / α) / (m - 1))²` for some `0 < α < m`. Then the
+shifted matrix has nonnegative rank at least `α`. The slack matrix of a polytope in its dilate is
+such a shift of the slack matrix of the polytope. -/
+def FoolingSetRowShift : Prop :=
+  ∀ {I : Type u} {J : Type v} {ι : Type w} [Fintype ι] [DecidableEq ι] (M : Matrix I J ℝ)
+    (a : ι → I) (b : ι → J) (δm δp x α : ℝ) (y : I → ℝ), 2 ≤ Fintype.card ι → 0 < δm →
+    δm ≤ 2 * δp → (∀ i, δm ≤ M (a i) (b i)) → (∀ i j, i ≠ j → M (a i) (b j) ≤ δp) →
+    (∀ i j, i ≠ j → M (a i) (b j) = 0 ∨ M (a j) (b i) = 0) → (∀ i, 0 ≤ y i) → (∀ i, y i ≤ x) →
+    0 < α → α < Fintype.card ι →
+    x ≤ δm ^ 2 / δp * (Real.logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1)) ^ 2 →
+      ∀ k : ℕ, (k : ℝ) < α → (k : ℕ∞) < nonnegRank (fun i j => M i j + y i : Matrix I J ℝ)
+
+/-- **Approximations of the unit cube.** For `n ≥ 1` and `1 ≤ ρ ≤ 1 + 1 / (4 (2n - 1)²)`, every
+polyhedron between the cube `[0, 1]^n` and its dilate by `ρ` has extension complexity at least
+`√2 · n`. -/
+def XcUnitCubeDilate : Prop :=
+  ∀ (n : ℕ) (ρ : ℝ), 1 ≤ n → 1 ≤ ρ → ρ - 1 ≤ 1 / (4 * (2 * (n : ℝ) - 1) ^ 2) →
+    ∀ k : ℕ, (k : ℝ) < √2 * n → (k : ℕ∞) < xcPair (unitCube n) (ρ • unitCube n)
+
+/-- **Approximations of the cube `[-1, 1]^n`.** For `n ≥ 1` and `1 ≤ ρ ≤ 1 + 1 / (2 (2n - 1)²)`,
+every polyhedron between the cube `[-1, 1]^n` and its dilate by `ρ` has extension complexity at
+least `√2 · n`. -/
 def XcCubeDilate : Prop :=
   ∀ (n : ℕ) (ρ : ℝ), 1 ≤ n → 1 ≤ ρ → ρ - 1 ≤ 1 / (2 * (2 * (n : ℝ) - 1) ^ 2) →
-    ∀ k : ℕ, (k : ℝ) + 1 < √2 * n → (k : ℕ∞) < xcPair (cube n) (ρ • cube n)
+    ∀ k : ℕ, (k : ℝ) < √2 * n → (k : ℕ∞) < xcPair (cube n) (ρ • cube n)
 
 end Lemmata.CommonInfoUDISJ
