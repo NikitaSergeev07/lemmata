@@ -1,0 +1,81 @@
+schema_version: 1
+id: matching-symmetric-sdp
+lean_namespace: Lemmata.MatchingSymmetricSDP
+subject: math.CO
+cross_lists: [cs.CC, math.OC]
+topics: [extended-formulations, permutation-groups]
+arxiv: "1504.00703"
+note: >-
+  Formalizes Lemma 3.1, Proposition 3.3 and the first step of the proof of Theorem 3.10 of
+  @braun2017matching, on top of the symmetric SDP formulations and the sum of squares lemma of the
+  shared entry on extended formulations and of the entry on subgroups of small index. Numbers refer
+  to the arXiv version.
+abstract: >-
+  A semidefinite program for a combinatorial problem is symmetric if the symmetries of the problem
+  act on it by permuting rows and columns of its matrices. Braun, Brown-Cohen, Huq, Pokutta,
+  Raghavendra, Roy, Weitz and Zink showed that no symmetric SDP of subexponential size approximates
+  the perfect matching problem within a factor $1 - \varepsilon/(n-1)$. This entry formalizes the
+  first two steps of the proof. The feasible solutions are the perfect matchings of the complete
+  graph on $n$ vertices, the objective functions count the edges of the matching inside a set $U$ of
+  odd size, and the completeness guarantee is $(|U| - 1 + \varepsilon)/2$. The alternating group
+  $A_n$ acts on the vertices. Two perfect matchings with the same edges inside a set $W$ of fewer
+  than $n/2$ vertices are mapped to each other by an even permutation that fixes $W$ pointwise. With
+  the theorem on subgroups of small index this shows that for $n \ge 10$ and $4k \le n$ every
+  function of an $A_n$-invariant set of fewer than $\binom{n}{k}$ functions on the perfect matchings
+  is a junta: it depends only on the edges inside a set of fewer than $k$ vertices. Combined with
+  the sum of squares lemma for symmetric SDP formulations, this gives: if the problem has an
+  $A_n$-symmetric SDP formulation of size $d$ with $\binom{d+1}{2} \lt \binom{n}{k}$, then for every
+  odd set $U$ the slack $(|U| - 1 + \varepsilon)/2 - |E[U] \cap M|$ is a sum of squares of linear
+  combinations of such juntas plus a nonnegative constant, a sum of squares certificate of degree
+  less than $k$. The paper states the junta property for all $k \lt n/2$; it fails for $k$ close to
+  $n/2$, and the entry gives a counterexample with $n = 10$ and $k = 4$. The last step of the proof,
+  a lower bound on the degree of such certificates, is not yet covered.
+contributors:
+  - name: Sebastian Pokutta
+    orcid: "0000-0001-7365-3000"
+ai_use: >-
+  The formalization and this page were developed with Claude (Anthropic) under the author's
+  direction and review, on top of the shared entry Extended formulations: the core and the
+  entry Subgroups of small index in the symmetric and alternating groups.
+acknowledgements: >-
+  This research was conducted in the context of the Agentic AI in Mathematics
+  (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
+  (EXC-2046/2, project ID 390685689), funded by the Deutsche Forschungsgemeinschaft
+  (DFG, German Research Foundation) under Germany's Excellence Strategy.
+  This work has been partially supported by OpenAI's Academic Researchers program.
+license: CC-BY-4.0
+pages:
+  - index.md
+exports:
+  - name: Lemmata.MatchingSymmetricSDP.matchingAction
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-matching-action
+  - name: Lemmata.MatchingSymmetricSDP.oddSetAction
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-odd-set-action
+  - name: Lemmata.MatchingSymmetricSDP.AgreeOn
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-agree
+  - name: Lemmata.MatchingSymmetricSDP.IsJunta
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-junta
+  - name: Lemmata.MatchingSymmetricSDP.IsSymmetricMatchingSDP
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-symmetric-matching-sdp
+  - name: Lemmata.MatchingSymmetricSDP.even_permutation
+    kind: theorem
+    page: index.md
+    label: lem-matching-symmetric-sdp-even-permutation
+  - name: Lemmata.MatchingSymmetricSDP.matching_juntas
+    kind: theorem
+    page: index.md
+    label: prop-matching-symmetric-sdp-juntas
+  - name: Lemmata.MatchingSymmetricSDP.symmetric_sdp_juntas
+    kind: theorem
+    page: index.md
+    label: thm-matching-symmetric-sdp-sum-of-squares

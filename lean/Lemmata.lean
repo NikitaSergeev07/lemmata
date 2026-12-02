@@ -994,6 +994,12 @@ public import Lemmata.MatchingSchemes.Proof.Problem
 public import Lemmata.MatchingSchemes.Proof.Rank
 public import Lemmata.MatchingSchemes.Proof.Weights
 public import Lemmata.MatchingSchemes.Statement
+public import Lemmata.MatchingSymmetricSDP.Defs
+public import Lemmata.MatchingSymmetricSDP.Main
+public import Lemmata.MatchingSymmetricSDP.Proof.EvenPermutation
+public import Lemmata.MatchingSymmetricSDP.Proof.Junta
+public import Lemmata.MatchingSymmetricSDP.Proof.SumOfSquares
+public import Lemmata.MatchingSymmetricSDP.Statement
 public import Lemmata.ModifiedE8Bell.Compute
 public import Lemmata.ModifiedE8Bell.Compute.Raw
 public import Lemmata.ModifiedE8Bell.Data

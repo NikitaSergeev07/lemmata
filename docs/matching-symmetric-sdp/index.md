@@ -1,0 +1,230 @@
+---
+title: "The matching problem has no small symmetric SDP"
+numbering:
+  headings: false
+---
+
+```{include} ../_generated/provenance/matching-symmetric-sdp.md
+```
+
+:::{note}
+This entry formalizes results of the paper *The matching problem has no small symmetric SDP* by
+Gábor Braun, Jonah Brown-Cohen, Arefin Huq, Sebastian Pokutta, Prasad Raghavendra, Aurko Roy,
+Benjamin Weitz and Daniel Zink [@braun2017matching]: the lemma on even permutations between
+perfect matchings (Lemma 3.1), the proposition that the functions of a small symmetric set of
+functions on perfect matchings are juntas (Proposition 3.3), and the first step of the proof of
+the main theorem, which combines the proposition with the sum of squares lemma (Lemma 2.3). The
+framework of symmetric SDP formulations (Definition 2.2) and Lemma 2.3 are part of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md), and the theorem on
+subgroups of small index (Lemma 3.2) is proved in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
+Numbers refer to the arXiv version.
+:::
+
+:::{admonition} Errata
+:class: warning
+
+**Lemma 3.2 and Proposition 3.3.** Both are stated for all $k \lt n/2$. Lemma 3.2 quotes the
+theorem of Dixon and Mortimer on subgroups $G$ of $A_n$ with $|A_n : G| \lt \binom{n}{k}$ with
+one conclusion, that $G$ contains $A([n] \setminus W)$ for an invariant set $W$ with
+$|W| \lt k$. The theorem has a second alternative, groups that preserve a partition into two
+halves, and without it the lemma fails for $k$ close to $n/2$. So does the proposition. Let
+$n = 10$ and $k = 4$, and for a set $B$ of five vertices let $h_B(M)$ be the number of edges of
+the perfect matching $M$ inside $B$. Then $h_B = h_{[n] \setminus B}$, so these functions form
+an $A_n$-symmetric set of $126 \lt \binom{10}{4} = 210$ functions. None of them depends only on
+the edges inside a set $W$ of at most three vertices: there is a perfect matching $M$ whose
+edges all join $B$ to its complement and none of which lies inside $W$; at least two of its
+five edges, say $b_1 c_1$ and $b_2 c_2$, do not meet $W$; and replacing them by $b_1 b_2$ and
+$c_1 c_2$ changes $h_B$ from $0$ to $1$ and no edge inside $W$. The stabilizer of $h_B$ is a
+counterexample to the lemma. The proof of the main theorem uses both statements for
+$k = \lceil \beta n \rceil$ with a small constant $\beta$, where they hold, so nothing else is
+affected. Here they are proved for $4k \le n$.
+:::
+
+A semidefinite program is symmetric if the symmetries of the problem act on it by permuting
+the rows and columns of its matrices. For the matching problem, the symmetries are the
+permutations of the vertices. The paper shows that no symmetric SDP of subexponential size
+approximates the perfect matching problem within a factor $1 - \varepsilon/(n-1)$. This is the
+semidefinite counterpart of the theorem of @yannakakis1991expressing for symmetric linear
+programs, and it shows that the size of the known symmetric SDP for matching, which comes from
+the sum of squares hierarchy, cannot be improved much by other symmetric SDPs.
+
+The proof has three steps. A symmetric SDP formulation of size $d$ yields a set of at most
+$\binom{d+1}{2}$ functions on the feasible solutions, invariant under the group, such that the
+slack of every objective function is a sum of squares of functions in its span. This is
+Lemma 2.3 of the paper, and it holds for every problem; it is proved in the core. For the
+matching problem and the alternating group, the functions of a small invariant set are juntas:
+each depends only on the edges of the matching inside a small set of vertices. So the slack has
+a sum of squares certificate of low degree. The third step shows that the slack of an odd set
+has no such certificate; it rests on a theorem on low-degree derivations in the ideal of the
+perfect matchings (Theorem 3.9) and on a degree lower bound of Grigoriev. This entry covers the
+first two steps.
+
+## The perfect matching problem
+
+Let $V$ be a set of $n$ vertices, $n$ even. The feasible solutions are the perfect matchings of
+the complete graph on $V$; a perfect matching is given by the involution $\mu$ without fixed
+points that sends every vertex to its partner, as in the core. In the paper the objective
+functions are $f_F(M) = |M \cap F|$ for all sets $F$ of edges, with the guarantees
+$\tilde{S}(f) = \max f$ and $\tilde{C}(f) = \max f + \varepsilon/2$ for a fixed
+$0 \le \varepsilon \lt 1$. The proof needs only the sets $F = E[U]$ of the edges inside a set
+$U$ of odd size, for which $f_U(M) = |E[U] \cap M|$ has the maximum $(|U| - 1)/2$, and these are
+the objective functions here.
+
+```{prf:definition} The action on perfect matchings
+:label: def-matching-symmetric-sdp-matching-action
+:nonumber:
+
+A permutation $\sigma$ of the vertices maps the perfect matching $M$ to the perfect matching
+$\sigma M$ with the edges $\{\sigma(u), \sigma(v)\}$ for the edges $\{u, v\}$ of $M$. For the
+involutions, $\sigma \cdot \mu = \sigma \circ \mu \circ \sigma^{-1}$.
+```
+
+```{prf:definition} The action on odd sets
+:label: def-matching-symmetric-sdp-odd-set-action
+:nonumber:
+
+A permutation $\sigma$ of the vertices maps a set $U$ of odd size to its image $\sigma(U)$.
+```
+
+Then $f_{\sigma U}(\sigma M) = f_U(M)$, and the guarantees depend only on $|U|$. The alternating
+group $A_n$ acts on both sets as a subgroup of the symmetric group.
+
+```{prf:definition} Symmetric SDP formulation of the matching problem
+:label: def-matching-symmetric-sdp-symmetric-matching-sdp
+:nonumber:
+
+An *$A_n$-symmetric SDP formulation of the perfect matching problem with the guarantee
+$\max f + \varepsilon/2$* is a symmetric SDP formulation, for the group $A_n$ and in the sense
+of the core, of the maximization problem with the perfect matchings as solutions, the sets $U$
+of odd size as instances, the values $|E[U] \cap M|$, the completeness guarantee
+$(|U| - 1 + \varepsilon)/2$ and the soundness guarantee $(|U| - 1)/2$.
+```
+
+So there are a spectrahedron $\{x \in L : P(x) \succeq 0\}$ with matrices indexed by a set $K$
+on which $A_n$ acts, a point $p_M$ of it for every perfect matching, and an affine function
+$w_U$ for every odd set with $w_U(p_M) = |E[U] \cap M|$ and
+$w_U \le (|U| - 1 + \varepsilon)/2$ on the spectrahedron, and $A_n$ acts on the space by affine
+maps that permute rows and columns of $P$ and are compatible with the points and the functions.
+The size of the formulation is $d = |K|$.
+
+## Matchings with the same edges inside a set
+
+```{prf:definition} The same edges inside a set
+:label: def-matching-symmetric-sdp-agree
+:nonumber:
+
+Two perfect matchings $M_1$ and $M_2$ have *the same edges inside* a set $W$ of vertices if
+$M_1 \cap E[W] = M_2 \cap E[W]$: every vertex of $W$ whose partner in one of the two matchings
+lies in $W$ has the same partner in both.
+```
+
+```{prf:lemma} Even permutations between matchings
+:label: lem-matching-symmetric-sdp-even-permutation
+:enumerator: 3.1
+
+Let $M_1$ and $M_2$ be perfect matchings of the complete graph on $n$ vertices with the same
+edges inside a set $W$ with $|W| \lt n/2$. Then there is an even permutation $\sigma$ that
+fixes every vertex of $W$ and maps $M_1$ to $M_2$.
+```
+
+Suppose that the matchings differ. Then they differ at a vertex $v$ whose partners $a$ in $M_1$
+and $b$ in $M_2$ both lie outside $W$: if they differ at a vertex of $W$, its two partners lie
+outside $W$, since the edges inside $W$ are the same; and if they differ at a vertex $u$ outside
+$W$ with a partner $w$ in $W$, they differ at $w$. The transposition $(a\ b)$ fixes $W$
+pointwise, and it maps $M_1$ to a matching that contains the edge $\{v, b\}$ of $M_2$ and still
+contains every edge that $M_1$ and $M_2$ had in common. So after finitely many such
+transpositions the matchings are equal. If the product $\sigma$ of the transpositions is odd,
+compose it with the transposition of the two ends of an edge of $M_2$ that does not meet $W$.
+Such an edge exists because $|W| \lt n/2$, and the transposition maps $M_2$ to itself.
+
+## Symmetric functions on matchings are juntas
+
+```{prf:definition} Juntas
+:label: def-matching-symmetric-sdp-junta
+:nonumber:
+
+A real function $h$ on the perfect matchings is a *junta of size less than $k$* if there is a
+set $W$ of fewer than $k$ vertices such that $h$ depends only on the edges inside $W$:
+$h(M_1) = h(M_2)$ for all perfect matchings $M_1$ and $M_2$ with the same edges inside $W$.
+```
+
+The group $A_n$ acts on the functions on the perfect matchings by
+$(g \cdot h)(M) = h(g^{-1} M)$.
+
+```{prf:proposition} Symmetric functions on matchings are juntas
+:label: prop-matching-symmetric-sdp-juntas
+:enumerator: 3.3
+
+Let $n \ge 10$ and $4k \le n$, and let $\mathcal{H}$ be a set of fewer than $\binom{n}{k}$
+functions on the perfect matchings of the complete graph on $n$ vertices that is invariant
+under $A_n$. Then every function of $\mathcal{H}$ is a junta of size less than $k$.
+```
+
+The orbit of $h \in \mathcal{H}$ lies in $\mathcal{H}$, so the stabilizer of $h$ has index less
+than $\binom{n}{k}$ in $A_n$. By the theorem on subgroups of small index it contains all even
+permutations that fix a set $W$ of fewer than $k$ vertices pointwise. By the lemma, two perfect
+matchings with the same edges inside $W$ are mapped to each other by such a permutation, and
+$h$ takes the same value on them.
+
+## Sums of squares of juntas
+
+```{prf:theorem} Sums of squares of juntas
+:label: thm-matching-symmetric-sdp-sum-of-squares
+:nonumber:
+
+Let $n \ge 10$ and $4k \le n$, and let the perfect matching problem on $n$ vertices with the
+guarantee $\max f + \varepsilon/2$ have an $A_n$-symmetric SDP formulation of size $d$ with
+$\binom{d+1}{2} \lt \binom{n}{k}$. Then for every set $U$ of odd size there are functions
+$q_1, \dots, q_{d^2}$ on the perfect matchings, each a linear combination of juntas of size less
+than $k$, and a constant $c \ge 0$ with
+
+$$
+\frac{|U| - 1 + \varepsilon}{2} - |E[U] \cap M| = \sum_j q_j(M)^2 + c
+  \qquad \text{for all perfect matchings } M .
+$$
+```
+
+This is the first part of the proof of the main theorem (Theorem 3.10 of the paper). The sum
+of squares lemma of the core gives an invariant set of at most $\binom{d+1}{2}$ functions, the
+entries of the square roots of the matrices of the perfect matchings, and by the proposition
+they are juntas. A junta of size less than $k$ is a polynomial of degree less than $k/2$ in the
+indicator variables of the edges, because a matching has fewer than $k/2$ edges inside a set of
+fewer than $k$ vertices. So the theorem gives a sum of squares certificate of degree less than
+$k$ for the inequality $|E[U] \cap M| \le (|U| - 1 + \varepsilon)/2$ over the perfect
+matchings. The paper concludes by showing that for a set $U$ of about $n/2$ vertices such a
+certificate needs degree $\Omega(n)$.
+
+:::{note}
+**Differences from the paper.** The objective functions here are those of the complete graphs
+on the sets of odd size, not all functions $f_F$. A symmetric SDP formulation of the problem of
+the paper restricts to one of this problem, so the statements are stronger. Formulations are
+those of the core: the spectrahedron is an affine slice $\{x \in L : P(x) \succeq 0\}$ of a
+general space, of which the paper's $\{X \succeq 0 : \mathcal{A}(X) = b\}$ with the group
+permuting rows and columns is a special case. Lemma 3.1 is proved by a sequence of
+transpositions instead of the construction of the paper, which defines the permutation
+separately on the three kinds of edges. Lemma 3.2 and Proposition 3.3 are stated for
+$4k \le n$ in place of $k \lt n/2$; see the errata. In Proposition 3.3 the set $\mathcal{H}$ is
+a finite set of functions, and that a function depends only on the edges in $W$ means that it
+takes the same value on perfect matchings with the same edges inside $W$.
+:::
+
+## Coverage
+
+This entry covers Lemma 3.1, Proposition 3.3 and the first step of the proof of Theorem 3.10.
+Definition 2.2 and Lemma 2.3 are in the core, and Lemma 3.2 is the entry on subgroups of small
+index. Not yet covered are the matching polynomials and the low-degree derivations
+(Lemmas 3.4 to 3.8 and Theorem 3.9), the main theorem (Theorem 3.10), which also needs the
+degree lower bound of Grigoriev (Theorem 3.11), and the results on the traveling salesman
+problem (Section 4).
+
+## The formal statements at a glance
+
+```{literalinclude} ../../lean/Lemmata/MatchingSymmetricSDP/Main.lean
+:language: lean
+:start-after: -- DOCS_BEGIN_MAIN
+:end-before: -- DOCS_END_MAIN
+```
+
+```{include} ../_generated/verification/matching-symmetric-sdp.md
+```
