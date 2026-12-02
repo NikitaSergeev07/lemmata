@@ -15,7 +15,8 @@ symmetric extension (Theorem 6.1), the quadratic lower bound for symmetric exten
 (Theorem 6.2), its applications to the permutahedron, the cardinality indicating polytope, the
 spanning tree polytope and the Birkhoff polytope (Corollaries 6.5 to 6.8), and the polytope of
 Section 4 with its symmetric extension of linear size (Theorem 4.1, Lemmas 4.2 and 4.3 and
-Corollary 4.4). The framework of the
+Corollary 4.4), and the semidefinite version of the lower bound through affine combinations
+(Theorem 7.3). The framework of the
 paper, with symmetric extensions, invariant sections and the lower bound for symmetric extensions
 through affine combinations of the vertices (Definitions 2.1 to 2.4, Lemma 2.5 and Theorem 5.1),
 is part of the entry [Extended formulations: the core](../extended-formulations-core/index.md),
@@ -485,6 +486,34 @@ $\zeta_j(j + 1)$, which is one of the first $j$ columns because
 $j + 1 \in \zeta_j^{-1}(\{1, \dots, j\})$. So $f_j(\zeta_j v) = 1$. The Birkhoff polytope has $n^2$
 facets, so up to a constant factor it is its own smallest symmetric extension.
 
+## The semidefinite version
+
+The lower bound of the core for symmetric extensions (Theorem 5.1 of the paper) considers affine
+combinations $\sum_v c_v v$ of the vertices of $P$ and asks that the coefficients sum to a
+nonnegative number over the blocks of certain partitions. The paper closes with an analogue for
+semidefinite extensions, in which sums of matrices have to be positive semidefinite.
+
+```{prf:theorem} The semidefinite version of the lower bound through affine combinations
+:label: thm-algebraic-symmetric-extended-formulations-sdp-certificate
+:enumerator: 7.3
+
+Let a set $P$ have a PSD extension: a spectrahedron
+$Q = \{x \in L : G(x) \succeq 0\}$, for an affine subspace $L$ and an affine map $G$ into the
+symmetric matrices, with an affine map $p$ such that $p(Q) = P$. Let $s_v \in Q$ be finitely
+many points, over the points $v = p(s_v)$ of $P$, let $c_v$ be real numbers with
+$\sum_v c_v = 1$, and let the points be divided into blocks such that
+
+$$
+\sum_{v \in F} c_v\, G(s_v) \succeq 0 \qquad \text{for every block } F .
+$$
+
+Then $\sum_v c_v v \in P$.
+```
+
+As the coefficients sum to one, $x = \sum_v c_v s_v$ lies in $L$, and
+$G(x) = \sum_v c_v G(s_v)$ is the sum of the positive semidefinite matrices of the blocks. So
+$x \in Q$ and $p(x) = \sum_v c_v v \in P$.
+
 :::{note}
 **Differences from the paper.** The paper works with polytopes and counts facets. Here a
 symmetric extension is a polyhedron given by inequalities, with an action of the group on the
@@ -499,22 +528,27 @@ $\zeta^{-1}(\{0, \dots, j-1\}) = \{0, \dots, j-2\} \cup \{j\}$, and the vertex $
 coordinates $\sigma(i) + 1$. Corollary 6.6 of the paper places the cardinality indicating
 polytope in $\mathbb{R}^n$; it lies in $\mathbb{R}^n \times \mathbb{R}^{n+1}$, and the row with
 the first $j$ entries in Corollary 6.8 is row $j + 1$, which has the index $j$ here. The
-condition $n \ge 10$ is explained in the errata.
+condition $n \ge 10$ is explained in the errata. Theorem 7.3 is stated in the paper for
+symmetric SDP extensions (Definition 7.2), with blocks that refine the orbit partitions of the
+stabilizers of the facets. Its proof uses neither the group nor this form of the blocks, so the
+formal statement has an arbitrary PSD extension and an arbitrary partition; Lemma 7.1 on
+invariant Frobenius products is not needed. In the paper the spectrahedron consists of the
+positive semidefinite matrices in an affine subspace, the case in which $G$ is the identity.
 :::
 
 ## Coverage
 
-This entry covers Section 4 of the paper (Theorem 4.1, Lemmas 4.2 and 4.3 and Corollary 4.4)
-and Theorems 6.1 and 6.2 and Corollaries 6.5 to 6.8, for $n \ge 10$ and with the bound
-$n(n-2)/2$ in Corollary 6.7. The
+This entry covers Section 4 of the paper (Theorem 4.1, Lemmas 4.2 and 4.3 and Corollary 4.4),
+Theorems 6.1 and 6.2 and Corollaries 6.5 to 6.8, for $n \ge 10$ and with the bound
+$n(n-2)/2$ in Corollary 6.7, and Theorem 7.3. The
 framework of Section 2 and Theorem 5.1 are in the core: symmetric extensions (Definitions 2.1
 and 2.2), equivariant sections (Definition 2.4 and Lemma 2.5, the second part), the bound on
 the index of a stabilizer (Lemma 2.6 and Observation 2.7), and the lower bound through affine
 combinations of the vertices (Theorem 5.1). Lemma 2.8 is the entry on subgroups of small index.
 Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the version of
 Theorem 6.2 for matroids (Corollary 6.10), the description of $\mathbb{A}_n$ as the convex hull
-of the vectors with one coordinate $\frac{1}{2}$, weakly symmetric extensions
-(Proposition 2.10) and the semidefinite version of Theorem 5.1 (Section 7).
+of the vectors with one coordinate $\frac{1}{2}$, and weakly symmetric extensions
+(Proposition 2.10).
 
 ## The formal statements at a glance
 
