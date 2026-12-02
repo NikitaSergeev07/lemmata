@@ -17,8 +17,8 @@ formulations and reductions, the common information of a matrix with the calculu
 it rests on, and symmetric formulations. It proves the facts that every argument in the area
 starts from, among them the standard lower bounds on the nonnegative rank, and it contains the
 objects that several entries share: the matrix of unique disjointness, the correlation polytope
-and the cut polytope with their lower bounds. Entries import these definitions instead of
-restating them.
+and the cut polytope with their lower bounds, and perfect matchings. Entries import these
+definitions instead of restating them.
 
 The central result is the factorization theorem of @yannakakis1991expressing: the extension
 complexity of a polytope is the nonnegative rank of its slack matrix. It is proved here in three
@@ -1554,6 +1554,80 @@ $$
 This is Theorem 7 of @fiorini2015exponential with the constant of @kaibel2015short. The entry
 [Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
 carries the bound on to stable set polytopes and to the traveling salesman polytope.
+
+## Perfect matchings
+
+The second family of lower bounds is about matchings. Several entries state their results for
+perfect matchings of a complete graph and for the edges of a matching inside a set of vertices.
+
+```{prf:definition} Perfect matchings
+:label: def-extended-formulations-core-perfect-matching
+:nonumber:
+
+A *perfect matching* of the complete graph on a set $V$ of vertices is given by the map
+$\mu \colon V \to V$ that sends every vertex to its partner. These maps are the involutions
+without fixed points: $\mu(\mu(v)) = v$ and $\mu(v) \ne v$ for all $v$. The edges of the
+matching are the pairs $\{v, \mu(v)\}$.
+```
+
+```{prf:proposition} Perfect matchings exist
+:label: prop-extended-formulations-core-perfect-matching-exists
+:nonumber:
+
+A finite set with an even number of elements has a perfect matching.
+```
+
+```{prf:definition} Crossing edges
+:label: def-extended-formulations-core-crossing
+:nonumber:
+
+For a set $U \subseteq V$, the number $|\delta(U) \cap M|$ of edges of the matching $M$ with
+exactly one endpoint in $U$ is the number of vertices $v \in U$ with $\mu(v) \notin U$.
+```
+
+```{prf:definition} Edges inside a set
+:label: def-extended-formulations-core-inside-edges
+:nonumber:
+
+The number $|E[U] \cap M|$ of edges of $M$ with both endpoints in $U$ is half the number of
+vertices $v \in U$ with $\mu(v) \in U$.
+```
+
+```{prf:lemma} Parity of the crossing edges
+:label: lem-extended-formulations-core-crossing-parity
+:nonumber:
+
+Let $M$ be a perfect matching and $U$ a set of vertices. Then $|\delta(U) \cap M|$ is odd if and
+only if $|U|$ is odd. In particular a set of odd size is crossed by at least one edge.
+```
+
+The vertices of $U$ whose partner lies in $U$ come in pairs.
+
+```{prf:lemma} The edges inside a set
+:label: lem-extended-formulations-core-inside-edges-spec
+:nonumber:
+
+$|E[U] \cap M| = \tfrac{1}{2}\bigl(|U| - |\delta(U) \cap M|\bigr)$ for every matching $M$ and
+every set $U$. Hence a perfect matching has at most $(|U| - 1)/2$ edges inside a set $U$ of odd
+size.
+```
+
+These are the odd set inequalities of Edmonds: the objective function of the complete graph on
+an odd set $U$ has the value $|E[U] \cap M|$, at most $(|U| - 1)/2$, and its slack
+$\tfrac{1}{2}(|\delta(U) \cap M| - 1)$ depends on the crossing edges only. The entry
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md)
+bounds the nonnegative rank of this slack matrix.
+
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-matching-relabel
+:nonumber:
+
+Let $e \colon V \to W$ be a bijection and $\mu$ a perfect matching of the complete graph on $V$.
+Then $e \circ \mu \circ e^{-1}$ is a perfect matching of the complete graph on $W$, and it
+crosses $e(U)$ as often as $\mu$ crosses $U$.
+```
+
+In particular the permutations of $V$ act on the perfect matchings by conjugation.
 
 ## Optimization problems and reductions
 

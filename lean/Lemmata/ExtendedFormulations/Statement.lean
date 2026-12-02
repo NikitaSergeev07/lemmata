@@ -8,6 +8,7 @@ public import Lemmata.ExtendedFormulations.Defs.CommonInformation
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
+public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -546,6 +547,36 @@ def XcCutPolytope : Prop :=
     xc (cutPolytope (Option α)) = xc (corPolytope α)) ∧
   ∀ {V : Type u} [Fintype V] [DecidableEq V], 2 ≤ Fintype.card V →
     ∀ k : ℕ, (k : ℝ) < (3 / 2) ^ (Fintype.card V - 1) → (k : ℕ∞) < xc (cutPolytope V)
+
+/-! ### Perfect matchings -/
+
+/-- **Perfect matchings exist.** A finite set with an even number of elements has a perfect
+matching. -/
+def PerfectMatchingExists : Prop :=
+  ∀ {V : Type u} [Fintype V], Even (Fintype.card V) → ∃ μ : V → V, IsPerfectMatching μ
+
+/-- **Parity of the crossing edges.** A set is crossed by an odd number of edges of a perfect
+matching exactly when it has an odd number of elements. In particular a set of odd size is
+crossed by at least one edge of every perfect matching. -/
+def CrossingParity : Prop :=
+  ∀ {V : Type u} [DecidableEq V] (μ : V → V), IsPerfectMatching μ → ∀ U : Finset V,
+    (Odd (crossing μ U) ↔ Odd U.card) ∧ (Odd U.card → 1 ≤ crossing μ U)
+
+/-- **The edges inside a set.** The edges of a matching inside `U` and its crossing edges account
+for the vertices of `U`: `|E[U] ∩ M| = (|U| - |δ(U) ∩ M|) / 2`. Hence a perfect matching has at
+most `(|U| - 1) / 2` edges inside a set `U` of odd size. -/
+def InsideEdgesSpec : Prop :=
+  ∀ {V : Type u} [DecidableEq V] (μ : V → V) (U : Finset V),
+    insideEdges μ U = ((U.card : ℝ) - crossing μ U) / 2 ∧
+      (IsPerfectMatching μ → Odd U.card → insideEdges μ U ≤ ((U.card : ℝ) - 1) / 2)
+
+/-- **Relabelling.** A perfect matching transported along a bijection of the vertices is a
+perfect matching, and the transported matching crosses the image of a set as often as the
+matching crosses the set. -/
+def MatchingRelabel : Prop :=
+  ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (e : V ≃ W) (μ : V → V),
+    (IsPerfectMatching μ → IsPerfectMatching fun w => e (μ (e.symm w))) ∧
+      ∀ U : Finset V, crossing (fun w => e (μ (e.symm w))) (U.map e.toEmbedding) = crossing μ U
 
 /-! ### Farkas' lemma for spectrahedra -/
 

@@ -87,8 +87,8 @@ theorem cutCount_matchingGraph (μ : V → V) (hμ : MatchingSchemes.IsPerfectMa
 /-- The crossing number of this entry at the matching of an involution. -/
 theorem crossing_ofInvolution (U : OddCut V)
     (μ : {μ : V → V // MatchingSchemes.IsPerfectMatching μ}) :
-    crossing U (ofInvolution μ) = (MatchingSchemes.crossing μ.1 U.1 : ℝ) := by
-  unfold crossing ofInvolution
+    Matching.crossing U (ofInvolution μ) = (MatchingSchemes.crossing μ.1 U.1 : ℝ) := by
+  unfold Matching.crossing ofInvolution
   rw [cutCount_matchingGraph]
 
 end Graph

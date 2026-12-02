@@ -42,13 +42,13 @@ def pull (σ : Equiv.Perm Q) (μ : Q × Bool → Q × Bool) : Q × Bool → Q ×
   fun v => (σ.symm (μ (σ v.1, v.2)).1, (μ (σ v.1, v.2)).2)
 
 theorem pull_eq_conj (σ : Equiv.Perm Q) (μ : Q × Bool → Q × Bool) :
-    pull σ μ = conj (sideE σ).symm μ := rfl
+    pull σ μ = conjMap (sideE σ).symm μ := rfl
 
 /-- A perfect matching in a frame is a perfect matching. -/
-theorem IsPerfectMatching.pull {μ : Q × Bool → Q × Bool} (h : IsPerfectMatching μ)
+theorem isPerfectMatching_pull {μ : Q × Bool → Q × Bool} (h : IsPerfectMatching μ)
     (σ : Equiv.Perm Q) : IsPerfectMatching (pull σ μ) := by
   rw [pull_eq_conj]
-  exact h.conj _
+  exact h.conjMap _
 
 theorem pull_mul (τ σ : Equiv.Perm Q) (μ : Q × Bool → Q × Bool) :
     pull (τ * σ) μ = pull σ (pull τ μ) := by
@@ -75,7 +75,7 @@ theorem card_pullSet (σ : Equiv.Perm Q) (U : Finset (Q × Bool)) : (pullSet σ 
 theorem crossing_pull (σ : Equiv.Perm Q) (μ : Q × Bool → Q × Bool) (U : Finset (Q × Bool)) :
     crossing (pull σ μ) (pullSet σ U) = crossing μ U := by
   rw [pull_eq_conj]
-  exact crossing_conj _ _ _
+  exact crossing_conjMap _ _ _
 
 omit [DecidableEq Q] in
 theorem pullSet_mul (τ σ : Equiv.Perm Q) (U : Finset (Q × Bool)) :
@@ -368,7 +368,7 @@ theorem local_matching_bound (hq : Even q) (hq3 : 3 ≤ q)
     intro s t _
     change ∑ k, At (pull (τ s) (hroot t.1)) k * Bt k ((rootS q).map (τ s).symm.toEmbedding) =
       κ * (2 + ε)
-    rw [hAB _ _ ((isPerfectMatching_hroot t.2).pull _)
+    rw [hAB _ _ (isPerfectMatching_pull (isPerfectMatching_hroot t.2) _)
       (by rw [Finset.card_map, card_rootS]; decide), ← pullSet_product, crossing_pull,
       crossing_hroot_root]
     push_cast
@@ -380,7 +380,7 @@ theorem local_matching_bound (hq : Even q) (hq3 : 3 ≤ q)
         pullSet (τ s) (univ ×ˢ ({false} : Finset Bool)) := by
       rw [pullSet_product, Finset.map_univ_equiv]
     change ∑ k, At (pull (τ s) (hroot t.1)) k * Bt k univ = κ * (2 + ε)
-    rw [hAB _ _ ((isPerfectMatching_hroot t.2).pull _) hodd, e, crossing_pull,
+    rw [hAB _ _ (isPerfectMatching_pull (isPerfectMatching_hroot t.2) _) hodd, e, crossing_pull,
       crossing_hroot_univ hside]
     push_cast
     ring

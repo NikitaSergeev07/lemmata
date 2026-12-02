@@ -16,7 +16,8 @@ the number of edges of the matching inside `U`.
 
 namespace Lemmata.StrongReductions
 
-open Lemmata.ExtendedFormulations Lemmata.MatchingSchemes
+open Lemmata.ExtendedFormulations
+open Lemmata.MatchingSchemes hiding IsPerfectMatching crossing insideEdges
 
 variable {m : ℕ}
 

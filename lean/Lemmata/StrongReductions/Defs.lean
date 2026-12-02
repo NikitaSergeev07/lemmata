@@ -82,7 +82,7 @@ def stack {I J : Type*} (N D : Matrix I J ℝ) : Matrix (I × Bool) J ℝ :=
 
 section Matching
 
-open Lemmata.MatchingSchemes
+open Lemmata.MatchingSchemes hiding IsPerfectMatching crossing insideEdges
 
 variable {W : Type*}
 

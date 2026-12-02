@@ -17,7 +17,7 @@ root.
 
 namespace Lemmata.MatchingSchemes
 
-open Finset
+open Finset Lemmata.ExtendedFormulations
 
 variable {m q : ℕ}
 

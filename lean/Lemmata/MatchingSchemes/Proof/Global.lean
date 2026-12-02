@@ -313,7 +313,7 @@ theorem sum_ext_asmLoc {ε : ℝ}
     rw [hj'] at h2
     exact sidePres_of_coin (mul_ne_zero h1 h2)
   have hM : IsPerfectMatching (pull σ (asmLoc i μ fun j => (t j).1)) :=
-    (isPerfectMatching_asmLoc hμ fun j _ => (t j).2).pull σ
+    isPerfectMatching_pull (isPerfectMatching_asmLoc hμ fun j _ => (t j).2) σ
   have hS : Odd (pullSet σ (colLoc i u t')).card := by
     rw [card_pullSet]
     exact odd_card_colLoc hq i hu t'

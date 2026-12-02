@@ -17,40 +17,19 @@ public import Mathlib.Algebra.Group.Nat.Even
 @[expose] public section
 
 /-!
-# Perfect matchings and the slack matrix of the matching problem
+# The slack matrix of the matching problem
 
-A perfect matching of the complete graph on `V` is given by the map that sends every vertex to
-its partner: an involution of `V` without fixed points. The slack matrix `S^{+ε}` of the matching
-problem has a row for every perfect matching and a column for every set of vertices of odd size.
+Perfect matchings, the number of crossing edges and the number of edges inside a set are defined
+in the entry `extended-formulations-core`; `PerfectMatching.lean` gives them the names of this
+entry. The slack matrix `S^{+ε}` of the matching problem has a row for every perfect matching
+and a column for every set of vertices of odd size.
 -/
 
 namespace Lemmata.MatchingSchemes
 
+open Lemmata.ExtendedFormulations
+
 variable {V : Type*}
-
-/-- A **perfect matching** of the complete graph on `V`, given by the map that sends every vertex
-to its partner: an involution without fixed points. The edges of the matching are the pairs
-`{v, μ v}`. -/
-def IsPerfectMatching (μ : V → V) : Prop :=
-  (∀ v, μ (μ v) = v) ∧ ∀ v, μ v ≠ v
-
-instance [Fintype V] [DecidableEq V] : DecidablePred (IsPerfectMatching (V := V)) := fun μ => by
-  unfold IsPerfectMatching
-  infer_instance
-
-/-- The perfect matchings of the complete graph on a finite set form a finite set. -/
-instance instFintypePerfectMatching [Fintype V] [DecidableEq V] :
-    Fintype {μ : V → V // IsPerfectMatching μ} :=
-  Subtype.fintype _
-
-/-- The sets of odd size of a finite set form a finite set. -/
-instance instFintypeOddSet [Fintype V] [DecidableEq V] : Fintype {U : Finset V // Odd U.card} :=
-  Subtype.fintype _
-
-/-- The number `|δ(U) ∩ M|` of **crossing edges**: the edges of the matching `μ` with exactly one
-endpoint in `U`, counted by their endpoints in `U`. -/
-def crossing [DecidableEq V] (μ : V → V) (U : Finset V) : ℕ :=
-  (U.filter fun v => μ v ∉ U).card
 
 /-- The **slack matrix** `S^{+ε}` of the matching problem. Its rows are the perfect matchings
 `μ`, its columns the sets `U` of odd size, and its entries are `(|δ(U) ∩ M| - 1 + ε) / 2`. -/
@@ -58,12 +37,6 @@ noncomputable def matchingSlack (V : Type*) [DecidableEq V] (ε : ℝ) :
     Matrix {μ : V → V // IsPerfectMatching μ} {U : Finset V // Odd U.card} ℝ :=
   fun μ U => ((crossing μ.1 U.1 : ℝ) - 1 + ε) / 2
 
-/-- The number `|E[U] ∩ M|` of edges of the matching `μ` with both endpoints in `U`: the value of
-the objective function of the complete graph on `U`. -/
-noncomputable def insideEdges [DecidableEq V] (μ : V → V) (U : Finset V) : ℝ :=
-  ((U.filter fun v => μ v ∈ U).card : ℝ) / 2
-
-open Lemmata.ExtendedFormulations in
 /-- The **formulation complexity** of the approximation problem `Matching*_ε`: the feasible
 solutions are the perfect matchings, the objective functions are those of the complete graphs on
 the sets `U` of odd size, with the value `|E[U] ∩ M|`, and the approximation guarantee is
@@ -90,7 +63,6 @@ noncomputable def matchingValue (G : SimpleGraph V) (μ : V → V) : ℝ :=
 noncomputable def matchingNumber (G : SimpleGraph V) : ℝ :=
   ⨆ μ : {μ : V → V // IsMatching μ}, matchingValue G μ.1
 
-open Lemmata.ExtendedFormulations in
 /-- The **formulation complexity** `fc(Matching(n), ρ)` of the matching problem with
 approximation factor `ρ`: the feasible solutions are the matchings of the complete graph on `V`,
 the objective functions are those of all graphs `G` on `V`, with the value `|M ∩ E(G)|`, and the
