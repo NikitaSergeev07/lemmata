@@ -14,6 +14,16 @@ public import Lemmata.AffineReductions.Proof.Simple
 public import Lemmata.AffineReductions.Proof.Uniform
 public import Lemmata.AffineReductions.Proof.Zeros
 public import Lemmata.AffineReductions.Statement
+public import Lemmata.AlgebraicSymmetricEF.Defs
+public import Lemmata.AlgebraicSymmetricEF.Main
+public import Lemmata.AlgebraicSymmetricEF.Proof.Average
+public import Lemmata.AlgebraicSymmetricEF.Proof.Canonical
+public import Lemmata.AlgebraicSymmetricEF.Proof.Count
+public import Lemmata.AlgebraicSymmetricEF.Proof.Orbits
+public import Lemmata.AlgebraicSymmetricEF.Proof.Permutahedron
+public import Lemmata.AlgebraicSymmetricEF.Proof.Quadratic
+public import Lemmata.AlgebraicSymmetricEF.Proof.Tight
+public import Lemmata.AlgebraicSymmetricEF.Statement
 public import Lemmata.AltLinMin.ALM
 public import Lemmata.AltLinMin.Main
 public import Lemmata.AltLinMin.Proj
