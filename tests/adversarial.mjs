@@ -107,6 +107,19 @@ expect("a page banner from another site", (d) => {
   const f = path.join(d, page);
   fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(/^---\n/, "---\nbanner: https://example.org/b.png\n"));
 }, { match: ELSEWHERE });
+// references.bib (2026-12-02): letters as letters, and outside math only the LaTeX that the
+// site renders as LaTeX would; math between $...$ is KaTeX's.
+const BIB = "docs/references.bib";
+const bibEntry = (key, author, title, extra = "") => `\n@article{${key},\n  author = {${author}},\n  title = {${title}},\n  journal = {J \\& K},\n  year = {2026}${extra}\n}\n`;
+expect("a name with a letter written as a LaTeX command",
+  (d) => append(d, BIB, bibEntry("x2026letters", "H{\\aa}stad, Johan", "A title")),
+  { match: /write letters themselves, not LaTeX commands.*author = \{H\{\\aa\}stad, Johan\}, -> author = \{Håstad, Johan\}/ });
+expect("a title with a command that does not render as in LaTeX",
+  (d) => append(d, BIB, bibEntry("x2026mbox", "Doe, Jane", "An \\mbox{unbreakable} title")),
+  { match: /x2026mbox: title: \\mbox does not render on the site as in LaTeX/ });
+expect("positive control: letters, math, formatting and escapes in references.bib",
+  (d) => append(d, BIB, bibEntry("x2026math", "Håstad, Johan and Erdős, Paul", "Within $n^{1-\\varepsilon}$, \\emph{quickly}: $O(n\\log n)$ \\& 50\\%",
+    ",\n  note = {Full version: \\url{https://example.org}}")), { refused: false });
 expect("positive control: links, code, a comment and the SVG namespace", (d) => {
   append(d, page, '\nSee [the project](https://example.org/p) and <a href="https://example.org">this</a>; `<img src="https://example.org/x.png">` is code.\n\n' +
     '```js\nfetch("https://example.org/data.json");\n```\n');
