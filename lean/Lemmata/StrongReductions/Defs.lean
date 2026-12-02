@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.ExtendedFormulations.Main
+public import Lemmata.MatchingSchemes.Main
 
 @[expose] public section
 
@@ -76,5 +77,63 @@ noncomputable def fcFracSDP (τ : ℝ) (valn vald : Inst → Sol → ℝ) (C Sd 
 of `N`, and the row `(i, true)` is the row `i` of `D`. -/
 def stack {I J : Type*} (N D : Matrix I J ℝ) : Matrix (I × Bool) J ℝ :=
   fun i j => if i.2 = true then D i.1 j else N i.1 j
+
+/-! ### Matching on graphs -/
+
+section Matching
+
+open Lemmata.MatchingSchemes
+
+variable {W : Type*}
+
+/-- The **perfect matchings of the graph** `G`, given by the map that sends every vertex to its
+partner: the involutions without fixed points that map every vertex to a neighbour. -/
+abbrev PerfectMatchingOf (G : SimpleGraph W) :=
+  {μ : W → W // IsPerfectMatching μ ∧ ∀ w, G.Adj w (μ w)}
+
+/-- The optimum of the instance `U` of the matching problem on `G`: the largest number of edges
+inside `U` of a perfect matching of `G`. -/
+noncomputable def matchingOpt [DecidableEq W] (G : SimpleGraph W) (U : Finset W) : ℝ :=
+  ⨆ μ : PerfectMatchingOf G, insideEdges μ.1 U
+
+/-- The LP formulation complexity of the **matching problem on the graph** `G`: the feasible
+solutions are the perfect matchings of `G`, the instances are the induced subgraphs, given by
+their vertex sets `U`, with the number of edges of the matching inside `U` as value, the
+completeness guarantee is `⌊|U| / 2⌋ + (1 - ε) / 2` and the soundness guarantee is the
+optimum. -/
+noncomputable def fcMatchingGraph [DecidableEq W] (G : SimpleGraph W) (ε : ℝ) : ℕ∞ :=
+  fcLP 1 (fun (U : Finset W) (μ : PerfectMatchingOf G) => insideEdges μ.1 U)
+    (fun U => ((U.card / 2 : ℕ) : ℝ) + (1 - ε) / 2) (matchingOpt G)
+
+end Matching
+
+/-- The successor of `i` in the cycle on `0, …, L - 1`. -/
+def succMod (L i : ℕ) : ℕ :=
+  if i + 1 = L then 0 else i + 1
+
+/-- The successor of `i` in the cycle on `Fin L`. -/
+def cycSucc {L : ℕ} (i : Fin L) : Fin L :=
+  ⟨succMod L i.1, by
+    have := i.2
+    unfold succMod
+    split_ifs <;> omega⟩
+
+/-- The **3-regular graph** `D` on `(2m + 2)(2m + 1)` vertices. Its vertices are the pairs
+`(v, i)` of one of `2m + 2` points `v` and an index `i` of one of the other points, the `i`-th
+in the order with `v` removed. For every `v` the vertices `(v, i)` form a cycle of length
+`2m + 1`, and `(v, i)` is adjacent to `(u, j)` if `u` is the `i`-th point other than `v` and `v`
+is the `j`-th point other than `u`. -/
+def cycleMatchingGraph (m : ℕ) : SimpleGraph (Fin (2 * m + 1 + 1) × Fin (2 * m + 1)) where
+  Adj a b :=
+    (a.1 = b.1 ∧ a.2 ≠ b.2 ∧ (cycSucc a.2 = b.2 ∨ cycSucc b.2 = a.2)) ∨
+      (b.1 = a.1.succAbove a.2 ∧ a.1 = b.1.succAbove b.2)
+  symm := ⟨fun a b h => by
+    rcases h with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩
+    · exact Or.inl ⟨h1.symm, h2.symm, h3.symm⟩
+    · exact Or.inr ⟨h2, h1⟩⟩
+  loopless := ⟨fun a h => by
+    rcases h with ⟨-, h2, -⟩ | ⟨h1, -⟩
+    · exact h2 rfl
+    · exact Fin.succAbove_ne a.1 a.2 h1.symm⟩
 
 end Lemmata.StrongReductions

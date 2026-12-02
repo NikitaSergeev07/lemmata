@@ -6,38 +6,40 @@ cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations]
 arxiv: "1512.04932"
 note: >-
-  Formalizes the framework for fractional optimization problems of @braun2015strong (Definitions 4.1
-  to 4.3 and 4.5, Theorems 4.4 and 4.6), on top of the shared entry on extended formulations, which
-  has the framework for ordinary problems and the reductions with distortion (Theorem 3.2). Numbers
-  refer to the arXiv version.
+  Formalizes the framework for fractional optimization problems (Definitions 4.1 to 4.3 and 4.5,
+  Theorems 4.4 and 4.6) and the lower bound for matching on a 3-regular graph (Theorem 5.1, for the
+  corrected range of its parameter) of @braun2015strong, on top of the shared entry on extended
+  formulations and the entry on the matching problem. Numbers refer to the arXiv version.
 abstract: >-
   Braun, Pokutta and Roy extend the reductions between optimization problems that transfer lower
-  bounds on the size of linear and semidefinite programs. A reduction may distort the slack by
+  bounds on the size of linear and semidefinite programs: a reduction may distort the slack by
   matrices of small rank, and it may involve fractional problems, whose objective is a quotient
   $\operatorname{val}^n / \operatorname{val}^d$ as in the sparsest cut problem. This entry
-  formalizes the framework for fractional problems; reductions with distortion for ordinary problems
-  are part of the shared entry on extended formulations. A linear programming formulation of a
-  fractional problem consists of a polyhedron, a point for every solution and, for every instance
-  whose optimum is bounded by the soundness guarantee $S$, two affine functions that take the values
-  of the numerator and of the denominator at these points, such that on the polyhedron the function
-  of the denominator is nonnegative and the function of the numerator is bounded by $C$ times that
-  of the denominator, for the completeness guarantee $C$. For a semidefinite formulation the
-  polyhedron is replaced by a spectrahedron. The slack matrix has two rows for every such instance,
-  with the entries $\pm(C \operatorname{val}^d - \operatorname{val}^n)$ and $\operatorname{val}^d$.
-  The entry proves the factorization theorem: the least size of a linear formulation is the LP rank
-  of the slack matrix, and the least size of a semidefinite formulation is its SDP rank. It proves
-  the reduction theorem: if the two rows of an instance are those of its image in a second problem,
-  multiplied entrywise by matrices $M_1$ and shifted by matrices $M_2$, then the formulation
-  complexity of the first problem is at most $\operatorname{rank}_{\mathrm{LP}} M_2 +
-  \operatorname{rank}_{\mathrm{LP}} M_1 + \operatorname{rank}_+ M_1$ times that of the second, and
-  in the same way for semidefinite programs. For the constant denominator $1$ a fractional problem
-  has the formulation complexity of the ordinary problem.
+  formalizes the framework for fractional problems and the first application of the paper;
+  reductions with distortion are in the shared entry on extended formulations. A linear formulation
+  of a fractional problem consists of a polyhedron, a point for every solution and, for every
+  instance whose optimum is bounded by the soundness guarantee, two affine functions that take the
+  values of numerator and denominator at these points, such that on the polyhedron the second is
+  nonnegative and the first is at most $C$ times the second. The slack matrix has two rows for every
+  such instance, with the entries $\pm(C \operatorname{val}^d - \operatorname{val}^n)$ and
+  $\operatorname{val}^d$. The entry proves the factorization theorem, that the least size of a
+  linear or semidefinite formulation is the LP rank or the SDP rank of the slack matrix, and the
+  reduction theorem with distortion matrices $M_1$, $M_2$: $\operatorname{fc}(\mathcal{P}_1) \le
+  \operatorname{rank}_{\mathrm{LP}} M_2 + \operatorname{rank}_{\mathrm{LP}} M_1 +
+  \operatorname{rank}_+ M_1 \cdot \operatorname{fc}(\mathcal{P}_2)$, and its semidefinite analogue.
+  As an application, the matching problem has no small linear program on a 3-regular graph: on a
+  graph with $(2m+2)(2m+1)$ vertices made of $2m+2$ odd cycles joined by a perfect matching, every
+  linear program with completeness guarantee $\lfloor |U|/2 \rfloor + (1-\varepsilon)/2$, $0 \lt
+  \varepsilon \le 1$, has $2^{\Omega(m)}$ inequalities. The paper states this for $0 \le \varepsilon
+  \lt 1$; for $\varepsilon = 0$ the entry proves that $n^2$ inequalities suffice on every graph with
+  $n$ vertices.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
 ai_use: >-
   The formalization and this page were developed with Claude (Anthropic) under the author's
-  direction and review, on top of the shared entry Extended formulations: the core.
+  direction and review, on top of the shared entry Extended formulations: the core and the entry
+  The matching polytope does not admit fully-polynomial size relaxation schemes.
 acknowledgements: >-
   This research was conducted in the context of the Agentic AI in Mathematics
   (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
@@ -76,6 +78,18 @@ exports:
     kind: definition
     page: index.md
     label: def-strong-reductions-extended-formulations-stack
+  - name: Lemmata.StrongReductions.fcMatchingGraph
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-fc-matching
+  - name: Lemmata.StrongReductions.matchingOpt
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-matching-opt
+  - name: Lemmata.StrongReductions.cycleMatchingGraph
+    kind: definition
+    page: index.md
+    label: def-strong-reductions-extended-formulations-graph
   - name: Lemmata.StrongReductions.fcFrac_spec
     kind: theorem
     page: index.md
@@ -92,3 +106,19 @@ exports:
     kind: theorem
     page: index.md
     label: prop-strong-reductions-extended-formulations-unit
+  - name: Lemmata.StrongReductions.cycleMatchingGraph_regular
+    kind: theorem
+    page: index.md
+    label: prop-strong-reductions-extended-formulations-regular
+  - name: Lemmata.StrongReductions.matching_reduction
+    kind: theorem
+    page: index.md
+    label: prop-strong-reductions-extended-formulations-matching-reduction
+  - name: Lemmata.StrongReductions.matching_threeRegular
+    kind: theorem
+    page: index.md
+    label: thm-strong-reductions-extended-formulations-matching
+  - name: Lemmata.StrongReductions.matching_easy_guarantee
+    kind: theorem
+    page: index.md
+    label: prop-strong-reductions-extended-formulations-easy

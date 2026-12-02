@@ -12,7 +12,8 @@ This entry formalizes results of the paper *Strong reductions for extended formu
 Gábor Braun, Sebastian Pokutta and Aurko Roy [@braun2015strong; @braun2018strong], with the
 conference version [@braun2016strong]: the framework for fractional optimization problems, with
 its factorization theorem and its reductions (Definitions 4.1 to 4.3 and 4.5 and Theorems 4.4
-and 4.6). The framework for ordinary optimization problems, with nonnegativity problems, the
+and 4.6), and the exponential lower bound for the matching problem on a 3-regular graph
+(Theorem 5.1). The framework for ordinary optimization problems, with nonnegativity problems, the
 factorization theorem and reductions with distortion (Sections 2.2, 2.3 and 3), is part of the
 entry [Extended formulations: the core](../extended-formulations-core/index.md). Numbers refer
 to the arXiv version.
@@ -20,6 +21,21 @@ to the arXiv version.
 
 :::{admonition} Errata
 :class: warning
+
+**Theorems 2.28 and 5.1.** Both theorems are stated for $0 \le \varepsilon \lt 1$, with the
+completeness guarantee $\lfloor |V(H)|/2 \rfloor + (1 - \varepsilon)/2$. For
+$\varepsilon = 0$ this guarantee is at least $|V(H)|/2$, and then the problem is easy. A perfect
+matching $M$ has $|M \cap E(H)| \le \frac{1}{2}\,(|V(H)| - |M \cap \delta(V(H))|)$, so the
+slack is a nonnegative constant plus a nonnegative combination of the indicators of the pairs
+$e \in M$, and there is a linear program with one inequality for every pair of vertices. So
+for $\varepsilon = 0$ the complexity is polynomial, and not $2^{\Theta(n)}$ as in Theorem 2.28
+or $2^{\Omega(\sqrt{|V(D_{2n})|})}$ as in Theorem 5.1. The lower bound of Braun and Pokutta
+[@braun2014matching] that Theorem 2.28 quotes is for the guarantee
+$(|U| - 1 + \varepsilon')/2$ on the sets $U$ of odd size with $0 \le \varepsilon' \lt 1$,
+which is the guarantee of the two theorems for $\varepsilon = 1 - \varepsilon'$. The theorems
+hold for $0 \lt \varepsilon \le 1$, and Theorem 5.1 is formalized for this range. The bound
+for $\varepsilon = 0$ is machine-checked for the instances given by induced subgraphs
+([](#prop-strong-reductions-extended-formulations-easy)).
 
 **Definition 4.2.** For a minimization problem the definition of an SDP formulation of a
 fractional problem requires $w^n_{\mathcal{I}}(X) \le C(\mathcal{I})\, w^d_{\mathcal{I}}(X)$,
@@ -249,6 +265,128 @@ the fractional problem consists of the slack matrix of the optimization problem 
 ones. A row of ones is the shift of an LP factorization and does not count towards the LP
 rank, and in the same way for the SDP rank.
 
+## Matching on a 3-regular graph
+
+The first application of the paper needs no distortion and no assumption. The matching problem
+has linear programs of polynomial size on graphs of bounded treewidth and on planar graphs, and
+the question was whether bounded degree helps as well. It does not: the exponential lower bound
+for the matching problem on the complete graph, proved in the entry
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md),
+transfers to a 3-regular graph.
+
+```{prf:definition} The matching problem on a graph
+:label: def-strong-reductions-extended-formulations-fc-matching
+:enumerator: 2.10
+
+For a graph $G$, the feasible solutions of $\mathrm{Matching}(G)$ are the perfect matchings $M$
+of $G$, the instances are the induced subgraphs of $G$, given by their vertex sets $U$, and the
+value of $M$ for $U$ is the number of edges of $M$ with both end points in $U$.
+$\operatorname{fc}_{\mathrm{LP}}(\mathrm{Matching}(G), \varepsilon)$ is the LP formulation
+complexity of this maximization problem with the completeness guarantee
+$\lfloor |U|/2 \rfloor + (1 - \varepsilon)/2$ and the optimum as soundness guarantee.
+```
+
+```{prf:definition} The optimum of the matching problem
+:label: def-strong-reductions-extended-formulations-matching-opt
+:nonumber:
+
+The optimum of the instance $U$ is the largest number of edges inside $U$ of a perfect matching
+of $G$.
+```
+
+```{prf:definition} The graph D
+:label: def-strong-reductions-extended-formulations-graph
+:nonumber:
+
+Let $V$ be a set of $2m + 2$ points. The vertices of the graph $D_m$ are the pairs $[v, u]$ of
+two different points. For every point $v$ the $2m + 1$ vertices $[v, u]$ form a cycle $C^v$, in
+the order of the points $u$ with $v$ removed, and for every two points $u \ne v$ there is an
+edge between $[v, u]$ and $[u, v]$.
+```
+
+In the formal definition the vertex $[v, u]$ is the pair of $v$ and the position of $u$ among
+the points other than $v$. The graph has $(2m + 2)(2m + 1)$ vertices.
+
+```{prf:proposition} The graph D is 3-regular
+:label: prop-strong-reductions-extended-formulations-regular
+:nonumber:
+
+For $m \ge 1$ every vertex of $D_m$ has exactly three neighbours.
+```
+
+They are the two neighbours on the cycle, which are different since the cycle has at least three
+vertices, and the vertex $[u, v]$ on the cycle of $u$.
+
+```{prf:proposition} From the complete graph to the graph D
+:label: prop-strong-reductions-extended-formulations-matching-reduction
+:nonumber:
+
+For all $m$ and $\varepsilon$, the LP formulation complexity of the matching problem on the
+complete graph on $2m + 2$ points, with the complete graphs on the sets $U$ of odd size as
+instances and the guarantees $(|U| - 1 + (1 - \varepsilon))/2$ and $(|U| - 1)/2$, is at most
+$\operatorname{fc}_{\mathrm{LP}}(\mathrm{Matching}(D_m), \varepsilon)$.
+```
+
+A set $U$ of points is mapped to the set $U^*$ of the vertices on the cycles $C^v$ with
+$v \in U$, and a perfect matching $M$ of the complete graph to the perfect matching $M^*$ of
+$D_m$ that contains the edge between $[v, u]$ and $[u, v]$ for every edge $\{u, v\}$ of $M$:
+on every cycle $C^v$ exactly one vertex is matched in this way, the rest of the cycle is a path
+with $2m$ vertices, and this path has a perfect matching, which is added. Inside $U^*$ the
+matching $M^*$ has the $m$ path edges of every cycle and the edges that come from $M$, so
+
+$$
+\operatorname{val}_{U^*}(M^*) = m\, |U| + \operatorname{val}_U(M) .
+$$
+
+For $|U|$ odd, $|U^*| = (2m + 1)\, |U|$ is odd and
+$\lfloor |U^*|/2 \rfloor = m\, |U| + (|U| - 1)/2$. So the two slacks agree,
+
+$$
+\Bigl\lfloor \frac{|U^*|}{2} \Bigr\rfloor + \frac{1 - \varepsilon}{2}
+  - \operatorname{val}_{U^*}(M^*)
+= \frac{|U| - 1 + (1 - \varepsilon)}{2} - \operatorname{val}_U(M) ,
+$$
+
+and this is a reduction by maps of the core, without distortion. Soundness needs no argument,
+since the soundness guarantee of the second problem is its optimum.
+
+```{prf:theorem} Matching on a 3-regular graph
+:label: thm-strong-reductions-extended-formulations-matching
+:enumerator: 5.1
+
+For every $0 \lt \varepsilon \le 1$ there are a constant $c \gt 0$ and a number $m_0$ such that
+for all $m \ge m_0$
+
+$$
+\operatorname{fc}_{\mathrm{LP}}(\mathrm{Matching}(D_m), \varepsilon) \ge 2^{c\,(2m + 2)} - 1 .
+$$
+```
+
+The graph $D_m$ has $n = (2m + 2)(2m + 1)$ vertices, so the bound is $2^{\Omega(\sqrt{n})}$. It
+follows from the reduction and the lower bound for the matching problem on odd sets of the
+matching entry, with the parameter $1 - \varepsilon \in [0, 1)$ there.
+
+```{prf:proposition} The guarantee that is easy
+:label: prop-strong-reductions-extended-formulations-easy
+:nonumber:
+
+For every graph $G$ with $n$ vertices,
+$\operatorname{fc}_{\mathrm{LP}}(\mathrm{Matching}(G), 0) \le n^2$.
+```
+
+For $\varepsilon = 0$ the slack of the instance $U$ at the perfect matching $M$ is
+
+$$
+\Bigl\lfloor \frac{|U|}{2} \Bigr\rfloor + \frac{1}{2} - \operatorname{val}_U(M)
+= \Bigl(\Bigl\lfloor \frac{|U|}{2} \Bigr\rfloor + \frac{1}{2} - \frac{|U|}{2}\Bigr)
+  + \frac{1}{2} \sum_{a \in U,\, b \notin U} [M \text{ matches } a \text{ with } b] ,
+$$
+
+since every vertex of $U$ is matched inside or outside $U$. The first term is a nonnegative
+constant of the instance, and the sum is an LP factorization with a term for every ordered pair
+of vertices. So the restriction $\varepsilon \gt 0$ in the theorem is needed; see the erratum
+above.
+
 :::{note}
 **Differences from the paper.**
 - Soundness of an instance is the inequality
@@ -257,6 +395,12 @@ rank, and in the same way for the SDP rank.
 - Polyhedra and spectrahedra are given as in the core: an affine subspace with finitely many
   affine inequalities, or with an affine map into the symmetric matrices that has to be positive
   semidefinite. Equations are free.
+- In the matching problem the instances are the induced subgraphs, given by their vertex sets,
+  where the paper takes all subgraphs. The induced subgraphs are a subfamily, so the lower bound
+  is the stronger statement, and the reduction of the paper only produces induced subgraphs. A
+  perfect matching is an involution without fixed points that maps every vertex to a neighbour,
+  as in the matching entry. Theorem 5.1 has the explicit form $2^{c(2m+2)} - 1$ and the range
+  $0 \lt \varepsilon \le 1$ of the erratum above.
 - In Theorem 4.6 the matrices of the reduction need not be nonnegative; if they are not, their
   ranks are infinite and the bound is trivial. The rows of the stacked matrices are indexed by
   all instances, and the two conditions are required for the instances that satisfy the first
@@ -265,17 +409,19 @@ rank, and in the same way for the SDP rank.
 
 ## Coverage
 
-This entry covers Section 4 of the paper: Definitions 4.1 to 4.3, Theorem 4.4, Definition 4.5
-and Theorem 4.6. The framework for ordinary optimization problems is in the core: nonnegativity
-problems and their proofs are the LP and SDP formulations of a matrix there (Definitions 2.14 to
-2.18 and Theorem 2.20), reductions between them are the reductions with distortion for matrices
-(Definition 2.21 and Theorem 2.22), and Definitions 2.23 to 2.25 and Theorems 2.26 and 3.2 are
-the formulations of optimization problems, the factorization theorem and the reductions with
-distortion. Not covered so far are the applications: matching on 3-regular graphs (Section 5),
-sparsest cut and balanced separator (Section 6), the SDP hardness of MaxCUT (Section 7), the
-Lasserre integrality gap for independent set (Section 8), the reductions from unique games
+This entry covers Section 4 of the paper, Definitions 4.1 to 4.3, Theorem 4.4, Definition 4.5 and
+Theorem 4.6, and Section 5, Theorem 5.1 with the matching problem of Definition 2.10. The lower
+bound for the matching problem on the complete graph (Theorem 2.28) is in the matching entry. The
+framework for ordinary optimization problems is in the core: nonnegativity problems and their proofs
+are the LP and SDP formulations of a matrix there (Definitions 2.14 to 2.18 and Theorem 2.20),
+reductions between them are the reductions with distortion for matrices (Definition 2.21 and Theorem
+2.22), and Definitions 2.23 to 2.25 and Theorems 2.26 and 3.2 are the formulations of optimization
+problems, the factorization theorem and the reductions with distortion. Not covered are the other
+applications: sparsest cut and balanced separator (Section 6), the SDP hardness of MaxCUT (Section
+7), the Lasserre integrality gap for independent set (Section 8), the reductions from unique games
 (Section 9) and the uniform linear program for graphs of bounded treewidth (Section 10). The
-hardness results that the applications start from (Theorems 2.29 to 2.31) are not formalized.
+reductions of Sections 6, 7 and 9 use constructions and soundness proofs of other papers, and the
+hardness results that they start from (Theorems 2.29 to 2.31) are not formalized.
 
 ## The formal statements at a glance
 

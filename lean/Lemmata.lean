@@ -1323,8 +1323,11 @@ public import Lemmata.SteinerSixSpectrum.UpperOrders
 public import Lemmata.SteinerSixSpectrum.Wilson
 public import Lemmata.StrongReductions.Defs
 public import Lemmata.StrongReductions.Main
+public import Lemmata.StrongReductions.Proof.Cycle
 public import Lemmata.StrongReductions.Proof.Fractional
 public import Lemmata.StrongReductions.Proof.Reduction
+public import Lemmata.StrongReductions.Proof.Regular
+public import Lemmata.StrongReductions.Proof.ThreeRegular
 public import Lemmata.StrongReductions.Statement
 public import Lemmata.SymmetricBellCrossPolytope.Foundation
 public import Lemmata.SymmetricBellCrossPolytope.Main
