@@ -233,4 +233,17 @@ theorem mem_derivations_of_eval_eq_zero :
         (sub_swap_mem_reduced ha hu hau hF hdeg) fun μ hμ => by
           rw [map_sub, hvan μ hμ, eval_permPoly_swap ha hu hvan hμ, sub_zero]
 
+/-- **Theorem 3.9**, for the complete graph on all vertices. -/
+theorem mem_derivations_univ_of_eval_eq_zero [Fintype V] (hV : Even (Fintype.card V))
+    (F : MvPolynomial (Edge V) ℝ)
+    (hvan : ∀ μ : V → V, IsPerfectMatching μ → eval (edgeIndicator μ) F = 0) :
+    F ∈ derivations Finset.univ (2 * F.totalDegree - 1) := by
+  refine mem_derivations_of_eval_eq_zero F.totalDegree Finset.univ
+    (by rwa [Finset.card_univ]) F ?_ le_rfl fun μ hμ => hvan μ ⟨hμ.1, fun v =>
+      (hμ.2.1 v (Finset.mem_univ v)).2⟩
+  have h : edgesIn (Finset.univ : Finset V) = (Set.univ : Set (Edge V)) :=
+    Set.eq_univ_of_forall fun e x _ => Finset.mem_univ x
+  rw [h, supported_univ]
+  exact Algebra.mem_top
+
 end Lemmata.MatchingSymmetricSDP
