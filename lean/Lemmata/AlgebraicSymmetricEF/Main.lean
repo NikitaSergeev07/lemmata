@@ -5,6 +5,7 @@ public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
 public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
 public import Lemmata.AlgebraicSymmetricEF.Proof.SpanningTree
 public import Lemmata.AlgebraicSymmetricEF.Proof.PolytopeA
+public import Lemmata.AlgebraicSymmetricEF.Proof.SDPCertificate
 
 public section
 
@@ -48,6 +49,9 @@ theorem polytopeA_symmetric : PolytopeASymmetric := fun n G _ _ =>
 
 theorem polytopeA_bounds : PolytopeABounds := fun n =>
   ⟨Proof.xc_polytopeA_le n, Proof.polytopeA_lower n⟩
+
+theorem sdp_certificate : SDPCertificate := fun P L G π sec c blocks hext hsec hc hblocks =>
+  Proof.sdp_certificate P L G π hext sec hsec c hc blocks hblocks
 -- DOCS_END_MAIN
 
 end Lemmata.AlgebraicSymmetricEF

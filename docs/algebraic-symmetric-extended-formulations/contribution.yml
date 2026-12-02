@@ -9,10 +9,10 @@ note: >-
   Formalizes the description of the orbits of the inequalities of a small symmetric extension
   (Theorem 6.1), the quadratic lower bound for symmetric extensions (Theorem 6.2) and its
   applications to the permutahedron, the cardinality indicating polytope, the spanning tree polytope
-  and the Birkhoff polytope (Corollaries 6.5 to 6.8), for degree at least 10, and Section 4 on a
-  polytope with a symmetric extension of linear size, of @braun2012algebraic, on top of the shared
-  entry on extended formulations and the entry on subgroups of small index. Numbers refer to the
-  arXiv version.
+  and the Birkhoff polytope (Corollaries 6.5 to 6.8), for degree at least 10, Section 4 on a
+  polytope with a symmetric extension of linear size, and Theorem 7.3 of @braun2012algebraic, on top
+  of the shared entry on extended formulations and the entry on subgroups of small index. Numbers
+  refer to the arXiv version.
 abstract: >-
   Braun and Pokutta recast Yannakakis' technique for lower bounds on symmetric extended formulations
   in terms of group actions. An extension of a polytope $P$ is symmetric for a group $G$ of
@@ -33,7 +33,8 @@ abstract: >-
   omits the condition on $n$, without which the first statement fails, and states $n(n-1)/2$ for
   spanning trees. In contrast, the polytope $\mathbb{A}_n$, the unit cube with its vertices cut off,
   has a symmetric extension with $3n$ inequalities, and every extension of it has at least $n - 1 +
-  \log_2 n$.
+  \log_2 n$. The entry also has the semidefinite analogue of the lower bound through affine
+  combinations.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -152,3 +153,7 @@ exports:
     kind: theorem
     page: index.md
     label: cor-algebraic-symmetric-extended-formulations-polytope-a-bounds
+  - name: Lemmata.AlgebraicSymmetricEF.sdp_certificate
+    kind: theorem
+    page: index.md
+    label: thm-algebraic-symmetric-extended-formulations-sdp-certificate

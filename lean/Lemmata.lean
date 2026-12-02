@@ -26,6 +26,7 @@ public import Lemmata.AlgebraicSymmetricEF.Proof.Orbits
 public import Lemmata.AlgebraicSymmetricEF.Proof.Permutahedron
 public import Lemmata.AlgebraicSymmetricEF.Proof.PolytopeA
 public import Lemmata.AlgebraicSymmetricEF.Proof.Quadratic
+public import Lemmata.AlgebraicSymmetricEF.Proof.SDPCertificate
 public import Lemmata.AlgebraicSymmetricEF.Proof.SpanningTree
 public import Lemmata.AlgebraicSymmetricEF.Proof.Tight
 public import Lemmata.AlgebraicSymmetricEF.Statement

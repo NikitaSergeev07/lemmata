@@ -10,7 +10,8 @@ public import Lemmata.AlgebraicSymmetricEF.Defs
 The orbits of the inequalities of a small symmetric extension, the quadratic lower bound, and
 its applications to the permutahedron, the cardinality indicating polytope, the spanning tree
 polytope and the Birkhoff polytope. The polytope of Section 4, with its symmetric extension and
-the logarithmic lower bound.
+the logarithmic lower bound. The semidefinite version of the lower bound through affine
+combinations.
 -/
 
 namespace Lemmata.AlgebraicSymmetricEF
@@ -18,7 +19,7 @@ namespace Lemmata.AlgebraicSymmetricEF
 open Lemmata.ExtendedFormulations
 open Equiv Equiv.Perm
 
-universe u v w
+universe u v w x y
 
 /-- **Orbits of the inequalities.** Let the alternating group of degree `n ≥ 10` act on a set
 with fewer than `n (n - 1) / 2` elements, such as the inequalities of a symmetric extension of
@@ -162,5 +163,21 @@ with `r` inequalities has `n 2^(n-1) ≤ 2^r`, that is, `r ≥ n - 1 + log₂ n`
 def PolytopeABounds : Prop :=
   ∀ n : ℕ, xc (polytopeA n) ≤ (3 * n : ℕ) ∧
     ∀ r : ℕ, xc (polytopeA n) ≤ r → n * 2 ^ (n - 1) ≤ 2 ^ r
+
+/-! ### The semidefinite version -/
+
+/-- **The semidefinite version of the lower bound through affine combinations.** Let the set
+`P` have a PSD extension, let `sec j` be finitely many points of the spectrahedron, and let the
+coefficients `c j` have sum one. If, for a partition of the indices into blocks, the matrices of
+the points, weighted by the coefficients, add up to a positive semidefinite matrix over every
+block, then the combination of the images of the points with the coefficients lies in `P`. -/
+def SDPCertificate : Prop :=
+  ∀ {E : Type u} {F : Type v} {J : Type w} {κ : Type x} {β : Type y} [AddCommGroup E]
+    [Module ℝ E] [AddCommGroup F] [Module ℝ F] [Fintype J] [DecidableEq β] (P : Set E)
+    (L : AffineSubspace ℝ F) (G : F →ᵃ[ℝ] Matrix κ κ ℝ) (π : F →ᵃ[ℝ] E) (sec : J → F)
+    (c : J → ℝ) (blocks : J → β),
+    IsPSDExtension P L G π → (∀ j, sec j ∈ spectrahedron L G) → ∑ j, c j = 1 →
+    (∀ b, (∑ j ∈ Finset.univ.filter (fun j => blocks j = b), c j • G (sec j)).PosSemidef) →
+    ∑ j, c j • π (sec j) ∈ P
 
 end Lemmata.AlgebraicSymmetricEF
