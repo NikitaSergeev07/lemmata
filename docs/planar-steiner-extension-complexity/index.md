@@ -71,6 +71,22 @@ Passing to a face (in Lean: intersecting with a supporting hyperplane, or with a
 and taking an affine image can only decrease $\operatorname{xc}$. These are the only operations
 the reductions below use.
 
+```{prf:proposition} Agreement with the core
+:label: prop-planar-steiner-extension-complexity-core
+
+For every set $P\subseteq\mathbb R^d$, the extension complexity $\operatorname{xc}(P)$ defined
+above is the extension complexity of $P$ in the sense of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md).
+```
+
+The core cuts the polyhedron of an extension out of an affine subspace of some $\mathbb R^e$
+instead of listing equations. Finitely many equations define an affine subspace. Conversely,
+a nonempty affine subspace is the image of some $\mathbb R^{e'}$ under an affine map, given by
+a point and a basis of its direction, and the inequalities and the projection are pulled back
+along this map; an empty one is described by one inconsistent equation. So the lower bounds
+of this entry are lower bounds on the extension complexity of the core, and the rules and the
+factorization theorem of the core apply to the polyhedra here.
+
 ```{prf:definition} Planar graph (face systems)
 :label: def-planar-steiner-extension-complexity-planar
 

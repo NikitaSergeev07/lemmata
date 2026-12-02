@@ -2217,6 +2217,9 @@ defined here. Farkas' lemma for spectrahedra shows that these certificates exist
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
 defines symmetric linear programs for the spanning-tree polytope, with a group action on the
 space but none on the inequalities.
+[Exact LP extension complexity of planar Steiner tree polytopes](../planar-steiner-extension-complexity/index.md)
+defines extensions with a list of equations and the extension complexity for sets in
+$\mathbb{R}^d$, and proves that its extension complexity is the one defined here.
 
 ## The formal statements at a glance
 

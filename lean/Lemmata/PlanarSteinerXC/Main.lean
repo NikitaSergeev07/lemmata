@@ -2,6 +2,7 @@ module
 
 public import Lemmata.PlanarSteinerXC.Assembly
 public import Lemmata.PlanarSteinerXC.Pendant
+public import Lemmata.PlanarSteinerXC.Core
 
 /-!
 # Exact LP extension complexity of planar Steiner tree polytopes: the lower bound

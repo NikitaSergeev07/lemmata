@@ -1081,6 +1081,7 @@ public import Lemmata.OracleComplexity.StringGuess
 public import Lemmata.OracleComplexity.Tail
 public import Lemmata.OracleComplexity.Tree
 public import Lemmata.PlanarSteinerXC.Assembly
+public import Lemmata.PlanarSteinerXC.Core
 public import Lemmata.PlanarSteinerXC.CoverGraph
 public import Lemmata.PlanarSteinerXC.CycleSpace
 public import Lemmata.PlanarSteinerXC.Duality
