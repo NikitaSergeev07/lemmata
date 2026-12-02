@@ -15,7 +15,7 @@ colour classes: if it meets `p` of them, the graph has at least `p (p + 1) / 2` 
 
 namespace Lemmata.VertexCoverLP
 
-open Finset
+open Finset Lemmata.ExtendedFormulations
 
 variable {V : Type*} (G : SimpleGraph V)
 

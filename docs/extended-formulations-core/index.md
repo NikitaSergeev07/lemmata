@@ -1629,6 +1629,37 @@ crosses $e(U)$ as often as $\mu$ crosses $U$.
 
 In particular the permutations of $V$ act on the perfect matchings by conjugation.
 
+## Vertex covers and independent sets
+
+The feasible solutions of two more problems that several entries share.
+
+```{prf:definition} Vertex covers
+:label: def-extended-formulations-core-vertex-cover
+:nonumber:
+
+A *vertex cover* of a graph $G$ is a set of vertices that contains an endpoint of every edge.
+```
+
+```{prf:definition} Independent sets
+:label: def-extended-formulations-core-independent-set
+:nonumber:
+
+An *independent set* of a graph $G$ is a set of vertices that contains no edge.
+```
+
+```{prf:proposition} Covers and independent sets
+:label: prop-extended-formulations-core-vertex-cover-compl
+:nonumber:
+
+A set of vertices of a finite graph is a vertex cover if and only if its complement is an
+independent set.
+```
+
+The entries
+[No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
+and [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) state their
+results for problems whose feasible solutions are these sets.
+
 ## Optimization problems and reductions
 
 A formulation need not start from a polytope. Following Braun, Pokutta and Zink

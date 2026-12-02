@@ -416,6 +416,7 @@ public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Formulation
+public import Lemmata.ExtendedFormulations.Defs.Graphs
 public import Lemmata.ExtendedFormulations.Defs.Information
 public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Lemmata.ExtendedFormulations.Defs.PSD
@@ -1509,6 +1510,7 @@ public import Lemmata.TensorRank.Proof.WeightedGraph
 public import Lemmata.TensorRank.Proof.WordSectors
 public import Lemmata.TensorRank.Statement
 public import Lemmata.VertexCoverLP.Defs
+public import Lemmata.VertexCoverLP.Graphs
 public import Lemmata.VertexCoverLP.Main
 public import Lemmata.VertexCoverLP.Proof.Count
 public import Lemmata.VertexCoverLP.Proof.Greedy

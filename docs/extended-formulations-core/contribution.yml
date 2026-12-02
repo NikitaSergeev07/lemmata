@@ -142,6 +142,14 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-inside-edges
+  - name: Lemmata.ExtendedFormulations.IsVertexCover
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-vertex-cover
+  - name: Lemmata.ExtendedFormulations.IsIndependentSet
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-independent-set
   - name: Lemmata.ExtendedFormulations.spectrahedron
     kind: definition
     page: index.md
@@ -538,6 +546,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-matching-relabel
+  - name: Lemmata.ExtendedFormulations.vertexCover_compl
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-vertex-cover-compl
   - name: Lemmata.ExtendedFormulations.sdp_farkas
     kind: theorem
     page: index.md

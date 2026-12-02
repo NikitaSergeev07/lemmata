@@ -814,7 +814,7 @@ factor; this upper bound is not formalized.
   optimum is defined as the largest value; that it is the independence number is not
   formalized. The bound has the loss of one of the erratum above. In Example 3.11 the functions
   are those of the erratum above, and the bound is stated for $1 \le k \le n$.
-- Vertex covers and independent sets are those of the entry on vertex cover. A vertex of the
+- Vertex covers and independent sets are those of the core. A vertex of the
   conflict graph is a pair $i \lt j$ with a bit, the value of $x_i$. The degree bound of an
   instance $W$ counts the neighbours inside $W$.
 - The results are inequalities between formulation complexities for all $\tau$ and $\sigma$.

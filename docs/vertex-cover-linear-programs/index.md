@@ -124,6 +124,9 @@ of the core.
 
 ## Vertex cover and independent set
 
+Vertex covers and independent sets are used by other entries too; their definitions are in the
+entry [Extended formulations: the core](../extended-formulations-core/index.md).
+
 ```{prf:definition} Vertex covers
 :label: def-vertex-cover-linear-programs-vertex-cover
 :nonumber:

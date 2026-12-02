@@ -9,6 +9,7 @@ public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
 public import Lemmata.ExtendedFormulations.Defs.Matching
+public import Lemmata.ExtendedFormulations.Defs.Graphs
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -577,6 +578,14 @@ def MatchingRelabel : Prop :=
   ∀ {V : Type u} {W : Type v} [DecidableEq V] [DecidableEq W] (e : V ≃ W) (μ : V → V),
     (IsPerfectMatching μ → IsPerfectMatching fun w => e (μ (e.symm w))) ∧
       ∀ U : Finset V, crossing (fun w => e (μ (e.symm w))) (U.map e.toEmbedding) = crossing μ U
+
+/-! ### Vertex covers and independent sets -/
+
+/-- **Covers and independent sets.** A set of vertices of a finite graph is a vertex cover if and
+only if its complement is an independent set. -/
+def VertexCoverCompl : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (U : Finset V),
+    IsVertexCover G U ↔ IsIndependentSet G Uᶜ
 
 /-! ### Farkas' lemma for spectrahedra -/
 
