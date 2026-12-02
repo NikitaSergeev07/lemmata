@@ -1,6 +1,7 @@
 module
 
 public import Lemmata.ExtendedFormulations.Main
+public import Lemmata.VertexCoverLP.Main
 
 @[expose] public section
 
@@ -110,5 +111,100 @@ abbrev BinaryConstraint (n : ℕ) :=
 /-- **Max-2-CSP.** All constraints that depend on at most two variables. -/
 def binaryHolds (C : BinaryConstraint n) (s : Assignment n) : Bool :=
   C.1 s
+
+/-! ### Graphs of bounded degree -/
+
+/-- The degree of the vertex `v` in the graph with the edges `L`. -/
+def edgeDegree (L : Finset (Edge n)) (v : Fin n) : ℕ :=
+  (L.filter fun e => e.1.1 = v ∨ e.1.2 = v).card
+
+/-- The LP formulation complexity of **MaxCUT on graphs of maximum degree at most `Δ`**, with
+completeness guarantee `τ |E|` and soundness guarantee `σ |E|`. -/
+noncomputable def fcMaxCutDeg (n Δ : ℕ) (τ σ : ℝ) : ℕ∞ :=
+  fcLP 1
+    (fun (L : {L : Finset (Edge n) // ∀ v, edgeDegree L v ≤ Δ}) (s : Assignment n) =>
+      satCount cutHolds L.1 s)
+    (fun L => τ * L.1.card) (fun L => σ * L.1.card)
+
+/-- The SDP formulation complexity of MaxCUT on graphs of maximum degree at most `Δ`. -/
+noncomputable def fcMaxCutDegSDP (n Δ : ℕ) (τ σ : ℝ) : ℕ∞ :=
+  fcSDP 1
+    (fun (L : {L : Finset (Edge n) // ∀ v, edgeDegree L v ≤ Δ}) (s : Assignment n) =>
+      satCount cutHolds L.1 s)
+    (fun L => τ * L.1.card) (fun L => σ * L.1.card)
+
+section Graph
+
+open Lemmata.VertexCoverLP
+
+variable {V : Type*}
+
+open Classical in
+/-- The subgraph of `G` induced on the vertex set `W` has **maximum degree at most `Δ`**. -/
+def InducedDegreeLE (G : SimpleGraph V) (W : Finset V) (Δ : ℕ) : Prop :=
+  ∀ v ∈ W, (W.filter fun w => G.Adj v w).card ≤ Δ
+
+/-- The LP formulation complexity of **vertex cover on the induced subgraphs of `G` of maximum
+degree at most `Δ`**: the feasible solutions are the vertex covers `U` of `G`, the instances are
+the vertex sets `W` whose induced subgraph has maximum degree at most `Δ`, with the cost
+`|U ∩ W|`, and the guarantees are `τ |W|` and `σ |W|`. -/
+noncomputable def fcVertexCoverDeg [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ) (τ σ : ℝ) : ℕ∞ :=
+  fcLP (-1)
+    (fun (W : {W : Finset V // InducedDegreeLE G W Δ}) (U : {U : Finset V // IsVertexCover G U}) =>
+      ((U.1 ∩ W.1).card : ℝ))
+    (fun W => τ * W.1.card) (fun W => σ * W.1.card)
+
+/-- The SDP formulation complexity of vertex cover on the induced subgraphs of `G` of maximum
+degree at most `Δ`. -/
+noncomputable def fcVertexCoverDegSDP [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ) (τ σ : ℝ) :
+    ℕ∞ :=
+  fcSDP (-1)
+    (fun (W : {W : Finset V // InducedDegreeLE G W Δ}) (U : {U : Finset V // IsVertexCover G U}) =>
+      ((U.1 ∩ W.1).card : ℝ))
+    (fun W => τ * W.1.card) (fun W => σ * W.1.card)
+
+/-- The LP formulation complexity of **independent set on the induced subgraphs of `G` of maximum
+degree at most `Δ`**: the feasible solutions are the independent sets `I` of `G`, the instances
+are the vertex sets `W` whose induced subgraph has maximum degree at most `Δ`, with the value
+`|I ∩ W|`, and the guarantees are `τ |W|` and `σ |W|`. -/
+noncomputable def fcIndependentSetDeg [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ) (τ σ : ℝ) :
+    ℕ∞ :=
+  fcLP 1
+    (fun (W : {W : Finset V // InducedDegreeLE G W Δ})
+        (I : {I : Finset V // IsIndependentSet G I}) => ((I.1 ∩ W.1).card : ℝ))
+    (fun W => τ * W.1.card) (fun W => σ * W.1.card)
+
+/-- The SDP formulation complexity of independent set on the induced subgraphs of `G` of maximum
+degree at most `Δ`. -/
+noncomputable def fcIndependentSetDegSDP [DecidableEq V] (G : SimpleGraph V) (Δ : ℕ)
+    (τ σ : ℝ) : ℕ∞ :=
+  fcSDP 1
+    (fun (W : {W : Finset V // InducedDegreeLE G W Δ})
+        (I : {I : Finset V // IsIndependentSet G I}) => ((I.1 ∩ W.1).card : ℝ))
+    (fun W => τ * W.1.card) (fun W => σ * W.1.card)
+
+end Graph
+
+/-- The vertex `(e, b)` of the conflict graph, for an edge `e = {i, j}` with `i < j`, is the
+partial assignment `x_i = b`, `x_j = ¬b`, one of the two that satisfy `x_i ⊕ x_j = 1`. It
+**assigns** the value `a` to the variable `k` if `k = i` and `a = b`, or `k = j` and `a = ¬b`. -/
+def Assigns (v : Edge n × Bool) (k : Fin n) (a : Bool) : Prop :=
+  (k = v.1.1.1 ∧ a = v.2) ∨ (k = v.1.1.2 ∧ a = !v.2)
+
+/-- The **conflict graph** of the constraints `x_i ⊕ x_j = 1` on `n` variables. Its vertices are
+the partial assignments of two variables `x_i`, `x_j` that satisfy `x_i ⊕ x_j = 1`, and two of
+them are adjacent if they assign different values to some variable. -/
+def conflictGraph (n : ℕ) : SimpleGraph (Edge n × Bool) where
+  Adj v w := ∃ k a, Assigns v k a ∧ Assigns w k (!a)
+  symm := ⟨fun v w ⟨k, a, h1, h2⟩ => ⟨k, !a, h2, by simpa using h1⟩⟩
+  loopless := ⟨fun v ⟨k, a, h1, h2⟩ => by
+    obtain ⟨⟨⟨i, j⟩, hij⟩, b⟩ := v
+    have hne : i ≠ j := ne_of_lt hij
+    simp only [Assigns] at h1 h2
+    rcases h1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases h2 with ⟨h, h'⟩ | ⟨h, h'⟩
+    · simp at h'
+    · exact hne h
+    · exact hne h.symm
+    · simp at h'⟩
 
 end Lemmata.AffineReductions

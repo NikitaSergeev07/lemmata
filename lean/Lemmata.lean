@@ -6,6 +6,7 @@ module
 public import Lemmata.AffineReductions.Defs
 public import Lemmata.AffineReductions.Main
 public import Lemmata.AffineReductions.Proof.CSP
+public import Lemmata.AffineReductions.Proof.Conflict
 public import Lemmata.AffineReductions.Proof.Count
 public import Lemmata.AffineReductions.Proof.Printed
 public import Lemmata.AffineReductions.Proof.Simple

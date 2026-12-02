@@ -8,8 +8,9 @@ public import Lemmata.AffineReductions.Defs
 # Affine reductions for LPs and SDPs: the statements
 
 Simple reductions between optimization problems, the failure of the corollary on simple
-reductions in its printed form, and the reductions from MaxCUT to other constraint satisfaction
-problems.
+reductions in its printed form, the reductions from MaxCUT to other constraint satisfaction
+problems, and the reductions from MaxCUT on graphs of bounded degree to vertex cover and
+independent set on the conflict graph.
 -/
 
 namespace Lemmata.AffineReductions
@@ -136,5 +137,40 @@ def MaxCutMinUncut : Prop :=
   ∀ (n : ℕ) (τ σ : ℝ),
     fcMax (cutHolds (n := n)) τ σ ≤ fcMin (xorHolds (n := n)) (1 - τ) (1 - σ) ∧
       fcMaxSDP (cutHolds (n := n)) τ σ ≤ fcMinSDP (xorHolds (n := n)) (1 - τ) (1 - σ)
+
+/-! ### Vertex cover and independent set -/
+
+/-- **The conflict graph.** The conflict graph of the constraints `x_i ⊕ x_j = 1` on `n`
+variables has `n (n - 1)` vertices, two for every pair of variables. -/
+def ConflictGraphCard : Prop :=
+  ∀ n : ℕ, Fintype.card (Edge n × Bool) = n * (n - 1)
+
+/-- **MaxCUT on graphs of bounded degree.** It is a subproblem of MaxCUT. -/
+def MaxCutDegMaxCut : Prop :=
+  ∀ (n Δ : ℕ) (τ σ : ℝ),
+    fcMaxCutDeg n Δ τ σ ≤ fcMax (cutHolds (n := n)) τ σ ∧
+      fcMaxCutDegSDP n Δ τ σ ≤ fcMaxSDP (cutHolds (n := n)) τ σ
+
+/-- **Vertex cover.** MaxCUT on graphs with `n` vertices and maximum degree at most `Δ`, with
+guarantees `τ |E|` and `σ |E|`, reduces to vertex cover on the induced subgraphs of maximum
+degree at most `2Δ - 1` of the conflict graph, with guarantees `(1 - τ / 2) |W|` and
+`(1 - σ / 2) |W|`. -/
+def VertexCoverFromMaxCut : Prop :=
+  ∀ (n Δ : ℕ) (τ σ : ℝ),
+    fcMaxCutDeg n Δ τ σ ≤
+        fcVertexCoverDeg (conflictGraph n) (2 * Δ - 1) (1 - τ / 2) (1 - σ / 2) ∧
+      fcMaxCutDegSDP n Δ τ σ ≤
+        fcVertexCoverDegSDP (conflictGraph n) (2 * Δ - 1) (1 - τ / 2) (1 - σ / 2)
+
+/-- **Independent set.** MaxCUT on graphs with `n` vertices and maximum degree at most `Δ`, with
+guarantees `τ |E|` and `σ |E|`, reduces to independent set on the induced subgraphs of maximum
+degree at most `2Δ - 1` of the conflict graph, with guarantees `(τ / 2) |W|` and
+`(σ / 2) |W|`. -/
+def IndependentSetFromMaxCut : Prop :=
+  ∀ (n Δ : ℕ) (τ σ : ℝ),
+    fcMaxCutDeg n Δ τ σ ≤
+        fcIndependentSetDeg (conflictGraph n) (2 * Δ - 1) (τ / 2) (σ / 2) ∧
+      fcMaxCutDegSDP n Δ τ σ ≤
+        fcIndependentSetDegSDP (conflictGraph n) (2 * Δ - 1) (τ / 2) (σ / 2)
 
 end Lemmata.AffineReductions
