@@ -8,10 +8,10 @@ arxiv: "1206.6318"
 note: >-
   Formalizes the description of the orbits of the inequalities of a small symmetric extension
   (Theorem 6.1), the quadratic lower bound for symmetric extensions (Theorem 6.2) and its
-  applications to the permutahedron, the cardinality indicating polytope and the Birkhoff polytope
-  (Corollaries 6.5, 6.6 and 6.8) of @braun2012algebraic, for degree at least 10, on top of the
-  shared entry on extended formulations and the entry on subgroups of small index. Numbers refer to
-  the arXiv version.
+  applications to the permutahedron, the cardinality indicating polytope, the spanning tree polytope
+  and the Birkhoff polytope (Corollaries 6.5 to 6.8) of @braun2012algebraic, for degree at least 10,
+  on top of the shared entry on extended formulations and the entry on subgroups of small index.
+  Numbers refer to the arXiv version.
 abstract: >-
   Braun and Pokutta recast Yannakakis' technique for lower bounds on symmetric extended formulations
   in terms of group actions. An extension of a polytope $P$ is symmetric for a group $G$ of
@@ -29,15 +29,17 @@ abstract: >-
   point $v_j$ of all the faces $F_i$ with $\zeta_j v_j \notin F_j$. Then every symmetric extension
   of $P$ has at least $nk/2$ inequalities. As applications, every symmetric extension of the
   permutahedron, of the cardinality indicating polytope and of the Birkhoff polytope, with $A_n$
-  permuting the columns, has at least $n(n-1)/2$ inequalities. The paper states these results
-  without a condition on $n$; the first fails for $n = 5$, $7$ and $8$.
+  permuting the columns, has at least $n(n-1)/2$ inequalities, and every symmetric extension of the
+  spanning tree polytope has at least $n(n-2)/2$. The paper states these results without a condition
+  on $n$, and the last with $n(n-1)/2$; the first fails for $n = 5$, $7$ and $8$.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
 ai_use: >-
   The formalization and this page were developed with Claude (Anthropic) under the author's
-  direction and review, on top of the shared entry Extended formulations: the core and the entry
-  Subgroups of small index in the symmetric and alternating groups.
+  direction and review, on top of the shared entry Extended formulations: the core and the
+  entries Subgroups of small index in the symmetric and alternating groups and Symmetric
+  formulations of the spanning-tree polytope.
 acknowledgements: >-
   This research was conducted in the context of the Agentic AI in Mathematics
   (EF-LiOpt-3) project at the Berlin Mathematics Research Center MATH$^+$
@@ -92,6 +94,10 @@ exports:
     kind: definition
     page: index.md
     label: def-algebraic-symmetric-extended-formulations-col-action
+  - name: Lemmata.AlgebraicSymmetricEF.treeAction
+    kind: definition
+    page: index.md
+    label: def-algebraic-symmetric-extended-formulations-tree-action
   - name: Lemmata.AlgebraicSymmetricEF.facet_orbits
     kind: theorem
     page: index.md
@@ -116,6 +122,10 @@ exports:
     kind: theorem
     page: index.md
     label: cor-algebraic-symmetric-extended-formulations-cardinality
+  - name: Lemmata.AlgebraicSymmetricEF.treePolytope_bound
+    kind: theorem
+    page: index.md
+    label: cor-algebraic-symmetric-extended-formulations-spanning-tree
   - name: Lemmata.AlgebraicSymmetricEF.birkhoff_bound
     kind: theorem
     page: index.md

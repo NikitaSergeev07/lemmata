@@ -8,8 +8,8 @@ public import Lemmata.AlgebraicSymmetricEF.Defs
 # An algebraic approach to symmetric extended formulations: the statements
 
 The orbits of the inequalities of a small symmetric extension, the quadratic lower bound, and
-its applications to the permutahedron, the cardinality indicating polytope and the Birkhoff
-polytope.
+its applications to the permutahedron, the cardinality indicating polytope, the spanning tree
+polytope and the Birkhoff polytope.
 -/
 
 namespace Lemmata.AlgebraicSymmetricEF
@@ -113,5 +113,17 @@ def BirkhoffBound : Prop :=
     10 ≤ n →
     IsSymmetricExtension (alternatingGroup (Fin n)) (birkhoff n) L s π ρ (colAction n) →
     n * (n - 1) ≤ 2 * Fintype.card κ
+
+/-- **The spanning tree polytope.** For `n ≥ 10`, every symmetric extension of the spanning
+tree polytope of the complete graph for the alternating group, which acts on the vertices, has
+at least `n (n - 2) / 2` inequalities. -/
+def TreePolytopeBound : Prop :=
+  ∀ {n : ℕ} {F : Type u} {κ : Type v} [AddCommGroup F] [Module ℝ F] [Fintype κ]
+    [MulAction (alternatingGroup (Fin n)) κ] (L : AffineSubspace ℝ F) (s : κ → F →ᵃ[ℝ] ℝ)
+    (π : F →ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)),
+    10 ≤ n →
+    IsSymmetricExtension (alternatingGroup (Fin n))
+      (Lemmata.SpanningTreeSymmetricEF.treePolytope n) L s π ρ (treeAction n) →
+    n * (n - 2) ≤ 2 * Fintype.card κ
 
 end Lemmata.AlgebraicSymmetricEF

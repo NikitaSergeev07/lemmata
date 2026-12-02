@@ -12,8 +12,9 @@ This entry formalizes results of the paper *An algebraic approach to symmetric e
 formulations* by Gábor Braun and Sebastian Pokutta [@braun2012algebraic], with the conference
 version [@braun2012symmetric]: the description of the orbits of the inequalities of a small
 symmetric extension (Theorem 6.1), the quadratic lower bound for symmetric extensions
-(Theorem 6.2), and its applications to the permutahedron, the cardinality indicating polytope
-and the Birkhoff polytope (Corollaries 6.5, 6.6 and 6.8). The framework of the
+(Theorem 6.2), and its applications to the permutahedron, the cardinality indicating polytope,
+the spanning tree polytope and the Birkhoff polytope (Corollaries 6.5 to 6.8). The framework of
+the
 paper, with symmetric extensions, invariant sections and the lower bound for symmetric extensions
 through affine combinations of the vertices (Definitions 2.1 to 2.4, Lemma 2.5 and Theorem 5.1),
 is part of the entry [Extended formulations: the core](../extended-formulations-core/index.md),
@@ -45,6 +46,14 @@ In the same way subgroups of index $15$ in $A_7$ and in $A_8$ give counterexampl
 and $n = 8$. The theorem is formalized for $n \ge 10$, and so are Theorem 6.2 and its
 corollaries, whose proofs depend on it; for these and $n \lt 10$ the entry makes no claim.
 In the proof, the set $W_j$ is invariant under the stabilizer of the facet $j$, not under $A_n$.
+
+**Corollary 6.7.** The corollary states the bound $n(n-1)/2$ for the spanning tree polytope,
+with the faces $F_j = \{x : \sum_{e \in E(S_j)} x_e = |S_j| - 1\}$ for $S_j = [j]$ and
+$j \in [n-1]$. For $j = 1$ there is no edge inside $S_1$, the equation reads $0 = 0$, and $F_1$
+is the whole polytope. So $\zeta_1 v \in F_1$, and the conditions of Theorem 6.2 hold only for
+$j = 2, \dots, n-1$. The proof gives the bound $n(n-2)/2$, and this is what is formalized
+([](#cor-algebraic-symmetric-extended-formulations-spanning-tree)). The entry makes no claim on
+the bound $n(n-1)/2$.
 
 **The choice of $\zeta_j$ after Remark 6.4.** The paper names the transposition
 $\zeta_j = (j\ j{+}1)$ as a canonical choice in the applications of Theorem 6.2. A transposition
@@ -305,6 +314,45 @@ $i$. An exchange $\zeta_j$ maps $v_j$ to the vertex of a set with $j$ elements, 
 $j - 1$ are among the first $j$ points, so $f_j(\zeta_j v_j) = j - (j - 1) = 1$. Here the points
 $v_j$ depend on $j$, and the proof of Theorem 6.2 uses their average.
 
+## The spanning tree polytope
+
+The spanning tree polytope $P_{\mathrm{STP}}(K_n)$ is the convex hull of the incidence vectors of
+the spanning trees of the complete graph on the points $1, \dots, n$. The formal statement uses
+the polytope of the entry
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md),
+whose vectors are indexed by the unordered pairs of points.
+
+```{prf:definition} The action on the pairs of points
+:label: def-algebraic-symmetric-extended-formulations-tree-action
+:nonumber:
+
+The alternating group acts on the vectors indexed by the unordered pairs of points through its
+action on the points: $(g x)_{\{a, b\}} = x_{\{g^{-1} a,\, g^{-1} b\}}$.
+```
+
+```{prf:corollary} The spanning tree polytope
+:label: cor-algebraic-symmetric-extended-formulations-spanning-tree
+:enumerator: 6.7
+
+For $n \ge 10$, every symmetric extension of the spanning tree polytope
+$P_{\mathrm{STP}}(K_n)$ for $A_n$ has at least $n(n-2)/2$ inequalities.
+```
+
+A spanning tree has at most $j - 1$ edges inside the first $j$ points, so
+
+$$
+f_j(x) = (j - 1) - \sum_{e \subseteq \{1, \dots, j\}} x_e
+$$
+
+is nonnegative on the polytope, and it is invariant under the segment group for $j$. Let $v$ be
+the incidence vector of the path $1, 2, \dots, n$. It has $j - 1$ edges inside the first $j$
+points, so $f_j(v) = 0$ for all $j$. Now let $j \ge 2$ and let $\zeta_j$ be an exchange. In the
+path $\zeta_j(1), \zeta_j(2), \dots, \zeta_j(n)$ the point $\zeta_j(j+1)$ is one of the first $j$
+points, and its neighbours $\zeta_j(j)$ and $\zeta_j(j+2)$ are not. So the edges of this path
+inside the first $j$ points form a forest on the $j - 1$ other points, there are at most $j - 2$
+of them, and $f_j(\zeta_j v) \ge 1$. The bound follows from Theorem 6.2 with
+$J = \{2, \dots, n-1\}$. For $j = 1$ the function $f_1$ is zero; see the errata.
+
 ## The Birkhoff polytope
 
 ```{prf:definition} Permutation matrices
@@ -366,14 +414,14 @@ condition $n \ge 10$ is explained in the errata.
 
 ## Coverage
 
-This entry covers Theorems 6.1 and 6.2 and Corollaries 6.5, 6.6 and 6.8 of the paper, for
-$n \ge 10$. The
+This entry covers Theorems 6.1 and 6.2 and Corollaries 6.5 to 6.8 of the paper, for
+$n \ge 10$, with the bound $n(n-2)/2$ in Corollary 6.7. The
 framework of Section 2 and Theorem 5.1 are in the core: symmetric extensions (Definitions 2.1
 and 2.2), equivariant sections (Definition 2.4 and Lemma 2.5, the second part), the bound on
 the index of a stabilizer (Lemma 2.6 and Observation 2.7), and the lower bound through affine
 combinations of the vertices (Theorem 5.1). Lemma 2.8 is the entry on subgroups of small index.
-Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the other
-applications of Theorem 6.2 (Corollaries 6.7 and 6.10), the polytope of Section 4,
+Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the version of
+Theorem 6.2 for matroids (Corollary 6.10), the polytope of Section 4,
 weakly symmetric extensions (Proposition 2.10) and the semidefinite version of Theorem 5.1
 (Section 7).
 
