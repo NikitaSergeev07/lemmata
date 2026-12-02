@@ -2652,9 +2652,12 @@ In a symmetric formulation the group permutes the inequalities, so it maps the p
 itself. The symmetric extensions of @braun2012algebraic [Definition 2.2] ask only that the
 polyhedron, there a polytope, is mapped to itself and that the projection is compatible with the
 actions. An irredundant description of such a polytope, normalized at a point fixed by the
-group, is then permuted by the group; the entry
+group, is then permuted by the group. The entry
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
-contains a reduction of this kind. It is not part of this entry.
+contains a reduction of this kind, for the symmetric group acting on the edge space: there the
+two notions give the
+[same sizes](../spanning-tree-symmetric-ef/index.md#prop-spanning-tree-symmetric-ef-normal-form).
+The reduction is not part of this entry.
 
 ```{prf:proposition} Averaging
 :label: prop-extended-formulations-core-symmetric-average
@@ -2914,8 +2917,10 @@ states its bounds for the extension complexity defined here and proves that it c
 from extensions with a list of equations in a coordinate space.
 [Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
 defines symmetric linear programs for the spanning-tree polytope, with a group action on the
-space but none on the inequalities; this notion is not the one of the section on symmetric
-formulations above.
+space but none on the inequalities. Its polytope and its action on the edge space are those of
+this page. It proves that a symmetric extension of this page is such a program, and that such a
+program has the same image as a symmetric extension of this page on a subset of its
+inequalities, so its lower bounds hold for the symmetric extensions of this page.
 
 ## The formal statements at a glance
 

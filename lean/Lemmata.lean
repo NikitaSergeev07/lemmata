@@ -1300,6 +1300,7 @@ public import Lemmata.SpanningTreeSymmetricEF.ApproximationSharpness
 public import Lemmata.SpanningTreeSymmetricEF.ApproximationUpper
 public import Lemmata.SpanningTreeSymmetricEF.Assumptions
 public import Lemmata.SpanningTreeSymmetricEF.CoordinateLowerBounds
+public import Lemmata.SpanningTreeSymmetricEF.CoreComparison
 public import Lemmata.SpanningTreeSymmetricEF.EdgeCoordinates
 public import Lemmata.SpanningTreeSymmetricEF.EquivariantSection
 public import Lemmata.SpanningTreeSymmetricEF.ForestGreedy

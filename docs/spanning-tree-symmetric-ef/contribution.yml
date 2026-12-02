@@ -16,7 +16,9 @@ abstract: >-
   exact quadratic-size SDP formulations with coordinate-permutation or orthogonal
   symmetry, ordered-root SDP constructions, and a sum-of-block-orders lower bound
   for nonnegative outer PSD formulations. Approximation means maximization with
-  nonnegative objectives; PSD size means the sum of block orders.
+  nonnegative objectives; PSD size means the sum of block orders. The symmetric LPs of
+  this entry and the symmetric extensions of the shared entry on extended formulations,
+  where the group also permutes the inequalities, have the same sizes.
 contributors:
   - Sebastian Pokutta
 ai_use: >-
@@ -24,7 +26,8 @@ ai_use: >-
   and the statements of the lower bounds without the hypothesis, were added with
   Claude (Anthropic) under the author's direction and review. The polytope, the incidence
   vectors and the action on the edge space were moved to the shared entry Extended
-  formulations: the core in the same way.
+  formulations: the core in the same way, and the comparison with the symmetric extensions
+  of that entry was added in the same way.
 acknowledgements: >-
   The author would like to thank Kanstantsin Pashkovich and Christoph Hertrich
   for the recent discussions on extended formulations that prompted the author
@@ -72,6 +75,18 @@ exports:
     kind: theorem
     page: index.md
     label: cor-spanning-tree-symmetric-ef-fixed-factor-unconditional
+  - name: Lemmata.SpanningTreeSymmetricEF.symmetric_extension_is_symmetric_lp
+    kind: theorem
+    page: index.md
+    label: prop-spanning-tree-symmetric-ef-core-extension
+  - name: Lemmata.SpanningTreeSymmetricEF.symmetric_lp_normal_form
+    kind: theorem
+    page: index.md
+    label: prop-spanning-tree-symmetric-ef-normal-form
+  - name: Lemmata.SpanningTreeSymmetricEF.symmetric_extension_lower
+    kind: theorem
+    page: index.md
+    label: cor-spanning-tree-symmetric-ef-core-lower
   - name: Lemmata.SpanningTreeSymmetricEF.symmetric_lp_upper
     kind: theorem
     page: index.md

@@ -161,6 +161,48 @@ affine-symmetric LP presentation of a $\beta$-approximation has at least
 $\binom n3$ inequalities.
 ```
 
+### Symmetric extensions with an action on the inequalities
+
+The entry [Extended formulations: the core](../extended-formulations-core/index.md) defines
+[symmetric extensions](../extended-formulations-core/index.md#def-extended-formulations-core-symmetric-extension)
+in which the group also acts on the inequalities and permutes them. The LP presentations
+of this page have no such action. For $S_n$ and its action on the edge coordinates the
+two notions give the same sizes.
+
+```{prf:proposition} Symmetric extensions are LP presentations
+:label: prop-spanning-tree-symmetric-ef-core-extension
+:nonumber:
+
+A symmetric extension of a set $R$ in the sense of the core, for $S_n$ acting on the
+edge coordinates, is an affine-symmetric LP presentation with the same affine subspace,
+inequalities, projection and action. Its image is $R$.
+```
+
+```{prf:proposition} Normal form
+:label: prop-spanning-tree-symmetric-ef-normal-form
+:nonumber:
+
+An affine-symmetric LP presentation with nonempty image $R$ has the same image as a
+symmetric extension of $R$ in the sense of the core whose inequalities are indexed by a
+subset of the inequalities of the presentation.
+```
+
+The second statement is the normal form behind the lower bounds: redundant inequalities
+are removed, the remaining ones are normalized at a point fixed by the group, and then
+the group permutes them.
+
+```{prf:corollary} Symmetric extensions of the spanning-tree polytope
+:label: cor-spanning-tree-symmetric-ef-core-lower
+:nonumber:
+
+For $n\ge13$, every symmetric extension of $P_n$ in the sense of the core, for $S_n$,
+has at least $\binom n3$ inequalities.
+```
+
+For the alternating group,
+[An algebraic approach to symmetric extended formulations](../algebraic-symmetric-extended-formulations/index.md)
+has the bound $n(n-2)/2$ for $n\ge10$.
+
 ### The construction
 
 For the construction take $n\ge6$ and fix the distinguished vertex labels
