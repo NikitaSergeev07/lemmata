@@ -76,20 +76,6 @@ theorem sum_pushCol (U : Matrix K J'' ℝ) (k : K) : ∑ b, pushCol pJ U k b = �
   rw [Finset.sum_ite_eq]
   simp
 
-omit [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] in
-/-- The total weight of the seed distribution without condition, as a sum over the seed. -/
-theorem sum_seedWeight_trivial_eq (T : Matrix I'' K ℝ) (U : Matrix K J'' ℝ) :
-    ∑ x, seedWeight (trivialCondition (I := I'') (J := J'')) T U x =
-      ∑ k, (∑ a, T a k) * ∑ b, U k b := by
-  have h1 : ∀ (z : Unit) (a : I'') (b : J''), trivialCondition z a b = (1 : ℝ) := fun _ _ _ => rfl
-  rw [sum_seedWeight]
-  simp only [h1, one_mul, Finset.univ_unique, Finset.sum_singleton]
-  calc ∑ a, ∑ b, ∑ k, T a k * U k b = ∑ a, ∑ k, ∑ b, T a k * U k b :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    _ = ∑ k, ∑ a, ∑ b, T a k * U k b := Finset.sum_comm
-    _ = ∑ k, (∑ a, T a k) * ∑ b, U k b :=
-        Finset.sum_congr rfl fun k _ => (Finset.sum_mul_sum _ _ _ _).symm
-
 /-- The total weight of the seed distribution does not change. -/
 theorem sum_seedWeight_push (T : Matrix I'' K ℝ) (U : Matrix K J'' ℝ) :
     ∑ x, seedWeight (trivialCondition (I := I) (J := J)) (pushRow pI T) (pushCol pJ U) x =

@@ -19,6 +19,7 @@ public import Lemmata.ExtendedFormulations.Proof.LogBound
 public import Lemmata.ExtendedFormulations.Proof.PSDSquare
 public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 public import Lemmata.ExtendedFormulations.Proof.Matching
+public import Lemmata.ExtendedFormulations.Proof.SeedFormula
 
 @[expose] public section
 
@@ -619,6 +620,12 @@ theorem commonInfo_identity : CommonInfoIdentity := Proof.commonInfo_one
 /-- The common information does not depend on the names of rows, columns and conditions. -/
 theorem commonInfo_relabel : CommonInfoRelabel := fun M ω hM hω eΛ eI eJ =>
   ⟨commonInfoGiven_reindex M ω hM hω eΛ eI eJ, commonInfo_submatrix M hM eI eJ⟩
+
+/-- The entropy mass is the total mass times the entropy of the normalized vector. -/
+theorem entropyMass_spec : EntropyMassSpec := fun x hx hs => entropyMass_eq x hx hs
+
+/-- The information of a seed in terms of the entropy masses of its rank-one terms. -/
+theorem seedInfo_formula : SeedInfoFormula := fun _ _ _ h hW => seedInfo_trivial_eq h hW
 
 /-- Averaging the left factor and the shift over a finite group. -/
 theorem symmetric_average : SymmetricAverage := fun _ _ _ _ h hM hU =>

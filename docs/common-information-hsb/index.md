@@ -95,8 +95,8 @@ factorizations of $M$, of the mutual information between the pair of the row
 and the column and the index of the factor. A product seed of the normalized
 matrix with weights $w_z$ and marginals $p_z$, $q_z$ is the factorization with
 the factors $Z w_z p_z$ and $q_z$, and a factorization gives the product seed
-of the previous proof. By the formula for the information of a seed in
-[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md),
+of the previous proof. By the
+[formula of the core for the information of a seed](../extended-formulations-core/index.md#prop-extended-formulations-core-seed-info-formula),
 the cost of the seed is the information of the factorization in both
 directions, so the two infima agree.
 ```

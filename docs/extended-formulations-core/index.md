@@ -2457,6 +2457,49 @@ $M$.
 A factorization of the renamed matrix is a renamed factorization, and its seed distribution is
 the image of the original one under a bijection of the probability space.
 
+Without a condition, the information of a seed has a closed form in the rank-one terms of the
+factorization.
+
+```{prf:definition} Entropy mass
+:label: def-extended-formulations-core-entropy-mass
+:nonumber:
+
+The *entropy mass* of a real vector $x$ with sum $s$ is
+$G(x) = -\sum_i x_i \log x_i + s \log s$.
+```
+
+```{prf:proposition} The entropy mass
+:label: prop-extended-formulations-core-entropy-mass
+:nonumber:
+
+For a nonnegative vector $x$ with sum $s > 0$, the entropy mass is $s$ times the entropy of the
+distribution $x / s$.
+```
+
+```{prf:proposition} The information of a seed
+:label: prop-extended-formulations-core-seed-info-formula
+:nonumber:
+
+Let $M = TU$ be a nonnegative factorization of a matrix with sum of entries $w > 0$. Let
+$x_k$ be the $k$-th column of $T$ and $y_k$ the $k$-th row of $U$, with sums $t_k$ and $u_k$.
+Then the seed $\Pi$ of the factorization satisfies
+
+$$
+I[A, B; \Pi] = H[M] - \frac{1}{w} \sum_k \bigl(u_k\, G(x_k) + t_k\, G(y_k)\bigr),
+$$
+
+where $H[M]$ is the entropy of the induced distribution of $M$.
+```
+
+The seed takes the value $k$ with probability $t_k u_k / w$, and given $\Pi = k$ the row and
+the column are independent with the distributions $x_k / t_k$ and $y_k / u_k$. So the subtracted
+term is $H[A, B \mid \Pi]$, and the formula is $I[A, B; \Pi] = H[A, B] - H[A, B \mid \Pi]$.
+The entry
+[Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md)
+derives the dual bound on common information from it, and
+[Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
+uses it to compare its product seeds with factorizations.
+
 ## Symmetric formulations
 
 The first lower bounds on extended formulations were for symmetric ones

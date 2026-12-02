@@ -456,6 +456,7 @@ public import Lemmata.ExtendedFormulations.Proof.Relabel
 public import Lemmata.ExtendedFormulations.Proof.SDPFarkas
 public import Lemmata.ExtendedFormulations.Proof.SDPFormulation
 public import Lemmata.ExtendedFormulations.Proof.Sandwich
+public import Lemmata.ExtendedFormulations.Proof.SeedFormula
 public import Lemmata.ExtendedFormulations.Proof.SeedLaw
 public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 public import Lemmata.ExtendedFormulations.Proof.Symmetric
@@ -922,10 +923,10 @@ public import Lemmata.GrothendieckLowerBounds.Witness3Split
 public import Lemmata.GrothendieckLowerBounds.Witness5
 public import Lemmata.ImplicationComposition.Main
 public import Lemmata.InfoNonnegRank.Defs
+public import Lemmata.InfoNonnegRank.EntropyMass
 public import Lemmata.InfoNonnegRank.Main
 public import Lemmata.InfoNonnegRank.Proof.Disjoint
 public import Lemmata.InfoNonnegRank.Proof.Dual
-public import Lemmata.InfoNonnegRank.Proof.Formula
 public import Lemmata.InfoNonnegRank.Proof.Internal
 public import Lemmata.InfoNonnegRank.Proof.Kronecker
 public import Lemmata.InfoNonnegRank.Proof.Marginal

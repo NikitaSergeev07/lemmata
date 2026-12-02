@@ -65,4 +65,10 @@ omit [Fintype Λ] in
 noncomputable def inducedLaw (M : Matrix I J ℝ) (x : I × J) : ℝ :=
   M x.1 x.2 / ∑ a, ∑ b, M a b
 
+omit [Fintype I] [Fintype J] [Fintype Λ] in
+/-- The **entropy mass** of a nonnegative vector: the entropy of the normalized vector times the
+total mass, `∑ -x i log (x i) + (∑ x i) log (∑ x i)`. -/
+noncomputable def entropyMass {ι : Type*} [Fintype ι] (x : ι → ℝ) : ℝ :=
+  ∑ i, Real.negMulLog (x i) - Real.negMulLog (∑ i, x i)
+
 end Lemmata.ExtendedFormulations

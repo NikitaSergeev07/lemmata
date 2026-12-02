@@ -21,14 +21,6 @@ open scoped Kronecker
 variable {I J K I' J' K' : Type*} [Fintype I] [Fintype J] [Fintype K] [Fintype I'] [Fintype J']
   [Fintype K']
 
-/-- The total weight of the seed distribution without condition is the sum of the entries of
-the matrix. -/
-theorem sum_seedWeight_trivial {M : Matrix I J ℝ} {T : Matrix I K ℝ}
-    {U : Matrix K J ℝ} (h : IsNonnegFactorization M T U) :
-    ∑ x, seedWeight (trivialCondition (I := I) (J := J)) T U x = ∑ a, ∑ b, M a b := by
-  rw [sum_seedWeight_of_factorization _ h]
-  simp [trivialCondition]
-
 /-- The sum of the entries of a Kronecker product. -/
 theorem sum_kronecker (M : Matrix I J ℝ) (N : Matrix I' J' ℝ) :
     ∑ p, ∑ q, (M ⊗ₖ N) p q = (∑ a, ∑ b, M a b) * ∑ a', ∑ b', N a' b' := by

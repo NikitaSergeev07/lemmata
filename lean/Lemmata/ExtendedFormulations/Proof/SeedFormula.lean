@@ -1,22 +1,40 @@
 module
 
-public import Lemmata.InfoNonnegRank.Defs
-public import Lemmata.InfoNonnegRank.Proof.Marginal
+public import Lemmata.ExtendedFormulations.Proof.SeedLaw
+public import Lemmata.ExtendedFormulations.Proof.Laws
 
 @[expose] public section
 
 /-!
 # The information of a seed in terms of its rank-one terms
 
-For a nonnegative vector `x` let `G(x) = ∑ -x i log (x i) + (∑ x i) log (∑ x i)`, the entropy of
-the normalized vector times its total mass. For a nonnegative factorization `M = T U` of a
-nonzero matrix, with column sums `t k` of `T` and row sums `u k` of `U`,
+For a nonnegative vector `x` let `G(x) = ∑ -x i log (x i) + (∑ x i) log (∑ x i)` be its entropy
+mass: the entropy of the normalized vector times the total mass. For a nonnegative factorization
+`M = T U` of a nonzero matrix, with column sums `t k` of `T` and row sums `u k` of `U`,
 `I[A, B; Π] = H[M] - (∑ k, (u k * G(T · k) + t k * G(U k ·))) / ∑ M`.
+The subtracted term is the conditional entropy of the row and the column given the seed.
 -/
 
-namespace Lemmata.InfoNonnegRank
+namespace Lemmata.ExtendedFormulations
 
-open Real Lemmata.ExtendedFormulations
+open Real
+
+section Mass
+
+variable {ι : Type*} [Fintype ι]
+
+theorem entropyMass_zero : entropyMass (fun _ : ι => (0 : ℝ)) = 0 := by
+  simp [entropyMass]
+
+/-- The entropy mass of a nonnegative vector with positive sum is the sum times the entropy of
+the normalized vector. -/
+theorem entropyMass_eq (x : ι → ℝ) (hx : ∀ i, 0 ≤ x i) (hs : 0 < ∑ i, x i) :
+    entropyMass x = (∑ i, x i) * entropy fun i => x i / ∑ j, x j := by
+  rw [entropy_div x hx hs rfl, entropyMass, negMulLog]
+  field_simp
+  ring
+
+end Mass
 
 /-- The entropy mass of the entries of a rank-one matrix. -/
 theorem sum_negMulLog_mul {ι κ : Type*} [Fintype ι] [Fintype κ] (x : ι → ℝ) (y : κ → ℝ) :
@@ -33,6 +51,26 @@ theorem sum_negMulLog_mul {ι κ : Type*} [Fintype ι] [Fintype κ] (x : ι → 
 
 variable {I J K : Type*} [Fintype I] [Fintype J] [Fintype K] {M : Matrix I J ℝ}
   {T : Matrix I K ℝ} {U : Matrix K J ℝ}
+
+/-- The total weight of the seed distribution without condition is the sum of the entries of
+the matrix. -/
+theorem sum_seedWeight_trivial (h : IsNonnegFactorization M T U) :
+    ∑ x, seedWeight (trivialCondition (I := I) (J := J)) T U x = ∑ a, ∑ b, M a b := by
+  rw [sum_seedWeight_of_factorization _ h]
+  simp [trivialCondition]
+
+/-- The total weight of the seed distribution without condition, as a sum over the seed. -/
+theorem sum_seedWeight_trivial_eq (T : Matrix I K ℝ) (U : Matrix K J ℝ) :
+    ∑ x, seedWeight (trivialCondition (I := I) (J := J)) T U x =
+      ∑ k, (∑ a, T a k) * ∑ b, U k b := by
+  have h1 : ∀ (z : Unit) (a : I) (b : J), trivialCondition z a b = (1 : ℝ) := fun _ _ _ => rfl
+  rw [sum_seedWeight]
+  simp only [h1, one_mul, Finset.univ_unique, Finset.sum_singleton]
+  calc ∑ a, ∑ b, ∑ k, T a k * U k b = ∑ a, ∑ k, ∑ b, T a k * U k b :=
+        Finset.sum_congr rfl fun a _ => Finset.sum_comm
+    _ = ∑ k, ∑ a, ∑ b, T a k * U k b := Finset.sum_comm
+    _ = ∑ k, (∑ a, T a k) * ∑ b, U k b :=
+        Finset.sum_congr rfl fun k _ => (Finset.sum_mul_sum _ _ _ _).symm
 
 /-- **The information of a seed without condition.** -/
 theorem seedInfo_trivial_eq (h : IsNonnegFactorization M T U) (hW : 0 < ∑ a, ∑ b, M a b) :
@@ -105,4 +143,4 @@ theorem seedInfo_trivial_eq (h : IsNonnegFactorization M T U) (hW : 0 < ∑ a, �
   field_simp
   ring
 
-end Lemmata.InfoNonnegRank
+end Lemmata.ExtendedFormulations

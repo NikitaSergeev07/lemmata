@@ -128,7 +128,10 @@ common information does not depend on the names of the rows and columns.
 
 A nonnegative factorization writes $M$ as a sum $\sum_k x_k y_k^\top$ of rank-one matrices with
 nonnegative vectors $x_k$ and $y_k$. The information of its seed is the entropy of $M$ minus the
-average entropy of the rank-one terms.
+average entropy of the rank-one terms. The entropy mass and this formula are used by another
+entry too, so they are defined and proved in the
+[core](../extended-formulations-core/index.md#prop-extended-formulations-core-seed-info-formula);
+they are stated here again because the dual bound is derived from them.
 
 ```{prf:definition} Entropy mass
 :label: def-information-theoretic-nonnegative-rank-entropy-mass
