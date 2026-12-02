@@ -112,4 +112,59 @@ def hostGraph (n k : ℕ) : SimpleGraph (HostVertex n k) where
   symm := ⟨fun _ _ ⟨i, h1, h2, h3⟩ => ⟨i, h2, h1, h3.symm⟩⟩
   loopless := ⟨fun _ ⟨_, _, _, h3⟩ => h3 rfl⟩
 
+/-- A **vertex cover of a hypergraph**, given by its set `E` of hyperedges: a set of vertices
+that meets every hyperedge. -/
+def IsHyperVertexCover (E : Set (Finset V)) (U : Finset V) : Prop :=
+  ∀ e ∈ E, ∃ v ∈ e, v ∈ U
+
+/-- The optimum of the vertex cover instance of `W` in a hypergraph: the least number of
+vertices of `W` in a vertex cover. -/
+noncomputable def hyperVertexCoverOpt [DecidableEq V] (E : Set (Finset V)) (W : Finset V) : ℝ :=
+  ⨅ U : {U : Finset V // IsHyperVertexCover E U}, ((U.1 ∩ W).card : ℝ)
+
+/-- The **formulation complexity** of vertex cover in the hypergraph with the hyperedges `E`,
+with approximation factor `ρ`: the feasible solutions are the vertex covers `U`, there is an
+instance for every set `W` of vertices, with the cost `|U ∩ W|`, and the value of the linear
+program for `W` is at least the optimum divided by `ρ`. -/
+noncomputable def fcHyperVertexCover [DecidableEq V] (E : Set (Finset V)) (ρ : ℝ) : ℕ∞ :=
+  fcLP (-1)
+    (fun (W : Finset V) (U : {U : Finset V // IsHyperVertexCover E U}) => ((U.1 ∩ W).card : ℝ))
+    (fun W => hyperVertexCoverOpt E W / ρ) (fun W => hyperVertexCoverOpt E W)
+
+/-- A **not-equal predicate** of arity `k` on `n` variables with values in an alphabet of `q`
+letters: a set of `k` variables together with a letter for each of them. The letters are given
+by a function on all variables that is `0` outside the set. -/
+abbrev NotEqual (n q k : ℕ) :=
+  {p : Finset (Fin n) × (Fin n → Fin q) // p.1.card = k ∧ ∀ i, i ∉ p.1 → (p.2 i : ℕ) = 0}
+
+instance instDecidableEqNotEqual (n q k : ℕ) : DecidableEq (NotEqual n q k) :=
+  Subtype.instDecidableEq
+
+instance instFintypeNotEqual (n q k : ℕ) : Fintype (NotEqual n q k) :=
+  Subtype.fintype _
+
+/-- The assignment `x` **satisfies** the not-equal predicate `P`: every variable of `P` has a
+value different from the letter of the predicate. -/
+def SatisfiesNE {n q k : ℕ} (x : Fin n → Fin q) (P : NotEqual n q k) : Prop :=
+  ∀ i ∈ P.1.1, x i ≠ P.1.2 i
+
+/-- The **value** of the assignment `x` for the set `C` of not-equal predicates: the fraction of
+the predicates that `x` satisfies. -/
+noncomputable def neValue {n q k : ℕ} (C : Finset (NotEqual n q k)) (x : Fin n → Fin q) : ℝ :=
+  (Set.ncard {P | P ∈ C ∧ SatisfiesNE x P} : ℝ) / C.card
+
+/-- The **formulation complexity** of the not-equal constraint satisfaction problem with
+completeness `c` and soundness `s`: the feasible solutions are the assignments of `n` variables
+with values in an alphabet of `q` letters, and there is an instance for every nonempty set of
+not-equal predicates of arity `k`, with the fraction of satisfied predicates as value. -/
+noncomputable def fcNotEqual (n q k : ℕ) (c s : ℝ) : ℕ∞ :=
+  fcLP 1
+    (fun (C : {C : Finset (NotEqual n q k) // C.Nonempty}) (x : Fin n → Fin q) => neValue C.1 x)
+    (fun _ => c) (fun _ => s)
+
+/-- The hyperedges of the **host hypergraph** `H*(n, q, k)` on the not-equal predicates: the sets
+of `q` predicates with a common variable for which their letters are pairwise different. -/
+def hostHyperedges (n q k : ℕ) : Set (Finset (NotEqual n q k)) :=
+  {e | e.card = q ∧ ∃ i, (∀ v ∈ e, i ∈ v.1.1) ∧ ∀ v ∈ e, ∀ w ∈ e, v ≠ w → v.1.2 i ≠ w.1.2 i}
+
 end Lemmata.VertexCoverLP
