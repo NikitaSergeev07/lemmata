@@ -19,6 +19,17 @@ $1 - \varepsilon/n$, and the nonexistence of a fully polynomial-size relaxation 
 refer to the arXiv version.
 :::
 
+:::{admonition} Errata
+:class: warning
+
+**Proposition 3.2.** The proposition writes the number of vertices as
+$n = 2(k - 3)m + l + 3$ for some $l \lt k$. The construction before it uses a matching $H$ of
+three edges on six vertices, $m$ chunks of $2(k - 3)$ vertices each and a remainder of
+$l \lt 2(k - 3)$ vertices, so the relation is $n - 6 = 2(k - 3)m + l$ with $l \lt 2(k - 3)$, as
+stated in Section 3.1. With the relation of the proposition and $l \lt 3$, the six vertices of
+$H$ and the $m$ chunks do not fit into the $n$ vertices.
+:::
+
 Let $M$ be a perfect matching of the complete graph on $n$ vertices and let $U$ be a set of
 vertices of odd size. At most $(|U| - 1)/2$ edges of $M$ lie inside $U$, and the difference is
 half the number of edges of $M$ that leave $U$, minus one half. By the theorem of
@@ -610,9 +621,7 @@ coin, and division by $|R| + 2 |R_1|$ gives the constant $c_{q, \varepsilon}$.
 - Pinsker's inequality is replaced by the inequality with square roots, and the upper bound for
   the first kind of good pairs is proved directly instead of quoting the Erdős–Ko–Rado theorem.
   The constants differ from those of the paper.
-- The parameter $k$ of the paper is $q + 3$, with $q \ge 4$ even. Proposition 3.2 of the paper
-  writes $n = 2 (k - 3) m + l + 3$ with $l < k$; its construction has
-  $n - 6 = 2 (k - 3) m + l$ with $l < 2 (k - 3)$.
+- The parameter $k$ of the paper is $q + 3$, with $q \ge 4$ even.
 - Perfect matchings are involutions without fixed points, and the slack matrix has the perfect
   matchings as rows, as $S^{+\varepsilon}_{M, U}$ is written in the paper. The nonnegative rank
   does not depend on this choice.
