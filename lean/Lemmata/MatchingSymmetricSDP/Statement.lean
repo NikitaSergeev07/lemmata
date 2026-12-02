@@ -1,0 +1,65 @@
+module
+
+public import Lemmata.MatchingSymmetricSDP.Defs
+public import Mathlib.LinearAlgebra.Span.Defs
+public import Mathlib.Data.Set.Card
+
+@[expose] public section
+
+/-!
+# The matching problem has no small symmetric SDP: statements
+
+The statements of the entry, as propositions about perfect matchings, the alternating group and
+the symmetric SDP formulations of the entry `extended-formulations-core`.
+-/
+
+namespace Lemmata.MatchingSymmetricSDP
+
+open Lemmata.ExtendedFormulations Equiv
+
+universe u v w
+
+/-- **Even permutations between matchings.** Let `M₁` and `M₂` be perfect matchings of the
+complete graph on `V` with the same edges inside a set `W` of fewer than half of the vertices.
+Then an even permutation that fixes `W` pointwise maps `M₁` to `M₂`. -/
+def EvenPermutation : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (W : Finset V) (μ₁ μ₂ : V → V),
+    IsPerfectMatching μ₁ → IsPerfectMatching μ₂ → 2 * W.card < Fintype.card V →
+    AgreeOn W μ₁ μ₂ →
+      ∃ σ ∈ alternatingGroup V, (∀ w ∈ W, σ w = w) ∧ ∀ x, σ (μ₁ (σ.symm x)) = μ₂ x
+
+/-- **Symmetric functions on matchings are juntas.** Let `n ≥ 10` and `4k ≤ n`, and let `H` be a
+set of fewer than `C(n, k)` real functions on the perfect matchings of the complete graph on `n`
+vertices that is invariant under the alternating group, acting by
+`(g • h) M = h (g⁻¹ • M)`. Then every function of `H` depends only on the edges inside a set of
+fewer than `k` vertices. -/
+def MatchingJuntas : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (k : ℕ)
+    (H : Set ({μ : V → V // IsPerfectMatching μ} → ℝ)),
+    10 ≤ Fintype.card V → 4 * k ≤ Fintype.card V → H.Finite →
+    H.ncard < (Fintype.card V).choose k →
+    (∀ g : alternatingGroup V, ∀ h ∈ H, (fun M => h (g⁻¹ • M)) ∈ H) →
+      ∀ h ∈ H, IsJunta k h
+
+/-- **Sums of squares of juntas.** Let `n ≥ 10` and `4k ≤ n`, and let the perfect matching
+problem on `n` vertices with the guarantee `max f + ε / 2` have a symmetric SDP formulation of
+size `d` for the alternating group, with `(d + 1 choose 2) < C(n, k)`. Then for every set `U` of
+odd size the slack `(|U| - 1 + ε) / 2 - |E[U] ∩ M|` is, as a function of the perfect matching
+`M`, a sum of `d²` squares of linear combinations of juntas of size less than `k`, plus a
+nonnegative constant. -/
+def SymmetricSDPJuntas : Prop :=
+  ∀ {V : Type u} {F : Type v} {κ : Type w} [Fintype V] [DecidableEq V] [AddCommGroup F]
+    [Module ℝ F] [Fintype κ] [MulAction (alternatingGroup V) κ] (ε : ℝ) (k : ℕ)
+    (L : AffineSubspace ℝ F) (P : F →ᵃ[ℝ] Matrix κ κ ℝ)
+    (p : {μ : V → V // IsPerfectMatching μ} → F)
+    (w : {U : Finset V // Odd U.card} → F →ᵃ[ℝ] ℝ) (ρ : alternatingGroup V →* (F ≃ᵃ[ℝ] F)),
+    10 ≤ Fintype.card V → 4 * k ≤ Fintype.card V →
+    (Fintype.card κ + 1).choose 2 < (Fintype.card V).choose k →
+    IsSymmetricMatchingSDP ε L P p w ρ →
+    ∀ U : Finset V, Odd U.card →
+      ∃ (q : κ → κ → {μ : V → V // IsPerfectMatching μ} → ℝ) (c : ℝ), 0 ≤ c ∧
+        (∀ a b, q a b ∈ Submodule.span ℝ {h | IsJunta k h}) ∧
+        ∀ M : {μ : V → V // IsPerfectMatching μ},
+          ((U.card : ℝ) - 1 + ε) / 2 - insideEdges M.1 U = ∑ a, ∑ b, q a b M ^ 2 + c
+
+end Lemmata.MatchingSymmetricSDP
