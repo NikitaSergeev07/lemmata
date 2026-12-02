@@ -46,3 +46,6 @@
 - id: submodular-optimization
   title: Submodular optimization
   description: Greedy algorithms and their guarantees for maximizing submodular set functions.
+- id: permutation-groups
+  title: Permutation groups
+  description: Subgroups of the symmetric groups, their orbits, blocks and indices.
