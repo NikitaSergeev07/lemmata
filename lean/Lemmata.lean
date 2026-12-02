@@ -17,7 +17,9 @@ public import Lemmata.AffineReductions.Statement
 public import Lemmata.AlgebraicSymmetricEF.Defs
 public import Lemmata.AlgebraicSymmetricEF.Main
 public import Lemmata.AlgebraicSymmetricEF.Proof.Average
+public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
 public import Lemmata.AlgebraicSymmetricEF.Proof.Canonical
+public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
 public import Lemmata.AlgebraicSymmetricEF.Proof.Count
 public import Lemmata.AlgebraicSymmetricEF.Proof.Orbits
 public import Lemmata.AlgebraicSymmetricEF.Proof.Permutahedron

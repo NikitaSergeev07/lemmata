@@ -1,7 +1,8 @@
 module
 
 public import Lemmata.AlgebraicSymmetricEF.Statement
-public import Lemmata.AlgebraicSymmetricEF.Proof.Permutahedron
+public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
+public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
 
 public section
 
@@ -26,6 +27,11 @@ theorem segment_choices : SegmentChoices := fun _ j hn =>
 
 theorem permutahedron_bound : PermutahedronBound := fun _ _ _ _ hn hsym =>
   Proof.permutahedron_bound hn hsym
+
+theorem cardPolytope_bound : CardPolytopeBound := fun _ _ _ _ hn hsym =>
+  Proof.cardPolytope_bound hn hsym
+
+theorem birkhoff_bound : BirkhoffBound := fun _ _ _ _ hn hsym => Proof.birkhoff_bound hn hsym
 -- DOCS_END_MAIN
 
 end Lemmata.AlgebraicSymmetricEF

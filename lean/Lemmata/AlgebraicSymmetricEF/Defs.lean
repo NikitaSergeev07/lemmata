@@ -59,4 +59,44 @@ def permVertex (σ : Perm (Fin n)) : Fin n → ℝ := fun i => ((σ i : ℕ) : �
 permuting the coordinates. -/
 def permutahedron (n : ℕ) : Set (Fin n → ℝ) := convexHull ℝ (Set.range (permVertex (n := n)))
 
+/-- The **permutation matrix** of `σ`: the entry in row `r` and column `c` is one if
+`σ r = c`, and zero otherwise. -/
+def permMatrix (σ : Perm (Fin n)) : Matrix (Fin n) (Fin n) ℝ := fun r c =>
+  if σ r = c then 1 else 0
+
+/-- The **Birkhoff polytope**: the convex hull of the permutation matrices. -/
+def birkhoff (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℝ) :=
+  convexHull ℝ (Set.range (permMatrix (n := n)))
+
+/-- The action of the alternating group on matrices by permuting the columns:
+`(g • x) r c = x r (g⁻¹ c)`. -/
+def colAction (n : ℕ) :
+    alternatingGroup (Fin n) →* (Matrix (Fin n) (Fin n) ℝ ≃ᵃ[ℝ] Matrix (Fin n) (Fin n) ℝ) where
+  toFun g := (Matrix.reindexLinearEquiv ℝ ℝ (Equiv.refl (Fin n))
+    (g : Perm (Fin n))).toAffineEquiv
+  map_one' := by
+    ext x r c
+    rfl
+  map_mul' g h := by
+    ext x r c
+    rfl
+
+/-- The vertex of the cardinality indicating polytope that belongs to the set `S`: the
+indicator vector of `S`, followed by the unit vector for the number of elements of `S`. -/
+def cardVertex (S : Finset (Fin n)) : (Fin n → ℝ) × (Fin (n + 1) → ℝ) :=
+  (fun i => if i ∈ S then 1 else 0, fun m => if (m : ℕ) = S.card then 1 else 0)
+
+/-- The **cardinality indicating polytope**: the convex hull of the vectors `(x, e_{|x|})` for
+the 0/1 vectors `x`, where `e_0, …, e_n` are the unit vectors and `|x|` is the number of ones of
+`x`. -/
+def cardPolytope (n : ℕ) : Set ((Fin n → ℝ) × (Fin (n + 1) → ℝ)) :=
+  convexHull ℝ (Set.range (cardVertex (n := n)))
+
+/-- The action on the space of the cardinality indicating polytope: the alternating group
+permutes the first `n` coordinates and fixes the remaining ones. -/
+def cardAction (n : ℕ) : alternatingGroup (Fin n) →*
+    (((Fin n → ℝ) × (Fin (n + 1) → ℝ)) ≃ᵃ[ℝ] ((Fin n → ℝ) × (Fin (n + 1) → ℝ))) :=
+  Lemmata.ExtendedFormulations.prodAction
+    (Lemmata.ExtendedFormulations.coordAction (alternatingGroup (Fin n)) (Fin n)) 1
+
 end Lemmata.AlgebraicSymmetricEF
