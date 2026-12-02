@@ -426,6 +426,7 @@ public import Lemmata.ExtendedFormulations.Defs.SpanningTree
 public import Lemmata.ExtendedFormulations.Defs.Symmetric
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
 public import Lemmata.ExtendedFormulations.Main
+public import Lemmata.ExtendedFormulations.Proof.Binomial
 public import Lemmata.ExtendedFormulations.Proof.Calculus
 public import Lemmata.ExtendedFormulations.Proof.CommonInformation
 public import Lemmata.ExtendedFormulations.Proof.Conditioning
