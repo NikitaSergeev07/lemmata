@@ -2199,7 +2199,8 @@ The entries on papers about extended formulations import the core.
 
 Several entries of the archive predate this core and define what they need:
 [Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md) defines
-nonnegative factorizations and the nonnegative rank, and
+nonnegative factorizations and the nonnegative rank, and proves that its nonnegative rank is the
+one defined here, so the results of this page apply to the entries that build on it;
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
 defines linear programs with given dual certificates, for the slack matrix of a minimization
 problem. The affine form of Farkas' lemma above shows that such certificates always exist.
