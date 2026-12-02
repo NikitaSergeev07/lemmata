@@ -18,22 +18,6 @@ namespace Lemmata.InfoNonnegRank
 
 open Real Lemmata.ExtendedFormulations
 
-/-- `-x/W log (x/W)` in terms of `-x log x`. -/
-theorem negMulLog_div {x W : ℝ} (hx : 0 ≤ x) (hW : 0 < W) :
-    negMulLog (x / W) = negMulLog x / W + x / W * log W := by
-  rcases hx.eq_or_lt with h | h
-  · rw [← h]
-    simp
-  · rw [negMulLog, negMulLog, log_div h.ne' hW.ne']
-    ring
-
-/-- The entropy of a normalized nonnegative function. -/
-theorem entropy_div {ι : Type*} [Fintype ι] (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) {W : ℝ}
-    (hW : 0 < W) (hsum : ∑ i, w i = W) :
-    entropy (fun i => w i / W) = (∑ i, negMulLog (w i)) / W + log W := by
-  rw [entropy, Finset.sum_congr rfl fun i _ => negMulLog_div (hw i) hW, Finset.sum_add_distrib,
-    ← Finset.sum_div, ← Finset.sum_mul, ← Finset.sum_div, hsum, div_self hW.ne', one_mul]
-
 /-- The entropy mass of the entries of a rank-one matrix. -/
 theorem sum_negMulLog_mul {ι κ : Type*} [Fintype ι] [Fintype κ] (x : ι → ℝ) (y : κ → ℝ) :
     ∑ i, ∑ j, negMulLog (x i * y j) - negMulLog ((∑ i, x i) * ∑ j, y j) =

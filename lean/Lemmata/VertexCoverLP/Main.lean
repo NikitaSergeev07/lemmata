@@ -14,12 +14,12 @@ open Lemmata.ExtendedFormulations
 
 -- DOCS_BEGIN_MAIN
 theorem reduction_maxMin : ReductionMaxMin :=
-  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
-    fc_reduction_max_min val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
+  fun val₁ val₂ opt₂ inst sol μ ζ c s hc hs hζ hopt hval hexact =>
+    (reduction_to_min val₁ val₂ opt₂ inst sol μ ζ c s hc hs hζ hopt hval hexact).1
 
 theorem reduction_maxMax : ReductionMaxMax :=
-  fun val₁ val₂ opt₂ inst sol μ ζ _ _ hc hs hζ hopt hval hexact =>
-    fc_reduction_max_max val₁ val₂ opt₂ inst sol μ ζ hc hs hζ hopt hval hexact
+  fun val₁ val₂ opt₂ inst sol μ ζ c s hc hs hζ hopt hval hexact =>
+    (reduction_to_max val₁ val₂ opt₂ inst sol μ ζ c s hc hs hζ hopt hval hexact).1
 
 theorem optimum_spec : OptimumSpec := fun G W =>
   ⟨⟨fun U hU => vertexCoverOpt_le G W ⟨U, hU⟩, exists_vertexCover_eq G W⟩,

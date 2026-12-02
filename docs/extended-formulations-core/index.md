@@ -625,6 +625,24 @@ If $x + t d \in \operatorname{conv}\{v_1, \dots, v_n\}$ for all $t \ge 0$, then 
 
 So the theorem applies to polytopes.
 
+```{prf:proposition} Rules for pairs
+:label: prop-extended-formulations-core-xc-pair-rules
+:nonumber:
+
+Let $P$ and $Q$ be sets in a real vector space.
+
+1. If $P' \subseteq P$ and $Q \subseteq Q'$, then
+   $\operatorname{xc}(P', Q') \le \operatorname{xc}(P, Q)$.
+2. If $P \subseteq K \subseteq Q$, then $\operatorname{xc}(P, Q) \le \operatorname{xc}(K)$.
+3. For every affine map $g$,
+   $\operatorname{xc}(g(P), g(Q)) \le \operatorname{xc}(P, Q)$.
+```
+
+All three follow from the definition of the extension complexity of a pair as an infimum over
+the sets in between, the third together with the rule for images. They are the rules behind
+approximate extended formulations, where the outer set is a dilate of a relaxation
+[@braun2015approximation].
+
 ## Lower bounds on the nonnegative rank
 
 A lower bound on the extension complexity of a polytope is a lower bound on the nonnegative rank
@@ -1481,6 +1499,72 @@ This is the common case of both mechanisms, in which instances and solutions are
 maps and the slack is scaled and shifted; compare the simple reductions of @braun2014affine
 [Corollary 4.4]. Monotonicity in the guarantees is the case of identity maps.
 
+Hardness of approximation is usually transferred from a maximization problem with constant
+guarantees to a problem with an approximation factor. For a maximization problem
+$\mathcal{P}_1$ write $\operatorname{fc}(\mathcal{P}_1, c, s)$ for the formulation complexity
+with completeness guarantee $c$ and soundness guarantee $s$ for all instances: the formulation
+has value at most $c$ at every instance whose values are at most $s$. For a second problem
+$\mathcal{P}_2$ with a bound $\operatorname{opt}_2$ on its values write
+$\operatorname{fc}(\mathcal{P}_2, \rho)$ for the formulation complexity with approximation
+factor $\rho$: the completeness guarantee is $\operatorname{opt}_2 / \rho$ for a minimization
+problem and $\rho \operatorname{opt}_2$ for a maximization problem, and the soundness guarantee
+is $\operatorname{opt}_2$.
+
+```{prf:theorem} Reduction to a minimization problem
+:label: thm-extended-formulations-core-reduction-to-min
+:nonumber:
+
+Let $f \mapsto f^*$ and $t \mapsto t^*$ be maps of the instances and the solutions of a
+maximization problem $\mathcal{P}_1$ to those of a minimization problem $\mathcal{P}_2$, with a
+number $\mu$ and numbers $\zeta(f) \ge 0$ such that for all $f$ and all solutions $t$
+
+$$
+\operatorname{val}_f(t) = \mu - \zeta(f) \operatorname{val}_{f^*}(t^*) .
+$$
+
+Let $\operatorname{opt}_2$ be a lower bound on the values of $\mathcal{P}_2$, and suppose that
+$\zeta(f) \operatorname{opt}_2(f^*) \ge \mu - s$ for every instance $f$ whose values are at
+most $s$. Then for $c, s < \mu$
+
+$$
+\operatorname{fc}(\mathcal{P}_1, c, s)
+  \le \operatorname{fc} \Bigl( \mathcal{P}_2, \frac{\mu - s}{\mu - c} \Bigr) ,
+$$
+
+for LP and for SDP formulations.
+```
+
+```{prf:theorem} Reduction to a maximization problem
+:label: thm-extended-formulations-core-reduction-to-max
+:nonumber:
+
+Let $f \mapsto f^*$ and $t \mapsto t^*$ be maps of the instances and the solutions of a
+maximization problem $\mathcal{P}_1$ to those of a maximization problem $\mathcal{P}_2$, with a
+number $\mu$ and numbers $\zeta(f) \ge 0$ such that for all $f$ and all solutions $t$
+
+$$
+\operatorname{val}_f(t) = \zeta(f) \operatorname{val}_{f^*}(t^*) - \mu .
+$$
+
+Let $\operatorname{opt}_2$ be an upper bound on the values of $\mathcal{P}_2$, and suppose that
+$\zeta(f) \operatorname{opt}_2(f^*) \le \mu + s$ for every instance $f$ whose values are at
+most $s$. Then for $\mu + c \ge 0$ and $\mu + s > 0$
+
+$$
+\operatorname{fc}(\mathcal{P}_1, c, s)
+  \le \operatorname{fc} \Bigl( \mathcal{P}_2, \frac{\mu + c}{\mu + s} \Bigr) ,
+$$
+
+for LP and for SDP formulations.
+```
+
+These are the two forms of the reduction theorem of Bazzi, Fiorini, Pokutta and Svensson
+[@bazzi2019small, Theorem 4.4], in the framework of @braun2014affine. Both are reductions by
+maps: the slack of $\mathcal{P}_1$ is $\zeta(f)$ times the slack of $\mathcal{P}_2$ plus a
+number that is nonnegative because the reduction is exact, which means that an instance with
+small optimum is mapped to an instance with large cost, or with small value in the second
+form.
+
 ## Entropy and mutual information
 
 The lower bounds on the nonnegative rank by common information, in the work of Braun and Pokutta
@@ -1731,6 +1815,21 @@ representation will do, the factors need not be the conditional laws. Then
 $I[X; Y \mid Z] = H[X \mid Z] - H[X \mid Y, Z]$, where the first term is the sum of the
 $H[X_i \mid Z]$ and the second is at most the sum of the $H[X_i \mid Y, Z]$.
 
+```{prf:proposition} Information depends only on the joint law
+:label: prop-extended-formulations-core-information-of-law
+:nonumber:
+
+If the triples $(X, Y, Z)$ and $(X', Y', Z')$ of random variables, on two finite probability
+spaces, have the same joint law, then $I[X; Y \mid Z] = I[X'; Y' \mid Z']$. In particular, for
+a map $\Phi$ into a second finite set and random variables $A, B, C$ on that set, the conditional
+mutual information of $A, B, C$ under the law of $\Phi$ is
+$I[A \circ \Phi; B \circ \Phi \mid C \circ \Phi]$.
+```
+
+All entropies in the definition are entropies of marginals of the joint law. The second form
+moves a computation from one probability space to another along any map, which need not be
+injective.
+
 ## Common information
 
 Wyner's common information [@wyner1975common] of two random variables $A$ and $B$ is the least
@@ -1881,6 +1980,19 @@ The common information of the $n \times n$ identity matrix, $n \ge 1$, is $\log 
 
 Here $I[A; B] = H[A] = \log n$, and the nonnegative rank is $n$: the bound of the theorem is
 attained.
+
+```{prf:proposition} Relabelling
+:label: prop-extended-formulations-core-common-info-relabel
+:nonumber:
+
+Let $M$ be entrywise nonnegative and $\omega$ a nonnegative condition. Renaming the rows, the
+columns and the values of the condition by bijections does not change
+$C[M \mid \omega]$. In particular $C[M]$ does not depend on the names of the rows and columns of
+$M$.
+```
+
+A factorization of the renamed matrix is a renamed factorization, and its seed distribution is
+the image of the original one under a bijection of the probability space.
 
 ## Symmetric formulations
 
@@ -2057,6 +2169,31 @@ small index, hence are large and have few orbits. For symmetric and alternating 
 subgroups of small index contain large alternating groups
 [@dixon1996permutation, Theorems 5.2A and 5.2B];
 this group theory is not part of this entry.
+
+## Entries building on the core
+
+The entries on papers about extended formulations import the core.
+
+- **Lower bounds from the nonnegative rank.**
+  [Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md)
+  proves the covering bound for the unique disjointness matrix and derives the lower bounds for
+  the correlation, cut, stable set and traveling salesman polytopes; its matrix and its
+  polytopes are used by the entries below.
+  [The extension complexity of the knapsack polytope](../knapsack-extension-complexity/index.md)
+  projects a face of a knapsack polytope onto the correlation polytope, and
+  [Approximation limits of linear programs (beyond hierarchies)](../approximation-limits-linear-programs/index.md)
+  uses the rules for pairs and the factorization theorem for pairs.
+- **Common information.**
+  [Common information and unique disjointness](../common-information-unique-disjointness/index.md),
+  [Information-theoretic approximations of the nonnegative rank](../information-theoretic-nonnegative-rank/index.md)
+  and
+  [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md)
+  bound the common information of a matrix from below, with the direct sum inequality, and
+  conclude with the bound by the logarithm of the nonnegative rank.
+- **Problems and reductions.** The matching entry and
+  [No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
+  state their results for the formulation complexity of optimization problems and use the
+  reductions by maps and the reductions to problems with an approximation factor.
 
 ## Entries that state these notions themselves
 

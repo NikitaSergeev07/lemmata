@@ -17,45 +17,6 @@ namespace Lemmata.InfoNonnegRank
 open Real Lemmata.ExtendedFormulations
 open scoped Kronecker
 
-section Reindex
-
-variable {I J I' J' : Type*} [Fintype I] [Fintype J] [Fintype I'] [Fintype J']
-
-/-- Renaming rows and columns does not decrease the common information. -/
-theorem commonInfo_le_submatrix (M : Matrix I J ℝ) (hM0 : ∀ a b, 0 ≤ M a b) (eI : I' ≃ I)
-    (eJ : J' ≃ J) : commonInfo M ≤ commonInfo (M.submatrix eI eJ) := by
-  refine le_commonInfoGiven (fun a b => hM0 _ _) fun k T' U' h' => ?_
-  have h : IsNonnegFactorization M (fun a k => T' (eI.symm a) k) fun k b => U' k (eJ.symm b) :=
-    ⟨fun a k => h'.1 _ _, fun k b => h'.2.1 _ _, fun a b => by
-      have := h'.2.2 (eI.symm a) (eJ.symm b)
-      simpa using this⟩
-  have hre := Lemmata.CommonInfoUDISJ.seedInfo_reindex_index
-    (ω := trivialCondition (I := I) (J := J)) (fun _ _ _ => zero_le_one) h.1 h.2.1
-    (Equiv.refl Unit) eI eJ
-  have e1 : (fun (a : I') (k : Fin k) => T' (eI.symm (eI a)) k) = T' := by
-    funext a k
-    rw [Equiv.symm_apply_apply]
-  have e2 : (fun (k : Fin k) (b : J') => U' k (eJ.symm (eJ b))) = U' := by
-    funext k b
-    rw [Equiv.symm_apply_apply]
-  rw [e1, e2] at hre
-  have hle := commonInfoGiven_le (ω := trivialCondition (I := I) (J := J))
-    (fun _ _ _ => zero_le_one) h
-  unfold commonInfo
-  exact hle.trans (le_of_eq hre.symm)
-
-/-- **The common information does not depend on the names of the rows and columns.** -/
-theorem commonInfo_submatrix (M : Matrix I J ℝ) (hM0 : ∀ a b, 0 ≤ M a b) (eI : I' ≃ I)
-    (eJ : J' ≃ J) : commonInfo (M.submatrix eI eJ) = commonInfo M := by
-  refine le_antisymm ?_ (commonInfo_le_submatrix M hM0 eI eJ)
-  have h := commonInfo_le_submatrix (M.submatrix eI eJ) (fun a b => hM0 _ _) eI.symm eJ.symm
-  have e : (M.submatrix eI eJ).submatrix eI.symm eJ.symm = M := by
-    ext a b
-    simp
-  rwa [e] at h
-
-end Reindex
-
 section Power
 
 variable {I J : Type*} [Fintype I] [Fintype J]
@@ -105,13 +66,6 @@ theorem sum_tensorPower_pos {M : Matrix I J ℝ} (hM0 : ∀ a b, 0 ≤ M a b)
         Finset.single_le_sum (f := fun a => ∑ b, tensorPower M n a b)
           (fun a _ => Finset.sum_nonneg fun b _ => tensorPower_nonneg hM0 n a b)
           (Finset.mem_univ _)
-
-/-- The induced distribution of a nonzero nonnegative matrix is a distribution. -/
-theorem isDistribution_inducedLaw {M : Matrix I J ℝ} (hM0 : ∀ a b, 0 ≤ M a b)
-    (hM : 0 < ∑ a, ∑ b, M a b) : IsDistribution (inducedLaw M) := by
-  refine ⟨fun x => div_nonneg (hM0 _ _) hM.le, ?_⟩
-  simp only [inducedLaw]
-  rw [← Finset.sum_div, Fintype.sum_prod_type, div_self hM.ne']
 
 namespace Proof
 

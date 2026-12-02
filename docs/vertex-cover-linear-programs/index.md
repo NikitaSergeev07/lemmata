@@ -89,8 +89,8 @@ $$
 
 The same system of inequalities serves both problems: the point of $S_1$ is the point of $S_2$,
 and the affine function of $\mathcal{I}_1$ is $\mu - \zeta_{\mathcal{I}_1}$ times the one of
-$\mathcal{I}_2$. In the formalization the theorem is a case of the
-[reduction with a rescaled and shifted slack](../extended-formulations-core/index.md#thm-extended-formulations-core-map-reduction)
+$\mathcal{I}_2$. In the formalization the theorem is the
+[reduction to a minimization problem](../extended-formulations-core/index.md#thm-extended-formulations-core-reduction-to-min)
 of the core, and the second identity is needed only as the inequality
 $\zeta_{\mathcal{I}_1} \mathrm{OPT}(\mathcal{I}_2) \ge \mu - s$ for the instances
 $\mathcal{I}_1$ with optimum at most $s$.
@@ -118,7 +118,9 @@ $$
 ```
 
 This is the form for reductions between maximization problems that the paper mentions after
-Theorem 4.4.
+Theorem 4.4; it is the
+[reduction to a maximization problem](../extended-formulations-core/index.md#thm-extended-formulations-core-reduction-to-max)
+of the core.
 
 ## Vertex cover and independent set
 

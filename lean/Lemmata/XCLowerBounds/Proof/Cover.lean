@@ -23,13 +23,6 @@ open Lemmata.ExtendedFormulations
 
 variable {α : Type*} [DecidableEq α]
 
-/-- A lower bound on a quantity with values in `ℕ∞`, in the form used in the statements: every
-natural number below the bound is below the quantity. -/
-theorem lt_of_forall_le_imp {x : ℕ∞} {b : ℝ} (h : ∀ r : ℕ, x ≤ r → b ≤ r) (k : ℕ)
-    (hk : (k : ℝ) < b) : (k : ℕ∞) < x := by
-  by_contra hx
-  exact absurd (h k (not_lt.mp hx)) (not_le.mpr hk)
-
 /-- The entry of `M` at `(a, b)` is nonzero exactly when `a ∩ b` does not have one element. -/
 theorem udisjMatrix_ne_zero_iff (a b : Finset α) :
     udisjMatrix α a b ≠ 0 ↔ (a ∩ b).card ≠ 1 := by

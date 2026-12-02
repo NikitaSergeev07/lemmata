@@ -28,18 +28,18 @@ theorem disjoint_pairs_bound : DisjointPairsBound := fun R h1 h2 =>
 
 /-- The rectangle covering number of the support of `M` is at least `(3/2) ^ n`. -/
 theorem rectangleCover_udisj : RectangleCoverUDISJ := fun k hk =>
-  lt_of_forall_le_imp Proof.rectangleCoverNumber_udisj k hk
+  natCast_lt_of_forall_le Proof.rectangleCoverNumber_udisj k hk
 
 /-- The nonnegative rank of `M` is at least `(3/2) ^ n`. -/
 theorem nonnegRank_udisj : NonnegRankUDISJ := fun k hk =>
-  lt_of_forall_le_imp Proof.nonnegRank_udisj k hk
+  natCast_lt_of_forall_le Proof.nonnegRank_udisj k hk
 
 /-- The matrix `M` is a slack matrix of the correlation polytope. -/
 theorem cor_slack : CorSlack := ⟨Proof.cor_slack, corPolytope_subset_corRelaxation⟩
 
 /-- The extension complexity of the correlation polytope is between `(3/2) ^ n` and `2 ^ n`. -/
 theorem xc_corPolytope : XcCorPolytope :=
-  ⟨fun k hk => lt_of_forall_le_imp Proof.xc_corPolytope k hk, Proof.xc_corPolytope_le⟩
+  ⟨fun k hk => natCast_lt_of_forall_le Proof.xc_corPolytope k hk, Proof.xc_corPolytope_le⟩
 
 /-- The cut polytope on `n + 1` vertices and the correlation polytope of an `n`-element set
 are linearly isomorphic. -/
@@ -52,7 +52,7 @@ theorem xc_cut_mono : XcCutMono := fun f => Proof.xc_cut_mono f
 `(3/2) ^ (n - 1)`. -/
 theorem xc_cutPolytope : XcCutPolytope :=
   ⟨Proof.xc_cutPolytope_option, fun hV k hk =>
-    lt_of_forall_le_imp (Proof.xc_cutPolytope hV) k hk⟩
+    natCast_lt_of_forall_le (Proof.xc_cutPolytope hV) k hk⟩
 
 /-- A projection of a face has at most the extension complexity of the set. -/
 theorem xc_face_extension : XcFaceExtension := fun P g π => Proof.xc_face_extension P g π
@@ -70,7 +70,7 @@ theorem stab_face_cor : StabFaceCor := fun n =>
 least `(3/2) ^ ⌊√(n/2)⌋`. -/
 theorem xc_stabPolytope : XcStabPolytope := fun n hn => by
   obtain ⟨G, hG⟩ := Proof.xc_stabPolytope n hn
-  exact ⟨G, fun k hk => lt_of_forall_le_imp hG k hk⟩
+  exact ⟨G, fun k hk => natCast_lt_of_forall_le hG k hk⟩
 
 /-- The extension complexity of the traveling salesman polytope is monotone in the number of
 vertices. -/
@@ -87,7 +87,7 @@ theorem tsp_face_cor : TSPFaceCor := fun n hn =>
 /-- The extension complexity of the traveling salesman polytope on `n` vertices is at least
 `(3/2) ^ ⌊√(n/39)⌋`. -/
 theorem xc_tspPolytope : XcTSPPolytope := fun hV k hk =>
-  lt_of_forall_le_imp (Proof.xc_tspPolytope hV) k hk
+  natCast_lt_of_forall_le (Proof.xc_tspPolytope hV) k hk
 
 /-- The PSD rank of an entrywise square is at most the size of a factorization. -/
 theorem psdRank_square : PSDRankSquare := fun M t u h => Proof.psdRank_square M t u h

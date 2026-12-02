@@ -23,24 +23,6 @@ section General
 
 variable {E E' : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup E'] [Module ℝ E']
 
-/-- The extension complexity of a pair decreases when the outer set grows. -/
-theorem xcPair_mono_right {P Q Q' : Set E} (h : Q ⊆ Q') : xcPair P Q' ≤ xcPair P Q :=
-  le_iInf₂ fun K hK => iInf₂_le K ⟨hK.1, hK.2.trans h⟩
-
-/-- The extension complexity of a pair decreases when the inner set shrinks. -/
-theorem xcPair_mono_left {P P' Q : Set E} (h : P' ⊆ P) : xcPair P' Q ≤ xcPair P Q :=
-  le_iInf₂ fun K hK => iInf₂_le K ⟨h.trans hK.1, hK.2⟩
-
-/-- A set between `P` and `Q` has extension complexity at least that of the pair. -/
-theorem xcPair_le_xc {P Q K : Set E} (h1 : P ⊆ K) (h2 : K ⊆ Q) : xcPair P Q ≤ xc K :=
-  iInf₂_le K ⟨h1, h2⟩
-
-/-- The extension complexity of a pair does not increase under an affine map. -/
-theorem xcPair_image_le (g : E →ᵃ[ℝ] E') (P Q : Set E) :
-    xcPair (g '' P) (g '' Q) ≤ xcPair P Q :=
-  le_iInf₂ fun K hK =>
-    (iInf₂_le (g '' K) ⟨Set.image_mono hK.1, Set.image_mono hK.2⟩).trans (xc_image g K)
-
 /-- **Dilates of a polyhedron.** For `ρ > 0`, the dilate by `ρ` of the set of solutions of the
 inequalities `w i x ≤ b i` is the set of solutions of the inequalities `w i x ≤ ρ * b i`. -/
 theorem smul_halfspaces {I : Type*} (w : I → E →ₗ[ℝ] ℝ) (b : I → ℝ) {ρ : ℝ} (hρ : 0 < ρ) :

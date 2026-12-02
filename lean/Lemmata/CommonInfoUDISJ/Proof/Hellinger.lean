@@ -21,15 +21,6 @@ namespace Lemmata.CommonInfoUDISJ
 
 open Real Lemmata.ExtendedFormulations
 
-/-- Relabeling the values of a random variable by an injective map relabels its law. -/
-theorem law_comp_injective {Ω β γ : Type*} [Fintype Ω] [Fintype β] (P : Ω → ℝ) (X : Ω → β)
-    {f : β → γ} (hf : Function.Injective f) (a : β) :
-    law P (fun ω => f (X ω)) (f a) = law P X a := by
-  have h := law_comp P X f
-  have h2 := law_of_injective (law P X) hf a
-  rw [← h2, ← h]
-  rfl
-
 section Bit
 
 variable {Ω K Λ : Type*} [Fintype Ω] [Fintype K] [Fintype Λ]

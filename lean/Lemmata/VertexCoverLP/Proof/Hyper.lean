@@ -130,15 +130,15 @@ completeness `c` and soundness `s`. -/
 theorem fcNotEqual_le_fcHyperVertexCover (n k : ℕ) {q : ℕ} (hq : 0 < q) {c s : ℝ} (hc : c < 1)
     (hs : s < 1) :
     fcNotEqual n q k c s ≤ fcHyperVertexCover (hostHyperedges n q k) ((1 - s) / (1 - c)) := by
-  refine fc_reduction_max_min
+  refine (reduction_to_min
     (fun (C : {C : Finset (NotEqual n q k) // C.Nonempty}) (x : Fin n → Fin q) => neValue C.1 x)
     (fun (W : Finset (NotEqual n q k))
       (U : {U : Finset (NotEqual n q k) // IsHyperVertexCover (hostHyperedges n q k) U}) =>
         ((U.1 ∩ W).card : ℝ))
     (hyperVertexCoverOpt (hostHyperedges n q k)) (fun C => C.1)
-    (fun x => ⟨coverNE x, isHyperVertexCover_coverNE x⟩) 1 (fun C => 1 / (C.1.card : ℝ)) hc hs
-    (fun C => by positivity) (fun W U => hyperVertexCoverOpt_le _ W U)
-    (fun C x => neValue_eq_cover C.1 C.2 x) fun C hsound => ?_
+    (fun x => ⟨coverNE x, isHyperVertexCover_coverNE x⟩) 1 (fun C => 1 / (C.1.card : ℝ)) c s
+    hc hs (fun C => by positivity) (fun W U => hyperVertexCoverOpt_le _ W U)
+    (fun C x => neValue_eq_cover C.1 C.2 x) fun C hsound => ?_).1
   have hm : (0 : ℝ) < C.1.card := Nat.cast_pos.mpr (card_pos.mpr C.2)
   have : Nonempty {U : Finset (NotEqual n q k) //
       IsHyperVertexCover (hostHyperedges n q k) U} :=

@@ -185,15 +185,6 @@ theorem matchingCondition_eq_sum (hq : Even q) (hm : 0 < m) (hq0 : 0 < q)
 
 /-! ### The seed distribution -/
 
-/-- The conditional mutual information under the law of a map is the conditional mutual
-information of the composed random variables. -/
-theorem condMutualInfo_law_comp {Ω Ω' α β γ : Type*} [Fintype Ω] [Fintype Ω'] [Fintype α]
-    [Fintype β] [Fintype γ] (P : Ω → ℝ) (Φ : Ω → Ω') (A : Ω' → α) (B : Ω' → β) (C : Ω' → γ) :
-    condMutualInfo (law P Φ) A B C = condMutualInfo P (A ∘ Φ) (B ∘ Φ) (C ∘ Φ) := by
-  unfold condMutualInfo
-  rw [← law_comp, ← law_comp, ← law_comp, ← law_comp]
-  rfl
-
 variable {K : Type*} [Fintype K]
 
 omit [Fintype K] in

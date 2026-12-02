@@ -19,29 +19,6 @@ namespace Lemmata.InfoNonnegRank
 
 open Real Lemmata.ExtendedFormulations Lemmata.XCLowerBounds
 
-section Entropy
-
-variable {β : Type*} [Fintype β]
-
-/-- The entropy of a distribution that vanishes outside a finite set `S` is at most
-`log |S|`. -/
-theorem entropy_le_log_support (q : β → ℝ) (hq : IsDistribution q) (S : Finset β)
-    (hS : ∀ x, x ∉ S → q x = 0) : entropy q ≤ log S.card := by
-  have e1 : entropy q = ∑ x : S, negMulLog (q x) := by
-    rw [entropy, Finset.sum_coe_sort S fun x => negMulLog (q x)]
-    exact (Finset.sum_subset (Finset.subset_univ S) fun x _ hx => by
-      rw [hS x hx, negMulLog_zero]).symm
-  have hd : IsDistribution fun x : S => q x := by
-    refine ⟨fun x => hq.1 x, ?_⟩
-    rw [Finset.sum_coe_sort S q, Finset.sum_subset (Finset.subset_univ S) fun x _ hx => hS x hx]
-    exact hq.2
-  have h := entropy_le_log_card hd
-  rw [Fintype.card_coe] at h
-  rw [e1]
-  exact h
-
-end Entropy
-
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 omit [Fintype α] in

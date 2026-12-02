@@ -405,6 +405,7 @@ public import Lemmata.ExtendedFormulations.Proof.Extension
 public import Lemmata.ExtendedFormulations.Proof.Farkas
 public import Lemmata.ExtendedFormulations.Proof.Formulation
 public import Lemmata.ExtendedFormulations.Proof.Information
+public import Lemmata.ExtendedFormulations.Proof.Laws
 public import Lemmata.ExtendedFormulations.Proof.PSDAlgebra
 public import Lemmata.ExtendedFormulations.Proof.PSDCalculus
 public import Lemmata.ExtendedFormulations.Proof.PSDExtension
@@ -414,6 +415,7 @@ public import Lemmata.ExtendedFormulations.Proof.Problem
 public import Lemmata.ExtendedFormulations.Proof.Rank
 public import Lemmata.ExtendedFormulations.Proof.RankAlgebra
 public import Lemmata.ExtendedFormulations.Proof.Reduction
+public import Lemmata.ExtendedFormulations.Proof.Relabel
 public import Lemmata.ExtendedFormulations.Proof.SDPFarkas
 public import Lemmata.ExtendedFormulations.Proof.SDPFormulation
 public import Lemmata.ExtendedFormulations.Proof.Sandwich
@@ -1435,7 +1437,6 @@ public import Lemmata.VertexCoverLP.Proof.Count
 public import Lemmata.VertexCoverLP.Proof.Greedy
 public import Lemmata.VertexCoverLP.Proof.Host
 public import Lemmata.VertexCoverLP.Proof.Hyper
-public import Lemmata.VertexCoverLP.Proof.Reduction
 public import Lemmata.VertexCoverLP.Proof.Upper
 public import Lemmata.VertexCoverLP.Proof.VertexCover
 public import Lemmata.VertexCoverLP.Statement

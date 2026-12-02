@@ -362,6 +362,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-convex-hull-no-half-line
+  - name: Lemmata.ExtendedFormulations.xcPair_rules
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-xc-pair-rules
   - name: Lemmata.ExtendedFormulations.rank_le_nonnegRank
     kind: theorem
     page: index.md
@@ -598,6 +602,14 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-map-reduction
+  - name: Lemmata.ExtendedFormulations.reduction_to_min
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-reduction-to-min
+  - name: Lemmata.ExtendedFormulations.reduction_to_max
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-reduction-to-max
   - name: Lemmata.ExtendedFormulations.entropy_bounds
     kind: theorem
     page: index.md
@@ -662,6 +674,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-entropy-product
+  - name: Lemmata.ExtendedFormulations.information_of_law
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-information-of-law
   - name: Lemmata.ExtendedFormulations.seed_marginal
     kind: theorem
     page: index.md
@@ -694,6 +710,10 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-common-info-identity
+  - name: Lemmata.ExtendedFormulations.commonInfo_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-common-info-relabel
   - name: Lemmata.ExtendedFormulations.symmetric_average
     kind: theorem
     page: index.md
