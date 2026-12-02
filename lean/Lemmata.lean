@@ -314,9 +314,9 @@ public import Lemmata.CommonInfoUDISJ.Statement
 public import Lemmata.CommonInformationHsb.Blocks
 public import Lemmata.CommonInformationHsb.CIProperties
 public import Lemmata.CommonInformationHsb.CommonInformation
-public import Lemmata.CommonInformationHsb.Core
 public import Lemmata.CommonInformationHsb.Diagonal
 public import Lemmata.CommonInformationHsb.Entropy
+public import Lemmata.CommonInformationHsb.FactorSeed
 public import Lemmata.CommonInformationHsb.Factorization
 public import Lemmata.CommonInformationHsb.Families
 public import Lemmata.CommonInformationHsb.FlatCap
@@ -1081,7 +1081,6 @@ public import Lemmata.OracleComplexity.StringGuess
 public import Lemmata.OracleComplexity.Tail
 public import Lemmata.OracleComplexity.Tree
 public import Lemmata.PlanarSteinerXC.Assembly
-public import Lemmata.PlanarSteinerXC.Core
 public import Lemmata.PlanarSteinerXC.CoverGraph
 public import Lemmata.PlanarSteinerXC.CycleSpace
 public import Lemmata.PlanarSteinerXC.Duality

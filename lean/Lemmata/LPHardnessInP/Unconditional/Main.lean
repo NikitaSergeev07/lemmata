@@ -105,7 +105,6 @@ theorem shifted_crossing_rank (r : ℝ) (hr0 : 0 < r) (hr1 : r ≤ 1) :
             (fun (U : OddCut V) (M : PerfectMatching V) => crossing U M - r) := by
   obtain ⟨c, hc, n₀, h⟩ := MatchingSchemes.matchingSlack_rank (1 - r) (by linarith) (by linarith)
   refine ⟨c, hc, n₀, fun V _ _ hV hn k hk => lt_of_lt_of_le (h V hV hn k hk) ?_⟩
-  rw [nonnegativeRank_eq_nonnegRank]
   set S : Matrix (OddCut V) (PerfectMatching V) ℝ := fun U M => crossing U M - r with hS
   -- the slack matrix of the matching problem is half of a transposed submatrix
   have e : MatchingSchemes.matchingSlack V (1 - r) =

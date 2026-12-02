@@ -17,10 +17,10 @@ structure PSDFactorization {I J : Type*} (S : I → J → ℝ)
   col_psd : ∀ j, (col j).PosSemidef
   trace_eq : ∀ i j, (row i * col j).trace = S i j
 
-/-- Finite PSD-rank lower bound, independent of the factor-coordinate labels.
-The external shifted-matching theorem supplies this hypothesis. -/
+/-- A lower bound `L` on the PSD rank of the matrix `S`, where the PSD rank is that of the entry
+`extended-formulations-core`. The external shifted-matching theorem supplies this hypothesis. -/
 def PSDLowerBound {I J : Type*} (S : I → J → ℝ) (L : ℕ) : Prop :=
-  ∀ (K : Type) [Fintype K], PSDFactorization S K → L ≤ Fintype.card K
+  (L : ℕ∞) ≤ ExtendedFormulations.psdRank (S : Matrix I J ℝ)
 
 /-- An affine SDP with a common feasible realization and exact conic dual
 certificates. Equations have been eliminated in the affine parameter space `E`.

@@ -100,7 +100,7 @@ exports:
     kind: theorem
     page: index.md
     label: lem-planar-steiner-extension-complexity-pendant
-  - name: Lemmata.PlanarSteinerXC.xc_eq_core
+  - name: Lemmata.PlanarSteinerXC.xc_le_iff
     kind: theorem
     page: index.md
     label: prop-planar-steiner-extension-complexity-core

@@ -1,5 +1,6 @@
 module
 
+public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Data.Fintype.Prod
@@ -12,11 +13,20 @@ open scoped BigOperators
 
 variable {I J K : Type*} [Fintype I] [Fintype J] [Fintype K]
 
-/-- A finite probability vector, allowing zero coordinates. -/
-def IsProbability (p : I → ℝ) : Prop := (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
+/-- A finite probability vector, allowing zero coordinates: a distribution in the sense of the
+entry `extended-formulations-core`. -/
+abbrev IsProbability (p : I → ℝ) : Prop := ExtendedFormulations.IsDistribution p
 
-/-- Finite Shannon entropy, in natural-log units, with `0 log 0 = 0`. -/
-noncomputable def entropy (p : I → ℝ) : ℝ := ∑ i, Real.negMulLog (p i)
+/-- Finite Shannon entropy, in natural-log units, with `0 log 0 = 0`: the entropy of the entry
+`extended-formulations-core`. -/
+noncomputable abbrev entropy (p : I → ℝ) : ℝ := ExtendedFormulations.entropy p
+
+/-- A probability vector is nonnegative with sum one. -/
+theorem isProbability_def (p : I → ℝ) : IsProbability p ↔ (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 :=
+  Iff.rfl
+
+/-- The entropy as a sum. -/
+theorem entropy_def (p : I → ℝ) : entropy p = ∑ i, Real.negMulLog (p i) := rfl
 
 /-- Total mass of a finite real matrix. -/
 noncomputable def matrixMass (M : I → J → ℝ) : ℝ := ∑ i, ∑ j, M i j
@@ -106,7 +116,7 @@ theorem normalize_eq_self {M : I → J → ℝ} (hmass : matrixMass M = 1) :
 /-- The scaling identity does not require positive scalars or positive entries. -/
 theorem entropy_mul (c : ℝ) (p : I → ℝ) :
     entropy (fun i => c * p i) = (∑ i, p i) * Real.negMulLog c + c * entropy p := by
-  simp [entropy, Real.negMulLog_mul, Finset.sum_add_distrib,
+  simp [entropy_def, Real.negMulLog_mul, Finset.sum_add_distrib,
     Finset.sum_mul, Finset.mul_sum]
 
 /-- Chain rule for a joint distribution specified by weights and conditional probabilities. -/
@@ -114,7 +124,7 @@ theorem entropy_joint (w : K → ℝ) {q : K → I → ℝ}
     (hq : ∀ z, IsProbability (q z)) :
     entropy (fun zi : K × I => w zi.1 * q zi.1 zi.2) =
       entropy w + ∑ z, w z * entropy (q z) := by
-  simp only [entropy, Fintype.sum_prod_type, Real.negMulLog_mul,
+  simp only [entropy_def, Fintype.sum_prod_type, Real.negMulLog_mul,
     Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, (hq _).2, one_mul]
 
 /-- Entropy of independent coordinates is additive. -/
@@ -132,7 +142,7 @@ theorem entropy_prod {p : I → ℝ} {q : J → ℝ}
 theorem entropy_le_mixture {w : K → ℝ} {q : K → I → ℝ}
     (hw : IsProbability w) (hq : ∀ z, IsProbability (q z)) :
     ∑ z, w z * entropy (q z) ≤ entropy (fun i => ∑ z, w z * q z i) := by
-  simp only [entropy, Finset.mul_sum]
+  simp only [entropy_def, Finset.mul_sum]
   rw [Finset.sum_comm]
   apply Finset.sum_le_sum
   intro i _
@@ -177,7 +187,7 @@ theorem isProbability_uniform [Nonempty I] :
 theorem entropy_uniform [Nonempty I] :
     entropy (fun _ : I => (Fintype.card I : ℝ)⁻¹) = Real.log (Fintype.card I) := by
   have hn : (Fintype.card I : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  simp [entropy, Real.negMulLog, Real.log_inv, hn]
+  simp [entropy_def, Real.negMulLog, Real.log_inv, hn]
 
 /-- The entropy of a finite probability vector is at most log of its alphabet size. -/
 theorem entropy_le_log_card {p : I → ℝ} (hp : IsProbability p) :
@@ -192,7 +202,7 @@ theorem entropy_le_log_card {p : I → ℝ} (hp : IsProbability p) :
     Real.negMulLog (∑ i, (Fintype.card I : ℝ)⁻¹ * p i) at h
   rw [← Finset.mul_sum, ← Finset.mul_sum, hp.2, mul_one] at h
   have h' := mul_le_mul_of_nonneg_left h hn.le
-  simpa [entropy, Real.negMulLog, Real.log_inv, ← mul_assoc, hn.ne'] using h'
+  simpa [entropy_def, Real.negMulLog, Real.log_inv, ← mul_assoc, hn.ne'] using h'
 
 /-- Subadditivity of `-x log x` on nonnegative finite sums. -/
 theorem negMulLog_sum_le (p : I → ℝ) (hp : ∀ i, 0 ≤ p i) :
@@ -227,7 +237,7 @@ theorem entropy_mixture_le {w : K → ℝ} {q : K → I → ℝ}
         (fun z => mul_nonneg (hw.1 z) ((hq z).1 i)))
     _ = entropy (fun zi : K × I => w zi.1 * q zi.1 zi.2) := by
       rw [Finset.sum_comm]
-      simp [entropy, Fintype.sum_prod_type]
+      simp [entropy_def, Fintype.sum_prod_type]
     _ = entropy w + ∑ z, w z * entropy (q z) := entropy_joint w hq
 
 /-- Restriction to any finite set containing the support preserves probability. -/
@@ -246,7 +256,7 @@ theorem IsProbability.restrict {p : I → ℝ} (hp : IsProbability p)
 theorem entropy_restrict (p : I → ℝ) (s : Finset I)
     (hs : ∀ i, i ∉ s → p i = 0) : entropy (fun i : s => p i) = entropy p := by
   classical
-  unfold entropy
+  simp only [entropy_def]
   rw [← Finset.sum_subtype s (fun _ => Iff.rfl) (fun i => Real.negMulLog (p i))]
   exact Finset.sum_subset (Finset.subset_univ s) (fun i _ hi => by simp [hs i hi])
 
@@ -287,7 +297,7 @@ theorem entropy_normalize_boolean {p : I → ℝ} (hp : ∀ i, p i = 0 ∨ p i =
 
 /-- Finite entropy is continuous, including at vectors with zero coordinates. -/
 theorem continuous_entropy : Continuous (entropy (I := I)) := by
-  unfold entropy
+  change Continuous fun p : I → ℝ => ∑ i, Real.negMulLog (p i)
   fun_prop
 
 end Lemmata.CommonInformationHsb

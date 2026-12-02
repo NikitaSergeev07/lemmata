@@ -47,8 +47,12 @@ seed. At a zero-mass seed value, arbitrary probability marginals may be chosen.
 Both directions, preservation of the full joint law, and the mutual-information
 identity are represented in `Seeds.lean` and `JointSeeds.lean`.
 
-Internally, `entropy` and `commonInformationNat` use natural logarithms;
-`commonInformation` divides by $\log 2$. The deterministic pair seed makes the
+In Lean, `entropy` and `commonInformationNat` are the entropy and the common
+information of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md), with natural
+logarithms, and `commonInformation` divides by $\log 2$; the infimum over product seeds
+displayed above is a theorem about this quantity
+([](#prop-common-information-hsb-core)). The deterministic pair seed makes the
 cost set nonempty, and entropy concavity makes every cost nonnegative. Thus the
 infimum is well defined on the stated domain. Positive global scaling does not
 change $P$ or common information. A product distribution has zero common
@@ -76,13 +80,12 @@ direction would not suffice. The nonnegative-rank definition is reused from the
 [spanning-tree factorization entry](../spanning-tree-min-split/index.md).
 ```
 
-```{prf:proposition} Agreement with the core
+```{prf:proposition} Common information through product seeds
 :label: prop-common-information-hsb-core
 
-For an entrywise nonnegative matrix $M$ that is not zero, $\mathbb C[M]$ is the
-common information of $M$ in the sense of the entry
-[Extended formulations: the core](../extended-formulations-core/index.md),
-which is measured in nats, divided by $\log 2$.
+For an entrywise nonnegative matrix $M$ that is not zero, the common information of
+$M$ in the sense of the core, divided by $\log 2$, is the infimum
+[](#eq-common-information-hsb-ci) over the finite product seeds of $P=M/Z$.
 ```
 
 ```{prf:proof} of [](#prop-common-information-hsb-core)
@@ -98,8 +101,8 @@ the cost of the seed is the information of the factorization in both
 directions, so the two infima agree.
 ```
 
-So the separations below hold for the common information of the core, and the
-comparison question is answered for the quantity studied in
+So the separations below are statements about the common information of the core,
+and the comparison question is answered for the quantity studied in
 @braun2017information.
 
 ```{prf:definition} Max-entry-normalized HSB
