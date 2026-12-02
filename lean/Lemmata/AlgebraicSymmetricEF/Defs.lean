@@ -3,6 +3,7 @@ module
 public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.SmallIndex.Main
 public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Algebra.Group.Action.Sum
 public import Lemmata.SpanningTreeSymmetricEF.Main
 
 @[expose] public section
@@ -107,5 +108,11 @@ def treeAction (n : ℕ) :
     alternatingGroup (Fin n) →* ((Sym2 (Fin n) → ℝ) ≃ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) :=
   (Lemmata.SpanningTreeSymmetricEF.CoordinateLowerBounds.edgeAction n).comp
     (alternatingGroup (Fin n)).subtype
+
+/-- The polytope `𝔸_n` of Section 4: the points `x` of the unit cube with
+`∑_{i ∈ S} x i + ∑_{i ∉ S} (1 - x i) ≥ 1/2` for all sets `S` of coordinates. -/
+def polytopeA (n : ℕ) : Set (Fin n → ℝ) :=
+  {x | (∀ i, 0 ≤ x i ∧ x i ≤ 1) ∧
+    ∀ S : Finset (Fin n), 1 / 2 ≤ ∑ i ∈ S, x i + ∑ i ∈ Sᶜ, (1 - x i)}
 
 end Lemmata.AlgebraicSymmetricEF
