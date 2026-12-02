@@ -12,8 +12,10 @@ This entry formalizes results of the paper *The matching problem has no small sy
 Gábor Braun, Jonah Brown-Cohen, Arefin Huq, Sebastian Pokutta, Prasad Raghavendra, Aurko Roy,
 Benjamin Weitz and Daniel Zink [@braun2017matching]: the lemma on even permutations between
 perfect matchings (Lemma 3.1), the proposition that the functions of a small symmetric set of
-functions on perfect matchings are juntas (Proposition 3.3), and the first step of the proof of
-the main theorem, which combines the proposition with the sum of squares lemma (Lemma 2.3). The
+functions on perfect matchings are juntas (Proposition 3.3), the first step of the proof of
+the main theorem, which combines the proposition with the sum of squares lemma (Lemma 2.3), and
+the theorem on low-degree derivations in the ideal of the perfect matchings (Theorem 3.9) with
+the lemmas it rests on (Lemmas 3.7 and 3.8). The
 framework of symmetric SDP formulations (Definition 2.2) and Lemma 2.3 are part of the entry
 [Extended formulations: the core](../extended-formulations-core/index.md), and the theorem on
 subgroups of small index (Lemma 3.2) is proved in the entry
@@ -58,7 +60,7 @@ each depends only on the edges of the matching inside a small set of vertices. S
 a sum of squares certificate of low degree. The third step shows that the slack of an odd set
 has no such certificate; it rests on a theorem on low-degree derivations in the ideal of the
 perfect matchings (Theorem 3.9) and on a degree lower bound of Grigoriev. This entry covers the
-first two steps.
+first two steps and Theorem 3.9.
 
 ## The perfect matching problem
 
@@ -195,6 +197,212 @@ $k$ for the inequality $|E[U] \cap M| \le (|U| - 1 + \varepsilon)/2$ over the pe
 matchings. The paper concludes by showing that for a set $U$ of about $n/2$ vertices such a
 certificate needs degree $\Omega(n)$.
 
+## The matching polynomials
+
+A sum of squares certificate over the perfect matchings is an identity between functions. To
+compare it with a lower bound on the degree of proofs, the paper turns it into an identity
+between polynomials, with an explicit multiple of the constraints that define the perfect
+matchings. The polynomials have one variable $x_{uv} = x_{vu}$ for every edge $\{u, v\}$ of the
+complete graph.
+
+```{prf:definition} The variables
+:label: def-matching-symmetric-sdp-edge-var
+:nonumber:
+
+For vertices $u \ne v$, $x_{uv}$ is the variable of the edge $\{u, v\}$ in the polynomial ring
+over $\mathbb{R}$ with one variable for every edge. For $u = v$ we set $x_{uu} = 0$.
+```
+
+```{prf:definition} The point of a matching
+:label: def-matching-symmetric-sdp-edge-indicator
+:nonumber:
+
+The point of a matching $M$ has the coordinate $1$ at the edges of $M$ and $0$ at the other
+edges. The value of a polynomial at $M$ is its value at this point.
+```
+
+All cliques live in the same polynomial ring. This is convenient for the induction below, which
+removes vertices.
+
+```{prf:definition} Perfect matchings of a clique
+:label: def-matching-symmetric-sdp-perfect-matching-on
+:nonumber:
+
+A perfect matching of the complete graph on a set $S$ of vertices is, as a map on all vertices,
+an involution that maps $S$ to itself without fixed points and fixes the vertices outside $S$.
+```
+
+```{prf:definition} The edges inside a set
+:label: def-matching-symmetric-sdp-edges-in
+:nonumber:
+
+$E[S]$ is the set of the edges with both ends in $S$. A polynomial *in the variables of $S$* is
+a polynomial in the variables $x_e$, $e \in E[S]$.
+```
+
+```{prf:definition} The matching constraints of degree two
+:label: def-matching-symmetric-sdp-quad-constraints
+:nonumber:
+
+For a set $S$ of vertices these are the polynomials $x_{uv} x_{uw}$ for $u, v, w \in S$ with
+$v \ne w$, and $x_{uv}^2 - x_{uv}$ for $u, v \in S$.
+```
+
+```{prf:definition} The matching constraints of degree one
+:label: def-matching-symmetric-sdp-lin-constraints
+:nonumber:
+
+For a set $S$ of vertices these are the polynomials $\sum_{u \in S} x_{uv} - 1$ for $v \in S$.
+```
+
+Together these are the polynomials $\mathcal{P}_n$ of the paper, for the clique $S$: no vertex
+is matched twice, every vertex is matched, and the variables take the values $0$ and $1$.
+
+```{prf:definition} Derivations of bounded degree
+:label: def-matching-symmetric-sdp-derivations
+:nonumber:
+
+A polynomial $F$ has a *derivation of degree at most $d$* from the matching constraints of $S$
+if $F = \sum_i q_i p_i$ for polynomials $q_i$ and matching constraints $p_i$ of $S$ such that
+$\deg q_i + 2 \le d$ if $p_i$ has degree two and $\deg q_i + 1 \le d$ if $p_i$ has degree one.
+These polynomials form a subspace $D_d(S)$. In the notation of the paper,
+$F \simeq_{(\mathcal{P}, d)} G$ means $F - G \in D_d(S)$.
+```
+
+```{prf:proposition} Derivations vanish at the perfect matchings
+:label: prop-matching-symmetric-sdp-derivations-vanish
+:nonumber:
+
+A polynomial in $D_d(S)$ is zero at every perfect matching of the clique $S$.
+```
+
+```{prf:definition} The action on polynomials
+:label: def-matching-symmetric-sdp-perm-poly
+:nonumber:
+
+A permutation $\sigma$ of the vertices acts on the polynomials by
+$\sigma \cdot x_{uv} = x_{\sigma(u) \sigma(v)}$.
+```
+
+```{prf:proposition} Rules for derivations
+:label: prop-matching-symmetric-sdp-derivation-rules
+:nonumber:
+
+Let $F \in D_d(S)$. Then $F \in D_e(S)$ for all $e \ge d$; $q F \in D_{e + d}(S)$ for every
+polynomial $q$ of degree at most $e$; and $\sigma \cdot F \in D_d(S)$ for every permutation
+$\sigma$ of the vertices that maps $S$ into itself.
+```
+
+```{prf:lemma} A new edge
+:label: lem-matching-symmetric-sdp-degree-increase
+:enumerator: 3.8
+
+Let $F \in D_d(S)$, and let $a \ne b$ be two vertices outside $S$. Then
+$F x_{ab} \in D_{d+1}(S \cup \{a, b\})$.
+```
+
+The constraints of degree two of $S$ are constraints of the larger clique. For the degree
+constraint of a vertex $v \in S$,
+
+$$
+\Bigl( \sum_{u \in S} x_{uv} - 1 \Bigr) x_{ab}
+  = \Bigl( \sum_{u \in S \cup \{a, b\}} x_{uv} - 1 \Bigr) x_{ab}
+    - x_{av} x_{ab} - x_{bv} x_{ab} ,
+$$
+
+and the last two terms are constraints of degree two.
+
+```{prf:definition} Symmetrization
+:label: def-matching-symmetric-sdp-symm
+:nonumber:
+
+The symmetrization of a polynomial $F$ over the clique $S$ is the sum
+$\sum_\sigma \sigma \cdot F$ over the permutations $\sigma$ of $S$, extended by the identity
+outside $S$.
+```
+
+```{prf:lemma} Symmetrized polynomials are constant
+:label: lem-matching-symmetric-sdp-symmetrization
+:enumerator: 3.7
+
+Let $G$ be a polynomial of degree at most $d$ in the variables of $S$. Then there is a constant
+$c$ with $\sum_\sigma \sigma \cdot G - c \in D_d(S)$.
+```
+
+It suffices to treat a product $m$ of variables, by induction on its degree. If a variable
+occurs twice in $m$, one copy can be removed with $x_e^2 - x_e$. If two different edges of $m$
+have a common end, $m$ is a multiple of a constraint $x_{uv} x_{uw}$. Otherwise write
+$m = m' x_{uv}$, and let $R$ be the set of the vertices of $S$ other than $u$ that are not on an
+edge of $m'$. The transposition of $v$ with $w \in R$ maps $m$ to $m' x_{uw}$, and
+
+$$
+\sum_{w \in R} m' x_{uw} - m' = m' \Bigl( \sum_{w \in S} x_{uw} - 1 \Bigr)
+  - \sum_{w \in S \setminus R} m' x_{uw} \in D_{\deg m}(S) ,
+$$
+
+since for $w$ on an edge of $m'$ the product $m' x_{uw}$ is a multiple of a constraint of degree
+two. The symmetrization does not change when its argument is moved by a transposition, so $|R|$
+times the symmetrization of $m$ is congruent to the symmetrization of $m'$. The paper proves the
+lemma through three lemmas on partial matchings (Lemmas 3.4 to 3.6) and the count of the
+stabilizer of a partial matching; these are not needed here.
+
+## Low-degree derivations
+
+```{prf:theorem} Low-degree derivations, for a clique
+:label: thm-matching-symmetric-sdp-derivation-clique
+:nonumber:
+
+Let $S$ be a set with an even number of vertices, and let $F$ be a polynomial in the variables
+of $S$ that is zero at all perfect matchings of the clique $S$. Then
+$F \in D_{2 \deg F - 1}(S)$.
+```
+
+```{prf:theorem} Low-degree derivations
+:label: thm-matching-symmetric-sdp-derivation
+:enumerator: 3.9
+
+Let $n$ be even. Every polynomial $F$ that is zero at all perfect matchings of the complete
+graph on $n$ vertices has a derivation of degree $2 \deg F - 1$ from the matching constraints.
+```
+
+In particular the ideal generated by the matching constraints is the ideal of all polynomials
+that vanish on the perfect matchings, and its elements of degree $d$ are generated in degree
+$2d - 1$. The proof is by induction on $d = \deg F$, for all cliques at once. For $d = 0$ the
+polynomial is a constant, and it is zero because a perfect matching exists.
+
+*The transposition claim.* Let $\tau$ be the transposition of two vertices $a$ and $u$ of $S$.
+Then $F - \tau \cdot F \in D_{2d-1}(S)$. In this difference the monomials without an edge at
+$a$ or at $u$ cancel. For $d = 1$ it is therefore a combination
+$\sum_w \delta_w (x_{aw} - x_{uw})$ over the other vertices $w$ of $S$. Evaluating at a perfect
+matching that contains $\{a, w_1\}$ and $\{u, w_2\}$ gives $\delta_{w_1} = \delta_{w_2}$, so the
+difference is a multiple of the difference of the degree constraints at $a$ and at $u$. For
+$d \ge 2$, a monomial $m' x_{ab}$ with $b \ne u$ is congruent in degree $d + 1$ to
+$\sum_w m' x_{ab} x_{uw}$ over the vertices $w \notin \{a, b, u\}$, by the degree constraint at
+$u$; and $m' x_{ab} x_{uw}$ is congruent to $m'' x_{ab} x_{uw}$, where $m''$ is $m'$ contracted
+along the two edges: the variables of $\{a, b\}$ and $\{u, w\}$ are set to $1$ and the variables
+of the other edges at these four vertices to $0$. Monomials with an edge at $u$ are treated in
+the same way, and those with the edge $\{a, u\}$ are contracted along it. So
+
+$$
+F - \tau \cdot F \;\equiv\; \sum_{b \ne w} R_{bw}\, x_{ab} x_{uw} + R_0\, x_{au}
+  \pmod{D_{d+1}(S)}
+$$
+
+with polynomials $R_{bw}$ of degree at most $d - 1$ in the variables of
+$S \setminus \{a, b, u, w\}$ and $R_0$ of degree at most $d - 1$ in the variables of
+$S \setminus \{a, u\}$. A perfect matching $N$ of the clique on $S \setminus \{a, b, u, w\}$
+extends to a perfect matching of $S$ with the edges $\{a, b\}$ and $\{u, w\}$, at which the
+left-hand side vanishes and the right-hand side is $R_{bw}(N)$. So $R_{bw}$ vanishes on the
+perfect matchings of the smaller clique, and by induction $R_{bw} \in D_{2d-3}$ there. By the
+lemma on a new edge, applied twice, $R_{bw} x_{ab} x_{uw} \in D_{2d-1}(S)$, and in the same way
+$R_0 x_{au} \in D_{2d-2}(S)$.
+
+*Conclusion.* The image $\tau \cdot F$ again has degree at most $d$ and vanishes on the perfect
+matchings, so the claim gives $F - \sigma \cdot F \in D_{2d-1}(S)$ for every permutation
+$\sigma$ of $S$, a product of transpositions. Summing over $\sigma$ and using the lemma on
+symmetrized polynomials, $|S|!\, F$ is congruent to a constant, which is zero because $F$
+vanishes at a perfect matching.
+
 :::{note}
 **Differences from the paper.** The objective functions here are those of the complete graphs
 on the sets of odd size, not all functions $f_F$. A symmetric SDP formulation of the problem of
@@ -207,16 +415,30 @@ separately on the three kinds of edges. Lemma 3.2 and Proposition 3.3 are stated
 $4k \le n$ in place of $k \lt n/2$; see the errata. In Proposition 3.3 the set $\mathcal{H}$ is
 a finite set of functions, and that a function depends only on the edges in $W$ means that it
 takes the same value on perfect matchings with the same edges inside $W$.
+
+The degree of a term $q\,p$ of a derivation is counted as $\deg q$ plus the degree two or one
+of the type of the constraint $p$, where the paper takes $\deg(q\,p)$. For a clique with at
+least two vertices the two agree for all terms that are not zero. With the paper's count, the
+lemma on a new edge would fail for a clique with a single vertex, whose degree constraint is the
+constant $-1$. The constraints and derivations of all cliques are taken in one polynomial ring,
+where the paper identifies the ring of a smaller clique with a subring. Lemma 3.7 is stated for
+polynomials in the variables of the clique and is proved without Lemmas 3.4 to 3.6. In the proof
+of Theorem 3.9, the case of degree one follows in the paper from Edmonds' description of the
+perfect matching polytope; here it is the transposition claim for $d = 1$, which is elementary,
+followed by the same symmetrization as for larger degrees. The paper states the transposition
+claim for all permutations and proves it for transpositions by the reduction sketched above; the
+contraction of a coefficient along an edge is the step "we may assume that $L'_{bv}$ does not
+contain variables incident to $a$, $b$, $u$, $v$".
 :::
 
 ## Coverage
 
-This entry covers Lemma 3.1, Proposition 3.3 and the first step of the proof of Theorem 3.10.
-Definition 2.2 and Lemma 2.3 are in the core, and Lemma 3.2 is the entry on subgroups of small
-index. Not yet covered are the matching polynomials and the low-degree derivations
-(Lemmas 3.4 to 3.8 and Theorem 3.9), the main theorem (Theorem 3.10), which also needs the
-degree lower bound of Grigoriev (Theorem 3.11), and the results on the traveling salesman
-problem (Section 4).
+This entry covers Lemma 3.1, Proposition 3.3, the first step of the proof of Theorem 3.10,
+Lemmas 3.7 and 3.8 and Theorem 3.9. Definition 2.2 and Lemma 2.3 are in the core, and Lemma 3.2
+is the entry on subgroups of small index. Lemmas 3.4 to 3.6 are not formalized; the proof of
+Lemma 3.7 here does not use them. Not yet covered are the main theorem (Theorem 3.10), which
+also needs the degree lower bound of Grigoriev (Theorem 3.11), and the results on the traveling
+salesman problem (Section 4).
 
 ## The formal statements at a glance
 

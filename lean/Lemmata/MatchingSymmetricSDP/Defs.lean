@@ -4,6 +4,13 @@ public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.SmallIndex.Main
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.MvPolynomial.Rename
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.MvPolynomial.Supported
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.GroupTheory.Perm.Support
 
 @[expose] public section
 
@@ -15,6 +22,13 @@ graph on `V`, the involutions of `V` without fixed points. The objective functio
 those of the complete graphs on the sets `U` of odd size, with the value `|E[U] ∩ M|`. The
 permutations of `V` act on the perfect matchings by conjugation and on the sets by taking images,
 and the alternating group acts as a subgroup.
+
+Functions on the perfect matchings are represented by polynomials in one variable `x_{uv}` for
+every edge. The matching constraints are the polynomials `x_{uv} x_{uw}`, `∑_u x_{uv} - 1` and
+`x_{uv}² - x_{uv}`; they vanish at the perfect matchings. A derivation of degree `d` writes a
+polynomial as a combination `∑ q_p p` of the constraints `p` in which every term has degree at
+most `d`. All sub-cliques live in one polynomial ring: the constraints and the derivations are
+those of the complete graph on a set `S` of vertices.
 -/
 
 namespace Lemmata.MatchingSymmetricSDP
@@ -56,6 +70,71 @@ inside `W`. -/
 def IsJunta (k : ℕ) (h : {μ : V → V // IsPerfectMatching μ} → ℝ) : Prop :=
   ∃ W : Finset V, W.card < k ∧
     ∀ M₁ M₂ : {μ : V → V // IsPerfectMatching μ}, AgreeOn W M₁.1 M₂.1 → h M₁ = h M₂
+
+/-! ### The matching polynomials -/
+
+section Polynomials
+
+open MvPolynomial
+
+variable [DecidableEq V]
+
+/-- The edges of the complete graph on `V`: the unordered pairs of distinct vertices. -/
+abbrev Edge (V : Type*) := {e : Sym2 V // ¬e.IsDiag}
+
+/-- The **variable of the edge** `{u, v}`, and zero if `u = v`. -/
+noncomputable def edgeVar (u v : V) : MvPolynomial (Edge V) ℝ :=
+  if h : u = v then 0 else X ⟨s(u, v), by simpa using h⟩
+
+/-- The **matching constraints of degree two** of the complete graph on `S`: the polynomials
+`x_{uv} x_{uw}` for vertices `u`, `v ≠ w` of `S`, and `x_{uv}² - x_{uv}` for vertices `u`, `v`
+of `S`. -/
+def quadConstraints (S : Finset V) : Set (MvPolynomial (Edge V) ℝ) :=
+  {p | (∃ u ∈ S, ∃ v ∈ S, ∃ w ∈ S, v ≠ w ∧ p = edgeVar u v * edgeVar u w) ∨
+    ∃ u ∈ S, ∃ v ∈ S, p = edgeVar u v ^ 2 - edgeVar u v}
+
+/-- The **matching constraints of degree one** of the complete graph on `S`: the polynomials
+`∑_{u ∈ S} x_{uv} - 1` for the vertices `v` of `S`. -/
+def linConstraints (S : Finset V) : Set (MvPolynomial (Edge V) ℝ) :=
+  {p | ∃ v ∈ S, p = ∑ u ∈ S, edgeVar u v - 1}
+
+/-- The polynomials with a **derivation of degree at most** `d` from the matching constraints of
+the complete graph on `S`: the linear combinations of products `q * p` of a polynomial `q` and a
+matching constraint `p`, where the degree of `q` plus the degree two or one of the constraint is
+at most `d`. In the notation of the paper, `F ≃ G` from `𝒫` in degree `d` if `F - G` lies in
+this subspace. -/
+noncomputable def derivations (S : Finset V) (d : ℕ) :
+    Submodule ℝ (MvPolynomial (Edge V) ℝ) :=
+  Submodule.span ℝ
+    ({f | ∃ q, ∃ p ∈ quadConstraints S, q.totalDegree + 2 ≤ d ∧ f = q * p} ∪
+      {f | ∃ q, ∃ p ∈ linConstraints S, q.totalDegree + 1 ≤ d ∧ f = q * p})
+
+/-- The **point of a matching**: the edge `{u, v}` has the coordinate one if `u` and `v` are
+partners, and zero otherwise. -/
+def edgeIndicator (μ : V → V) : Edge V → ℝ := fun e =>
+  Sym2.lift ⟨fun u v => if μ u = v ∧ μ v = u then (1 : ℝ) else 0, fun u v => by
+    simp only [and_comm]⟩ e.1
+
+/-- A **perfect matching of the complete graph on** `S`, as a map on all vertices: an involution
+that maps `S` to itself without fixed points and fixes the vertices outside `S`. -/
+def IsPerfectMatchingOn (S : Finset V) (μ : V → V) : Prop :=
+  (∀ v, μ (μ v) = v) ∧ (∀ v ∈ S, μ v ∈ S ∧ μ v ≠ v) ∧ ∀ v, v ∉ S → μ v = v
+
+/-- The edges with both ends in `S`. -/
+def edgesIn (S : Finset V) : Set (Edge V) := {e | ∀ x ∈ e.1, x ∈ S}
+
+/-- The action of a permutation of the vertices on the polynomials: the variable of `{u, v}` goes
+to the variable of `{σ u, σ v}`. -/
+noncomputable def permPoly (σ : Perm V) :
+    MvPolynomial (Edge V) ℝ →ₐ[ℝ] MvPolynomial (Edge V) ℝ :=
+  rename (edgeMap σ.toEmbedding)
+
+/-- The sum of the images of a polynomial under the permutations of the clique `S`. -/
+noncomputable def symm (S : Finset V) :
+    MvPolynomial (Edge V) ℝ →ₗ[ℝ] MvPolynomial (Edge V) ℝ :=
+  ∑ σ : Perm {v // v ∈ S}, (permPoly (Perm.ofSubtype σ)).toLinearMap
+
+end Polynomials
 
 variable [Fintype V] [DecidableEq V]
 

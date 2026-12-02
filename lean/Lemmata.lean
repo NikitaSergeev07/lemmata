@@ -996,9 +996,17 @@ public import Lemmata.MatchingSchemes.Proof.Weights
 public import Lemmata.MatchingSchemes.Statement
 public import Lemmata.MatchingSymmetricSDP.Defs
 public import Lemmata.MatchingSymmetricSDP.Main
+public import Lemmata.MatchingSymmetricSDP.Proof.DerivationTheorem
+public import Lemmata.MatchingSymmetricSDP.Proof.Derivations
 public import Lemmata.MatchingSymmetricSDP.Proof.EvenPermutation
 public import Lemmata.MatchingSymmetricSDP.Proof.Junta
+public import Lemmata.MatchingSymmetricSDP.Proof.Matchings
+public import Lemmata.MatchingSymmetricSDP.Proof.Polynomials
+public import Lemmata.MatchingSymmetricSDP.Proof.Reduction
+public import Lemmata.MatchingSymmetricSDP.Proof.Restriction
 public import Lemmata.MatchingSymmetricSDP.Proof.SumOfSquares
+public import Lemmata.MatchingSymmetricSDP.Proof.Symmetrization
+public import Lemmata.MatchingSymmetricSDP.Proof.Transposition
 public import Lemmata.MatchingSymmetricSDP.Statement
 public import Lemmata.ModifiedE8Bell.Compute
 public import Lemmata.ModifiedE8Bell.Compute.Raw

@@ -6,30 +6,32 @@ cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations, permutation-groups]
 arxiv: "1504.00703"
 note: >-
-  Formalizes Lemma 3.1, Proposition 3.3 and the first step of the proof of Theorem 3.10 of
-  @braun2017matching, on top of the symmetric SDP formulations and the sum of squares lemma of the
-  shared entry on extended formulations and of the entry on subgroups of small index. Numbers refer
-  to the arXiv version.
+  Formalizes Lemma 3.1, Proposition 3.3, the first step of the proof of Theorem 3.10, Lemmas 3.7 and
+  3.8 and Theorem 3.9 of @braun2017matching, on top of the symmetric SDP formulations and the sum of
+  squares lemma of the shared entry on extended formulations and of the entry on subgroups of small
+  index. Numbers refer to the arXiv version.
 abstract: >-
   A semidefinite program for a combinatorial problem is symmetric if the symmetries of the problem
   act on it by permuting rows and columns of its matrices. Braun, Brown-Cohen, Huq, Pokutta,
   Raghavendra, Roy, Weitz and Zink showed that no symmetric SDP of subexponential size approximates
   the perfect matching problem within a factor $1 - \varepsilon/(n-1)$. This entry formalizes the
-  first two steps of the proof. The feasible solutions are the perfect matchings of the complete
-  graph on $n$ vertices, the objective functions count the edges of the matching inside a set $U$ of
-  odd size, and the completeness guarantee is $(|U| - 1 + \varepsilon)/2$. The alternating group
-  $A_n$ acts on the vertices. Two perfect matchings with the same edges inside a set $W$ of fewer
-  than $n/2$ vertices are mapped to each other by an even permutation that fixes $W$ pointwise. With
-  the theorem on subgroups of small index this shows that for $n \ge 10$ and $4k \le n$ every
-  function of an $A_n$-invariant set of fewer than $\binom{n}{k}$ functions on the perfect matchings
-  is a junta: it depends only on the edges inside a set of fewer than $k$ vertices. Combined with
-  the sum of squares lemma for symmetric SDP formulations, this gives: if the problem has an
-  $A_n$-symmetric SDP formulation of size $d$ with $\binom{d+1}{2} \lt \binom{n}{k}$, then for every
-  odd set $U$ the slack $(|U| - 1 + \varepsilon)/2 - |E[U] \cap M|$ is a sum of squares of linear
-  combinations of such juntas plus a nonnegative constant, a sum of squares certificate of degree
-  less than $k$. The paper states the junta property for all $k \lt n/2$; it fails for $k$ close to
-  $n/2$, and the entry gives a counterexample with $n = 10$ and $k = 4$. The last step of the proof,
-  a lower bound on the degree of such certificates, is not yet covered.
+  steps of the proof that are due to the paper. The feasible solutions are the perfect matchings of
+  the complete graph on $n$ vertices, the objective functions count the edges of the matching inside
+  a set $U$ of odd size, and the completeness guarantee is $(|U| - 1 + \varepsilon)/2$. The
+  alternating group $A_n$ acts on the vertices. Two perfect matchings with the same edges inside a
+  set $W$ of fewer than $n/2$ vertices are mapped to each other by an even permutation that fixes
+  $W$ pointwise. With the theorem on subgroups of small index this shows that for $n \ge 10$ and $4k
+  \le n$ every function of an $A_n$-invariant set of fewer than $\binom{n}{k}$ functions on the
+  perfect matchings is a junta: it depends only on the edges inside a set of fewer than $k$
+  vertices. Hence, if the problem has an $A_n$-symmetric SDP formulation of size $d$ with
+  $\binom{d+1}{2} \lt \binom{n}{k}$, the slack of every odd set is a sum of squares of linear
+  combinations of such juntas plus a nonnegative constant. The paper states the junta property for
+  all $k \lt n/2$; it fails for $k$ close to $n/2$, and the entry gives a counterexample. The second
+  part is about polynomials in the edge variables: a polynomial of degree $d$ that vanishes on all
+  perfect matchings of the complete graph on an even number of vertices is a combination of the
+  matching constraints $x_{uv} x_{uw}$, $\sum_u x_{uv} - 1$ and $x_{uv}^2 - x_{uv}$ in which every
+  term has degree at most $2d - 1$. The last step of the proof, which combines the two parts with a
+  degree lower bound of Grigoriev, is not yet covered.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -67,6 +69,42 @@ exports:
     kind: definition
     page: index.md
     label: def-matching-symmetric-sdp-symmetric-matching-sdp
+  - name: Lemmata.MatchingSymmetricSDP.edgeVar
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-edge-var
+  - name: Lemmata.MatchingSymmetricSDP.edgeIndicator
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-edge-indicator
+  - name: Lemmata.MatchingSymmetricSDP.IsPerfectMatchingOn
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-perfect-matching-on
+  - name: Lemmata.MatchingSymmetricSDP.edgesIn
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-edges-in
+  - name: Lemmata.MatchingSymmetricSDP.quadConstraints
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-quad-constraints
+  - name: Lemmata.MatchingSymmetricSDP.linConstraints
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-lin-constraints
+  - name: Lemmata.MatchingSymmetricSDP.derivations
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-derivations
+  - name: Lemmata.MatchingSymmetricSDP.permPoly
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-perm-poly
+  - name: Lemmata.MatchingSymmetricSDP.symm
+    kind: definition
+    page: index.md
+    label: def-matching-symmetric-sdp-symm
   - name: Lemmata.MatchingSymmetricSDP.even_permutation
     kind: theorem
     page: index.md
@@ -79,3 +117,27 @@ exports:
     kind: theorem
     page: index.md
     label: thm-matching-symmetric-sdp-sum-of-squares
+  - name: Lemmata.MatchingSymmetricSDP.derivations_vanish
+    kind: theorem
+    page: index.md
+    label: prop-matching-symmetric-sdp-derivations-vanish
+  - name: Lemmata.MatchingSymmetricSDP.derivation_rules
+    kind: theorem
+    page: index.md
+    label: prop-matching-symmetric-sdp-derivation-rules
+  - name: Lemmata.MatchingSymmetricSDP.degree_increase
+    kind: theorem
+    page: index.md
+    label: lem-matching-symmetric-sdp-degree-increase
+  - name: Lemmata.MatchingSymmetricSDP.symmetrization_constant
+    kind: theorem
+    page: index.md
+    label: lem-matching-symmetric-sdp-symmetrization
+  - name: Lemmata.MatchingSymmetricSDP.derivation_theorem_clique
+    kind: theorem
+    page: index.md
+    label: thm-matching-symmetric-sdp-derivation-clique
+  - name: Lemmata.MatchingSymmetricSDP.derivation_theorem
+    kind: theorem
+    page: index.md
+    label: thm-matching-symmetric-sdp-derivation
