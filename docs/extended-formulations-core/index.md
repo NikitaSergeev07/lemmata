@@ -1527,7 +1527,9 @@ $\operatorname{fc}_{\mathrm{SDP}}(\mathcal{P}_1) \le
 
 This is the common case of both mechanisms, in which instances and solutions are translated by
 maps and the slack is scaled and shifted; compare the simple reductions of @braun2014affine
-[Corollary 4.4]. Monotonicity in the guarantees is the case of identity maps.
+[Corollary 4.4], which the entry
+[Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) derives from it in a
+corrected form. Monotonicity in the guarantees is the case of identity maps.
 
 Hardness of approximation is usually transferred from a maximization problem with constant
 guarantees to a problem with an approximation factor. For a maximization problem
@@ -2224,6 +2226,10 @@ The entries on papers about extended formulations import the core.
   [No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
   state their results for the formulation complexity of optimization problems and use the
   reductions by maps and the reductions to problems with an approximation factor.
+  [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md)
+  puts the reductions by maps into the form with sizes and proportional guarantees, shows that
+  this form fails as printed in the paper, and reduces MaxCUT to other constraint satisfaction
+  problems.
 
 ## Earlier entries
 
