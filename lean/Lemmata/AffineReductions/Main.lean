@@ -4,6 +4,8 @@ public import Lemmata.AffineReductions.Statement
 public import Lemmata.AffineReductions.Proof.Printed
 public import Lemmata.AffineReductions.Proof.CSP
 public import Lemmata.AffineReductions.Proof.Conflict
+public import Lemmata.AffineReductions.Proof.Uniform
+public import Lemmata.AffineReductions.Proof.Juntas
 
 public section
 
@@ -67,6 +69,17 @@ theorem vertexCover_from_maxCut : VertexCoverFromMaxCut := fun n Δ τ σ =>
 
 theorem independentSet_from_maxCut : IndependentSetFromMaxCut := fun n Δ τ σ =>
   Proof.independentSet_from_maxCut n Δ τ σ
+
+theorem rank_of_row_zeros : RowZeros := fun M h =>
+  ⟨Proof.lpRank_eq_nonnegRank_of_zeros M h, Proof.sdpRank_eq_psdRank_of_zeros M h⟩
+
+theorem independentSet_uniform : IndependentSetUniform := fun n ρ hρ0 hρ1 k hk =>
+  natCast_lt_of_forall_le
+    (fun r hr => sub_le_iff_le_add.mpr (Proof.independentSet_uniform n ρ hρ0 hρ1 r hr)) k
+    (lt_sub_iff_add_lt.mpr hk)
+
+theorem junta_lowerBound : JuntaLowerBound := fun n k hk hkn =>
+  natCast_lt_of_forall_le fun r hr => Proof.junta_lowerBound n k hk hkn r hr
 -- DOCS_END_MAIN
 
 end Lemmata.AffineReductions

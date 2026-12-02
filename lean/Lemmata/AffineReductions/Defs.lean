@@ -2,6 +2,7 @@ module
 
 public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.VertexCoverLP.Main
+public import Lemmata.CommonInfoUDISJ.Main
 
 @[expose] public section
 
@@ -206,5 +207,32 @@ def conflictGraph (n : ℕ) : SimpleGraph (Edge n × Bool) where
     · exact hne h
     · exact hne h.symm
     · simp at h'⟩
+
+/-! ### The uniform model for independent sets, and juntas -/
+
+/-- A graph with vertices among `0, …, n - 1`: a set of vertices and a set of edges between
+them. -/
+abbrev SubGraph (n : ℕ) :=
+  {G : Finset (Fin n) × Finset (Edge n) // ∀ e ∈ G.2, e.1.1 ∈ G.1 ∧ e.1.2 ∈ G.1}
+
+/-- The value of the vertex set `S` for the graph `G` in the **uniform model of the maximum
+independent set problem**: the number of vertices of `G` in `S` minus the number of edges of `G`
+with both end points in `S`. -/
+def indepValue (G : SubGraph n) (S : Finset (Fin n)) : ℝ :=
+  ((G.1.1 ∩ S).card : ℝ) - ((G.1.2.filter fun e => e.1.1 ∈ S ∧ e.1.2 ∈ S).card : ℝ)
+
+/-- The optimum of the graph `G` in the uniform model: the largest value of a vertex set. -/
+noncomputable def indepOpt (G : SubGraph n) : ℝ :=
+  ⨆ S : Finset (Fin n), indepValue G S
+
+/-- The **nonnegative `k`-juntas**: the nonnegative functions of `n` Boolean variables that
+depend on at most `k` of them. -/
+abbrev Junta (n k : ℕ) :=
+  {f : Assignment n → ℝ // (∀ s, 0 ≤ f s) ∧
+    ∃ A : Finset (Fin n), A.card ≤ k ∧ ∀ s t : Assignment n, (∀ i ∈ A, s i = t i) → f s = f t}
+
+/-- The maximum of a junta. -/
+noncomputable def juntaMax (f : Junta n k) : ℝ :=
+  ⨆ s : Assignment n, f.1 s
 
 end Lemmata.AffineReductions

@@ -9,21 +9,38 @@ numbering:
 
 :::{note}
 This entry formalizes results of the paper *Affine reductions for LPs and SDPs* by Gábor Braun,
-Sebastian Pokutta and Daniel Zink [@braun2014affine; @braun2019affine], whose conference version
-is *Inapproximability of combinatorial problems via small LPs and SDPs*
-[@braun2015inapproximability]: the corollary on simple reductions between optimization problems
-(Corollary 4.4), in a corrected form, the reductions from MaxCUT on graphs of bounded degree to
-vertex cover and independent set (Theorem 5.3), and the reductions from MaxCUT and Max-2-XOR to
-Max-2-CSP, Max-2-CONJSAT, Max-$k$-SAT, MaxDICUT, Min-2-CNF deletion and MinUnCUT (Corollaries
-6.4, 6.6 and 6.8 and Theorem 6.11). The framework of the paper (Sections 2 to 4: optimization
-problems, formulation complexity, the factorization theorem and affine reductions) is part of the
-entry
+Sebastian Pokutta and Daniel Zink [@braun2014affine; @braun2019affine], whose conference version is
+*Inapproximability of combinatorial problems via small LPs and SDPs* [@braun2015inapproximability]:
+the corollary on simple reductions between optimization problems (Corollary 4.4), in a corrected
+form, the reductions from MaxCUT on graphs of bounded degree to vertex cover and independent set
+(Theorem 5.3), the reductions from MaxCUT and Max-2-XOR to Max-2-CSP, Max-2-CONJSAT,
+Max-$k$-SAT, MaxDICUT, Min-2-CNF deletion and MinUnCUT (Corollaries 6.4, 6.6 and 6.8 and Theorem
+6.11), and the lower bounds for independent sets in the uniform model and for juntas (Remark 3.6 and
+Examples 3.10 and 3.11). The framework of the paper (Sections 2 to 4: optimization problems,
+formulation complexity, the factorization theorem and affine reductions) is part of the entry
 [Extended formulations: the core](../extended-formulations-core/index.md). Numbers refer to the
 arXiv version.
 :::
 
 :::{admonition} Errata
 :class: warning
+
+**Example 3.10.** The example concludes
+$\operatorname{fc}(\mathcal{P}, C, \max) \ge 2^{n \rho / 8}$. The rows of the complete graphs
+$K_U$ in the slack matrix form a shift of the unique disjointness pattern only for
+$U \ne \emptyset$; the row of the empty graph is zero where the pattern requires the constant
+$1/\rho$. Adding this row costs one, the difference between the LP rank and the nonnegative
+rank, and the bound that follows is $2^{n \rho / 8} - 1$. The loss is real: for $n = 1$ the slack
+matrix has the rows $(0, 0)$ and $(1/\rho, 1/\rho - 1)$, so the formulation complexity is $1$,
+which is less than $2^{\rho / 8}$. In the same example the completeness guarantee is printed as
+$C(G) = \rho^{-1} \operatorname{val}_G$; it is $\rho^{-1} \alpha(G)$.
+
+**Example 3.11.** The functions $f_a(b) = a^\top b - 2 \binom{a^\top b}{2}$ are taken from
+the family of nonnegative $k$-juntas. With $t = a^\top b$ one has $f_a(b) = t\,(2 - t)$, which is
+negative for $t \ge 3$, so for $k \ge 3$ these functions are not nonnegative. The functions
+$f_a + k^2 - 1 = k^2 - (t - 1)^2$ are nonnegative for $0 \le t \le k$ and have the same slack
+matrix, since a constant changes the values and the maximum by the same amount. They are used
+here.
 
 **Corollary 4.4.** The corollary assumes $|\beta(f_1)| = (|\alpha| + \mu)\, |f_1|$ and sets the
 completeness guarantee of the second problem to $C_2(f) = (\alpha \tau_1 + \mu)\, |f|$. In this
@@ -656,6 +673,127 @@ $c_{\mathrm{GW}} + \varepsilon$, where $c_{\mathrm{GW}} \approx 0.878$ is the co
 Goemans and Williamson (Conjecture 4.6). The inequalities above transfer this assumption in the
 same way, with $c_{\mathrm{GW}}$ in place of $1/2$.
 
+## Lower bounds from unique disjointness
+
+Two examples of the paper are lower bounds without any assumption. Both read off a matrix with
+the pattern of unique disjointness from the slack matrix of the problem, with rows and columns
+indexed by subsets $a$, $b$ of an $n$-element set and prescribed entries at the pairs with
+$|a \cap b| \le 1$. Since the formulation complexity is a property of the slack matrix, the
+bounds hold for every linear encoding of the problem.
+
+```{prf:remark} Rows with zeros
+:label: rem-affine-reductions-lp-sdp-row-zeros
+:enumerator: 3.6
+
+If every row of a matrix $M$ has a zero entry, then
+$\operatorname{rank}_{\mathrm{LP}} M = \operatorname{rank}_+ M$ and
+$\operatorname{rank}_{\mathrm{SDP}} M = \operatorname{rank}_{\mathrm{psd}} M$.
+```
+
+In an LP factorization $M = TU + \mu \mathbb{1}^\top$ a zero entry in the row $i$ forces
+$\mu_i = 0$, since all terms are nonnegative. This is the case of the slack matrix of a polytope,
+and of an exact problem in which every instance attains its optimum.
+
+```{prf:definition} The uniform model for independent sets
+:label: def-affine-reductions-lp-sdp-indep-value
+:nonumber:
+
+The instances are the graphs $G$ whose vertex set is a subset of $\{1, \dots, n\}$, the
+solutions are the subsets $S$ of $\{1, \dots, n\}$, and
+
+$$
+\operatorname{val}_G(S) = |V(G) \cap S| - |E(G[S])| ,
+$$
+
+the number of vertices of $G$ in $S$ minus the number of edges of $G$ with both end points in
+$S$.
+```
+
+```{prf:definition} The optimum in the uniform model
+:label: def-affine-reductions-lp-sdp-indep-opt
+:nonumber:
+
+$\alpha(G) = \max_S \operatorname{val}_G(S)$.
+```
+
+Removing one end point of every edge inside $S$ leaves an independent set with at least
+$\operatorname{val}_G(S)$ vertices, and for an independent set the value is its size, so
+$\alpha(G)$ is the independence number of $G$. The model is uniform: one program has to work for
+all graphs, and a graph is an instance, not a set of weights.
+
+```{prf:example} Independent sets in the uniform model
+:label: ex-affine-reductions-lp-sdp-independent-set
+:enumerator: 3.10
+
+For $0 \lt \rho \le 1$ and all $n$,
+
+$$
+\operatorname{fc}_{\mathrm{LP}}\bigl(\mathcal{P}_n, \rho^{-1} \alpha, \alpha\bigr)
+\ge 2^{n \rho / 8} - 1 ,
+$$
+
+where $\mathcal{P}_n$ is the maximum independent set problem in the uniform model on $n$
+vertices, with the completeness guarantee $\rho^{-1} \alpha(G)$ and the soundness guarantee
+$\alpha(G)$.
+```
+
+For the complete graph $K_U$ on a nonempty set $U$ the value of $S$ is $0$ if $S$ is disjoint
+from $U$, it is $1$ if $S$ meets $U$ in one vertex, and it is never more than $1$: a set $A$ of
+vertices of a complete graph spans at least $|A| - 1$ edges. So $\alpha(K_U) = 1$, and the slack
+of the row $K_U$ is $\rho^{-1}$ at the sets disjoint from $U$ and $\rho^{-1} - 1$ at the sets
+that meet $U$ in one vertex. With a constant row $\rho^{-1}$ for $U = \emptyset$ these rows form
+a nonnegative matrix with the pattern of the theorem on shifts of unique disjointness in
+[Common information and unique disjointness](../common-information-unique-disjointness/index.md),
+whose nonnegative rank is at least $2^{n / (8 \rho^{-1})}$. A constant row does not change the
+LP rank, and the LP rank is at least the nonnegative rank minus one. For
+$\rho = n^{-(1 - \varepsilon)}$ the bound is $2^{n^{\varepsilon} / 8} - 1$: no linear program
+of subexponential size approximates the independence number within $n^{1 - \varepsilon}$ in
+this model.
+
+```{prf:definition} Juntas
+:label: def-affine-reductions-lp-sdp-junta
+:nonumber:
+
+A nonnegative $k$-junta is a function $f \colon \{0, 1\}^n \to \mathbb{R}_{\ge 0}$ that depends
+on at most $k$ of the $n$ variables.
+```
+
+```{prf:definition} The maximum of a junta
+:label: def-affine-reductions-lp-sdp-junta-max
+:nonumber:
+
+The maximum of a junta $f$ is $\max_s f(s)$ over the assignments $s \in \{0, 1\}^n$. In the
+problem of maximizing nonnegative $k$-juntas the instances are the juntas, the solutions are the
+assignments, the value is $f(s)$, and both guarantees are the maximum.
+```
+
+```{prf:example} Juntas
+:label: ex-affine-reductions-lp-sdp-juntas
+:enumerator: 3.11
+
+For $1 \le k \le n$, every linear program that maximizes the nonnegative $k$-juntas on $n$
+variables exactly has at least
+
+$$
+\binom{n}{k} \Big/ 2^k
+$$
+
+inequalities.
+```
+
+For a set $a$ of $k$ variables let $g_a(s) = k^2 - (t - 1)^2$, where $t$ is the number of
+variables of $a$ that are true in $s$. This is a nonnegative $k$-junta with maximum $k^2$, and
+its slack at the assignment with the set $b$ of true variables is $(1 - |a \cap b|)^2$. Every
+row has a zero, so by [](#rem-affine-reductions-lp-sdp-row-zeros) the formulation complexity is
+at least the nonnegative rank of these rows, which is at least the number of rectangles needed
+to cover their support. There are $\binom{n}{k}\, 2^{n - k}$ pairs of a set $a$ with $k$
+elements and a set $b$ disjoint from it, and by the counting lemma of Kaibel and Weltge
+[@kaibel2015short], proved in the entry
+[Exponential lower bounds for polytopes in combinatorial optimization](../exponential-lower-bounds-polytopes/index.md),
+a rectangle in the support contains at most $2^n$ of them. The Sherali–Adams relaxation of
+level $k$ has $O(n^k)$ inequalities, so for constant $k$ the bound is tight up to a constant
+factor; this upper bound is not formalized.
+
 :::{note}
 **Differences from the paper.**
 - Corollary 4.4 has the factor $\nu$ of the sizes as a parameter; see the erratum above. It is
@@ -672,6 +810,10 @@ same way, with $c_{\mathrm{GW}}$ in place of $1/2$.
   empty clause included), ordered pairs for arcs. The constraints of Max-2-CSP are indexed by
   the functions themselves.
 - Max-$k$-XOR (Definition 2.3) is defined for $k = 2$ only, the case used in the reductions.
+- In Example 3.10 a graph is a set of vertices with a set of edges between them, and the
+  optimum is defined as the largest value; that it is the independence number is not
+  formalized. The bound has the loss of one of the erratum above. In Example 3.11 the functions
+  are those of the erratum above, and the bound is stated for $1 \le k \le n$.
 - Vertex covers and independent sets are those of the entry on vertex cover. A vertex of the
   conflict graph is a pair $i \lt j$ with a bit, the value of $x_i$. The degree bound of an
   instance $W$ counts the neighbours inside $W$.
@@ -681,17 +823,17 @@ same way, with $c_{\mathrm{GW}}$ in place of $1/2$.
 
 ## Coverage
 
-This entry covers Corollary 4.4 in corrected form, Definitions 2.2, 2.3 (for $k = 2$), 2.4, 5.1,
-5.2, 6.3, 6.5, 6.7 and 6.9 with Example 6.10, and Theorem 5.3, Corollaries 6.4, 6.6 and 6.8 and
-Theorem 6.11 as reductions. The framework is in the core: Definitions 2.1, 2.5 and 2.8
-(optimization problems and their LP and SDP formulations), Definitions 3.1 to 3.3, Lemma 3.4
-and Theorem 3.5 (the slack matrix, LP and SDP factorizations, the affine form of Farkas' lemma
-and the factorization theorem), and Definition 4.1, Proposition 4.2 and Remark 4.3 (affine
-reductions). The matching problem of Example 3.9 is the subject of the entry
+This entry covers Remark 3.6, the lower bounds of Examples 3.10 and 3.11, Corollary 4.4 in corrected
+form, Definitions 2.2, 2.3 (for $k = 2$), 2.4, 5.1, 5.2, 6.3, 6.5, 6.7 and 6.9 with Example 6.10,
+and Theorem 5.3, Corollaries 6.4, 6.6 and 6.8 and Theorem 6.11 as reductions. The framework is in
+the core: Definitions 2.1, 2.5 and 2.8 (optimization problems and their LP and SDP formulations),
+Definitions 3.1 to 3.3, Lemma 3.4 and Theorem 3.5 (the slack matrix, LP and SDP factorizations, the
+affine form of Farkas' lemma and the factorization theorem), and Definition 4.1, Proposition 4.2 and
+Remark 4.3 (affine reductions). The matching problem of Example 3.9 is the subject of the entry
 [The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 Not covered so far are Theorem 4.5, the hardness of MaxCUT and Max-$k$-XOR for linear programs,
-which rests on Sherali–Adams integrality gaps, and Conjecture 4.6; the examples on independent
-sets, juntas and Hamiltonian cycles (Examples 3.10, 3.11 and 4.7); Max-MULTI-$k$-CUT
+which rests on Sherali–Adams integrality gaps, and Conjecture 4.6; the upper bound for juntas
+in Example 3.11; the example on Hamiltonian cycles (Example 4.7); Max-MULTI-$k$-CUT
 (Corollary 6.2), whose reduction
 uses a gadget of Papadimitriou and Yannakakis; and the rounding of approximate slack matrices
 (Section 7).
