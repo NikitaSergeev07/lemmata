@@ -1,6 +1,6 @@
 module
 
-public import Lemmata.VertexCoverLP.Defs
+public import Lemmata.VertexCoverLP.Graphs
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 

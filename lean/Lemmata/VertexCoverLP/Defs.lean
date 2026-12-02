@@ -26,15 +26,6 @@ open Lemmata.ExtendedFormulations
 
 variable {V : Type*}
 
-/-- A **vertex cover** of the graph `G`: a set of vertices that contains an endpoint of every
-edge. -/
-def IsVertexCover (G : SimpleGraph V) (U : Finset V) : Prop :=
-  ∀ a b, G.Adj a b → a ∈ U ∨ b ∈ U
-
-/-- An **independent set** of the graph `G`: a set of vertices that contains no edge. -/
-def IsIndependentSet (G : SimpleGraph V) (I : Finset V) : Prop :=
-  ∀ a ∈ I, ∀ b ∈ I, ¬G.Adj a b
-
 /-- The optimum of the vertex cover instance of the induced subgraph on `W`: the least number of
 vertices of `W` in a vertex cover of `G`. -/
 noncomputable def vertexCoverOpt [DecidableEq V] (G : SimpleGraph V) (W : Finset V) : ℝ :=

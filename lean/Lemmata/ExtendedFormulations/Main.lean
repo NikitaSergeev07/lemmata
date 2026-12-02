@@ -285,6 +285,17 @@ theorem insideEdges_spec : InsideEdgesSpec := fun μ U =>
 theorem matching_relabel : MatchingRelabel := fun e μ =>
   ⟨fun hμ => hμ.conjMap e, fun U => crossing_conjMap e μ U⟩
 
+/-- The complement of a vertex cover is an independent set, and conversely. -/
+theorem vertexCover_compl : VertexCoverCompl := fun G U => by
+  constructor
+  · intro h a ha b hb hab
+    rw [Finset.mem_compl] at ha hb
+    exact (h a b hab).elim ha hb
+  · intro h a b hab
+    by_contra hne
+    rw [not_or] at hne
+    exact h a (Finset.mem_compl.mpr hne.1) b (Finset.mem_compl.mpr hne.2) hab
+
 /-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
 theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw
 

@@ -14,7 +14,7 @@ host graph has two vertices for each of them. For a fixed arity this is polynomi
 
 namespace Lemmata.VertexCoverLP
 
-open Finset
+open Finset Lemmata.ExtendedFormulations
 
 variable {n k : ℕ}
 

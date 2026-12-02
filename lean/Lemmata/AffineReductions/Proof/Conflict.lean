@@ -16,7 +16,7 @@ none otherwise.
 
 namespace Lemmata.AffineReductions
 
-open Lemmata.ExtendedFormulations Lemmata.VertexCoverLP
+open Lemmata.ExtendedFormulations
 
 variable {n : ℕ}
 

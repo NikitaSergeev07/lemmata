@@ -1,7 +1,6 @@
 module
 
 public import Lemmata.ExtendedFormulations.Main
-public import Lemmata.VertexCoverLP.Main
 public import Lemmata.CommonInfoUDISJ.Main
 
 @[expose] public section
@@ -135,8 +134,6 @@ noncomputable def fcMaxCutDegSDP (n Δ : ℕ) (τ σ : ℝ) : ℕ∞ :=
     (fun L => τ * L.1.card) (fun L => σ * L.1.card)
 
 section Graph
-
-open Lemmata.VertexCoverLP
 
 variable {V : Type*}
 
