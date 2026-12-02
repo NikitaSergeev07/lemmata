@@ -5,6 +5,7 @@ public import Lemmata.CommonInformationHsb.JointSeeds
 public import Lemmata.CommonInformationHsb.CIProperties
 public import Lemmata.CommonInformationHsb.FlatCap
 public import Lemmata.CommonInformationHsb.Units
+public import Lemmata.CommonInformationHsb.Core
 
 @[expose] public section
 
@@ -35,6 +36,13 @@ theorem no_polynomial_comparison (a : ℝ) (ha : 0 ≤ a) (d : ℕ) :
         Real.log (hsb (blockMatrix S r)) / Real.log 2) :=
   ⟨commonInformation_exceeds_polynomial_log_hsb a d,
     log_hsb_exceeds_polynomial_commonInformation a ha d⟩
+
+/-- The common information of this entry, in bits, is the common information of the entry
+`extended-formulations-core`, which is in nats, divided by `log 2`. -/
+theorem commonInformation_eq_core {I J : Type*} [Fintype I] [Fintype J] {M : I → J → ℝ}
+    (hM : ∀ i j, 0 ≤ M i j) (hmass : 0 < matrixMass M) :
+    commonInformation M = ExtendedFormulations.commonInfo (M : Matrix I J ℝ) / Real.log 2 := by
+  rw [commonInformation, commonInformationNat_eq_commonInfo hM hmass]
 -- DOCS_END_MAIN
 
 end Lemmata.CommonInformationHsb

@@ -314,6 +314,7 @@ public import Lemmata.CommonInfoUDISJ.Statement
 public import Lemmata.CommonInformationHsb.Blocks
 public import Lemmata.CommonInformationHsb.CIProperties
 public import Lemmata.CommonInformationHsb.CommonInformation
+public import Lemmata.CommonInformationHsb.Core
 public import Lemmata.CommonInformationHsb.Diagonal
 public import Lemmata.CommonInformationHsb.Entropy
 public import Lemmata.CommonInformationHsb.Factorization

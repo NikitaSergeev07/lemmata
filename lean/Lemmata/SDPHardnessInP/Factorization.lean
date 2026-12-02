@@ -93,4 +93,32 @@ def certifiedSlackFactorization (C : CertifiedSDP (E := E) value bound K) :
   rw [h]
   exact F.addOffset C.offset C.offset_nonneg
 
+/-! ### Agreement with the core
+
+The PSD factorizations of this entry are those of the entry `extended-formulations-core`, and a
+lower bound on the size of all PSD factorizations of a matrix is a lower bound on its PSD rank
+in the sense of the core. -/
+
+open Lemmata.ExtendedFormulations
+
+/-- A PSD factorization in the sense of this entry is one in the sense of the core. -/
+theorem PSDFactorization.isPSDFactorization (F : PSDFactorization S K) :
+    IsPSDFactorization (S : Matrix I J ℝ) F.row F.col :=
+  ⟨F.row_psd, F.col_psd, fun i j => (F.trace_eq i j).symm⟩
+
+/-- **Agreement with the core.** A number `L` is a lower bound on the sizes of all PSD
+factorizations of a matrix exactly when it is at most the PSD rank of the core. -/
+theorem psdLowerBound_iff {I J : Type*} {S : I → J → ℝ} {L : ℕ} :
+    PSDLowerBound S L ↔ (L : ℕ∞) ≤ psdRank (S : Matrix I J ℝ) := by
+  constructor
+  · intro h
+    refine enat_le_of_forall_nat fun r hr => ?_
+    obtain ⟨A, B, hf⟩ := psdRank_le_iff.mp hr
+    have h1 := h (Fin r) ⟨A, B, hf.1, hf.2.1, fun i j => (hf.2.2 i j).symm⟩
+    rw [Fintype.card_fin] at h1
+    exact_mod_cast h1
+  · intro h K _ F
+    have h1 := h.trans F.isPSDFactorization.psdRank_le
+    exact_mod_cast h1
+
 end Lemmata.SDPHardnessInP
