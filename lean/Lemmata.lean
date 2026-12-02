@@ -21,8 +21,10 @@ public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
 public import Lemmata.AlgebraicSymmetricEF.Proof.Canonical
 public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
 public import Lemmata.AlgebraicSymmetricEF.Proof.Count
+public import Lemmata.AlgebraicSymmetricEF.Proof.LogBound
 public import Lemmata.AlgebraicSymmetricEF.Proof.Orbits
 public import Lemmata.AlgebraicSymmetricEF.Proof.Permutahedron
+public import Lemmata.AlgebraicSymmetricEF.Proof.PolytopeA
 public import Lemmata.AlgebraicSymmetricEF.Proof.Quadratic
 public import Lemmata.AlgebraicSymmetricEF.Proof.SpanningTree
 public import Lemmata.AlgebraicSymmetricEF.Proof.Tight

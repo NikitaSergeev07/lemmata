@@ -12,9 +12,10 @@ This entry formalizes results of the paper *An algebraic approach to symmetric e
 formulations* by Gábor Braun and Sebastian Pokutta [@braun2012algebraic], with the conference
 version [@braun2012symmetric]: the description of the orbits of the inequalities of a small
 symmetric extension (Theorem 6.1), the quadratic lower bound for symmetric extensions
-(Theorem 6.2), and its applications to the permutahedron, the cardinality indicating polytope,
-the spanning tree polytope and the Birkhoff polytope (Corollaries 6.5 to 6.8). The framework of
-the
+(Theorem 6.2), its applications to the permutahedron, the cardinality indicating polytope, the
+spanning tree polytope and the Birkhoff polytope (Corollaries 6.5 to 6.8), and the polytope of
+Section 4 with its symmetric extension of linear size (Theorem 4.1, Lemmas 4.2 and 4.3 and
+Corollary 4.4). The framework of the
 paper, with symmetric extensions, invariant sections and the lower bound for symmetric extensions
 through affine combinations of the vertices (Definitions 2.1 to 2.4, Lemma 2.5 and Theorem 5.1),
 is part of the entry [Extended formulations: the core](../extended-formulations-core/index.md),
@@ -36,6 +37,12 @@ two sets of five form a transitive group of index $126 \lt \binom{10}{4} = 210$,
 and (2) fails because $k \ne 5$. The paper uses the lemma only for $k \lt n/4$, where
 alternative (2) cannot occur, so nothing else is affected. The entry on subgroups of small
 index proves the lemma for $4k \le n$ and $n \ge 10$, with alternative (1) only.
+
+**Proof of Theorem 4.1.** The translate $Q_n = \mathbb{A}_n - \frac{1}{2} e$ is described by
+$|x_i| \le \frac{1}{2}$ and the equation $\sum_i |x_i| = \frac{n-1}{2}$. It is the inequality
+$\sum_i |x_i| \le \frac{n-1}{2}$: the centre of the cube lies in $\mathbb{A}_n$. The lifted
+polytope $L_n$, with the equation $\sum_i (y_i + z_i) = \frac{n-1}{2}$, is correct as printed,
+and its projection is the set with the inequality.
 
 **Theorem 6.1.** The theorem has no condition on $n$, but its proof applies Lemma 2.8, which
 needs $n \ge 10$, and the theorem fails for small $n$. The group $A_5$ acts transitively on its
@@ -87,6 +94,89 @@ Its size is the number of inequalities. In the paper the inequalities are the fa
 $G$ acts on them because it maps $Q$ to itself.
 
 Throughout, $G$ is the alternating group $A_n$ of the points $1, \dots, n$.
+
+## A polytope with a small symmetric extension
+
+Symmetry does not always cost anything. The paper's example is a polytope from the theory of
+cutting planes.
+
+```{prf:definition} The polytope $\mathbb{A}_n$
+:label: def-algebraic-symmetric-extended-formulations-polytope-a
+:nonumber:
+
+$$
+\mathbb{A}_n = \Bigl\{ x \in [0, 1]^n : \sum_{i \in S} x_i + \sum_{i \notin S} (1 - x_i) \ge
+\tfrac{1}{2} \text{ for all } S \subseteq \{1, \dots, n\} \Bigr\} .
+$$
+```
+
+The $2^n$ inequalities cut off the vertices of the cube. With $x_i' = x_i - \frac{1}{2}$ they say
+$\sum_i |x_i'| \le \frac{n-1}{2}$.
+
+```{prf:theorem} A symmetric extension of $\mathbb{A}_n$
+:label: thm-algebraic-symmetric-extended-formulations-polytope-a-symmetric
+:enumerator: 4.1
+
+For every group that acts on the $n$ coordinates, the polytope $\mathbb{A}_n$ has a symmetric
+extension with $3n$ inequalities.
+```
+
+The extension is the set $L_n$ of the pairs $(y, z)$ of vectors with
+
+$$
+y_i \ge 0, \qquad z_i \ge 0, \qquad y_i + z_i \le \tfrac{1}{2} \quad (i = 1, \dots, n), \qquad
+\sum_{i=1}^{n} (y_i + z_i) = \frac{n-1}{2},
+$$
+
+with the map $(y, z) \mapsto y - z + \frac{1}{2} e$. A point of $L_n$ is mapped into
+$\mathbb{A}_n$ because $|y_i - z_i| \le y_i + z_i$. Conversely, for $x \in \mathbb{A}_n$ choose
+numbers $t_i$ between $|x_i'|$ and $\frac{1}{2}$ with sum $\frac{n-1}{2}$, which is possible as
+$\sum_i |x_i'| \le \frac{n-1}{2} \le \frac{n}{2}$, and let $y_i = (t_i + x_i')/2$ and
+$z_i = (t_i - x_i')/2$. The group permutes the coordinates of $y$ and of $z$ and the three
+families of inequalities.
+
+For the lower bound the paper quotes a lemma of Goemans [@goemans2015smallest]. Here it is a
+statement on matrices.
+
+```{prf:lemma} The logarithmic bound
+:label: lem-algebraic-symmetric-extended-formulations-log-bound
+:nonumber:
+
+A matrix of LP rank at most $r$ has at most $2^r$ columns with pairwise different zero patterns.
+```
+
+In an LP factorization $M = TU + \mu \mathbb{1}^\top$ with $r$ terms the entry $M_{ij}$ vanishes
+exactly if $\mu_i = 0$ and $T_{ik} = 0$ for all $k$ with $U_{kj} \gt 0$. So the zero pattern of
+the column $j$ is determined by the set of the indices $k$ with $U_{kj} \gt 0$, one of $2^r$
+sets.
+
+```{prf:lemma} The number of vertices
+:label: lem-algebraic-symmetric-extended-formulations-vertex-count
+:enumerator: 4.2
+
+Let a set $K$ have an extension with $r$ inequalities, and let $h_i$ be affine functions that
+are nonnegative on $K$. Then at most $2^r$ points of $K$ have pairwise different sets of tight
+inequalities $h_i(x) = 0$. In particular a polytope with an extension with $r$ inequalities has
+at most $2^r$ vertices.
+```
+
+The LP rank of the slack matrix of the points with respect to the functions $h_i$ is at most
+$r$ ([](../extended-formulations-core/index.md#thm-extended-formulations-core-slack-lower-bound-lp)).
+Two different vertices of a polytope lie on different sets of facets.
+
+```{prf:corollary} The extension complexity of $\mathbb{A}_n$
+:label: cor-algebraic-symmetric-extended-formulations-polytope-a-bounds
+:enumerator: 4.4
+
+The extension complexity of $\mathbb{A}_n$ is at most $3n$, and every extension of
+$\mathbb{A}_n$ with $r$ inequalities has $n 2^{n-1} \le 2^r$, that is,
+$r \ge n - 1 + \log_2 n$.
+```
+
+The $n 2^{n-1}$ vectors with one coordinate $\frac{1}{2}$ and the other coordinates $0$ or $1$
+lie in $\mathbb{A}_n$, and two of them differ in the set of the tight inequalities among
+$x_i \ge 0$ and $x_i \le 1$. So the symmetric and the general extension complexity of
+$\mathbb{A}_n$ are both of order $n$ (Lemma 4.3 and Corollary 4.4 of the paper).
 
 ## Orbits of the inequalities
 
@@ -414,16 +504,17 @@ condition $n \ge 10$ is explained in the errata.
 
 ## Coverage
 
-This entry covers Theorems 6.1 and 6.2 and Corollaries 6.5 to 6.8 of the paper, for
-$n \ge 10$, with the bound $n(n-2)/2$ in Corollary 6.7. The
+This entry covers Section 4 of the paper (Theorem 4.1, Lemmas 4.2 and 4.3 and Corollary 4.4)
+and Theorems 6.1 and 6.2 and Corollaries 6.5 to 6.8, for $n \ge 10$ and with the bound
+$n(n-2)/2$ in Corollary 6.7. The
 framework of Section 2 and Theorem 5.1 are in the core: symmetric extensions (Definitions 2.1
 and 2.2), equivariant sections (Definition 2.4 and Lemma 2.5, the second part), the bound on
 the index of a stabilizer (Lemma 2.6 and Observation 2.7), and the lower bound through affine
 combinations of the vertices (Theorem 5.1). Lemma 2.8 is the entry on subgroups of small index.
 Not yet covered are the lower bound for the matching polytope (Theorem 5.3), the version of
-Theorem 6.2 for matroids (Corollary 6.10), the polytope of Section 4,
-weakly symmetric extensions (Proposition 2.10) and the semidefinite version of Theorem 5.1
-(Section 7).
+Theorem 6.2 for matroids (Corollary 6.10), the description of $\mathbb{A}_n$ as the convex hull
+of the vectors with one coordinate $\frac{1}{2}$, weakly symmetric extensions
+(Proposition 2.10) and the semidefinite version of Theorem 5.1 (Section 7).
 
 ## The formal statements at a glance
 

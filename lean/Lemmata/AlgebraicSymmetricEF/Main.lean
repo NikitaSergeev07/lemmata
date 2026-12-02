@@ -4,6 +4,7 @@ public import Lemmata.AlgebraicSymmetricEF.Statement
 public import Lemmata.AlgebraicSymmetricEF.Proof.Cardinality
 public import Lemmata.AlgebraicSymmetricEF.Proof.Birkhoff
 public import Lemmata.AlgebraicSymmetricEF.Proof.SpanningTree
+public import Lemmata.AlgebraicSymmetricEF.Proof.PolytopeA
 
 public section
 
@@ -36,6 +37,17 @@ theorem treePolytope_bound : TreePolytopeBound := fun _ _ _ _ hn hsym =>
   Proof.treePolytope_bound hn hsym
 
 theorem birkhoff_bound : BirkhoffBound := fun _ _ _ _ hn hsym => Proof.birkhoff_bound hn hsym
+
+theorem log_bound : LogBound := fun M C r hC hr => Proof.card_le_two_pow_of_lpRank M C r hC hr
+
+theorem vertex_count : VertexCount := fun K h v C r hv hh hC hr =>
+  Proof.card_le_two_pow_of_xc K h v C r hv hh hC hr
+
+theorem polytopeA_symmetric : PolytopeASymmetric := fun n G _ _ =>
+  ⟨_, _, _, _, Proof.polytopeA_symmetric n G⟩
+
+theorem polytopeA_bounds : PolytopeABounds := fun n =>
+  ⟨Proof.xc_polytopeA_le n, Proof.polytopeA_lower n⟩
 -- DOCS_END_MAIN
 
 end Lemmata.AlgebraicSymmetricEF

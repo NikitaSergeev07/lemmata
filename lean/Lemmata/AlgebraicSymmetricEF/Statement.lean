@@ -9,7 +9,8 @@ public import Lemmata.AlgebraicSymmetricEF.Defs
 
 The orbits of the inequalities of a small symmetric extension, the quadratic lower bound, and
 its applications to the permutahedron, the cardinality indicating polytope, the spanning tree
-polytope and the Birkhoff polytope.
+polytope and the Birkhoff polytope. The polytope of Section 4, with its symmetric extension and
+the logarithmic lower bound.
 -/
 
 namespace Lemmata.AlgebraicSymmetricEF
@@ -125,5 +126,41 @@ def TreePolytopeBound : Prop :=
     IsSymmetricExtension (alternatingGroup (Fin n))
       (Lemmata.SpanningTreeSymmetricEF.treePolytope n) L s π ρ (treeAction n) →
     n * (n - 2) ≤ 2 * Fintype.card κ
+
+/-! ### The polytope of Section 4 -/
+
+/-- **The logarithmic bound.** A matrix of LP rank at most `r` has at most `2^r` columns with
+pairwise different zero patterns. -/
+def LogBound : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ) (C : Finset J) (r : ℕ),
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, M i j = 0 ↔ M i j' = 0) → j = j') → lpRank M ≤ r →
+    C.card ≤ 2 ^ r
+
+/-- **The number of vertices.** Let the set `K` contain the points `v j`, and let the affine
+functions `h i` be nonnegative on `K`. If `K` has an extension with `r` inequalities, then at
+most `2^r` of the points have pairwise different sets of tight inequalities `h i`. -/
+def VertexCount : Prop :=
+  ∀ {E : Type u} {I : Type v} {J : Type w} [AddCommGroup E] [Module ℝ E] (K : Set E)
+    (h : I → E →ᵃ[ℝ] ℝ) (v : J → E) (C : Finset J) (r : ℕ),
+    (∀ j, v j ∈ K) → (∀ i, ∀ x ∈ K, 0 ≤ h i x) →
+    (∀ j ∈ C, ∀ j' ∈ C, (∀ i, h i (v j) = 0 ↔ h i (v j') = 0) → j = j') → xc K ≤ r →
+    C.card ≤ 2 ^ r
+
+/-- **A symmetric extension of the polytope `𝔸_n`.** For every group that acts on the `n`
+coordinates, the polytope `𝔸_n` has a symmetric extension with `3n` inequalities, in the space
+of the pairs `(y, z)` of vectors. -/
+def PolytopeASymmetric : Prop :=
+  ∀ (n : ℕ) (G : Type u) [Group G] [MulAction G (Fin n)],
+    ∃ (L : AffineSubspace ℝ ((Fin n → ℝ) × (Fin n → ℝ)))
+      (s : (Fin n ⊕ Fin n ⊕ Fin n) → ((Fin n → ℝ) × (Fin n → ℝ)) →ᵃ[ℝ] ℝ)
+      (π : ((Fin n → ℝ) × (Fin n → ℝ)) →ᵃ[ℝ] (Fin n → ℝ))
+      (ρ : G →* (((Fin n → ℝ) × (Fin n → ℝ)) ≃ᵃ[ℝ] ((Fin n → ℝ) × (Fin n → ℝ)))),
+      IsSymmetricExtension G (polytopeA n) L s π ρ (coordAction G (Fin n))
+
+/-- **The extension complexity of the polytope `𝔸_n`.** It is at most `3n`, and an extension
+with `r` inequalities has `n 2^(n-1) ≤ 2^r`, that is, `r ≥ n - 1 + log₂ n`. -/
+def PolytopeABounds : Prop :=
+  ∀ n : ℕ, xc (polytopeA n) ≤ (3 * n : ℕ) ∧
+    ∀ r : ℕ, xc (polytopeA n) ≤ r → n * 2 ^ (n - 1) ≤ 2 ^ r
 
 end Lemmata.AlgebraicSymmetricEF
