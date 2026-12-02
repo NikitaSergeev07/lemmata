@@ -20,6 +20,7 @@ public import Lemmata.ExtendedFormulations.Proof.PSDSquare
 public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 public import Lemmata.ExtendedFormulations.Proof.Matching
 public import Lemmata.ExtendedFormulations.Proof.SeedFormula
+public import Lemmata.ExtendedFormulations.Proof.SpanningTree
 
 @[expose] public section
 
@@ -296,6 +297,24 @@ theorem vertexCover_compl : VertexCoverCompl := fun G U => by
     by_contra hne
     rw [not_or] at hne
     exact h a (Finset.mem_compl.mpr hne.1) b (Finset.mem_compl.mpr hne.2) hab
+
+/-- The entries of the incidence vector of a graph. -/
+theorem graphIncidence_spec : GraphIncidenceSpec := fun _ _ _ =>
+  ⟨fun h => graphIncidence_of_mem h, fun h => graphIncidence_of_notMem h⟩
+
+/-- The action of the permutations of the vertices on the edge space. -/
+theorem edgeAction_spec : EdgeActionSpec := fun _ _ _ _ => rfl
+
+/-- Incidence vectors and the spanning tree polytope under a permutation of the vertices. -/
+theorem graphIncidence_relabel : GraphIncidenceRelabel := fun g =>
+  ⟨fun G => graphIncidence_map g G, fun _ hx => edgeAction_mem_spanningTreePolytope g hx⟩
+
+/-- A forest has at most `|U| - 1` edges inside a nonempty finite set `U`. -/
+theorem forest_edges_inside : ForestEdgesInside := fun _ hG U hU =>
+  sum_graphIncidence_sym2_le hG U hU
+
+/-- The subtour inequalities hold on the spanning tree polytope. -/
+theorem subtour_inequalities : SubtourInequalities := fun _ hx => spanningTreePolytope_valid hx
 
 /-- Farkas' lemma for spectrahedra, without a strictly feasible point. -/
 theorem sdp_farkas : SDPFarkas := fun L G w hne hw => Proof.sdp_farkas L G w hne hw

@@ -16,8 +16,7 @@ polytope, so only `j = 2, …, n - 1` are used.
 
 namespace Lemmata.AlgebraicSymmetricEF.Proof
 
-open Lemmata.ExtendedFormulations Lemmata.SpanningTreeSymmetricEF Equiv Equiv.Perm SimpleGraph
-open ApproximationUpper GraphSubsetBounds HamiltonPath CoordinateLowerBounds
+open Lemmata.ExtendedFormulations Equiv Equiv.Perm SimpleGraph
 
 variable {n : ℕ}
 
@@ -50,25 +49,15 @@ theorem subFn_graphIncidence (j : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G
   simp only [h]
   rw [Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.inter_comm]
 
-/-- A forest has at most `j - 1` edges inside the first `j` points. -/
+/-- The points of the spanning tree polytope satisfy the subtour inequality of the first `j`
+points. -/
 theorem subFn_nonneg {j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) {x : Sym2 (Fin n) → ℝ}
-    (hx : x ∈ treePolytope n) : 0 ≤ subFn n j x := by
-  classical
-  rw [treePolytope_eq_source] at hx
-  have hconv : Convex ℝ {x : Sym2 (Fin n) → ℝ | 0 ≤ subFn n j x} :=
-    (convex_Ici 0).affine_preimage (subFn n j)
-  have hsub : Set.range (treeIncidence (V := Fin n)) ⊆
-      {x : Sym2 (Fin n) → ℝ | 0 ≤ subFn n j x} := by
-    rintro _ ⟨T, rfl⟩
-    change 0 ≤ subFn n j (graphIncidence T.val)
-    rw [subFn_graphIncidence, sub_nonneg]
-    have hne : (seg n j).Nonempty := Finset.card_pos.mp (by rw [card_seg hjn]; omega)
-    have h1 := acyclic_subset_card T.2.isAcyclic (seg n j) hne
-    rw [card_seg hjn] at h1
-    have h2 : ((T.val.edgeFinset ∩ (seg n j).sym2).card : ℝ) + 1 ≤ (j : ℝ) := by
-      exact_mod_cast (by convert h1)
-    linarith
-  exact convexHull_min hsub hconv hx
+    (hx : x ∈ spanningTreePolytope (Fin n)) : 0 ≤ subFn n j x := by
+  have hne : (seg n j).Nonempty := Finset.card_pos.mp (by rw [card_seg hjn]; omega)
+  have h := (spanningTreePolytope_valid hx).2.2.1 (seg n j) hne
+  rw [card_seg hjn] at h
+  rw [subFn_apply]
+  linarith
 
 /-- The function is invariant under the even permutations that keep the first `j` points. -/
 theorem subFn_smul {j : ℕ} {h : alternatingGroup (Fin n)} (hh : h ∈ segmentGroup n j)
@@ -93,30 +82,30 @@ theorem subFn_smul {j : ℕ} {h : alternatingGroup (Fin n)} (hh : h ∈ segmentG
     simp
   · rw [treeAction_apply]
 
-/-- Adjacency in the path `0, 1, …, n - 1`. -/
-theorem graph_one_adj (a b : Fin n) :
-    (graph (1 : Perm (Fin n))).Adj a b ↔ (a : ℕ) + 1 = b ∨ (b : ℕ) + 1 = a := by
-  simp [graph, pathGraph_adj]
+/-- The path `0, 1, …, n - 1` is a spanning tree. -/
+theorem isTree_path (hn : 1 ≤ n) : (pathGraph n).IsTree :=
+  isTree_pathGraph.mpr (by omega)
 
 /-- Adjacency in the path after a relabelling. -/
-theorem graph_inv_adj (ζ : Perm (Fin n)) (a b : Fin n) :
-    (graph (1 * ζ⁻¹)).Adj a b ↔
+theorem path_comap_adj (ζ : Perm (Fin n)) (a b : Fin n) :
+    ((pathGraph n).comap ⇑ζ.symm).Adj a b ↔
       ((ζ⁻¹ a : Fin n) : ℕ) + 1 = (ζ⁻¹ b : Fin n) ∨
         ((ζ⁻¹ b : Fin n) : ℕ) + 1 = (ζ⁻¹ a : Fin n) := by
-  simp [graph, pathGraph_adj]
+  rw [comap_adj, pathGraph_adj]
+  rfl
 
 /-- The path `0, 1, …, n - 1` has `j - 1` edges inside the first `j` points. -/
 theorem subFn_path {j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) :
-    subFn n j (graphIncidence (graph (1 : Perm (Fin n)))) = 0 := by
+    subFn n j (graphIncidence (pathGraph n)) = 0 := by
   classical
   have hn : 1 ≤ n := by omega
   rw [subFn_graphIncidence]
   have hne : (seg n j).Nonempty := Finset.card_pos.mp (by rw [card_seg hjn]; omega)
-  have h1 := acyclic_subset_card (graph_isTree hn (1 : Perm (Fin n))).isAcyclic (seg n j) hne
+  have h1 := acyclic_subset_card (isTree_path hn).isAcyclic (seg n j) hne
   rw [card_seg hjn] at h1
   -- the `j - 1` edges `{t, t + 1}`
   have h2 : (seg n (j - 1)).card ≤
-      ((graph (1 : Perm (Fin n))).edgeFinset ∩ (seg n j).sym2).card := by
+      ((pathGraph n).edgeFinset ∩ (seg n j).sym2).card := by
     refine Finset.card_le_card_of_injOn
       (fun t : Fin n => if h : (t : ℕ) + 1 < n then s(t, ⟨(t : ℕ) + 1, h⟩) else s(t, t))
       (fun t ht => ?_) (fun t ht t' ht' htt' => ?_)
@@ -124,7 +113,7 @@ theorem subFn_path {j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) :
       have h3 : (t : ℕ) + 1 < n := by omega
       beta_reduce
       rw [dite_eq_left h3, Finset.mem_coe, Finset.mem_inter, mem_edgeFinset, mem_edgeSet,
-        graph_one_adj, Finset.mk_mem_sym2_iff, mem_seg, mem_seg]
+        pathGraph_adj, Finset.mk_mem_sym2_iff, mem_seg, mem_seg]
       exact ⟨Or.inl rfl, by omega, by simp only; omega⟩
     · have h3 : (t : ℕ) < j - 1 := mem_seg.mp ht
       have h4 : (t' : ℕ) < j - 1 := mem_seg.mp ht'
@@ -138,10 +127,10 @@ theorem subFn_path {j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) :
         simp only at h8 h9
         omega
   rw [card_seg (by omega)] at h2
-  have h3 : (((graph (1 : Perm (Fin n))).edgeFinset ∩ (seg n j).sym2).card : ℝ) =
+  have h3 : (((pathGraph n).edgeFinset ∩ (seg n j).sym2).card : ℝ) =
       (j : ℝ) - 1 := by
-    have h4 : ((graph (1 : Perm (Fin n))).edgeFinset ∩ (seg n j).sym2).card = j - 1 := by
-      have h5 : ((graph (1 : Perm (Fin n))).edgeFinset ∩ (seg n j).sym2).card + 1 ≤ j := by
+    have h4 : ((pathGraph n).edgeFinset ∩ (seg n j).sym2).card = j - 1 := by
+      have h5 : ((pathGraph n).edgeFinset ∩ (seg n j).sym2).card + 1 ≤ j := by
         convert h1
       omega
     rw [h4, Nat.cast_sub hj1, Nat.cast_one]
@@ -152,14 +141,14 @@ theorem subFn_path {j : ℕ} (hj1 : 1 ≤ j) (hjn : j ≤ n) :
 points. -/
 theorem subFn_exchange {j : ℕ} (hj2 : 2 ≤ j) (hjn : j < n) {ζ : alternatingGroup (Fin n)}
     (hζ : IsExchange ζ j) :
-    1 ≤ subFn n j (treeAction n ζ (graphIncidence (graph (1 : Perm (Fin n))))) := by
+    1 ≤ subFn n j (treeAction n ζ (graphIncidence (pathGraph n))) := by
   classical
   have hn : 1 ≤ n := by omega
-  have h1 : treeAction n ζ (graphIncidence (graph (1 : Perm (Fin n)))) =
-      graphIncidence (graph ((1 : Perm (Fin n)) * (ζ : Perm (Fin n))⁻¹)) :=
-    (incidence_equivariant (ζ : Perm (Fin n)) 1).symm
+  have h1 : treeAction n ζ (graphIncidence (pathGraph n)) =
+      graphIncidence ((pathGraph n).comap ⇑(ζ : Perm (Fin n)).symm) :=
+    (graphIncidence_comap (ζ : Perm (Fin n)) (pathGraph n)).symm
   rw [h1, subFn_graphIncidence]
-  set G' := graph ((1 : Perm (Fin n)) * (ζ : Perm (Fin n))⁻¹) with hG'
+  set G' := (pathGraph n).comap ⇑(ζ : Perm (Fin n)).symm with hG'
   -- the point that has no neighbour among the first `j` points
   set b₀ : Fin n := (ζ : Perm (Fin n)) ⟨j, hjn⟩ with hb₀
   have hb₀U : b₀ ∈ seg n j := mem_seg.mpr ((hζ ⟨j, hjn⟩).mpr (Or.inr rfl))
@@ -170,7 +159,7 @@ theorem subFn_exchange {j : ℕ} (hj2 : 2 ≤ j) (hjn : j < n) {ζ : alternating
     obtain ⟨he1, he2⟩ := he
     induction e using Sym2.inductionOn with
     | _ a b =>
-        rw [mem_edgeFinset, mem_edgeSet, hG', graph_inv_adj] at he1
+        rw [mem_edgeFinset, mem_edgeSet, hG', path_comap_adj] at he1
         rw [Finset.mk_mem_sym2_iff, mem_seg, mem_seg] at he2
         rw [Finset.mk_mem_sym2_iff, Finset.mem_erase, Finset.mem_erase, mem_seg, mem_seg]
         -- the positions of `a` and `b` on the path
@@ -197,7 +186,7 @@ theorem subFn_exchange {j : ℕ} (hj2 : 2 ≤ j) (hjn : j < n) {ζ : alternating
     rw [Finset.card_erase_of_mem hb₀U, card_seg hjn.le]
     omega)
   have h2 := acyclic_subset_card
-    (graph_isTree hn ((1 : Perm (Fin n)) * (ζ : Perm (Fin n))⁻¹)).isAcyclic
+    (isTree_comap (isTree_path hn) (ζ : Perm (Fin n)).symm).isAcyclic
     ((seg n j).erase b₀) hne
   rw [Finset.card_erase_of_mem hb₀U, card_seg hjn.le] at h2
   have h3 : (G'.edgeFinset ∩ (seg n j).sym2).card + 2 ≤ j := by
@@ -216,20 +205,19 @@ variable {F κ : Type*} [AddCommGroup F] [Module ℝ F] [Fintype κ]
 polytope of the complete graph for the alternating group, acting on the vertices, has at least
 `n (n - 2) / 2` inequalities. -/
 theorem treePolytope_bound (hn : 10 ≤ n)
-    (hsym : IsSymmetricExtension (alternatingGroup (Fin n)) (treePolytope n) L s π ρ
+    (hsym : IsSymmetricExtension (alternatingGroup (Fin n)) (spanningTreePolytope (Fin n)) L s π ρ
       (treeAction n)) :
     n * (n - 2) ≤ 2 * Fintype.card κ := by
   have hexch : ∀ j ∈ Finset.Ico 2 n, ∃ ζ : alternatingGroup (Fin n), IsExchange ζ j :=
     fun j hj => exists_isExchange (by omega) (by have := (Finset.mem_Ico.mp hj).1; omega)
       (Finset.mem_Ico.mp hj).2
   choose! ζ hζ using hexch
-  have hv : graphIncidence (graph (1 : Perm (Fin n))) ∈ treePolytope n := by
-    rw [treePolytope_eq_source]
-    exact subset_convexHull ℝ _ ⟨⟨graph 1, graph_isTree (by omega) 1⟩, rfl⟩
+  have hv : graphIncidence (pathGraph n) ∈ spanningTreePolytope (Fin n) :=
+    graphIncidence_mem_spanningTreePolytope (isTree_path (by omega))
   have h := quadratic_lower_bound_faces hn hsym (Finset.Ico 2 n)
     (fun j hj => ⟨by have := (Finset.mem_Ico.mp hj).1; omega, (Finset.mem_Ico.mp hj).2⟩)
     (fun j => segmentGroup n j) ζ (fun j => subFn n j)
-    (fun _ => graphIncidence (graph (1 : Perm (Fin n))))
+    (fun _ => graphIncidence (pathGraph n))
     (fun j _ => hasSegmentOrbits_segmentGroup (by omega) j) hζ
     (fun j hj x hx => subFn_nonneg (by have := (Finset.mem_Ico.mp hj).1; omega)
       (Finset.mem_Ico.mp hj).2.le hx)

@@ -13,6 +13,7 @@ separation. Edmonds' convex-hull conclusion is not an assumed interface. -/
 namespace Lemmata.SpanningTreeSymmetricEF.QuadraticHull
 open scoped BigOperators
 open SimpleGraph ApproximationUpper ApproximationSharpness
+open Lemmata.ExtendedFormulations (graphIncidence)
 noncomputable section
 variable {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
 

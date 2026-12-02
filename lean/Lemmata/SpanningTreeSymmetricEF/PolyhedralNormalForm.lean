@@ -13,6 +13,7 @@ these helpers implement the actual affine slice and projection. -/
 namespace Lemmata.SpanningTreeSymmetricEF.PolyhedralNormalForm
 open scoped BigOperators
 open CoordinateLowerBounds
+open Lemmata.ExtendedFormulations (edgeAction edgeRelabel)
 noncomputable section
 
 variable {G E F I : Type*} [Group G]
@@ -122,7 +123,7 @@ def graphSymmetry {N : ℕ} (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (hQ : ∀ g z, z ∈ Q → rho g z ∈ Q)
     (hc : ∀ g i z, z ∈ Q → s (sigma g i) (rho g z) = s i z)
-    (hp : ∀ g z, p (rho g z) = edgeAction N g (p z)) :
+    (hp : ∀ g z, p (rho g z) = edgeAction (Fin N) g (p z)) :
     letI := MulAction.compHom I sigma
     ScalarSymmetry (graphSlice Q s) coordinateSlack (graphProjection p) := by
   letI := MulAction.compHom I sigma
@@ -187,7 +188,7 @@ theorem normalForm_exists {N : ℕ} {J : Type*} [Fintype J]
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hne : (feasible Q a).Nonempty)
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z)) :
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z)) :
     Nonempty (NormalForm Q a p) := by
   classical
   let d := Classical.choice (PolyhedralReduction.reducedDescription_exists Q a hne)
@@ -222,7 +223,7 @@ theorem normalForm_exists {N : ℕ} {J : Type*} [Fintype J]
   have hc : ∀ g i z, z ∈ H → s (sigma g i) (rho g z) = s i z :=
     SlackPermutation.rowAction_covariance H s o ho.1 hn he rho hH hS hofix
   let p' := AffineReynolds.avgProjection rho (edgeLinearAction N) p
-  have hp' : ∀ g z, p' (rho g z) = edgeAction N g (p' z) :=
+  have hp' : ∀ g z, p' (rho g z) = edgeAction (Fin N) g (p' z) :=
     AffineReynolds.avgProjection_equivariant rho (edgeLinearAction N) p
   have hp'eq : ∀ z ∈ feasible H s, p' z = p z := by
     intro z hz
@@ -244,7 +245,7 @@ theorem affine_lp_factor_lower {N : ℕ} {J : Type*} [Fintype J]
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z))
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z))
     (smallIndex : SmallIndexK3Criterion) (hN : 13 ≤ N)
     (hrows : Fintype.card J < Nat.choose N 3) (beta : ℝ)
     (happrox : Approximation.MaxApproximation (ApproximationUpper.treeIncidence (V := Fin N))
@@ -267,7 +268,7 @@ theorem affine_lp_size_lower {N : ℕ} {J : Type*} [Fintype J]
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z))
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z))
     (smallIndex : SmallIndexK3Criterion) (hN : 13 ≤ N) (beta : ℝ)
     (hbeta : beta < (3 / 2 : ℝ) * (1 - 1 / (N : ℝ)))
     (happrox : Approximation.MaxApproximation (ApproximationUpper.treeIncidence (V := Fin N))
@@ -282,7 +283,7 @@ theorem affine_lp_size_lower_of_fixed_factor {N : ℕ} {J : Type*} [Fintype J]
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z))
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z))
     (smallIndex : SmallIndexK3Criterion) (hN : 13 ≤ N) (beta : ℝ)
     (hbeta : beta < 3 / 2) (hlarge : 3 / (3 - 2 * beta) < (N : ℝ))
     (happrox : Approximation.MaxApproximation (ApproximationUpper.treeIncidence (V := Fin N))
@@ -308,7 +309,7 @@ theorem affine_lp_size_lower_of_factor_le_five_quarters {N : ℕ} {J : Type*} [F
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z))
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z))
     (smallIndex : SmallIndexK3Criterion) (hN : 13 ≤ N) (beta : ℝ)
     (hbeta : beta ≤ 5 / 4)
     (happrox : Approximation.MaxApproximation (ApproximationUpper.treeIncidence (V := Fin N))

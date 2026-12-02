@@ -412,9 +412,11 @@ $v_j$ depend on $j$, and the proof of Theorem 6.2 uses their average.
 
 The spanning tree polytope $P_{\mathrm{STP}}(K_n)$ is the convex hull of the incidence vectors of
 the spanning trees of the complete graph on the points $1, \dots, n$. The formal statement uses
-the polytope of the entry
-[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md),
-whose vectors are indexed by the unordered pairs of points.
+the [spanning tree polytope of the core](../extended-formulations-core/index.md#def-extended-formulations-core-spanning-tree-polytope),
+whose vectors are indexed by the unordered pairs of points, and the action of the core on these
+vectors, restricted to the alternating group. The entry
+[Symmetric formulations of the spanning-tree polytope](../spanning-tree-symmetric-ef/index.md)
+has lower bounds for the same polytope and the full symmetric group.
 
 ```{prf:definition} The action on the pairs of points
 :label: def-algebraic-symmetric-extended-formulations-tree-action

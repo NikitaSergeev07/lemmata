@@ -5,27 +5,27 @@ subject: math.CO
 cross_lists: [cs.CC, math.OC]
 topics: [extended-formulations, nonnegative-rank, common-information]
 abstract: >-
-  The shared foundation of the archive's entries on extended formulations. It defines nonnegative
-  and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions
-  and the extension complexity, also for nested pairs, and the semidefinite counterparts: PSD and
-  SDP factorizations and ranks, spectrahedra, SDP formulations and PSD extensions. Index sets are
+  The shared foundation of the entries on extended formulations. It defines nonnegative and LP
+  factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions and the
+  extension complexity, also for nested pairs, and the semidefinite counterparts: PSD and SDP
+  factorizations and ranks, spectrahedra, SDP formulations and PSD extensions. Index sets are
   arbitrary, equations are free; sizes count inequalities or matrix sizes. It proves Farkas' lemma
-  over an ordered field, its affine form, linear programming duality, and a Farkas lemma for
-  spectrahedra without a strictly feasible point. From these it derives the factorization theorem in
-  three forms, for linear and semidefinite formulations: the LP rank of a matrix is the least size
-  of an LP formulation; the extension complexity of a pair is the LP rank of the slack matrix; and
-  for a polytope with two distinct points it is the nonnegative rank of any slack matrix
-  (Yannakakis' theorem). For optimization problems with completeness and soundness guarantees, the
-  formulation complexity is the corresponding rank of the slack matrix and, for every linear
-  encoding, the extension complexity of a pair; affine reductions and reductions with distortion
-  bound it. The entry proves the rules for complexities and ranks and the standard lower bounds on
-  the nonnegative rank: the rank, rectangle coverings with fooling sets and weights, and hyperplane
-  separation. It contains shared objects: the unique disjointness matrix, with nonnegative rank at
-  least $(3/2)^n$ and PSD rank at most $n + 1$, the correlation and cut polytopes, and perfect
-  matchings. It develops entropy and mutual information for finite random variables, with the direct
-  sum inequality, and common information given a condition, at most the logarithm of the nonnegative
-  rank. For formulations that are symmetric under a group it proves the factorization theorem, the
-  certificate of Braun and Pokutta, and sums of squares for symmetric SDP formulations.
+  over an ordered field, its affine form, LP duality, and a Farkas lemma for spectrahedra without a
+  strictly feasible point. From these it derives the factorization theorem in three forms, for
+  linear and semidefinite formulations: the LP rank of a matrix is the least size of an LP
+  formulation; the extension complexity of a pair is the LP rank of the slack matrix; and for a
+  polytope with two distinct points it is the nonnegative rank of any slack matrix (Yannakakis'
+  theorem). For optimization problems with completeness and soundness guarantees, the formulation
+  complexity is the corresponding rank of the slack matrix and, for every linear encoding, the
+  extension complexity of a pair; affine reductions and reductions with distortion bound it. The
+  entry proves the rules for complexities and ranks and the standard lower bounds on the nonnegative
+  rank: the rank, rectangle coverings with fooling sets and weights, and hyperplane separation. It
+  contains shared objects: the unique disjointness matrix, with nonnegative rank at least $(3/2)^n$
+  and PSD rank at most $n + 1$, the correlation, cut and spanning tree polytopes, perfect matchings,
+  vertex covers. It develops entropy and mutual information for finite random variables, with the
+  direct sum inequality, and common information given a condition, at most the logarithm of the
+  nonnegative rank. For formulations that are symmetric under a group it proves the factorization
+  theorem, the certificate of Braun and Pokutta, and sums of squares for symmetric SDP formulations.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -150,6 +150,18 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-independent-set
+  - name: Lemmata.ExtendedFormulations.graphIncidence
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-graph-incidence
+  - name: Lemmata.ExtendedFormulations.spanningTreePolytope
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-spanning-tree-polytope
+  - name: Lemmata.ExtendedFormulations.edgeAction
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-edge-action
   - name: Lemmata.ExtendedFormulations.spectrahedron
     kind: definition
     page: index.md
@@ -554,6 +566,26 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-vertex-cover-compl
+  - name: Lemmata.ExtendedFormulations.graphIncidence_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-incidence-spec
+  - name: Lemmata.ExtendedFormulations.edgeAction_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-edge-action-spec
+  - name: Lemmata.ExtendedFormulations.graphIncidence_relabel
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-incidence-relabel
+  - name: Lemmata.ExtendedFormulations.forest_edges_inside
+    kind: theorem
+    page: index.md
+    label: lem-extended-formulations-core-forest-edges-inside
+  - name: Lemmata.ExtendedFormulations.subtour_inequalities
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-subtour-inequalities
   - name: Lemmata.ExtendedFormulations.sdp_farkas
     kind: theorem
     page: index.md

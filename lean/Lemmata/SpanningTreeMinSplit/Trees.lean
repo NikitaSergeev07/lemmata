@@ -1,5 +1,6 @@
 module
 
+public import Lemmata.ExtendedFormulations.Main
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.Basic.Real.Basic
@@ -19,10 +20,10 @@ variable {n : ℕ}
 /-- Actual spanning trees on the labelled vertex set. -/
 abbrev Tree (n : ℕ) := {T : SimpleGraph (Fin n) // T.IsTree}
 
-/-- The incidence vector on unordered pairs, including zero on diagonal pairs. -/
-noncomputable def edgeValue (T : Tree n) (e : Sym2 (Fin n)) : ℝ := by
-  classical
-  exact if e ∈ T.val.edgeSet then 1 else 0
+/-- The incidence vector on unordered pairs, including zero on diagonal pairs: the incidence
+vector of the entry `extended-formulations-core`, for a tree. -/
+noncomputable def edgeValue (T : Tree n) (e : Sym2 (Fin n)) : ℝ :=
+  ExtendedFormulations.graphIncidence T.val e
 
 /-- Subtour slack with subtraction in the reals, not truncated subtraction. -/
 noncomputable def subtourSlack (T : Tree n) (S : Finset (Fin n)) : ℝ :=
@@ -131,7 +132,7 @@ theorem internal_edges_eq_parents (T : Tree n) (S : Finset (Fin n)) (r : Fin n) 
     (∑ e ∈ S.sym2, edgeValue T e) =
       ∑ v ∈ S.erase r, if parent T r v ∈ S then (1 : ℝ) else 0 := by
   classical
-  simp only [edgeValue]
+  simp only [edgeValue, ExtendedFormulations.graphIncidence]
   rw [← Finset.sum_filter, ← Finset.sum_filter]
   symm
   apply Finset.sum_bij (fun v _ => s(v, parent T r v))

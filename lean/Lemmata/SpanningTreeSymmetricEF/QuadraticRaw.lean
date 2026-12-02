@@ -42,7 +42,7 @@ def treeMatrix (R : RootFamily V) (T : SimpleGraph V) (hT : T.IsTree) :
 
 /-- Each actual tree has the displayed finite Gram witness, without rank constraints. -/
 theorem tree_witness (R : RootFamily V) (T : SimpleGraph V) (hT : T.IsTree) :
-    ApproximationUpper.graphIncidence T ∈ image R (edgeCoeff R) (parentCoeff R) := by
+    ExtendedFormulations.graphIncidence T ∈ image R (edgeCoeff R) (parentCoeff R) := by
   let H := treeMatrix R T hT
   let Y := H * Hᵀ
   have hY : Y.PosSemidef := by

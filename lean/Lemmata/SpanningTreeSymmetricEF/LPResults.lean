@@ -8,6 +8,7 @@ public import Lemmata.SpanningTreeSymmetricEF.OrbitCriterion
 namespace Lemmata.SpanningTreeSymmetricEF.LPResults
 
 open ApproximationUpper CoordinateLowerBounds
+open Lemmata.ExtendedFormulations (edgeAction)
 
 /-- The Hamilton-path approximation threshold strictly exceeds one for n ≥ 4. -/
 theorem one_lt_threshold (N : ℕ) (hN : 4 ≤ N) :
@@ -31,7 +32,7 @@ theorem exact_size_lower {N : ℕ}
     (p : E →ᵃ[ℝ] (Sym2 (Fin N) → ℝ))
     (rho : Equiv.Perm (Fin N) →* (E ≃ᵃ[ℝ] E))
     (hstable : ∀ g z, z ∈ feasible Q a → rho g z ∈ feasible Q a)
-    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction N g (p z))
+    (hp : ∀ g z, z ∈ feasible Q a → p (rho g z) = edgeAction (Fin N) g (p z))
     (smallIndex : SmallIndexK3Criterion) (hN : 13 ≤ N)
     (hexact : SignedLift.lpImage Q a p =
       convexHull ℝ (Set.range (treeIncidence (V := Fin N)))) :

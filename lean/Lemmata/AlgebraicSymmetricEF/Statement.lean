@@ -125,7 +125,7 @@ def TreePolytopeBound : Prop :=
     (π : F →ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) (ρ : alternatingGroup (Fin n) →* (F ≃ᵃ[ℝ] F)),
     10 ≤ n →
     IsSymmetricExtension (alternatingGroup (Fin n))
-      (Lemmata.SpanningTreeSymmetricEF.treePolytope n) L s π ρ (treeAction n) →
+      (spanningTreePolytope (Fin n)) L s π ρ (treeAction n) →
     n * (n - 2) ≤ 2 * Fintype.card κ
 
 /-! ### The polytope of Section 4 -/

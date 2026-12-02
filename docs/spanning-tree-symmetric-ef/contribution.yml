@@ -22,7 +22,9 @@ contributors:
 ai_use: >-
   The proof of the small-index criterion from the entry on subgroups of small index,
   and the statements of the lower bounds without the hypothesis, were added with
-  Claude (Anthropic) under the author's direction and review.
+  Claude (Anthropic) under the author's direction and review. The polytope, the incidence
+  vectors and the action on the edge space were moved to the shared entry Extended
+  formulations: the core in the same way.
 acknowledgements: >-
   The author would like to thank Kanstantsin Pashkovich and Christoph Hertrich
   for the recent discussions on extended formulations that prompted the author
@@ -38,6 +40,10 @@ exports:
     kind: definition
     page: index.md
     label: def-spanning-tree-symmetric-ef-polytope
+  - name: Lemmata.SpanningTreeSymmetricEF.treePolytope_eq_edgeValue
+    kind: theorem
+    page: index.md
+    label: prop-spanning-tree-symmetric-ef-core
   - name: Lemmata.SpanningTreeSymmetricEF.hamilton_threshold
     kind: theorem
     page: index.md

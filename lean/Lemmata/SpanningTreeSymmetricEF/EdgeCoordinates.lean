@@ -73,16 +73,16 @@ def relabel {n : ℕ} (g : Equiv.Perm (Fin n)) (x : Edge n → ℝ) : Edge n →
   fun e => x (FormulationAffine.edgeEquiv g.symm e)
 
 theorem zeroPad_relabel {n : ℕ} (g : Equiv.Perm (Fin n)) (x : Edge n → ℝ) :
-    zeroPad n (relabel g x) = CoordinateLowerBounds.edgeAction n g (zeroPad n x) := by
+    zeroPad n (relabel g x) = ExtendedFormulations.edgeAction (Fin n) g (zeroPad n x) := by
   funext e
   by_cases he : e.IsDiag
   · have hm : (e.map g.symm).IsDiag := (Sym2.isDiag_map g.symm.injective).mpr he
-    simp [zeroPad, CoordinateLowerBounds.edgeAction,
-      CoordinateLowerBounds.edgeRelabel, he, hm]
+    simp [zeroPad, ExtendedFormulations.edgeAction,
+      ExtendedFormulations.edgeRelabel, he, hm]
   · have hm : ¬(e.map g.symm).IsDiag :=
       fun h => he ((Sym2.isDiag_map g.symm.injective).mp h)
     simp [zeroPad, relabel, FormulationAffine.edgeEquiv,
-      CoordinateLowerBounds.edgeAction, CoordinateLowerBounds.edgeRelabel, he, hm]
+      ExtendedFormulations.edgeAction, ExtendedFormulations.edgeRelabel, he, hm]
 
 /-- Every ordinary-edge approximation yields the full-coordinate approximation
 used by the lower theorem. No condition is added to the original feasible set. -/
@@ -102,8 +102,8 @@ theorem maxApproximation_zeroPad {n : ℕ} {R : Set (Edge n → ℝ)} {β : ℝ}
 /-- The two ambient conventions represent exactly the same convex hull. -/
 theorem zeroPad_treePolytope (n : ℕ) :
     zeroPad n '' convexHull ℝ (Set.range (incidence (n := n))) = treePolytope n := by
-  rw [(zeroPad n).image_convexHull, ← Set.range_comp]
-  simp only [Function.comp_def, zeroPad_incidence, treePolytope]
+  rw [(zeroPad n).image_convexHull, ← Set.range_comp, treePolytope_eq_edgeValue]
+  simp only [Function.comp_def, zeroPad_incidence]
 
 section Presentation
 variable {n : ℕ} {E J : Type*} [AddCommGroup E] [Module ℝ E] [Fintype J]

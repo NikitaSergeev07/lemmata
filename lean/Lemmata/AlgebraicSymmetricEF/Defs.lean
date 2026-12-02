@@ -4,7 +4,6 @@ public import Lemmata.ExtendedFormulations.Main
 public import Lemmata.SmallIndex.Main
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Algebra.Group.Action.Sum
-public import Lemmata.SpanningTreeSymmetricEF.Main
 
 @[expose] public section
 
@@ -106,8 +105,7 @@ its action on the points: `(g • x) {a, b} = x {g⁻¹ a, g⁻¹ b}`. This is t
 of the spanning tree polytope. -/
 def treeAction (n : ℕ) :
     alternatingGroup (Fin n) →* ((Sym2 (Fin n) → ℝ) ≃ᵃ[ℝ] (Sym2 (Fin n) → ℝ)) :=
-  (Lemmata.SpanningTreeSymmetricEF.CoordinateLowerBounds.edgeAction n).comp
-    (alternatingGroup (Fin n)).subtype
+  (Lemmata.ExtendedFormulations.edgeAction (Fin n)).comp (alternatingGroup (Fin n)).subtype
 
 /-- The polytope `𝔸_n` of Section 4: the points `x` of the unit cube with
 `∑_{i ∈ S} x i + ∑_{i ∉ S} (1 - x i) ≥ 1/2` for all sets `S` of coordinates. -/

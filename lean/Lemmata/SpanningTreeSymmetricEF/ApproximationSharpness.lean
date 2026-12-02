@@ -11,6 +11,7 @@ namespace Lemmata.SpanningTreeSymmetricEF.ApproximationSharpness
 open scoped BigOperators
 open SimpleGraph SDPBounds TreeModels ApproximationUpper ApproximationChecks
 open Approximation GraphSubsetBounds
+open Lemmata.ExtendedFormulations (graphIncidence)
 noncomputable section
 
 variable {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
