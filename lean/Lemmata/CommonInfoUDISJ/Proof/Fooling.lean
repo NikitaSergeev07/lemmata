@@ -12,7 +12,8 @@ For entries `(a i, b i)` of a nonnegative matrix with positive values, a uniform
 one of the entries and the seed of a factorization given that entry have mutual information at
 most the logarithm of the number of terms. Cut and paste bounds this information from below in
 terms of the ratios `M (a i) (b j) · M (a j) (b i) / (M (a i) (b i) · M (a j) (b j))`. For a
-fooling set the bound survives a small shift of the matrix.
+fooling set the bound survives a small shift of the matrix, also when the rows are shifted by
+different amounts, as in the slack matrix of a polytope in its dilate.
 -/
 
 namespace Lemmata.CommonInfoUDISJ
@@ -131,36 +132,38 @@ theorem sum_sum_ite_const (κ : ℝ) :
     ring
   rw [Finset.sum_congr rfl fun i _ => e i, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
-/-- **Fooling sets and shifts.** Let `(a i, b i)` be a fooling set of `m ≥ 2` entries of a matrix
-`M`: the entries are at least `δm > 0`, and for two different entries one of the two crossed
-entries of `M` vanishes and the other is at most `δp`, where `δm ≤ 2 δp`. If
-`0 ≤ x ≤ δm² / δp · (log₂ (m / α) / (m - 1))²` for some `0 < α < m`, then every nonnegative
-factorization of the shift of `M` by `x` has at least `α` terms. -/
-theorem foolingSet_shift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm δp x α : ℝ)
-    (hcard : 2 ≤ Fintype.card ι) (hδm : 0 < δm) (hδ : δm ≤ 2 * δp)
+/-- **Fooling sets and shifts by rows.** Let `(a i, b i)` be a fooling set of `m ≥ 2` entries of
+a matrix `M`: the entries are at least `δm > 0`, and for two different entries one of the two
+crossed entries of `M` vanishes and the other is at most `δp`, where `δm ≤ 2 δp`. Let the row `i`
+of `M` be shifted by `y i`, where `0 ≤ y i ≤ x` and
+`x ≤ δm² / δp · (log₂ (m / α) / (m - 1))²` for some `0 < α < m`. Then every nonnegative
+factorization of the shifted matrix has at least `α` terms. -/
+theorem foolingSet_rowShift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm δp x α : ℝ)
+    (y : I → ℝ) (hcard : 2 ≤ Fintype.card ι) (hδm : 0 < δm) (hδ : δm ≤ 2 * δp)
     (hdiag : ∀ i, δm ≤ M (a i) (b i)) (hcross : ∀ i j, i ≠ j → M (a i) (b j) ≤ δp)
-    (hfool : ∀ i j, i ≠ j → M (a i) (b j) = 0 ∨ M (a j) (b i) = 0) (hx0 : 0 ≤ x)
-    (hα0 : 0 < α) (hα : α < Fintype.card ι)
+    (hfool : ∀ i j, i ≠ j → M (a i) (b j) = 0 ∨ M (a j) (b i) = 0) (hy0 : ∀ i, 0 ≤ y i)
+    (hyx : ∀ i, y i ≤ x) (hα0 : 0 < α) (hα : α < Fintype.card ι)
     (hx : x ≤ δm ^ 2 / δp * (logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1)) ^ 2)
-    (r : ℕ) (hr : nonnegRank (fun i j => M i j + x : Matrix I J ℝ) ≤ r) : α ≤ r := by
+    (r : ℕ) (hr : nonnegRank (fun i j => M i j + y i : Matrix I J ℝ) ≤ r) : α ≤ r := by
   have hne : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
   have hm2 : (2 : ℝ) ≤ Fintype.card ι := by exact_mod_cast hcard
   have hδp : 0 < δp := by linarith
   have hL : 0 < log 2 := log_pos one_lt_two
   have i₀ : ι := Classical.arbitrary ι
-  have hpos : ∀ i, 0 < M (a i) (b i) + x := fun i => by linarith [hdiag i]
+  have hx0 : 0 ≤ x := (hy0 (a i₀)).trans (hyx (a i₀))
+  have hpos : ∀ i, 0 < M (a i) (b i) + y (a i) := fun i => by linarith [hdiag i, hy0 (a i)]
   -- the rank is positive
   have hr1 : 1 ≤ r := by
     by_contra hlt
     have hr0 : r = 0 := by omega
     subst hr0
-    have hz : nonnegRank (fun i j => M i j + x : Matrix I J ℝ) = 0 :=
+    have hz : nonnegRank (fun i j => M i j + y i : Matrix I J ℝ) = 0 :=
       le_antisymm (by simpa using hr) zero_le
     have h0 := congrFun (congrFun ((nonnegRank_small _).1.mp hz) (a i₀)) (b i₀)
     simp only [Matrix.zero_apply] at h0
     linarith [hpos i₀]
   have hrpos : (0 : ℝ) < r := by exact_mod_cast hr1
-  have hfi := foolingSet_info (ι := ι) (fun i j => M i j + x : Matrix I J ℝ) a b hpos r hr
+  have hfi := foolingSet_info (ι := ι) (fun i j => M i j + y i : Matrix I J ℝ) a b hpos r hr
   -- the constant
   set κ := logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1) with hκ
   have hratio : 1 < (Fintype.card ι : ℝ) / α := by
@@ -185,32 +188,62 @@ theorem foolingSet_shift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm
       linarith
     have h4 := (mul_nonneg_iff_of_pos_left hδp).mp h3
     linarith
+  -- the bound for two shifts in `[0, x]`: the difference is affine in each shift, and it is
+  -- nonnegative at the four corners
+  have hG : ∀ u v : ℝ, 0 ≤ u → u ≤ x → 0 ≤ v → v ≤ x →
+      u * (δp + v) ≤ κ ^ 2 * ((δm + u) * (δm + v)) := by
+    intro u v hu0 hux hv0 hvx
+    rcases hx0.eq_or_lt with hx00 | hxpos
+    · have hu : u = 0 := le_antisymm (by linarith) hu0
+      rw [hu, zero_mul]
+      positivity
+    · have key : x ^ 2 * (κ ^ 2 * ((δm + u) * (δm + v)) - u * (δp + v)) =
+          (x - u) * (x - v) * (κ ^ 2 * δm ^ 2) + (x - u) * v * (κ ^ 2 * (δm * (δm + x))) +
+            u * (x - v) * (κ ^ 2 * δm * x + (δm ^ 2 * κ ^ 2 - x * δp)) +
+              u * v * (κ ^ 2 * (x + δm) ^ 2 - x * (x + δp)) := by
+        ring
+      have h1 : 0 ≤ (x - u) * (x - v) * (κ ^ 2 * δm ^ 2) :=
+        mul_nonneg (mul_nonneg (by linarith) (by linarith)) (by positivity)
+      have h2 : 0 ≤ (x - u) * v * (κ ^ 2 * (δm * (δm + x))) :=
+        mul_nonneg (mul_nonneg (by linarith) hv0) (by positivity)
+      have h3 : 0 ≤ u * (x - v) * (κ ^ 2 * δm * x + (δm ^ 2 * κ ^ 2 - x * δp)) :=
+        mul_nonneg (mul_nonneg hu0 (by linarith))
+          (add_nonneg (by positivity) (by linarith))
+      have h4 : 0 ≤ u * v * (κ ^ 2 * (x + δm) ^ 2 - x * (x + δp)) :=
+        mul_nonneg (mul_nonneg hu0 hv0) (by linarith)
+      have h5 : 0 ≤ x ^ 2 * (κ ^ 2 * ((δm + u) * (δm + v)) - u * (δp + v)) := by
+        rw [key]
+        linarith
+      have h6 := (mul_nonneg_iff_of_pos_left (by positivity : (0 : ℝ) < x ^ 2)).mp h5
+      linarith
   -- every term is at most `κ`
-  have hterm : ∀ i j, i ≠ j → √((M (a i) (b j) + x) * (M (a j) (b i) + x) /
-      ((M (a i) (b i) + x) * (M (a j) (b j) + x))) ≤ κ := by
+  have hterm : ∀ i j, i ≠ j → √((M (a i) (b j) + y (a i)) * (M (a j) (b i) + y (a j)) /
+      ((M (a i) (b i) + y (a i)) * (M (a j) (b j) + y (a j)))) ≤ κ := by
     intro i j hij
-    have hnum : (M (a i) (b j) + x) * (M (a j) (b i) + x) ≤ x * (x + δp) := by
+    have hu0 := hy0 (a i)
+    have hv0 := hy0 (a j)
+    have hnum : (M (a i) (b j) + y (a i)) * (M (a j) (b i) + y (a j)) ≤
+        κ ^ 2 * ((δm + y (a i)) * (δm + y (a j))) := by
       rcases hfool i j hij with h0 | h0
       · rw [h0, zero_add]
-        exact mul_le_mul_of_nonneg_left (by linarith [hcross j i (Ne.symm hij)]) hx0
-      · rw [h0, zero_add, mul_comm]
-        exact mul_le_mul_of_nonneg_left (by linarith [hcross i j hij]) hx0
-    have hden : (x + δm) ^ 2 ≤ (M (a i) (b i) + x) * (M (a j) (b j) + x) := by
-      have h1 : x + δm ≤ M (a i) (b i) + x := by linarith [hdiag i]
-      have h2 : x + δm ≤ M (a j) (b j) + x := by linarith [hdiag j]
-      nlinarith
-    have hd0 : 0 < (x + δm) ^ 2 := by positivity
-    rw [sqrt_le_left hκ0]
-    calc (M (a i) (b j) + x) * (M (a j) (b i) + x) /
-          ((M (a i) (b i) + x) * (M (a j) (b j) + x))
-        ≤ x * (x + δp) / (x + δm) ^ 2 :=
-          div_le_div₀ (mul_nonneg hx0 (by linarith)) hnum hd0 hden
-      _ ≤ κ ^ 2 := by
-          rw [div_le_iff₀ hd0]
-          exact hR
+        refine le_trans ?_ (hG _ _ hu0 (hyx _) hv0 (hyx _))
+        exact mul_le_mul_of_nonneg_left (by linarith [hcross j i (Ne.symm hij)]) hu0
+      · rw [h0, zero_add]
+        have h1 : (M (a i) (b j) + y (a i)) * y (a j) ≤ y (a j) * (δp + y (a i)) := by
+          rw [mul_comm]
+          exact mul_le_mul_of_nonneg_left (by linarith [hcross i j hij]) hv0
+        have h2 := hG _ _ hv0 (hyx (a j)) hu0 (hyx (a i))
+        rw [mul_comm (δm + y (a j))] at h2
+        exact h1.trans h2
+    have hden : (δm + y (a i)) * (δm + y (a j)) ≤
+        (M (a i) (b i) + y (a i)) * (M (a j) (b j) + y (a j)) :=
+      mul_le_mul (by linarith [hdiag i]) (by linarith [hdiag j]) (by linarith) (hpos i).le
+    have hd0 : 0 < (δm + y (a i)) * (δm + y (a j)) := by positivity
+    rw [sqrt_le_left hκ0, div_le_iff₀ (mul_pos (hpos i) (hpos j))]
+    exact hnum.trans (mul_le_mul_of_nonneg_left hden (sq_nonneg κ))
   have hsum : ∑ i, ∑ j, (if i = j then 0 else
-      √((M (a i) (b j) + x) * (M (a j) (b i) + x) /
-        ((M (a i) (b i) + x) * (M (a j) (b j) + x)))) ≤
+      √((M (a i) (b j) + y (a i)) * (M (a j) (b i) + y (a j)) /
+        ((M (a i) (b i) + y (a i)) * (M (a j) (b j) + y (a j))))) ≤
           Fintype.card ι * ((Fintype.card ι - 1) * κ) := by
     rw [← sum_sum_ite_const]
     refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
@@ -225,8 +258,8 @@ theorem foolingSet_shift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm
     field_simp
   have hfin : log α ≤ log r := by
     have h1 : log 2 / Fintype.card ι * ∑ i, ∑ j, (if i = j then 0 else
-        √((M (a i) (b j) + x) * (M (a j) (b i) + x) /
-          ((M (a i) (b i) + x) * (M (a j) (b j) + x)))) ≤
+        √((M (a i) (b j) + y (a i)) * (M (a j) (b i) + y (a j)) /
+          ((M (a i) (b i) + y (a i)) * (M (a j) (b j) + y (a j))))) ≤
             log 2 / Fintype.card ι * (Fintype.card ι * ((Fintype.card ι - 1) * κ)) :=
       mul_le_mul_of_nonneg_left hsum (div_nonneg hL.le hm0.le)
     have h2 : log 2 / Fintype.card ι * (Fintype.card ι * ((Fintype.card ι - 1) * κ)) =
@@ -234,6 +267,21 @@ theorem foolingSet_shift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm
       field_simp
     linarith
   exact (log_le_log_iff hα0 hrpos).mp hfin
+
+/-- **Fooling sets and shifts.** Let `(a i, b i)` be a fooling set of `m ≥ 2` entries of a matrix
+`M`: the entries are at least `δm > 0`, and for two different entries one of the two crossed
+entries of `M` vanishes and the other is at most `δp`, where `δm ≤ 2 δp`. If
+`0 ≤ x ≤ δm² / δp · (log₂ (m / α) / (m - 1))²` for some `0 < α < m`, then every nonnegative
+factorization of the shift of `M` by `x` has at least `α` terms. -/
+theorem foolingSet_shift (M : Matrix I J ℝ) (a : ι → I) (b : ι → J) (δm δp x α : ℝ)
+    (hcard : 2 ≤ Fintype.card ι) (hδm : 0 < δm) (hδ : δm ≤ 2 * δp)
+    (hdiag : ∀ i, δm ≤ M (a i) (b i)) (hcross : ∀ i j, i ≠ j → M (a i) (b j) ≤ δp)
+    (hfool : ∀ i j, i ≠ j → M (a i) (b j) = 0 ∨ M (a j) (b i) = 0) (hx0 : 0 ≤ x)
+    (hα0 : 0 < α) (hα : α < Fintype.card ι)
+    (hx : x ≤ δm ^ 2 / δp * (logb 2 (Fintype.card ι / α) / (Fintype.card ι - 1)) ^ 2)
+    (r : ℕ) (hr : nonnegRank (fun i j => M i j + x : Matrix I J ℝ) ≤ r) : α ≤ r :=
+  foolingSet_rowShift M a b δm δp x α (fun _ => x) hcard hδm hδ hdiag hcross hfool
+    (fun _ => hx0) (fun _ => le_rfl) hα0 hα hx r hr
 
 end Proof
 

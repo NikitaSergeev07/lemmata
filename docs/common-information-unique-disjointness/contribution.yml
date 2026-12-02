@@ -29,7 +29,7 @@ abstract: >-
   information-theoretic fooling set method: for entries $(a_i, b_i)$, $i = 1, \dots, m$, with
   positive values, $\ln \operatorname{rank}_+ M \ge \ln m - \frac{\ln 2}{m} \sum_{i \ne j}
   \sqrt{M_{a_i b_j} M_{a_j b_i} / (M_{a_i b_i} M_{a_j b_j})}$, so a fooling set still bounds the
-  nonnegative rank after a small shift, as for the cube and its dilates.
+  nonnegative rank after small shifts of the rows, as for the cube $[0, 1]^n$ in its dilates.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -55,6 +55,10 @@ exports:
     kind: definition
     page: index.md
     label: def-common-information-unique-disjointness-condition
+  - name: Lemmata.CommonInfoUDISJ.unitCube
+    kind: definition
+    page: index.md
+    label: def-common-information-unique-disjointness-unit-cube
   - name: Lemmata.CommonInfoUDISJ.cube
     kind: definition
     page: index.md
@@ -103,6 +107,14 @@ exports:
     kind: theorem
     page: index.md
     label: cor-common-information-unique-disjointness-fooling-shift
+  - name: Lemmata.CommonInfoUDISJ.foolingSet_rowShift
+    kind: theorem
+    page: index.md
+    label: cor-common-information-unique-disjointness-fooling-row-shift
+  - name: Lemmata.CommonInfoUDISJ.xc_unitCube_dilate
+    kind: theorem
+    page: index.md
+    label: cor-common-information-unique-disjointness-unit-cube
   - name: Lemmata.CommonInfoUDISJ.xc_cube_dilate
     kind: theorem
     page: index.md

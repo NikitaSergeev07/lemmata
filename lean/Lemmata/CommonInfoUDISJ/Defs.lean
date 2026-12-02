@@ -31,4 +31,8 @@ def udisjCondition (α : Type*) [DecidableEq α] : Finset α → Matrix (Finset 
 def cube (n : ℕ) : Set (Fin n → ℝ) :=
   {x | ∀ i, |x i| ≤ 1}
 
+/-- The **unit cube** `[0, 1]^n`. -/
+def unitCube (n : ℕ) : Set (Fin n → ℝ) :=
+  {x | ∀ i, 0 ≤ x i ∧ x i ≤ 1}
+
 end Lemmata.CommonInfoUDISJ
