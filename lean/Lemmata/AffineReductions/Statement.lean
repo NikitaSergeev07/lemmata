@@ -9,8 +9,9 @@ public import Lemmata.AffineReductions.Defs
 
 Simple reductions between optimization problems, the failure of the corollary on simple
 reductions in its printed form, the reductions from MaxCUT to other constraint satisfaction
-problems, and the reductions from MaxCUT on graphs of bounded degree to vertex cover and
-independent set on the conflict graph.
+problems, the reductions from MaxCUT on graphs of bounded degree to vertex cover and
+independent set on the conflict graph, and the lower bounds for independent sets in the uniform
+model and for juntas.
 -/
 
 namespace Lemmata.AffineReductions
@@ -172,5 +173,29 @@ def IndependentSetFromMaxCut : Prop :=
         fcIndependentSetDeg (conflictGraph n) (2 * Δ - 1) (τ / 2) (σ / 2) ∧
       fcMaxCutDegSDP n Δ τ σ ≤
         fcIndependentSetDegSDP (conflictGraph n) (2 * Δ - 1) (τ / 2) (σ / 2)
+
+/-! ### Lower bounds from unique disjointness -/
+
+/-- **Rows with zeros.** If every row of a matrix has a zero entry, then its LP rank is its
+nonnegative rank and its SDP rank is its PSD rank. -/
+def RowZeros : Prop :=
+  ∀ {I : Type u} {J : Type v} (M : Matrix I J ℝ), (∀ i, ∃ j, M i j = 0) →
+    lpRank M = nonnegRank M ∧ sdpRank M = psdRank M
+
+/-- **Independent sets in the uniform model.** For `0 < ρ ≤ 1`, every linear program for the
+maximum independent set problem on the graphs with vertices among `n` given ones, in the uniform
+model, with completeness guarantee `α(G) / ρ` and soundness guarantee `α(G)`, has at least
+`2 ^ (n ρ / 8) - 1` inequalities. -/
+def IndependentSetUniform : Prop :=
+  ∀ (n : ℕ) (ρ : ℝ), 0 < ρ → ρ ≤ 1 →
+    ∀ k : ℕ, (k : ℝ) + 1 < 2 ^ ((n : ℝ) * ρ / 8) →
+      (k : ℕ∞) < fcLP 1 (indepValue (n := n)) (fun G => indepOpt G / ρ) indepOpt
+
+/-- **Juntas.** For `1 ≤ k ≤ n`, every linear program that maximizes the nonnegative `k`-juntas
+on `n` Boolean variables exactly has at least `C(n, k) / 2 ^ k` inequalities. -/
+def JuntaLowerBound : Prop :=
+  ∀ (n k : ℕ), 1 ≤ k → k ≤ n →
+    ∀ m : ℕ, (m : ℝ) < (n.choose k : ℝ) / 2 ^ k →
+      (m : ℕ∞) < fcLP 1 (fun (f : Junta n k) (s : Assignment n) => f.1 s) juntaMax juntaMax
 
 end Lemmata.AffineReductions

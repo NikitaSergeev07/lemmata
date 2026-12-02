@@ -8,8 +8,11 @@ public import Lemmata.AffineReductions.Main
 public import Lemmata.AffineReductions.Proof.CSP
 public import Lemmata.AffineReductions.Proof.Conflict
 public import Lemmata.AffineReductions.Proof.Count
+public import Lemmata.AffineReductions.Proof.Juntas
 public import Lemmata.AffineReductions.Proof.Printed
 public import Lemmata.AffineReductions.Proof.Simple
+public import Lemmata.AffineReductions.Proof.Uniform
+public import Lemmata.AffineReductions.Proof.Zeros
 public import Lemmata.AffineReductions.Statement
 public import Lemmata.AltLinMin.ALM
 public import Lemmata.AltLinMin.Main
