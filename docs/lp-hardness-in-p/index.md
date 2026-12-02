@@ -16,7 +16,10 @@ formulation supporting all objectives.
 We give the four applications together with the factorization argument
 that underlies them. The Lean development includes the actual graph and
 matching domains, objective sums, attaining solutions, and reductions.
-The published matching-matrix rank bound is an explicit theorem hypothesis.
+The published matching-matrix rank bound is an explicit hypothesis of the
+transfer theorems; a later section replaces it, and the certificates of the
+linear programs, by theorems of other entries of the archive, so that the
+first three bounds hold without hypotheses.
 For parity matching, Lean also proves the new finite extension of the
 rectangle argument, from explicitly stated hypotheses describing the
 Jia–Svensson–Yuan partition framework. No external theorem is introduced
@@ -958,6 +961,101 @@ These independent maps preserve both parity conditions and the exact
 violation count. The smaller matrix is a pullback of the larger one.
 ```
 
+## The matching bounds without hypotheses
+
+The transfer theorems for matching, $T$-joins and odd cuts take two inputs:
+a lower bound on the nonnegative rank of the shifted matching matrix, and
+nonnegative certificates for the objective bounds of the linear program.
+Both are theorems of other entries of the archive.
+
+```{prf:theorem} Rank of the shifted matching matrix
+:label: thm-lp-hardness-in-p-source-rank
+
+For every $0<r\le1$ there are $c>0$ and $n_0$ such that
+$r_+(Q_{n,r})\ge 2^{cn}$ for all even $n\ge n_0$.
+```
+
+```{prf:proof} of [](#thm-lp-hardness-in-p-source-rank)
+:nonumber:
+
+This is the theorem of @braun2014matching. It is formalized in the entry
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md)
+for the matrix with the entries $(q_n(U,M)-1+\varepsilon)/2$,
+$0\le\varepsilon<1$, where a perfect matching is an involution of the
+vertex set without fixed points. Put $\varepsilon=1-r$. An involution
+$\mu$ gives the graph with the edges $\{v,\mu(v)\}$, in which every vertex
+has degree one, and the number of its edges that cross $U$ is the number of
+$v\in U$ with $\mu(v)\notin U$. So the matrix of that entry is one half of
+a transposed submatrix of $Q_{n,r}$, and scaling, transposition and passing
+to a submatrix do not increase the nonnegative rank. The nonnegative rank
+used here is the one of the entry
+[Extended formulations: the core](../extended-formulations-core/index.md),
+by the bridge in
+[Nonnegative rank of the spanning-tree slack matrix](../spanning-tree-min-split/index.md).
+```
+
+```{prf:proposition} Certificates exist
+:label: prop-lp-hardness-in-p-certificates
+
+Consider an affine linear program with $m$ inequalities, realizations of
+the solutions in its feasible region, and affine objective functions that
+agree with the values at the realizations. If there is at least one
+solution and every objective function $i$ is at least $b(i)$ on the
+feasible region, then the linear program has nonnegative certificates for
+these bounds: it is a certified formulation with the bounds $b$.
+```
+
+```{prf:proof} of [](#prop-lp-hardness-in-p-certificates)
+:nonumber:
+
+The feasible region contains a realization, so it is not empty, and the
+affine function $z\mapsto w_i(z)-b(i)$ is nonnegative on it. By the affine
+form of Farkas' lemma, proved in the core, this function is a nonnegative
+combination of the constraint slacks plus a nonnegative constant.
+```
+
+So the certificates in the definition of a certified formulation are no
+restriction: every linear program that respects the approximation bounds is
+certified.
+
+```{prf:theorem} Exponential bound for minimum-cost perfect matching
+:label: thm-lp-hardness-in-p-matching-exponential
+
+For every $\alpha>1$ there are $c>0$ and $n_0$ such that for all even
+$n\ge n_0$, every certified $\alpha$-approximate formulation for the metric
+minimum-cost perfect matching instances on $n$ vertices has at least
+$2^{cn}-1$ inequalities.
+```
+
+```{prf:theorem} Exponential bound for minimum-cost $T$-join
+:label: thm-lp-hardness-in-p-join-exponential
+
+For every $\alpha>1$ there are $c>0$ and $n_0$ such that for all even
+$n\ge n_0$, every certified $\alpha$-approximate formulation for the
+minimum-cost $V$-join instances on $n$ vertices has at least $2^{cn}-1$
+inequalities.
+```
+
+```{prf:theorem} Exponential bound for minimum odd cut
+:label: thm-lp-hardness-in-p-odd-cut-exponential
+
+For every $\alpha\ge1$ there are $c>0$ and $n_0$ such that for all even
+$n\ge n_0$, every certified $\alpha$-approximate formulation for the
+minimum odd cut instances on $n$ vertices has at least $2^{cn}-1$
+inequalities.
+```
+
+```{prf:proof} of [](#thm-lp-hardness-in-p-matching-exponential), [](#thm-lp-hardness-in-p-join-exponential) and [](#thm-lp-hardness-in-p-odd-cut-exponential)
+:nonumber:
+
+Let $k<2^{cn}$ be a natural number. By
+[](#thm-lp-hardness-in-p-source-rank), with $r=1/(2\alpha)$ for matchings
+and joins and $r=1/\alpha$ for odd cuts, $k+1\le r_+(Q_{n,r})$. The
+transfer theorems [](#thm-lp-hardness-in-p-matching),
+[](#thm-lp-hardness-in-p-join) and [](#thm-lp-hardness-in-p-odd-cut) give
+$k+1\le m+1$.
+```
+
 ## Scope of the formalization
 
 The four final Lean theorems use actual combinatorial solutions.
@@ -977,15 +1075,18 @@ parity application uses a multigraph with $2n$ vertices.
 
 The remaining external hypotheses and results are:
 
-- the ordinary matching-matrix nonnegative-rank theorem of Braun and Pokutta;
 - for the new parity extension, the permutation-family property, generic
   good-completion comparisons, sampling identities, and small-/bad-triple
   estimates of the Jia–Svensson–Yuan framework; the full-graph completion
   maps are required to preserve the core violation count;
-- the existence of affine Farkas certificates, provided as data in
-  `CertifiedLP`;
 - the cited polynomial-time algorithms, whose running times are not
   formalized here.
+
+Two inputs that earlier versions of this entry listed here are now
+theorems of the archive: the ordinary matching-matrix nonnegative-rank
+theorem of Braun and Pokutta, and the existence of affine Farkas
+certificates, which `CertifiedLP` carries as data. The section before this
+one uses them for matching, $T$-joins and odd cuts.
 
 The original four transfer theorems remain available with an assumed
 source rank bound. The additional parity theorem instead derives that

@@ -2203,7 +2203,9 @@ nonnegative factorizations and the nonnegative rank, and proves that its nonnega
 one defined here, so the results of this page apply to the entries that build on it;
 [LP hardness of approximation for polynomial-time solvable problems](../lp-hardness-in-p/index.md)
 defines linear programs with given dual certificates, for the slack matrix of a minimization
-problem. The affine form of Farkas' lemma above shows that such certificates always exist.
+problem. The affine form of Farkas' lemma above shows that such certificates always exist, and
+that entry now proves this and takes its rank bound for the matching matrix from
+[The matching polytope does not admit fully-polynomial size relaxation schemes](../matching-relaxation-schemes/index.md).
 [Common information and hyperplane separation are incomparable](../common-information-hsb/index.md)
 defines the hyperplane separation bound as a number, normalized by the largest entry, and seeds
 and common information for finite matrices directly, in bits and without conditions.
