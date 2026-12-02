@@ -1655,10 +1655,72 @@ A set of vertices of a finite graph is a vertex cover if and only if its complem
 independent set.
 ```
 
+Both sets are the feasible solutions of an optimization problem on a fixed graph $G$, in the
+sense of the [section on problems](#def-extended-formulations-core-fc-lp) below, with one
+instance for every set $W$ of vertices, which stands for the induced subgraph on $W$.
+
+```{prf:definition} The optimum of a vertex cover instance
+:label: def-extended-formulations-core-vertex-cover-opt
+:nonumber:
+
+For a set $W$ of vertices, the cost of a vertex cover $U$ of $G$ is $|U \cap W|$, and
+$\mathrm{OPT}(W)$ is the infimum of the costs of the vertex covers of $G$.
+```
+
+```{prf:definition} The vertex cover problem
+:label: def-extended-formulations-core-fc-vertex-cover
+:nonumber:
+
+The problem $\mathrm{VertexCover}(G)$ has the vertex covers of $G$ as feasible solutions and an
+instance for every set $W$ of vertices, with the cost $|U \cap W|$. Its formulation complexity
+$\operatorname{fc}_+(\mathrm{VertexCover}(G), \rho)$ is the least size of a linear programming
+relaxation with $\mathrm{LP}(W) \ge \mathrm{OPT}(W) / \rho$ for all $W$.
+```
+
+```{prf:definition} The optimum of an independent set instance
+:label: def-extended-formulations-core-independent-set-opt
+:nonumber:
+
+For a set $W$ of vertices, the value of an independent set $I$ of $G$ is $|I \cap W|$, and
+$\mathrm{OPT}(W)$ is the supremum of the values of the independent sets of $G$.
+```
+
+```{prf:definition} The independent set problem
+:label: def-extended-formulations-core-fc-independent-set
+:nonumber:
+
+The problem $\mathrm{IndependentSet}(G)$ has the independent sets of $G$ as feasible solutions
+and an instance for every set $W$ of vertices, with the value $|I \cap W|$. Its formulation
+complexity $\operatorname{fc}_+(\mathrm{IndependentSet}(G), \rho)$ is the least size of a
+linear programming relaxation with $\mathrm{LP}(W) \le \rho\, \mathrm{OPT}(W)$ for all $W$.
+```
+
+For $\rho = 1$ the independent set problem is the stable set problem of $G$ with the objective
+functions of the induced subgraphs, and every extended formulation of the stable set polytope of
+$G$ is a formulation of it.
+
+```{prf:proposition} The optima are attained
+:label: prop-extended-formulations-core-graph-optimum-spec
+:nonumber:
+
+Let $G$ be a graph on finitely many vertices and $W$ a set of vertices. Then some vertex cover
+$U$ has $|U \cap W|$ equal to the optimum of the vertex cover instance, and no vertex cover has
+less; and some independent set $I$ has $|I \cap W|$ equal to the optimum of the independent set
+instance, and no independent set has more.
+```
+
+```{prf:proposition} Larger factors are easier
+:label: prop-extended-formulations-core-graph-factor-monotone
+:nonumber:
+
+For $\rho \le \rho'$, the formulation complexity of the independent set problem for $\rho'$ is
+at most that for $\rho$, and the same holds for vertex cover if $\rho \gt 0$.
+```
+
 The entries
 [No small linear program approximates vertex cover within a factor 2 − ε](../vertex-cover-linear-programs/index.md)
 and [Affine reductions for LPs and SDPs](../affine-reductions-lp-sdp/index.md) state their
-results for problems whose feasible solutions are these sets.
+results for these problems and for variants of them.
 
 ## Incidence vectors and the spanning tree polytope
 

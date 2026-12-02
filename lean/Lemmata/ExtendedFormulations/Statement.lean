@@ -10,6 +10,7 @@ public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.SymmetricSDP
 public import Lemmata.ExtendedFormulations.Defs.Matching
 public import Lemmata.ExtendedFormulations.Defs.Graphs
+public import Lemmata.ExtendedFormulations.Defs.GraphProblems
 public import Lemmata.ExtendedFormulations.Defs.SpanningTree
 public import Mathlib.LinearAlgebra.Span.Defs
 public import Mathlib.GroupTheory.Index
@@ -587,6 +588,23 @@ only if its complement is an independent set. -/
 def VertexCoverCompl : Prop :=
   ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (U : Finset V),
     IsVertexCover G U ↔ IsIndependentSet G Uᶜ
+
+/-- **The optima.** On a finite graph the optimum of a vertex cover instance is the least cost
+of a vertex cover, and the optimum of an independent set instance is the largest value of an
+independent set. -/
+def GraphOptimumSpec : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (W : Finset V),
+    ((∀ U : Finset V, IsVertexCover G U → vertexCoverOpt G W ≤ ((U ∩ W).card : ℝ)) ∧
+      ∃ U : Finset V, IsVertexCover G U ∧ ((U ∩ W).card : ℝ) = vertexCoverOpt G W) ∧
+    ((∀ I : Finset V, IsIndependentSet G I → ((I ∩ W).card : ℝ) ≤ independentSetOpt G W) ∧
+      ∃ I : Finset V, IsIndependentSet G I ∧ ((I ∩ W).card : ℝ) = independentSetOpt G W)
+
+/-- **Larger factors are easier.** The formulation complexities of vertex cover and of
+independent set do not increase with the approximation factor. -/
+def GraphFactorMonotone : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (ρ ρ' : ℝ), ρ ≤ ρ' →
+    (0 < ρ → fcVertexCover G ρ' ≤ fcVertexCover G ρ) ∧
+      fcIndependentSet G ρ' ≤ fcIndependentSet G ρ
 
 /-! ### Incidence vectors and the spanning tree polytope -/
 

@@ -150,6 +150,22 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-independent-set
+  - name: Lemmata.ExtendedFormulations.vertexCoverOpt
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-vertex-cover-opt
+  - name: Lemmata.ExtendedFormulations.independentSetOpt
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-independent-set-opt
+  - name: Lemmata.ExtendedFormulations.fcVertexCover
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-vertex-cover
+  - name: Lemmata.ExtendedFormulations.fcIndependentSet
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-fc-independent-set
   - name: Lemmata.ExtendedFormulations.graphIncidence
     kind: definition
     page: index.md
@@ -566,6 +582,14 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-vertex-cover-compl
+  - name: Lemmata.ExtendedFormulations.graphOptimum_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-optimum-spec
+  - name: Lemmata.ExtendedFormulations.graphFactor_monotone
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-graph-factor-monotone
   - name: Lemmata.ExtendedFormulations.graphIncidence_spec
     kind: theorem
     page: index.md

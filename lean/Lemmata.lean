@@ -416,6 +416,7 @@ public import Lemmata.ExtendedFormulations.Defs.Correlation
 public import Lemmata.ExtendedFormulations.Defs.Cover
 public import Lemmata.ExtendedFormulations.Defs.Extension
 public import Lemmata.ExtendedFormulations.Defs.Formulation
+public import Lemmata.ExtendedFormulations.Defs.GraphProblems
 public import Lemmata.ExtendedFormulations.Defs.Graphs
 public import Lemmata.ExtendedFormulations.Defs.Information
 public import Lemmata.ExtendedFormulations.Defs.Matching
@@ -440,6 +441,7 @@ public import Lemmata.ExtendedFormulations.Proof.Entropy
 public import Lemmata.ExtendedFormulations.Proof.Extension
 public import Lemmata.ExtendedFormulations.Proof.Farkas
 public import Lemmata.ExtendedFormulations.Proof.Formulation
+public import Lemmata.ExtendedFormulations.Proof.GraphProblems
 public import Lemmata.ExtendedFormulations.Proof.Information
 public import Lemmata.ExtendedFormulations.Proof.Laws
 public import Lemmata.ExtendedFormulations.Proof.LogBound

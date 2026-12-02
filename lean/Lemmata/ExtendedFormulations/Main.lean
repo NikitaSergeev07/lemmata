@@ -22,6 +22,7 @@ public import Lemmata.ExtendedFormulations.Proof.Matching
 public import Lemmata.ExtendedFormulations.Proof.SeedFormula
 public import Lemmata.ExtendedFormulations.Proof.SpanningTree
 public import Lemmata.ExtendedFormulations.Proof.Binomial
+public import Lemmata.ExtendedFormulations.Proof.GraphProblems
 
 @[expose] public section
 
@@ -298,6 +299,15 @@ theorem vertexCover_compl : VertexCoverCompl := fun G U => by
     by_contra hne
     rw [not_or] at hne
     exact h a (Finset.mem_compl.mpr hne.1) b (Finset.mem_compl.mpr hne.2) hab
+
+/-- The optima of the vertex cover and independent set instances are attained. -/
+theorem graphOptimum_spec : GraphOptimumSpec := fun G W =>
+  ⟨⟨fun U hU => vertexCoverOpt_le G W ⟨U, hU⟩, exists_vertexCover_eq G W⟩,
+    fun I hI => le_independentSetOpt G W ⟨I, hI⟩, exists_independentSet_eq G W⟩
+
+/-- Larger approximation factors do not increase the formulation complexities. -/
+theorem graphFactor_monotone : GraphFactorMonotone := fun G _ _ h =>
+  ⟨fun hρ => fcVertexCover_anti G hρ h, fcIndependentSet_anti G h⟩
 
 /-- The entries of the incidence vector of a graph. -/
 theorem graphIncidence_spec : GraphIncidenceSpec := fun _ _ _ =>
