@@ -1223,6 +1223,16 @@ public import Lemmata.SDPHardnessInP.Statement
 public import Lemmata.SchrodingerRemainderBound.Main
 public import Lemmata.SchrodingerRemainderBound.Statement
 public import Lemmata.Shared.Basic
+public import Lemmata.SmallIndex.Defs
+public import Lemmata.SmallIndex.Main
+public import Lemmata.SmallIndex.Proof.Base
+public import Lemmata.SmallIndex.Proof.Blocks
+public import Lemmata.SmallIndex.Proof.Commutator
+public import Lemmata.SmallIndex.Proof.Linked
+public import Lemmata.SmallIndex.Proof.Main
+public import Lemmata.SmallIndex.Proof.Numeric
+public import Lemmata.SmallIndex.Proof.Orbit
+public import Lemmata.SmallIndex.Statement
 public import Lemmata.SpanningTreeCommonInformation.Arithmetic
 public import Lemmata.SpanningTreeCommonInformation.Ceiling
 public import Lemmata.SpanningTreeCommonInformation.ColumnMass
