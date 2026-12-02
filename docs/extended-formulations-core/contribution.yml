@@ -266,6 +266,10 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-common-info
+  - name: Lemmata.ExtendedFormulations.entropyMass
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-entropy-mass
   - name: Lemmata.ExtendedFormulations.IsInvariantMatrix
     kind: definition
     page: index.md
@@ -862,6 +866,14 @@ exports:
     kind: theorem
     page: index.md
     label: prop-extended-formulations-core-common-info-relabel
+  - name: Lemmata.ExtendedFormulations.entropyMass_spec
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-entropy-mass
+  - name: Lemmata.ExtendedFormulations.seedInfo_formula
+    kind: theorem
+    page: index.md
+    label: prop-extended-formulations-core-seed-info-formula
   - name: Lemmata.ExtendedFormulations.symmetric_average
     kind: theorem
     page: index.md

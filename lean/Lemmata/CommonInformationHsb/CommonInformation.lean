@@ -1,7 +1,6 @@
 module
 
 public import Lemmata.CommonInformationHsb.FactorSeed
-public import Lemmata.InfoNonnegRank.Main
 
 @[expose] public section
 
@@ -12,9 +11,8 @@ The common information of a matrix is that of the entry `extended-formulations-c
 infimum, over the nonnegative factorizations of the matrix, of the information of the seed. For
 an entrywise nonnegative matrix of positive total mass it is the infimum of the costs of the
 finite product seeds of the normalized matrix. A product seed and a nonnegative factorization
-determine each other up to the scaling of the two factors, and by the formula for the information
-of a seed of the entry `information-theoretic-nonnegative-rank` the cost of the one is the
-information of the other.
+determine each other up to the scaling of the two factors, and by the formula of the core for the
+information of a seed the cost of the one is the information of the other.
 -/
 
 namespace Lemmata.CommonInformationHsb
@@ -53,12 +51,12 @@ theorem admissibleCosts_bddBelow (M : I → J → ℝ) : BddBelow (admissibleCos
 /-- The entropy mass of a nonnegative vector is its total mass times the entropy of the
 normalized vector. -/
 theorem sum_mul_entropy_normalizeVector {p : I → ℝ} (hp : ∀ i, 0 ≤ p i) :
-    (∑ i, p i) * entropy (normalizeVector p) = InfoNonnegRank.entropyMass p := by
+    (∑ i, p i) * entropy (normalizeVector p) = ExtendedFormulations.entropyMass p := by
   classical
   by_cases hs : ∑ i, p i = 0
   · have h0 : ∀ i, p i = 0 := fun i =>
       (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hp i).mp hs i (Finset.mem_univ i)
-    simp [InfoNonnegRank.entropyMass, h0]
+    simp [ExtendedFormulations.entropyMass, h0]
   · have hpos : 0 < ∑ i, p i :=
       lt_of_le_of_ne (Finset.sum_nonneg fun i _ => hp i) (Ne.symm hs)
     have e : normalizeVector p = fun i => p i / ∑ j, p j := by
@@ -67,17 +65,17 @@ theorem sum_mul_entropy_normalizeVector {p : I → ℝ} (hp : ∀ i, 0 ≤ p i) 
     have h1 := ExtendedFormulations.entropy_div p hp hpos rfl
     rw [e]
     change (∑ i, p i) * ExtendedFormulations.entropy (fun i => p i / ∑ j, p j) = _
-    rw [h1, InfoNonnegRank.entropyMass, Real.negMulLog]
+    rw [h1, ExtendedFormulations.entropyMass, Real.negMulLog]
     field_simp
     ring
 
 /-- The entropy mass of a multiple of a probability vector. -/
 theorem entropyMass_mul_probability {p : I → ℝ} (hp : IsProbability p) (c : ℝ) :
-    InfoNonnegRank.entropyMass (fun i => c * p i) = c * entropy p := by
+    ExtendedFormulations.entropyMass (fun i => c * p i) = c * entropy p := by
   have e : ∀ i, Real.negMulLog (c * p i) = p i * Real.negMulLog c + c * Real.negMulLog (p i) :=
     fun i => Real.negMulLog_mul _ _
   rw [entropy_def]
-  unfold InfoNonnegRank.entropyMass
+  unfold ExtendedFormulations.entropyMass
   rw [← Finset.mul_sum, hp.2, mul_one, Finset.sum_congr rfl fun i _ => e i,
     Finset.sum_add_distrib, ← Finset.sum_mul, hp.2, one_mul, ← Finset.mul_sum]
   ring
@@ -90,11 +88,11 @@ theorem cost_factorSeed [Nonempty I] [Nonempty J] {M : I → J → ℝ} {k : ℕ
       ExtendedFormulations.seedInfo (ExtendedFormulations.trivialCondition (I := I) (J := J))
         (fun i l => F.left l i) fun l j => F.right l j := by
   have hW : (∑ a, ∑ b, M a b) ≠ 0 := hmass.ne'
-  rw [InfoNonnegRank.seedInfo_formula (M : Matrix I J ℝ) _ _ F.isNonnegFactorization hmass]
+  rw [ExtendedFormulations.seedInfo_formula (M : Matrix I J ℝ) _ _ F.isNonnegFactorization hmass]
   have e : ∑ z, (factorSeed F hmass).weight z *
       (entropy ((factorSeed F hmass).left z) + entropy ((factorSeed F hmass).right z)) =
-      (∑ z, ((∑ b, F.right z b) * InfoNonnegRank.entropyMass (fun a => F.left z a) +
-        (∑ a, F.left z a) * InfoNonnegRank.entropyMass fun b => F.right z b)) /
+      (∑ z, ((∑ b, F.right z b) * ExtendedFormulations.entropyMass (fun a => F.left z a) +
+        (∑ a, F.left z a) * ExtendedFormulations.entropyMass fun b => F.right z b)) /
           ∑ a, ∑ b, M a b := by
     rw [Finset.sum_div]
     refine Finset.sum_congr rfl fun z _ => ?_
@@ -125,19 +123,20 @@ theorem commonInformationNat_le_cost_of_pos {M : I → J → ℝ} (hmass : 0 < m
     exact Finset.sum_congr rfl fun z _ => by simp only [hT, hU]; ring
   have h1 := ExtendedFormulations.commonInfoGiven_le
     (ω := ExtendedFormulations.trivialCondition (I := I) (J := J)) (fun _ _ _ => zero_le_one) hf
-  rw [InfoNonnegRank.seedInfo_formula (M : Matrix I J ℝ) T U hf hmass] at h1
+  rw [ExtendedFormulations.seedInfo_formula (M : Matrix I J ℝ) T U hf hmass] at h1
   have e1 : ∀ z, ∑ b, U z b = 1 := fun z => (s.right_prob z).2
   have e2 : ∀ z, ∑ a, T a z = matrixMass M * s.weight z := fun z => by
     simp only [hT]
     rw [← Finset.mul_sum, (s.left_prob z).2, mul_one]
-  have e3 : ∀ z, InfoNonnegRank.entropyMass (fun a => T a z) =
+  have e3 : ∀ z, ExtendedFormulations.entropyMass (fun a => T a z) =
       matrixMass M * s.weight z * entropy (s.left z) := fun z =>
     entropyMass_mul_probability (s.left_prob z) _
-  have e4 : ∀ z, InfoNonnegRank.entropyMass (fun b => U z b) = entropy (s.right z) := fun z => by
+  have e4 : ∀ z, ExtendedFormulations.entropyMass (fun b => U z b) = entropy (s.right z) :=
+      fun z => by
     have h := entropyMass_mul_probability (s.right_prob z) 1
     simpa using h
-  have e5 : (∑ z, ((∑ b, U z b) * InfoNonnegRank.entropyMass (fun a => T a z) +
-      (∑ a, T a z) * InfoNonnegRank.entropyMass fun b => U z b)) / ∑ a, ∑ b, M a b =
+  have e5 : (∑ z, ((∑ b, U z b) * ExtendedFormulations.entropyMass (fun a => T a z) +
+      (∑ a, T a z) * ExtendedFormulations.entropyMass fun b => U z b)) / ∑ a, ∑ b, M a b =
       ∑ z, s.weight z * (entropy (s.left z) + entropy (s.right z)) := by
     simp only [e1, e2, e3, e4]
     rw [Finset.sum_div]

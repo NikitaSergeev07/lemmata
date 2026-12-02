@@ -1,5 +1,6 @@
 module
 
+public import Lemmata.InfoNonnegRank.Defs
 public import Lemmata.InfoNonnegRank.Proof.Two
 
 @[expose] public section

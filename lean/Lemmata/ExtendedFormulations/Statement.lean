@@ -1379,6 +1379,26 @@ def CommonInfoRelabel : Prop :=
           commonInfoGiven M ω ∧
         commonInfo (M.submatrix eI eJ) = commonInfo M
 
+/-- **The entropy mass.** For a nonnegative vector with positive sum, the entropy mass is the sum
+times the entropy of the normalized vector. -/
+def EntropyMassSpec : Prop :=
+  ∀ {ι : Type u} [Fintype ι] (x : ι → ℝ), (∀ i, 0 ≤ x i) → 0 < ∑ i, x i →
+    entropyMass x = (∑ i, x i) * entropy fun i => x i / ∑ j, x j
+
+/-- **The information of a seed.** For a nonnegative factorization `M = T U` of a nonzero
+matrix, with column sums `t k = ∑ a, T a k` and row sums `u k = ∑ b, U k b`, the information of
+its seed is the entropy of the induced distribution of `M` minus
+`(∑ k, (u k * G (T · k) + t k * G (U k ·))) / ∑ M`, where `G` is the entropy mass. The subtracted
+term is the conditional entropy of the row and the column given the seed. -/
+def SeedInfoFormula : Prop :=
+  ∀ {I : Type u} {J : Type v} {K : Type w} [Fintype I] [Fintype J] [Fintype K]
+    (M : Matrix I J ℝ) (T : Matrix I K ℝ) (U : Matrix K J ℝ), IsNonnegFactorization M T U →
+    0 < ∑ a, ∑ b, M a b →
+      seedInfo (trivialCondition (I := I) (J := J)) T U =
+        entropy (inducedLaw M) -
+          (∑ k, ((∑ b, U k b) * entropyMass (fun a => T a k) +
+            (∑ a, T a k) * entropyMass fun b => U k b)) / ∑ a, ∑ b, M a b
+
 /-! ### Symmetric formulations -/
 
 /-- **Averaging.** If a matrix and the right factor of one of its LP factorizations are invariant
