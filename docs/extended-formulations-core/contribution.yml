@@ -7,25 +7,25 @@ topics: [extended-formulations, nonnegative-rank, common-information]
 abstract: >-
   The shared foundation of the archive's entries on extended formulations. It defines nonnegative
   and LP factorizations of a real matrix with their ranks, polyhedra, LP formulations, extensions
-  and the extension complexity, also for pairs of nested sets, and the semidefinite counterparts:
-  PSD and SDP factorizations and ranks, spectrahedra, SDP formulations and PSD extensions. Index
-  sets are arbitrary, equations are free, and sizes count inequalities or sizes of matrices. It
-  proves Farkas' lemma over an ordered field, its affine form, linear programming duality with
-  attainment, and a Farkas lemma for spectrahedra without a strictly feasible point. From these it
-  derives the factorization theorem in three forms, for linear and semidefinite formulations: the LP
-  rank of a matrix is the least size of an LP formulation; the extension complexity of a pair is the
-  LP rank of the slack matrix; and for a polytope with two distinct points it is the nonnegative
-  rank of any slack matrix (Yannakakis' theorem). For optimization problems with completeness and
-  soundness guarantees, the formulation complexity is the corresponding rank of the slack matrix
-  and, for every linear encoding, the extension complexity of a pair; affine reductions and
-  reductions with distortion bound it. The entry proves the rules for complexities and ranks and the
-  standard lower bounds on the nonnegative rank: the rank, rectangle coverings with fooling sets and
-  weights, and hyperplane separation. It contains the objects that entries share: the matrix of
-  unique disjointness, with nonnegative rank at least $(3/2)^n$ and PSD rank at most $n + 1$, the
-  correlation polytope and the cut polytope. It develops entropy and mutual information for finite
-  random variables, with the direct sum inequality, and common information given a condition, at
-  most the logarithm of the nonnegative rank. For formulations that are symmetric under a group it
-  proves the factorization theorem and the certificate of Braun and Pokutta.
+  and the extension complexity, also for nested pairs, and the semidefinite counterparts: PSD and
+  SDP factorizations and ranks, spectrahedra, SDP formulations and PSD extensions. Index sets are
+  arbitrary, equations are free; sizes count inequalities or matrix sizes. It proves Farkas' lemma
+  over an ordered field, its affine form, linear programming duality, and a Farkas lemma for
+  spectrahedra without a strictly feasible point. From these it derives the factorization theorem in
+  three forms, for linear and semidefinite formulations: the LP rank of a matrix is the least size
+  of an LP formulation; the extension complexity of a pair is the LP rank of the slack matrix; and
+  for a polytope with two distinct points it is the nonnegative rank of any slack matrix
+  (Yannakakis' theorem). For optimization problems with completeness and soundness guarantees, the
+  formulation complexity is the corresponding rank of the slack matrix and, for every linear
+  encoding, the extension complexity of a pair; affine reductions and reductions with distortion
+  bound it. The entry proves the rules for complexities and ranks and the standard lower bounds on
+  the nonnegative rank: the rank, rectangle coverings with fooling sets and weights, and hyperplane
+  separation. It contains shared objects: the matrix of unique disjointness, with nonnegative rank
+  at least $(3/2)^n$ and PSD rank at most $n + 1$, the correlation polytope and the cut polytope. It
+  develops entropy and mutual information for finite random variables, with the direct sum
+  inequality, and common information given a condition, at most the logarithm of the nonnegative
+  rank. For formulations that are symmetric under a group it proves the factorization theorem, the
+  certificate of Braun and Pokutta, and sums of squares for symmetric SDP formulations.
 contributors:
   - name: Sebastian Pokutta
     orcid: "0000-0001-7365-3000"
@@ -262,6 +262,10 @@ exports:
     kind: definition
     page: index.md
     label: def-extended-formulations-core-symmetric-extension
+  - name: Lemmata.ExtendedFormulations.IsSymmetricSDPFormulationOf
+    kind: definition
+    page: index.md
+    label: def-extended-formulations-core-symmetric-sdp-formulation
   - name: Lemmata.ExtendedFormulations.farkas_lemma
     kind: theorem
     page: index.md
@@ -854,3 +858,11 @@ exports:
     kind: theorem
     page: index.md
     label: thm-extended-formulations-core-symmetric-certificate
+  - name: Lemmata.ExtendedFormulations.sum_of_squares_factorization
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-sum-of-squares-factorization
+  - name: Lemmata.ExtendedFormulations.symmetric_sdp_sum_of_squares
+    kind: theorem
+    page: index.md
+    label: thm-extended-formulations-core-symmetric-sdp-sum-of-squares

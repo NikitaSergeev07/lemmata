@@ -17,6 +17,7 @@ public import Lemmata.ExtendedFormulations.Proof.Relabel
 public import Lemmata.ExtendedFormulations.Proof.Cut
 public import Lemmata.ExtendedFormulations.Proof.LogBound
 public import Lemmata.ExtendedFormulations.Proof.PSDSquare
+public import Lemmata.ExtendedFormulations.Proof.SumOfSquares
 
 @[expose] public section
 
@@ -630,6 +631,15 @@ theorem symmetric_certificate_matrix : SymmetricCertificateMatrix :=
 theorem symmetric_certificate : SymmetricCertificate :=
   fun P L s π ρ η v c blocks hext hv hvG hc hblocks hsum =>
     Proof.symmetric_certificate P L s π ρ η hext v hv hvG c hc blocks hblocks hsum
+
+/-- Every row of a matrix with an SDP factorization is a sum of squares of linear combinations
+of the entries of the square roots of the column factors. -/
+theorem sum_of_squares_factorization : SumOfSquaresFactorization :=
+  fun M A B μ hf hB => Proof.sumOfSquares_factorization M A B μ hf hB
+
+/-- A symmetric SDP formulation gives sums of squares over a small invariant set of functions. -/
+theorem symmetric_sdp_sum_of_squares : SymmetricSDPSumOfSquares :=
+  fun τ val C Sd L P p w ρ h => Proof.symmetric_sdp_sumOfSquares τ val C Sd L P p w ρ h
 -- DOCS_END_MAIN
 
 end Lemmata.ExtendedFormulations

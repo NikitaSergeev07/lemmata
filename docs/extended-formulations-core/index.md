@@ -2526,7 +2526,81 @@ lower bound follows by exhibiting such a combination outside $P$
 small index, hence are large and have few orbits. For symmetric and alternating groups the
 subgroups of small index contain large alternating groups
 [@dixon1996permutation, Theorems 5.2A and 5.2B];
-this group theory is not part of this entry.
+this group theory is in the entry
+[Subgroups of small index in the symmetric and alternating groups](../small-index-subgroups/index.md).
+
+## Symmetric SDP formulations
+
+For semidefinite formulations the group also acts on the index set of the matrices, by
+permuting rows and columns at the same time. The notion and the lemma of this section are those
+of Braun, Brown-Cohen, Huq, Pokutta, Raghavendra, Roy, Weitz and Zink [@braun2017matching], who
+used them to show that the matching problem has no small symmetric SDP. Let a group $G$ act on
+the instances and on the solutions of an optimization problem.
+
+```{prf:definition} Symmetric SDP formulation of a problem
+:label: def-extended-formulations-core-symmetric-sdp-formulation
+:nonumber:
+
+An SDP formulation of the problem, with the spectrahedron $\{x \in L : P(x) \succeq 0\}$, the
+points $p_t$ and the functions $w_f$, is *symmetric* for $G$ if $G$ acts on the index set $K$ of
+the matrices and on the space of the formulation by affine maps $\rho_g$ such that for all
+$g \in G$ and all $x$ in the spectrahedron
+
+- $\rho_g(x) \in L$,
+- $P(\rho_g(x))_{gk, gl} = P(x)_{kl}$ for all $k, l \in K$,
+- $p_{gt} = \rho_g(p_t)$ for all solutions $t$, and
+- $w_{gf}(\rho_g(x)) = w_f(x)$ for all instances $f$ that satisfy the soundness guarantee.
+```
+
+In @braun2017matching [Definition 2.2] the space is the space of the matrices themselves, $P$
+is the identity and $\rho_g$ is the permutation of rows and columns, and such a formulation is
+called $G$-coordinate-symmetric. The four conditions are then the invariance of the affine
+space, the form of the action, and the compatibility with solutions and with functions.
+
+```{prf:theorem} Sums of squares from an SDP factorization
+:label: thm-extended-formulations-core-sum-of-squares-factorization
+:nonumber:
+
+Let $M_{ij} = \operatorname{tr}(A_i B_j) + \mu_i$ be an SDP factorization with matrices indexed
+by $K$, and let $h_{kl}(j) = (\sqrt{B_j})_{kl}$ be the entries of the positive semidefinite
+square roots of the matrices $B_j$. Then $h_{kl} = h_{lk}$, and for every row $i$ and every
+column $j$
+
+$$
+M_{ij} = \sum_{k, l \in K} \Bigl( \sum_{m \in K} (\sqrt{A_i})_{km}\, h_{ml}(j) \Bigr)^2
+  + \mu_i .
+$$
+
+If a group acts on the columns and on $K$ such that $(B_{gj})_{gk, gl} = (B_j)_{kl}$, then
+$h_{gk, gl}(gj) = h_{kl}(j)$.
+```
+
+The trace of $A B$ is the trace of $(\sqrt{A} \sqrt{B})(\sqrt{A} \sqrt{B})^\top$, the sum of
+the squares of the entries of $\sqrt{A} \sqrt{B}$. A positive semidefinite matrix has only one
+positive semidefinite square root, so the square root of a matrix with permuted rows and columns
+is the square root with permuted rows and columns.
+
+```{prf:theorem} Sums of squares for a symmetric SDP formulation
+:label: thm-extended-formulations-core-symmetric-sdp-sum-of-squares
+:nonumber:
+
+Let an optimization problem have a symmetric SDP formulation of size $d$ for a group $G$. Then
+there is a set $\mathcal{H}$ of at most $\binom{d + 1}{2}$ functions on the solutions, invariant
+under the action $(g \cdot h)(s) = h(g^{-1} s)$ of $G$, such that for every instance $f$ that
+satisfies the soundness guarantee there are functions $q_1, \dots, q_{d^2}$ in the span of
+$\mathcal{H}$ and a constant $\mu_f \ge 0$ with
+
+$$
+\tau\,\bigl(C(f) - \operatorname{val}_f(s)\bigr) = \sum_j q_j(s)^2 + \mu_f
+  \qquad \text{for all solutions } s .
+$$
+```
+
+This is Lemma 2.3 of @braun2017matching. By the factorization theorem the slack matrix of the
+problem has an SDP factorization whose column factors are the matrices $X^s = P(p_s)$ of the
+solutions, and these satisfy $(X^{gs})_{gk, gl} = (X^s)_{kl}$. The set $\mathcal{H}$ consists
+of the functions $s \mapsto (\sqrt{X^s})_{kl}$. The statement does not need that the problem or
+its guarantees are symmetric, and of the four conditions it uses only the second and the third.
 
 ## Entries building on the core
 
