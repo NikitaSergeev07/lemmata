@@ -3,6 +3,7 @@ module
 public import Lemmata.DasUnitaryZumkeller.Statement
 public import Lemmata.DasUnitaryZumkeller.General
 public import Lemmata.DasUnitaryZumkeller.Outside
+public import Lemmata.DasUnitaryZumkeller.Density
 public import Mathlib.Tactic
 
 @[expose] public section
@@ -34,7 +35,7 @@ private theorem unitary_m : unitary 15015 = small := by
 
 private theorem unitary_n : unitary n = allU := by
   change unitary (2^15*15015) = allU
-  rw [unitary_two_pow_mul_aux (by decide : Odd 15015) 15, unitary_m] <;> rfl
+  rw [unitary_two_pow_mul_aux (by decide : Odd 15015) 15, unitary_m]; rfl
 
 private theorem before_erase : Balanced (unitary n) := by
   rw [unitary_n]
@@ -136,5 +137,59 @@ theorem counterexample_powers : CounterexamplePowers := fun k hk =>
 /-- The numbers `2^k · 15015`, `1 ≤ k ≤ 14`, are not counterexamples. -/
 theorem smaller_powers_half : SmallerPowersHalf := half_small
 -- DOCS_END_MAIN
+
+-- DOCS_BEGIN_OUTSIDE
+/-- The sufficient odd-divisor-sum bound is not necessary for a Das counterexample. -/
+theorem counterexample_outside_sum_bound :
+    let m : ℕ := 15015 * 133157
+    let n : ℕ := 2^32 * m
+    Odd m ∧ 2^32 < ∑ d ∈ unitary m, d ∧
+      Balanced (unitary n) ∧ ¬ Balanced ((unitary n).erase n) := by
+  dsimp only
+  rw [show (15015 : ℕ) * 133157 = 133157^1 * 15015 by norm_num]
+  obtain ⟨ho, hs, -, hb, hn⟩ := counterexample_two_prime_powers (p := 133157)
+    (k := 32) (t := 1) (by norm_num) (by decide) (by decide)
+    (by decide) balanced_m (by decide) (by decide) (by rw [sum_m]; decide)
+  rw [sum_m] at hs
+  exact ⟨ho, by rw [hs]; decide, hb, hn⟩
+
+/-- A whole family with the same power of two and an unbounded odd-part sum. -/
+theorem counterexample_fixed_two_power (t : ℕ) (ht : 0 < t) :
+    let m := 63521 ^ t * 15015
+    let n := 2 ^ 16 * m
+    Odd m ∧ (∑ d ∈ unitary m, d) = (1 + 63521 ^ t) * 32256 ∧
+      2 ^ 16 < (∑ d ∈ unitary m, d) ∧
+      Even n ∧ Balanced (unitary n) ∧ ¬ Balanced ((unitary n).erase n) := by
+  have ha := Nat.pow_le_pow_right (by decide : 0 < 63521) ht
+  rw [pow_one] at ha
+  obtain ⟨ho, hs, he⟩ := counterexample_two_prime_powers (p := 63521) (k := 16)
+    (by norm_num) (by decide) (by decide) (by decide) balanced_m (by decide) ht
+    (by rw [sum_m]; norm_num; omega)
+  rw [sum_m] at hs
+  exact ⟨ho, hs, by rw [hs]; norm_num; omega, he⟩
+-- DOCS_END_OUTSIDE
+
+-- DOCS_BEGIN_DENSITY
+/-- Counterexamples have odd-part divisor sums at every positive relative scale.
+The exponent of two can be required to exceed any given bound. -/
+theorem counterexample_dense_ratios (u v : ℝ) (hu : 0 < u) (huv : u < v) (B : ℕ) :
+    ∃ k t : ℕ, B ≤ k ∧ 0 < k ∧ 0 < t ∧
+      let m := 17 ^ t * 15015
+      let n := 2 ^ k * m
+      let r := ((∑ d ∈ unitary m, d : ℕ) : ℝ) / 2 ^ k
+      Odd m ∧ u < r ∧ r < v ∧
+        Even n ∧ Balanced (unitary n) ∧ ¬ Balanced ((unitary n).erase n) := by
+  obtain ⟨k, t, hB, hk, ht, hg, hlo, hhi⟩ := Density.dense_ratios u v hu huv B
+  obtain ⟨ho, hs, he⟩ := counterexample_two_prime_powers (p := 17)
+    (by decide) (by decide) (by decide) (by decide) balanced_m hk ht (by rwa [sum_m])
+  rw [sum_m] at hs
+  refine ⟨k, t, hB, hk, ht, ho, ?_, ?_, he⟩
+  · rw [hs]
+    push_cast
+    exact hlo
+  · rw [hs]
+    push_cast
+    exact hhi
+-- DOCS_END_DENSITY
 
 end Lemmata.DasUnitaryZumkeller

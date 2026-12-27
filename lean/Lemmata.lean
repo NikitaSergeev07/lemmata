@@ -927,6 +927,7 @@ public import Lemmata.ConstantCurvature.Sphere.Tangent
 public import Lemmata.ConstantCurvature.Sphere.Transport
 public import Lemmata.ConstantCurvature.Sphere.Variation
 public import Lemmata.ConstantCurvature.Statement
+public import Lemmata.DasUnitaryZumkeller.Density
 public import Lemmata.DasUnitaryZumkeller.General
 public import Lemmata.DasUnitaryZumkeller.Main
 public import Lemmata.DasUnitaryZumkeller.Outside
